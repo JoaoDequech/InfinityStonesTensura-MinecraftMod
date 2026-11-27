@@ -24,7 +24,22 @@ public final class FearMobsClient {
             else e.registerEntityRenderer(FearMobs.MOBS.get(k).get(), ctx -> new FearRenderer<>(ctx, GenIndex.spec(k.id())));
         }
         for (Apparition.Type t : Apparition.Type.values())
-            e.registerEntityRenderer(FearMobs.APPS.get(t).get(), ctx -> new FearRenderer<>(ctx, GenIndex.spec("ap_" + t.id())));
+            e.registerEntityRenderer(FearMobs.APPS.get(t).get(), ctx -> new FearRenderer<>(ctx, GenIndex.spec(placeholder(t))));
+    }
+
+    /**
+     * shortcut: apparitions have no generated model yet ("ap_*" specs never existed, so the renderer threw and broke the whole
+     * resource reload: black screen at startup). Borrow the closest creature model until their own Blockbench models land.
+     */
+    private static String placeholder(Apparition.Type t) {
+        return switch (t) {
+            case RUSHER, SHADOW -> "stalker";
+            case CRAWLER -> "drowned";
+            case SCREAMER -> "smiler";
+            case HANGING -> "priest";
+            case BRIDE -> "lady";
+            case CHILD -> "mascot";
+        };
     }
 
     private FearMobsClient() {}
