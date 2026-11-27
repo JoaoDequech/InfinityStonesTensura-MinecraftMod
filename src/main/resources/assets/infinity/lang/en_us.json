@@ -1789,5 +1789,15 @@
     "infinity.shard.power.kind":  "Create / delete mini gems",
     "infinity.shard.power.desc":  "Creates a temporary mini gem: a holographic copy of one of your stones with the powers you choose. It goes straight into your inventory and binds to the first other player who receives it; whoever carries it gets a wheel page with exactly those powers, each with its own cooldown and magicule cost. You set the duration, keep up to 6 active and can delete them any time.",
     "infinity.shard.power.hint":  "[Left click] open the menu",
-    "item.infinity.mini_joia.final":  "Disintegrating in %ss!"
+    "item.infinity.mini_joia.final":  "Disintegrating in %ss!",
+    "subtitles.infinity.fear_breath":  "Eerie breathing",
+    "subtitles.infinity.fear_chant":  "Distant chanting",
+    "subtitles.infinity.fear_click":  "Mechanical clicking",
+    "subtitles.infinity.fear_drone":  "Low drone hum",
+    "subtitles.infinity.fear_rattle":  "Bone rattling",
+    "subtitles.infinity.fear_scream":  "Piercing scream",
+    "subtitles.infinity.fear_servo":  "Servo whirring",
+    "subtitles.infinity.fear_squelch":  "Wet squelching",
+    "subtitles.infinity.fear_stinger":  "Sharp stinger",
+    "subtitles.infinity.fear_whisper":  "Faint whispering"
 }
