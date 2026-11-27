@@ -7,7 +7,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Soul Glow: the local player sees every living entity around outlined, nobody else does. Client only. */
+/**
+ * Soul Glow: the local player sees every entity around outlined, regardless of invisibility or other mods
+ * cancelling the render. Client only, nobody else sees the outline.
+ */
 @Mixin(Entity.class)
 public abstract class GlowMixin {
     @Inject(method = "isCurrentlyGlowing", at = @At("HEAD"), cancellable = true)
