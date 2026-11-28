@@ -264,8 +264,10 @@ public final class DestinationScreen extends Screen {
         g.fill(cbx, cby, cbx + 102, cby + 20, a(0xFF, flash > 0 ? lighten(cfill, flash) : cfill, open));
         Component go = Component.translatable(movesTarget ? "infinity.dest.go_target" : "infinity.dest.go_self").withStyle(ChatFormatting.BOLD);
         g.drawCenteredString(font, go, cbx + 51, cby + 6, 0xFFFFFFFF);
-        int kx = x0 + W - 172, hk = inside(mouseX, mouseY, kx, cby, 54, 20) ? 0xFFFFFFFF : 0xFF8A90A0;
-        g.drawCenteredString(font, Component.translatable("infinity.dest.cancel"), kx + 27, cby + 6, hk);
+        if (!canOpenGate) { // with the portal button there is no room: Esc still cancels
+            int kx = x0 + W - 172, hk = inside(mouseX, mouseY, kx, cby, 54, 20) ? 0xFFFFFFFF : 0xFF8A90A0;
+            g.drawCenteredString(font, Component.translatable("infinity.dest.cancel"), kx + 27, cby + 6, hk);
+        }
 
         // motes rising off the frame
         if (rng.nextInt(3) == 0 && motes.size() < 60) {
@@ -404,7 +406,7 @@ public final class DestinationScreen extends Screen {
         boolean canOpenGate = !movesTarget && com.infinitystones.tensura.skill.StoneTier.has(minecraft != null ? minecraft.player : null, com.infinitystones.tensura.skill.Stone.SPACE);
         if (canOpenGate && inside(mouseX, mouseY, x0 + W - 232, cby, 114, 20)) { openGate(); return true; }
         if (inside(mouseX, mouseY, x0 + W - 112, cby, 102, 20)) { confirm(); return true; }
-        if (inside(mouseX, mouseY, x0 + W - 172, cby, 54, 20)) { onClose(); return true; }
+        if (!canOpenGate && inside(mouseX, mouseY, x0 + W - 172, cby, 54, 20)) { onClose(); return true; }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
@@ -430,15 +432,9 @@ public final class DestinationScreen extends Screen {
                 z = Double.parseDouble(bz.getValue());
                 if (!autoY) y = Double.parseDouble(by.getValue());
             } catch (NumberFormatException e) { click(0.6F); return; }
-        } else {
-            // default spawn: use player position as fallback target
-            if (minecraft != null && minecraft.player != null) {
-                var p = minecraft.player.blockPosition();
-                x = p.getX(); y = p.getY(); z = p.getZ();
-            }
         }
         ResourceLocation dim = dims.get(selected);
-        PacketDistributor.sendToServer(new GatePayloads.OpenRequest(stone, node, dim.toString(), x, y, z));
+        PacketDistributor.sendToServer(new GatePayloads.OpenRequest(stone, node, dim.toString(), x, y, z, useDefault, autoY));
         click(1.0F);
         onClose();
     }
