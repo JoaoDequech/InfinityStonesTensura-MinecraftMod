@@ -78,6 +78,9 @@ public final class GateWindow {
             if (dt < bestD) { bestD = dt; best = g; bestFrom = false; }
         }
         if (best == null) return;
+        // the client only has the chunks within its render distance: farther exits show the tunnel instead
+        double reach = (mc.options.getEffectiveRenderDistance() - 1) * 16.0;
+        if (Vec3.atLowerCornerOf(best.from()).distanceToSqr(Vec3.atLowerCornerOf(best.to())) > reach * reach) return;
         BlockPos here = bestFrom ? best.from() : best.to(), there = bestFrom ? best.to() : best.from();
         float fnx = bestFrom ? best.tnx() : best.fnx(), fnz = bestFrom ? best.tnz() : best.fnz();
         try {

@@ -18,8 +18,20 @@ public final class GateClientState {
         activeGates.add(sync);
     }
 
+    /** Gates just closed, kept for the implosion animation: sync + client game time it started closing. */
+    public record Closing(GatePayloads.GateSync gate, long since) {}
+    private static final List<Closing> closing = new CopyOnWriteArrayList<>();
+
     public static void removeGate(UUID id) {
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        long now = mc.level == null ? 0 : mc.level.getGameTime();
+        for (GatePayloads.GateSync g : activeGates) if (g.id().equals(id)) closing.add(new Closing(g, now));
         activeGates.removeIf(g -> g.id().equals(id));
+    }
+
+    static List<Closing> closing(long now) {
+        closing.removeIf(c -> now - c.since() > GateRift.CLOSE_TICKS || now < c.since());
+        return closing;
     }
 
     public static List<GatePayloads.GateSync> gates() {
