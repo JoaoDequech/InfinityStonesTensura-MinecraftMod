@@ -38,7 +38,8 @@ public final class GateRift {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || GateWindow.rendering()) return; // not inside the view seen through a portal
         var gates = GateClientState.gates();
-        var closing = GateClientState.closing(mc.level.getGameTime());
+        long wall = System.currentTimeMillis();
+        var closing = GateClientState.closing(wall);
         if (gates.isEmpty() && closing.isEmpty()) return;
         String dim = mc.level.dimension().location().toString();
         float pt = e.getPartialTick().getGameTimeDeltaPartialTick(true);
@@ -58,7 +59,7 @@ public final class GateRift {
         }
         for (GateClientState.Closing c : closing) {
             GatePayloads.GateSync g = c.gate();
-            float k = Mth.clamp((now - c.since()) / CLOSE_TICKS, 0F, 1F);
+            float k = Mth.clamp((wall - c.since()) / (CLOSE_TICKS * 50F), 0F, 1F);
             int seed = g.id().hashCode();
             if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), 999, now, seed, cp, false, k);
             if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), 999, now, seed * 31 + 7, cp, false, k);
@@ -173,6 +174,7 @@ public final class GateRift {
         com.mojang.blaze3d.systems.RenderSystem.disableCull();
         com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true); // the window hides whatever is behind it (e.g. the exit end)
         com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(mesh);
         com.mojang.blaze3d.systems.RenderSystem.enableCull();
     }

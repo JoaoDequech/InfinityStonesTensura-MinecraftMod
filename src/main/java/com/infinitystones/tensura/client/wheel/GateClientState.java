@@ -23,14 +23,15 @@ public final class GateClientState {
     private static final List<Closing> closing = new CopyOnWriteArrayList<>();
 
     public static void removeGate(UUID id) {
-        var mc = net.minecraft.client.Minecraft.getInstance();
-        long now = mc.level == null ? 0 : mc.level.getGameTime();
+        long now = System.currentTimeMillis();
         for (GatePayloads.GateSync g : activeGates) if (g.id().equals(id)) closing.add(new Closing(g, now));
+        org.slf4j.LoggerFactory.getLogger("infinity/gate").info("gate {} closing on client, {} active, {} closing", id, activeGates.size(), closing.size());
         activeGates.removeIf(g -> g.id().equals(id));
     }
 
+    /** since/now in wall-clock ms (the animation must play even if game time stalls). */
     static List<Closing> closing(long now) {
-        closing.removeIf(c -> now - c.since() > GateRift.CLOSE_TICKS || now < c.since());
+        closing.removeIf(c -> now - c.since() > GateRift.CLOSE_TICKS * 50 || now < c.since());
         return closing;
     }
 
