@@ -7,7 +7,7 @@ import com.infinitystones.tensura.skill.StoneTree;
 import com.infinitystones.tensura.skill.DualModes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import com.infinitystones.tensura.skill.ability.Relocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -77,8 +77,12 @@ public final class GateService {
             deny(p, "infinity.gate.cross_dim_not_yet"); return;
         }
 
-        BlockPos toPos = findSafeLanding(toLevel, req.x(), req.y(), req.z());
-        if (toPos == null) { deny(p, "infinity.dest.no_safe_spot"); return; }
+        // same rules as the normal destination teleport: default point, automatic floor or exact Y
+        if (!req.useDefault() && (!Double.isFinite(req.x()) || !Double.isFinite(req.z()) || (!req.autoY() && !Double.isFinite(req.y())))) return;
+        Vec3 landing = req.useDefault() ? Relocation.defaultPoint(toLevel, p)
+                : Relocation.at(toLevel, p, req.x(), req.autoY() ? Double.NaN : req.y(), req.z());
+        if (landing == null) { deny(p, "infinity.dest.no_safe_spot"); return; }
+        BlockPos toPos = BlockPos.containing(landing);
 
         // Fix #3: claims/protection check on BOTH ends (from and to)
         if (!p.serverLevel().mayInteract(p, toPos) || !toLevel.mayInteract(p, toPos)) {
@@ -165,16 +169,20 @@ public final class GateService {
                     .anyMatch(g -> g.fromLevel().getEntity(e.getKey()) != null || g.toLevel().getEntity(e.getKey()) != null));
         }
 
+        SEEN.clear();
         for (OpenGate gate : OPEN_GATES.values()) {
-            // Spawn visible portal particles at both ends
-            spawnPortalParticles(gate.fromLevel(), gate.fromPos());
-            spawnPortalParticles(gate.toLevel(), gate.toPos());
+            // the look is drawn client-side (rift renderer); re-sync now and then for players who arrive later
+            if ((gameTime - gate.openedAt()) % 100 == 0) broadcastSync(gate);
 
             // Directional traversal detection with cooldown
             checkTraversal(gate, gate.fromLevel(), gate.fromPos(), gate.toLevel(), gate.toPos(), gate.fromNormal(), gameTime);
             checkTraversal(gate, gate.toLevel(), gate.toPos(), gate.fromLevel(), gate.fromPos(), gate.toNormal(), gameTime);
         }
+        // forget the previous position of anything no longer inside a portal box (a stale one fakes a crossing)
+        PREV_POSITIONS.keySet().retainAll(SEEN);
     }
+
+    private static final Set<UUID> SEEN = new java.util.HashSet<>();
 
     private static void checkTraversal(OpenGate gate, ServerLevel fromLevel, BlockPos fromPos,
                                         ServerLevel toLevel, BlockPos toPos, Vec3 normal, long currentTick) {
@@ -182,6 +190,7 @@ public final class GateService {
         List<Entity> entities = fromLevel.getEntitiesOfClass(Entity.class, box, e -> !e.isPassenger() && !e.isVehicle());
 
         for (Entity e : entities) {
+            SEEN.add(e.getUUID());
             Long lastTraverse = TRAVERSAL_COOLDOWNS.get(e.getUUID());
             if (lastTraverse != null && currentTick - lastTraverse < TRAVERSAL_COOLDOWN_TICKS) continue;
 
@@ -225,25 +234,6 @@ public final class GateService {
                 PREV_POSITIONS.put(e.getUUID(), dest);
             }
         }
-    }
-
-    private static void spawnPortalParticles(ServerLevel level, BlockPos pos) {
-        if (level.getGameTime() % 3 != 0) return; // every 3 ticks
-        double cx = pos.getX() + 0.5;
-        double cy = pos.getY() + 0.5;
-        double cz = pos.getZ() + 0.5;
-
-        // Swirling portal effect
-        for (int i = 0; i < 4; i++) {
-            double angle = level.getGameTime() * 0.1 + i * Math.PI / 2;
-            double ox = Math.cos(angle) * 0.8;
-            double oz = Math.sin(angle) * 0.8;
-            level.sendParticles(ParticleTypes.PORTAL, cx + ox, cy + 0.5, cz + oz,
-                    1, 0, 0.3, 0, 0.02);
-        }
-        // Emissive end rod particles for visibility
-        level.sendParticles(ParticleTypes.END_ROD, cx, cy + 1.5, cz,
-                1, 0.3, 0.1, 0.3, 0.01);
     }
 
     private static BlockPos findSafeLanding(ServerLevel level, double x, double y, double z) {
@@ -339,9 +329,11 @@ public final class GateService {
                 gate.id(), gate.fromPos(), gate.toPos(),
                 gate.fromLevel().dimension().location().toString(),
                 gate.toLevel().dimension().location().toString(),
-                gate.owner());
-        PacketDistributor.sendToPlayersTrackingChunk(gate.fromLevel(), new ChunkPos(gate.fromPos()), sync);
-        PacketDistributor.sendToPlayersTrackingChunk(gate.toLevel(), new ChunkPos(gate.toPos()), sync);
+                gate.owner(),
+                (float) gate.fromNormal().x, (float) gate.fromNormal().z, (float) gate.toNormal().x, (float) gate.toNormal().z,
+                gate.openedAt());
+        PacketDistributor.sendToPlayersInDimension(gate.fromLevel(), sync);
+        if (gate.toLevel() != gate.fromLevel()) PacketDistributor.sendToPlayersInDimension(gate.toLevel(), sync);
     }
 
     private static void broadcastRemove(UUID gateId) {

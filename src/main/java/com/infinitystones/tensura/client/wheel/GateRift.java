@@ -1,0 +1,221 @@
+package com.infinitystones.tensura.client.wheel;
+
+import com.infinitystones.tensura.InfinityStones;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
+
+/**
+ * The open portal drawn as a tear in space: a jagged vertical rift that snaps open, a dark violet core with
+ * turning inner contours (depth), a white-hot rim with a blue halo, crackling arcs and orbiting shards.
+ * Pure geometry, no particles; double-sided, full bright.
+ */
+@EventBusSubscriber(modid = InfinityStones.MOD_ID, value = Dist.CLIENT)
+public final class GateRift {
+    private static final float HALF_H = 1.65F, HALF_W = 0.85F, ROWS = 44;
+
+    /** Additive glow (rim, halo, arcs, shards). */
+    private static final RenderType GLOW = Types.GLOW;
+    /** Normal blending (the dark core that hides the world behind). */
+    private static final RenderType CORE = Types.CORE;
+
+    @SubscribeEvent
+    public static void render(RenderLevelStageEvent e) {
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        var gates = GateClientState.gates();
+        if (gates.isEmpty()) return;
+        String dim = mc.level.dimension().location().toString();
+        float pt = e.getPartialTick().getGameTimeDeltaPartialTick(true);
+        float now = mc.level.getGameTime() + pt;
+        Vec3 cp = e.getCamera().getPosition();
+        PoseStack ps = e.getPoseStack();
+        ps.pushPose();
+        ps.translate(-cp.x, -cp.y, -cp.z);
+        Matrix4f m = ps.last().pose();
+        MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
+        for (GatePayloads.GateSync g : gates) {
+            float age = Math.max(0F, now - g.openedAt());
+            int seed = g.id().hashCode();
+            if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp);
+            if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp);
+        }
+        buf.endBatch(CORE);
+        buf.endBatch(GLOW);
+        ps.popPose();
+    }
+
+    private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp) {
+        double cx = at.getX() + 0.5, cy = at.getY() + HALF_H + 0.05, cz = at.getZ() + 0.5;
+        if (cp.distanceToSqr(cx, cy, cz) > 160 * 160) return;
+        float len = Mth.sqrt(nx * nx + nz * nz);
+        if (len < 1.0E-4F) { nx = 0; nz = 1; len = 1; }
+        nx /= len; nz /= len;
+        // plane basis: R (right, horizontal) and up
+        float rx = -nz, rz = nx;
+        float t = now / 20F;
+        float open = openCurve(age);
+        float flash = Mth.clamp(1F - age / 12F, 0F, 1F);
+        Plane p = new Plane(m, cx, cy, cz, rx, rz);
+
+        VertexConsumer core = buf.getBuffer(CORE);
+        VertexConsumer glow = buf.getBuffer(GLOW);
+        int n = (int) ROWS;
+        float[] vs = new float[n + 1], wl = new float[n + 1], wr = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float v = -HALF_H + 2 * HALF_H * i / n;
+            vs[i] = v;
+            wl[i] = edge(v, -1, t, seed) * open;
+            wr[i] = edge(v, 1, t, seed) * open;
+        }
+        for (int i = 0; i < n; i++) {
+            float v0 = vs[i], v1 = vs[i + 1];
+            // dark core: rim colour -> black centre -> rim colour
+            int rim = argb(0.93F, 0x2A0B55), mid = argb(0.985F, 0x040108);
+            p.quad(core, -wl[i], v0, rim, 0, v0, mid, 0, v1, mid, -wl[i + 1], v1, rim);
+            p.quad(core, 0, v0, mid, wr[i], v0, rim, wr[i + 1], v1, rim, 0, v1, mid);
+            // white-hot rim and blue halo on both sides
+            for (int s = -1; s <= 1; s += 2) {
+                float a0 = s < 0 ? -wl[i] : wr[i], a1 = s < 0 ? -wl[i + 1] : wr[i + 1];
+                float flick = 0.75F + 0.25F * Mth.sin(t * 9F + v0 * 7F + s);
+                float rimW = 0.035F + 0.02F * flash, haloW = 0.42F * open + 0.6F * flash;
+                p.quad(glow, a0, v0, argb(flick, 0xE6FBFF), a0 + s * rimW, v0, argb(flick * 0.9F, 0x9FE4FF),
+                        a1 + s * rimW, v1, argb(flick * 0.9F, 0x9FE4FF), a1, v1, argb(flick, 0xE6FBFF));
+                p.quad(glow, a0 + s * rimW, v0, argb(0.55F + 0.4F * flash, 0x3A8CFF), a0 + s * (rimW + haloW), v0, 0,
+                        a1 + s * (rimW + haloW), v1, 0, a1 + s * rimW, v1, argb(0.55F + 0.4F * flash, 0x3A8CFF));
+            }
+            // inner contours turning inwards: the feeling of depth
+            for (int k = 0; k < 4; k++) {
+                float ph = (t * 0.35F + k / 4F) % 1F;
+                float sc = 1F - ph * 0.92F;
+                float al = 0.42F * Mth.sin(ph * Mth.PI) * open;
+                int col = k % 2 == 0 ? 0x7A3BFF : 0x2F7BFF;
+                for (int s = -1; s <= 1; s += 2) {
+                    float a0 = (s < 0 ? -wl[i] : wr[i]) * sc, a1 = (s < 0 ? -wl[i + 1] : wr[i + 1]) * sc;
+                    p.quad(glow, a0, v0 * sc, argb(al, col), a0 - s * 0.03F, v0 * sc, 0, a1 - s * 0.03F, v1 * sc, 0, a1, v1 * sc, argb(al, col));
+                }
+            }
+        }
+        // the slit itself while it snaps open
+        if (flash > 0) p.quad(glow, -0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF), 0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF),
+                0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF), -0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF));
+        arcs(p, glow, t, seed, open, wl, wr, vs);
+        shards(p, glow, t, seed, open);
+    }
+
+    /** Short lightning arcs leaping out of the rim; a new shape every few ticks. */
+    private static void arcs(Plane p, VertexConsumer vc, float t, int seed, float open, float[] wl, float[] wr, float[] vs) {
+        int bucket = (int) (t * 6F);
+        for (int a = 0; a < 5; a++) {
+            float life = hash(bucket, seed + a * 13);
+            if (life < 0.45F) continue;
+            int row = (int) (hash(bucket, seed + a * 7) * (vs.length - 1));
+            int side = hash(bucket, seed + a * 3) < 0.5F ? -1 : 1;
+            float x = side < 0 ? -wl[row] : wr[row], y = vs[row];
+            float al = (life - 0.45F) * 1.6F * open;
+            for (int sgm = 0; sgm < 4; sgm++) {
+                float dx = side * (0.08F + 0.12F * hash(bucket * 5 + sgm, seed + a));
+                float dy = (hash(bucket * 3 + sgm, seed - a) - 0.5F) * 0.35F;
+                p.line(vc, x, y, x + dx, y + dy, 0.018F, argb(al, 0xBDEBFF));
+                x += dx; y += dy;
+                al *= 0.75F;
+            }
+        }
+    }
+
+    /** Slivers of broken space drifting around the tear. */
+    private static void shards(Plane p, VertexConsumer vc, float t, int seed, float open) {
+        for (int i = 0; i < 16; i++) {
+            float r = (1.05F + 0.8F * hash(i, seed)) * open;
+            float ang = hash(i, seed + 1) * Mth.TWO_PI + t * (0.15F + 0.25F * hash(i, seed + 2)) * (i % 2 == 0 ? 1 : -1);
+            float x = Mth.cos(ang) * r * 0.75F, y = Mth.sin(ang) * r * 1.15F;
+            float sz = 0.035F + 0.05F * hash(i, seed + 3);
+            float spin = t * 2F + i;
+            float al = (0.45F + 0.4F * Mth.sin(t * 3F + i)) * open;
+            float cs = Mth.cos(spin) * sz, sn = Mth.sin(spin) * sz;
+            int col = i % 3 == 0 ? 0xFFFFFF : 0x7FC8FF;
+            p.quad(vc, x + cs, y + sn * 1.8F, argb(al, col), x - sn, y + cs * 1.8F, argb(al * 0.6F, col),
+                    x - cs, y - sn * 1.8F, argb(al, col), x + sn, y - cs * 1.8F, argb(al * 0.6F, col));
+        }
+    }
+
+    /** Half width of the tear at height v on one side: lens shape plus layered jagged noise (asymmetric). */
+    private static float edge(float v, int side, float t, int seed) {
+        float k = v / HALF_H;
+        float base = HALF_W * (float) Math.pow(Math.max(0F, 1F - k * k), 0.55F);
+        float jag = 0.11F * Mth.sin(v * 9F + t * 1.7F + side * 2F + seed)
+                + 0.07F * Mth.sin(v * 23F - t * 2.3F + side)
+                + 0.10F * (hash((int) Math.floor(v * 7F), seed + side * 101) - 0.5F);
+        return Math.max(0F, base * (1F + jag));
+    }
+
+    private static float openCurve(float age) {
+        float x = Mth.clamp(age / 16F, 0F, 1F);
+        float c1 = 1.70158F, c3 = c1 + 1F, u = x - 1F;
+        return Mth.clamp(1F + c3 * u * u * u + c1 * u * u, 0F, 1.15F);
+    }
+
+    private static float hash(int a, int b) {
+        int h = a * 374761393 + b * 668265263;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        h ^= h >>> 16;
+        return (h & 0xFFFFFF) / (float) 0x1000000;
+    }
+
+    private static int argb(float a, int rgb) { return (Mth.clamp((int) (a * 255), 0, 255) << 24) | (rgb & 0xFFFFFF); }
+
+    /** A vertical plane in the world: local (x along R, y up) to world vertices. */
+    private record Plane(Matrix4f m, double cx, double cy, double cz, float rx, float rz) {
+        void quad(VertexConsumer vc, float x0, float y0, int c0, float x1, float y1, int c1, float x2, float y2, int c2, float x3, float y3, int c3) {
+            v(vc, x0, y0, c0); v(vc, x1, y1, c1); v(vc, x2, y2, c2); v(vc, x3, y3, c3);
+        }
+
+        void line(VertexConsumer vc, float x0, float y0, float x1, float y1, float w, int c) {
+            float dx = x1 - x0, dy = y1 - y0, l = Mth.sqrt(dx * dx + dy * dy);
+            if (l < 1.0E-4F) return;
+            float ox = -dy / l * w, oy = dx / l * w;
+            quad(vc, x0 + ox, y0 + oy, c, x0 - ox, y0 - oy, c, x1 - ox, y1 - oy, c, x1 + ox, y1 + oy, c);
+        }
+
+        private void v(VertexConsumer vc, float x, float y, int c) {
+            vc.addVertex(m, (float) (cx + rx * x), (float) (cy + y), (float) (cz + rz * x)).setColor(c);
+        }
+    }
+
+    private static final class Types extends RenderType {
+        static final RenderType GLOW = create("infinity_gate_glow", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 65536,
+                false, true, CompositeState.builder()
+                        .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
+                        .setTransparencyState(LIGHTNING_TRANSPARENCY)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .setCullState(NO_CULL)
+                        .setOutputState(WEATHER_TARGET)
+                        .createCompositeState(false));
+        static final RenderType CORE = create("infinity_gate_core", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 65536,
+                false, true, CompositeState.builder()
+                        .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .setCullState(NO_CULL)
+                        .createCompositeState(false));
+
+        private Types(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort, Runnable setup, Runnable clear) {
+            super(name, format, mode, size, crumbling, sort, setup, clear);
+        }
+    }
+
+    private GateRift() {}
+}

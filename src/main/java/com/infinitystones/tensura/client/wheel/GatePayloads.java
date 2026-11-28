@@ -20,7 +20,8 @@ import java.util.UUID;
 public final class GatePayloads {
 
     /** Client → server: request to open a gate targeting saved coordinates. */
-    public record OpenRequest(int stone, String node, String dimension, double x, double y, double z) implements CustomPacketPayload {
+    /** useDefault: the dimension's default point (x/y/z ignored); autoY: y ignored, the server finds the floor. */
+    public record OpenRequest(int stone, String node, String dimension, double x, double y, double z, boolean useDefault, boolean autoY) implements CustomPacketPayload {
         public static final Type<OpenRequest> TYPE = new Type<>(InfinityStones.id("gate_open"));
         public static final StreamCodec<RegistryFriendlyByteBuf, OpenRequest> CODEC = StreamCodec.of(
                 (buf, m) -> {
@@ -30,9 +31,11 @@ public final class GatePayloads {
                     buf.writeDouble(m.x);
                     buf.writeDouble(m.y);
                     buf.writeDouble(m.z);
+                    buf.writeBoolean(m.useDefault);
+                    buf.writeBoolean(m.autoY);
                 },
                 buf -> new OpenRequest(buf.readVarInt(), buf.readUtf(64), buf.readUtf(256),
-                        buf.readDouble(), buf.readDouble(), buf.readDouble()));
+                        buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readBoolean(), buf.readBoolean()));
         @Override public Type<OpenRequest> type() { return TYPE; }
     }
 
@@ -75,7 +78,9 @@ public final class GatePayloads {
     }
 
     /** Server → nearby clients: spawn/update a gate pair visual at both ends. */
-    public record GateSync(UUID id, BlockPos from, BlockPos to, String dimFrom, String dimTo, UUID owner) implements CustomPacketPayload {
+    /** fnx/fnz, tnx/tnz: horizontal facing (normal) of each portal, for the client rift renderer; openedAt in game ticks. */
+    public record GateSync(UUID id, BlockPos from, BlockPos to, String dimFrom, String dimTo, UUID owner,
+                           float fnx, float fnz, float tnx, float tnz, long openedAt) implements CustomPacketPayload {
         public static final Type<GateSync> TYPE = new Type<>(InfinityStones.id("gate_sync"));
         public static final StreamCodec<RegistryFriendlyByteBuf, GateSync> CODEC = StreamCodec.of(
                 (buf, m) -> {
@@ -85,11 +90,14 @@ public final class GatePayloads {
                     buf.writeUtf(m.dimFrom, 256);
                     buf.writeUtf(m.dimTo, 256);
                     buf.writeUUID(m.owner);
+                    buf.writeFloat(m.fnx); buf.writeFloat(m.fnz); buf.writeFloat(m.tnx); buf.writeFloat(m.tnz);
+                    buf.writeLong(m.openedAt);
                 },
                 buf -> new GateSync(buf.readUUID(),
                         new BlockPos(buf.readInt(), buf.readInt(), buf.readInt()),
                         new BlockPos(buf.readInt(), buf.readInt(), buf.readInt()),
-                        buf.readUtf(256), buf.readUtf(256), buf.readUUID()));
+                        buf.readUtf(256), buf.readUtf(256), buf.readUUID(),
+                        buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readLong()));
         @Override public Type<GateSync> type() { return TYPE; }
     }
 
