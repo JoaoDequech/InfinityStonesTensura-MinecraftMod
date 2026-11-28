@@ -1,6 +1,7 @@
 package com.infinitystones.tensura.client.port;
 
 import com.infinitystones.tensura.InfinityStones;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -12,6 +13,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Intangibility "vibrate" (original palladium:vibrate, fed by ability_enabled intangibility): ten faint copies of the
@@ -20,17 +23,20 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
  */
 @EventBusSubscriber(modid = InfinityStones.MOD_ID, value = Dist.CLIENT)
 public final class VibrateGhosts {
+    private static final Logger LOGGER = LoggerFactory.getLogger(VibrateGhosts.class);
+    private static final ByteBufferBuilder GHOST_BUFFER = new ByteBufferBuilder(256 * 1024);
     private static boolean rendering;
     /** A render error (another mod's layer, a shader pack...) switches the copies off for the session instead of crashing the game. */
     private static boolean broken;
 
     @SubscribeEvent
-    public static void pre(RenderPlayerEvent.Pre e) {
+    public static void post(RenderPlayerEvent.Post e) {
         if (rendering || broken || !(e.getEntity() instanceof AbstractClientPlayer player)) return;
         float partial = e.getPartialTick();
         float v = PortVisuals.vibrate(player, partial);
         if (v <= 0F || player.isInvisible()) return;
-        MultiBufferSource ghost = new Ghost(e.getMultiBufferSource(), e.getRenderer().getTextureLocation(player));
+        MultiBufferSource.BufferSource ghostSource = MultiBufferSource.immediate(GHOST_BUFFER);
+        MultiBufferSource ghost = new Ghost(ghostSource, e.getRenderer().getTextureLocation(player));
         RandomSource rand = RandomSource.create();
         PoseStack pose = e.getPoseStack();
         float yaw = Mth.lerp(partial, player.yRotO, player.getYRot());
@@ -45,10 +51,13 @@ public final class VibrateGhosts {
                     pose.popPose();
                 }
             }
-        } catch (RuntimeException | LinkageError ex) {
+            ghostSource.endBatch();
+        } catch (RuntimeException | LinkageError | StackOverflowError ex) {
+            LOGGER.warn("Vibrate ghosts disabled after render error", ex);
             broken = true;
         } finally {
             rendering = false;
+            GHOST_BUFFER.clear();
         }
     }
 
@@ -58,7 +67,7 @@ public final class VibrateGhosts {
         public VertexConsumer getBuffer(RenderType type) {
             if (type == RenderType.entityCutoutNoCull(skin) || type == RenderType.entityTranslucent(skin))
                 return new Faded(inner.getBuffer(RenderType.entityTranslucent(skin)), 0.3F);
-            return Discard.INSTANCE;
+            return new Discard();
         }
     }
 
@@ -71,8 +80,7 @@ public final class VibrateGhosts {
         @Override public VertexConsumer setNormal(float x, float y, float z) { out.setNormal(x, y, z); return this; }
     }
 
-    private enum Discard implements VertexConsumer {
-        INSTANCE;
+    private static final class Discard implements VertexConsumer {
         @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) { return this; }
         @Override public VertexConsumer setUv(float u, float v) { return this; }
