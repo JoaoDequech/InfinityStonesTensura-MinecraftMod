@@ -165,7 +165,7 @@ public final class FearSessions {
         FearLive mine = LIVE.get(c.getUUID());
         if (mine != null && mine.self) {
             boolean ok = c.getUUID().equals(m.target()) && switch (m.action()) {
-                case FearNet.AUTO, FearNet.FX, FearNet.SCENE, FearNet.MODE, FearNet.SPAWN, FearNet.DESPAWN, FearNet.ENV, FearNet.PULL, FearNet.APPARITION -> true;
+                case FearNet.AUTO, FearNet.FX, FearNet.SCENE, FearNet.MODE, FearNet.SPAWN, FearNet.DESPAWN, FearNet.ENV, FearNet.PULL, FearNet.APPARITION, FearNet.HUD -> true;
                 default -> false;
             };
             if (!ok) return;

@@ -73,10 +73,10 @@ final class FearHud {
         lastYaw = yaw; lastPitch = pitch;
         float cx = w / 2F + Mth.clamp(swayX, -60, 60), cy = h / 2F + Mth.clamp(swayY, -40, 40) + h * 0.02F;
         boolean blackout = (FearState.flags & FearNet.F_BLACKOUT) != 0;
-        float base = Math.min(w, h) * (blackout ? 0.27F : 0.34F) * L;
+        float base = Math.min(w, h) * (blackout ? 0.42F : 0.34F) * L;
         float dk = blackout ? 1F : 0.55F + 0.44F * FearState.dark / 100F;
         if (L < 0.02F) dk = Math.max(dk, 0.985F);
-        float r0 = Math.max(base * 0.12F, 5F), r1 = Math.max(base * 0.62F, 9F), r2 = Math.max(base, 16F), r3 = r2 * (blackout ? 1.18F : 1.7F), far = (float) Math.hypot(w, h) * 1.2F;
+        float r0 = Math.max(base * 0.12F, 5F), r1 = Math.max(base * 0.62F, 9F), r2 = Math.max(base, 16F), r3 = r2 * (blackout ? 1.3F : 1.7F), far = (float) Math.hypot(w, h) * 1.2F;
         // blackout: nothing outside the beam, harder edge, wider than tall like a torch cone
         rings(g, cx, cy, new float[]{0F, r0, r1, r2, r3, far},
                 new int[]{argb(0F, 0), argb(0F, 0), argb(dk * (blackout ? 0.12F : 0.28F), 0), argb(dk * (blackout ? 0.9F : 0.78F), 0), argb(dk, 0), argb(dk, 0)}, blackout ? 1.45F : 1.18F, 40);
@@ -121,7 +121,7 @@ final class FearHud {
         float a = off ? 0.75F : Mth.clamp(1F - (FearState.ticks - hintSince - 200) / 60F, 0F, 0.6F);
         if (a <= 0.02F) return;
         Component c = Component.translatable("infinity.fear.hint.flashlight", mc.options.keyAttack.getTranslatedKeyMessage());
-        g.drawString(mc.font, c, w - 50 - mc.font.width(c), h - 19, argb(a, 0xD8D0C0), false);
+        g.drawString(mc.font, c, w - 12 - mc.font.width(c), h - 32, argb(a, 0xD8D0C0), true);
     }
 
     private static void battery(GuiGraphics g, int w, int h) {
