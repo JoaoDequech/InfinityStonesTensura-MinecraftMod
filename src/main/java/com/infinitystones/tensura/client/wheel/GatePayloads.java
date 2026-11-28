@@ -110,6 +110,13 @@ public final class GatePayloads {
         @Override public Type<GateRemove> type() { return TYPE; }
     }
 
+    /** Server → the entity that just crossed a portal: screen effect. */
+    public record Traversed() implements CustomPacketPayload {
+        public static final Type<Traversed> TYPE = new Type<>(InfinityStones.id("gate_traversed"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Traversed> CODEC = StreamCodec.unit(new Traversed());
+        @Override public Type<Traversed> type() { return TYPE; }
+    }
+
     private GatePayloads() {}
 
     @SubscribeEvent
@@ -123,6 +130,7 @@ public final class GatePayloads {
         }));
         r.playToClient(GateList.TYPE, GateList.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.gateList = m.entries()));
         r.playToClient(GateSync.TYPE, GateSync.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.syncGate(m)));
+        r.playToClient(Traversed.TYPE, Traversed.CODEC, (m, ctx) -> ctx.enqueueWork(GateFx::traversed));
         r.playToClient(GateRemove.TYPE, GateRemove.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.removeGate(m.id())));
     }
 }

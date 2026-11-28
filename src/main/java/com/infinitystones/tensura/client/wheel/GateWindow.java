@@ -1,0 +1,173 @@
+package com.infinitystones.tensura.client.wheel;
+
+import com.infinitystones.tensura.InfinityStones;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.util.ObfuscationReflectionHelper;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.io.IOException;
+
+/**
+ * The live window: before each frame, the world is rendered from a second camera placed at the other end of the
+ * nearest portal (same offset and rotation as the player's camera, near plane cut at the portal), into an off-screen
+ * target; {@link GateRift} then draws that image inside the tear, so you see the destination through it.
+ * Vanilla + NeoForge only. Turns itself off for the session on any error, and while a shader pack is active.
+ */
+@EventBusSubscriber(modid = InfinityStones.MOD_ID, value = Dist.CLIENT)
+public final class GateWindow {
+    private static final Logger LOG = LoggerFactory.getLogger("infinity/gate-window");
+    private static final double RANGE = 40;
+
+    static ShaderInstance shader;
+    private static TextureTarget target;
+    private static boolean broken, rendering;
+    /** Which gate end was rendered this frame ("<uuid>:from" / ":to"), or null. */
+    static String shown;
+    private static Field mainTarget;
+    private static Method getFov;
+
+    static boolean rendering() { return rendering; }
+
+    static RenderTarget target() { return target; }
+
+    @SubscribeEvent
+    public static void shaders(RegisterShadersEvent e) throws IOException {
+        e.registerShader(new ShaderInstance(e.getResourceProvider(), InfinityStones.id("gate_window"), DefaultVertexFormat.POSITION_COLOR), s -> shader = s);
+    }
+
+    @SubscribeEvent
+    public static void frame(RenderFrameEvent.Pre e) {
+        shown = null;
+        Minecraft mc = Minecraft.getInstance();
+        if (broken || shader == null || mc.level == null || mc.player == null || mc.isPaused() && !mc.isSingleplayer() || shaderPack()) return;
+        var gates = GateClientState.gates();
+        if (gates.isEmpty()) return;
+        Entity eye = mc.getCameraEntity() == null ? mc.player : mc.getCameraEntity();
+        float pt = e.getPartialTick().getGameTimeDeltaPartialTick(true);
+        Vec3 camPos = eye.getEyePosition(pt);
+        String dim = mc.level.dimension().location().toString();
+        // nearest end in this dimension that leads somewhere in this dimension (cross-dimension view: later)
+        GatePayloads.GateSync best = null; boolean bestFrom = true; double bestD = RANGE * RANGE;
+        for (GatePayloads.GateSync g : gates) {
+            if (!g.dimFrom().equals(g.dimTo()) || !g.dimFrom().equals(dim)) continue;
+            double df = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.from()).add(0, 1.7, 0));
+            double dt = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.to()).add(0, 1.7, 0));
+            if (df < bestD) { bestD = df; best = g; bestFrom = true; }
+            if (dt < bestD) { bestD = dt; best = g; bestFrom = false; }
+        }
+        if (best == null) return;
+        BlockPos here = bestFrom ? best.from() : best.to(), there = bestFrom ? best.to() : best.from();
+        float fnx = bestFrom ? best.tnx() : best.fnx(), fnz = bestFrom ? best.tnz() : best.fnz();
+        try {
+            render(mc, eye, pt, here, there, fnx, fnz);
+            shown = best.id() + (bestFrom ? ":from" : ":to");
+        } catch (Throwable t) {
+            broken = true;
+            LOG.warn("Portal live view disabled for this session (falls back to the rift look)", t);
+        }
+    }
+
+    private static void render(Minecraft mc, Entity eye, float pt, BlockPos here, BlockPos there, float nx, float nz) throws Exception {
+        var window = mc.getWindow();
+        int w = window.getWidth(), h = window.getHeight();
+        if (target == null || target.width != w || target.height != h) {
+            if (target != null) target.destroyBuffers();
+            target = new TextureTarget(w, h, true, Minecraft.ON_OSX);
+        }
+        if (mainTarget == null) mainTarget = ObfuscationReflectionHelper.findField(Minecraft.class, "mainRenderTarget");
+        if (getFov == null) getFov = ObfuscationReflectionHelper.findMethod(net.minecraft.client.renderer.GameRenderer.class, "getFov", Camera.class, float.class, boolean.class);
+
+        View cam = new View();
+        cam.setup(mc.level, eye, !mc.options.getCameraType().isFirstPerson(), mc.options.getCameraType().isMirrored(), pt);
+        Vec3 offset = Vec3.atLowerCornerOf(there.subtract(here));
+        Vec3 pos = cam.getPosition().add(offset);
+        cam.place(pos, cam.getYRot(), cam.getXRot());
+
+        double fov = (double) getFov.invoke(mc.gameRenderer, cam, pt, true);
+        Matrix4f proj = mc.gameRenderer.getProjectionMatrix(fov);
+        Matrix4f view = new Matrix4f().rotation(cam.rotation().conjugate(new Quaternionf()));
+        oblique(proj, view, pos, there, nx, nz);
+
+        RenderTarget main = mc.getMainRenderTarget();
+        Matrix4f oldProj = new Matrix4f(RenderSystem.getProjectionMatrix());
+        VertexSorting oldSort = RenderSystem.getVertexSorting();
+        rendering = true;
+        try {
+            mainTarget.set(mc, target);
+            target.setClearColor(0, 0, 0, 1);
+            target.clear(Minecraft.ON_OSX);
+            target.bindWrite(true);
+            RenderSystem.setProjectionMatrix(proj, VertexSorting.DISTANCE_TO_ORIGIN);
+            mc.levelRenderer.prepareCullFrustum(pos, view, mc.gameRenderer.getProjectionMatrix(Math.max(fov, mc.options.fov().get())));
+            mc.levelRenderer.renderLevel(mc.getTimer(), false, cam, mc.gameRenderer, mc.gameRenderer.lightTexture(), view, proj);
+        } finally {
+            rendering = false;
+            mainTarget.set(mc, main);
+            main.bindWrite(true);
+            RenderSystem.setProjectionMatrix(oldProj, oldSort);
+        }
+    }
+
+    /**
+     * Replaces the near plane with the destination portal plane (Lengyel's oblique frustum), so whatever stands between
+     * the virtual camera and the exit portal is not drawn: the window shows only what is beyond it.
+     */
+    private static void oblique(Matrix4f proj, Matrix4f view, Vec3 cam, BlockPos there, float nx, float nz) {
+        Vec3 p0 = Vec3.atBottomCenterOf(there).add(0, 1.7, 0);
+        // normal pointing away from the camera (towards the visible side)
+        double s = (p0.x - cam.x) * nx + (p0.z - cam.z) * nz >= 0 ? 1 : -1;
+        Vector3f n = view.transformDirection(new Vector3f((float) (nx * s), 0, (float) (nz * s)));
+        Vector3f p = view.transformPosition(new Vector3f((float) (p0.x - cam.x), (float) (p0.y - cam.y), (float) (p0.z - cam.z)));
+        Vector4f c = new Vector4f(n.x, n.y, n.z, -n.dot(p) + 0.05F); // a hair behind the plane
+        Vector4f q = new Vector4f(
+                (Math.signum(c.x) + proj.m20()) / proj.m00(),
+                (Math.signum(c.y) + proj.m21()) / proj.m11(),
+                -1F,
+                (1F + proj.m22()) / proj.m32());
+        c.mul(2F / c.dot(q));
+        proj.m02(c.x).m12(c.y).m22(c.z + 1F).m32(c.w);
+    }
+
+    /** Iris shader pack in use (looked up by reflection; Iris is not a dependency). */
+    private static boolean shaderPack() {
+        try {
+            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Object inst = api.getMethod("getInstance").invoke(null);
+            return (boolean) api.getMethod("isShaderPackInUse").invoke(inst);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** A camera we can place freely (Camera's setters are protected). */
+    private static final class View extends Camera {
+        void place(Vec3 pos, float yRot, float xRot) {
+            setRotation(yRot, xRot);
+            setPosition(pos);
+        }
+    }
+
+    private GateWindow() {}
+}
