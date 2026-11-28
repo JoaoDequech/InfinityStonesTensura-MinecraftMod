@@ -2,6 +2,7 @@ package com.infinitystones.tensura.client.wheel;
 
 import com.infinitystones.tensura.skill.Stone;
 import com.infinitystones.tensura.skill.StoneProgress;
+import com.infinitystones.tensura.skill.StoneTier;
 import com.infinitystones.tensura.skill.StoneTree;
 import com.infinitystones.tensura.skill.DualModes;
 import net.minecraft.ChatFormatting;
@@ -44,6 +45,8 @@ public final class GateService {
     private static final Map<UUID, OpenGate> OPEN_GATES = new ConcurrentHashMap<>();
     private static final Map<UUID, Set<UUID>> PLAYER_GATES = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> TRAVERSAL_COOLDOWNS = new ConcurrentHashMap<>();
+    // Previous-tick positions for plane-crossing detection (fix #2)
+    private static final Map<UUID, Vec3> PREV_POSITIONS = new ConcurrentHashMap<>();
 
     // Ticket with lifespan 0 = infinite; removed explicitly in removeGate()
     public static final TicketType<ChunkPos> GATE_TICKET = TicketType.create("gate_portal",
@@ -57,6 +60,10 @@ public final class GateService {
             deny(p, "infinity.gate.invalid_node"); return;
         }
         if (!stone.isHeldBy(p) || !StoneProgress.isUnlocked(p, stone, node.id())) {
+            deny(p, "infinity.wheel.locked"); return;
+        }
+        // Fix #4: server-side tier check prevents modified clients from bypassing
+        if (!StoneTier.has(p, Stone.SPACE)) {
             deny(p, "infinity.wheel.locked"); return;
         }
 
@@ -73,23 +80,37 @@ public final class GateService {
         BlockPos toPos = findSafeLanding(toLevel, req.x(), req.y(), req.z());
         if (toPos == null) { deny(p, "infinity.dest.no_safe_spot"); return; }
 
-        // Claims/protection check on both ends
+        // Fix #3: claims/protection check on BOTH ends (from and to)
         if (!p.serverLevel().mayInteract(p, toPos) || !toLevel.mayInteract(p, toPos)) {
             deny(p, "infinity.gate.protected_area"); return;
         }
-        if (p.serverLevel().getServer().isUnderSpawnProtection(p.serverLevel(), toPos, p)) {
+        if (p.serverLevel().getServer().isUnderSpawnProtection(p.serverLevel(), toPos, p)
+                || toLevel.getServer().isUnderSpawnProtection(toLevel, toPos, p)) {
             deny(p, "infinity.gate.spawn_protected"); return;
         }
 
         // Open portal 2 blocks in front of player, facing look direction
         Vec3 look = p.getLookAngle().normalize();
-        BlockPos fromPos = p.blockPosition().offset(
+        BlockPos rawFromPos = p.blockPosition().offset(
                 (int) Math.round(look.x * PORTAL_OFFSET_BLOCKS),
                 0,
                 (int) Math.round(look.z * PORTAL_OFFSET_BLOCKS)
         ).above();
 
-        // Ensure fromPos is loaded and safe
+        // Fix #7: validate fromPos has 2 air blocks with ground, like findSafeLanding
+        BlockPos fromPos = findSafeLanding(p.serverLevel(), rawFromPos.getX(), rawFromPos.getY(), rawFromPos.getZ());
+        if (fromPos == null) {
+            deny(p, "infinity.gate.no_safe_spot"); return;
+        }
+
+        // Fix #3: also check claims/protection at fromPos
+        if (!p.serverLevel().mayInteract(p, fromPos)) {
+            deny(p, "infinity.gate.protected_area"); return;
+        }
+        if (p.serverLevel().getServer().isUnderSpawnProtection(p.serverLevel(), fromPos, p)) {
+            deny(p, "infinity.gate.spawn_protected"); return;
+        }
+
         if (!p.serverLevel().isLoaded(fromPos)) {
             deny(p, "infinity.gate.no_safe_spot"); return;
         }
@@ -104,13 +125,14 @@ public final class GateService {
             deny(p, "infinity.gate.limit_reached"); return;
         }
 
-        // Compute portal normals for directional traversal detection
-        Vec3 fromNormal = new Vec3(-look.x, 0, -look.z).normalize();
+        // Fix #1: fromNormal = +look (direction player walks INTO the portal)
+        // toNormal = same direction (player exits facing the same way)
+        Vec3 fromNormal = new Vec3(look.x, 0, look.z).normalize();
         Vec3 toNormal = new Vec3(look.x, 0, look.z).normalize();
 
         UUID gateId = UUID.randomUUID();
         OpenGate gate = new OpenGate(gateId, p.getUUID(), p.serverLevel(), fromPos,
-                toLevel, toPos, System.currentTimeMillis(), fromNormal, toNormal);
+                toLevel, toPos, p.serverLevel().getGameTime(), fromNormal, toNormal);
         OPEN_GATES.put(gateId, gate);
         playerGates.add(gateId);
 
@@ -119,7 +141,6 @@ public final class GateService {
 
         PacketDistributor.sendToPlayer(p, new GatePayloads.GateList(listForPlayer(p)));
         broadcastSync(gate);
-
         p.displayClientMessage(Component.translatable("infinity.gate.opened").withStyle(ChatFormatting.AQUA), true);
     }
 
@@ -127,19 +148,21 @@ public final class GateService {
         OpenGate gate = OPEN_GATES.get(gateId);
         if (gate == null) return;
         if (!gate.owner().equals(p.getUUID())) { deny(p, "infinity.gate.not_owner"); return; }
-
         removeGate(gateId);
         PacketDistributor.sendToPlayer(p, new GatePayloads.GateList(listForPlayer(p)));
         p.displayClientMessage(Component.translatable("infinity.gate.closed").withStyle(ChatFormatting.GRAY), true);
     }
 
     /** Called every server tick to detect entities walking through open gates and spawn particles. */
-    public static void tick() {
-        long now = System.nanoTime() / 50_000_000L; // approximate tick count
+    public static void tick(ServerLevel anyLevel) {
+        // Fix #6: use game time instead of System.nanoTime()
+        long gameTime = anyLevel.getGameTime();
 
-        // Clean expired cooldowns periodically
-        if (now % 100 == 0) {
-            TRAVERSAL_COOLDOWNS.entrySet().removeIf(e -> now - e.getValue() > TRAVERSAL_COOLDOWN_TICKS);
+        // Clean expired cooldowns periodically (every 100 ticks)
+        if (gameTime % 100 == 0) {
+            TRAVERSAL_COOLDOWNS.entrySet().removeIf(e -> gameTime - e.getValue() > TRAVERSAL_COOLDOWN_TICKS);
+            PREV_POSITIONS.entrySet().removeIf(e -> !OPEN_GATES.values().stream()
+                    .anyMatch(g -> g.fromLevel().getEntity(e.getKey()) != null || g.toLevel().getEntity(e.getKey()) != null));
         }
 
         for (OpenGate gate : OPEN_GATES.values()) {
@@ -148,8 +171,8 @@ public final class GateService {
             spawnPortalParticles(gate.toLevel(), gate.toPos());
 
             // Directional traversal detection with cooldown
-            checkTraversal(gate, gate.fromLevel(), gate.fromPos(), gate.toLevel(), gate.toPos(), gate.fromNormal(), now);
-            checkTraversal(gate, gate.toLevel(), gate.toPos(), gate.fromLevel(), gate.fromPos(), gate.toNormal(), now);
+            checkTraversal(gate, gate.fromLevel(), gate.fromPos(), gate.toLevel(), gate.toPos(), gate.fromNormal(), gameTime);
+            checkTraversal(gate, gate.toLevel(), gate.toPos(), gate.fromLevel(), gate.fromPos(), gate.toNormal(), gameTime);
         }
     }
 
@@ -157,17 +180,36 @@ public final class GateService {
                                         ServerLevel toLevel, BlockPos toPos, Vec3 normal, long currentTick) {
         AABB box = new AABB(fromPos).inflate(GATE_WIDTH / 2.0, GATE_HEIGHT / 2.0, GATE_WIDTH / 2.0);
         List<Entity> entities = fromLevel.getEntitiesOfClass(Entity.class, box, e -> !e.isPassenger() && !e.isVehicle());
+
         for (Entity e : entities) {
             // Cooldown check per entity
             Long lastTraverse = TRAVERSAL_COOLDOWNS.get(e.getUUID());
             if (lastTraverse != null && currentTick - lastTraverse < TRAVERSAL_COOLDOWN_TICKS) continue;
 
-            // Directional check: entity must be moving THROUGH the portal plane (dot product with normal > 0)
-            Vec3 motion = e.getDeltaMovement();
-            double dot = motion.x * normal.x + motion.z * normal.z;
-            if (dot <= 0.01) continue; // not moving through the portal
+            // Fix #2: use previous position to detect plane crossing instead of getDeltaMovement()
+            Vec3 prev = PREV_POSITIONS.get(e.getUUID());
+            Vec3 curr = e.position();
+            if (prev == null) {
+                PREV_POSITIONS.put(e.getUUID(), curr);
+                continue;
+            }
 
-            // Land 2 blocks past the exit, in the direction of the exit normal
+            // Check if entity crossed the portal plane between ticks
+            // Portal plane is at fromPos center, perpendicular to normal
+            double planeX = fromPos.getX() + 0.5;
+            double planeZ = fromPos.getZ() + 0.5;
+            double prevDot = (prev.x - planeX) * normal.x + (prev.z - planeZ) * normal.z;
+            double currDot = (curr.x - planeX) * normal.x + (curr.z - planeZ) * normal.z;
+
+            // Entity must cross from behind the plane to in front (or through it)
+            boolean crossed = prevDot <= 0 && currDot > 0;
+            if (!crossed) {
+                PREV_POSITIONS.put(e.getUUID(), curr);
+                continue;
+            }
+
+            // Fix #1: land 2 blocks past the exit, in the direction of the EXIT normal (toNormal)
+            // The toNormal here is the normal passed to this call, which is the exit direction
             Vec3 dest = new Vec3(
                     toPos.getX() + 0.5 + normal.x * PORTAL_OFFSET_BLOCKS,
                     toPos.getY(),
@@ -177,6 +219,8 @@ public final class GateService {
             if (fromLevel.dimension().equals(toLevel.dimension())) {
                 e.teleportTo(dest.x, dest.y, dest.z);
                 TRAVERSAL_COOLDOWNS.put(e.getUUID(), currentTick);
+                // Update prev position to destination to prevent immediate re-trigger
+                PREV_POSITIONS.put(e.getUUID(), dest);
             }
             // Etapa 2: cross-dimension teleport via ServerPlayer.changeDimension
         }
@@ -187,6 +231,7 @@ public final class GateService {
         double cx = pos.getX() + 0.5;
         double cy = pos.getY() + 0.5;
         double cz = pos.getZ() + 0.5;
+
         // Swirling portal effect
         for (int i = 0; i < 4; i++) {
             double angle = level.getGameTime() * 0.1 + i * Math.PI / 2;
@@ -207,13 +252,25 @@ public final class GateService {
         int bz = (int) Math.round(z);
         BlockPos pos = new BlockPos(bx, by, bz);
         if (!level.isLoaded(pos)) return null;
+
+        // Search up then down for 2 air blocks with solid ground below
         for (int dy = 0; dy < 8; dy++) {
             BlockPos candidate = pos.above(dy);
-            if (level.getBlockState(candidate).isAir() && level.getBlockState(candidate.above()).isAir()) {
+            if (level.getBlockState(candidate).isAir()
+                    && level.getBlockState(candidate.above()).isAir()
+                    && !level.getBlockState(candidate.below()).isAir()) {
                 return candidate;
             }
         }
-        return pos;
+        for (int dy = 1; dy < 8; dy++) {
+            BlockPos candidate = pos.below(dy);
+            if (level.getBlockState(candidate).isAir()
+                    && level.getBlockState(candidate.above()).isAir()
+                    && !level.getBlockState(candidate.below()).isAir()) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     private static void addChunkTickets(ServerLevel level, BlockPos pos) {
@@ -252,6 +309,15 @@ public final class GateService {
         if (gates != null) {
             for (UUID id : new ArrayList<>(gates)) removeGate(id);
         }
+    }
+
+    /** Fix #5: clean all static state on server stop to avoid leaking ServerLevel references. */
+    public static void cleanupAll() {
+        for (UUID id : new ArrayList<>(OPEN_GATES.keySet())) removeGate(id);
+        OPEN_GATES.clear();
+        PLAYER_GATES.clear();
+        TRAVERSAL_COOLDOWNS.clear();
+        PREV_POSITIONS.clear();
     }
 
     private static List<GatePayloads.GateEntry> listForPlayer(ServerPlayer p) {
