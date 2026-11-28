@@ -217,7 +217,7 @@ public final class DestinationScreen extends Screen {
             int glx = x0 + 8, gly = y0 + H - 90;
             int glW = W - 16, glH = 56;
             glowFrame(g, glx, gly, glW, glH, col, open, pulse * 0.3F);
-            g.fill(glx, gly, glx + glW, gly + glH, a(0xD0, 0x0A0A12, open));
+            g.fill(glx, gly, glx + glW, gly + glH, a(0xFF, 0x0A0A12, open));
             g.drawString(font, Component.translatable("infinity.gate.list_title").withStyle(ChatFormatting.BOLD), glx + 6, gly + 4, lighten(col, 0.3F) & 0xFFFFFF, false);
             int rowH = 14, maxRows = 3;
             for (int i = 0; i < Math.min(maxRows, gates.size()); i++) {
