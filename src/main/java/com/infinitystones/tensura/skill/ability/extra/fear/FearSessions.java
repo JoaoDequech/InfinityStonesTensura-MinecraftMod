@@ -352,6 +352,9 @@ public final class FearSessions {
     }
 
     /** Takes the victim home (exact origin) and ends their nightmare. Offline victims stay recorded until they log in. */
+    /** Players inside a logout event: release() leaves them (and their origin record) alone. */
+    private static final java.util.Set<UUID> LEAVING = new java.util.HashSet<>();
+
     static void release(MinecraftServer s, UUID victim, boolean teleport) {
         FearData d = FearData.get(s);
         FearLive live = LIVE.remove(victim);
@@ -372,6 +375,7 @@ public final class FearSessions {
         }
         ServerPlayer v = player(s, victim);
         if (v == null) return;
+        if (LEAVING.contains(victim)) return;
         if (rec != null && teleport && v.level().dimension() == FearRealm.DIM) {
             v.setDeltaMovement(Vec3.ZERO);
             teleport(s, v, rec.origin());
@@ -438,6 +442,7 @@ public final class FearSessions {
         MinecraftServer s = c.server;
         FearData d = FearData.get(s);
         Watch w = WATCH.remove(c.getUUID());
+        if (LEAVING.contains(c.getUUID())) return; // logging out: login() restores game mode and position from d.watchers
         FearData.Origin o = d.watchers.remove(c.getUUID());
         if (w == null && o == null) return;
         d.setDirty();
@@ -691,13 +696,14 @@ public final class FearSessions {
         PANEL.remove(p.getUUID());
         boolean casting = WATCH.containsKey(p.getUUID());
         for (FearLive l : LIVE.values()) if (l.caster.equals(p.getUUID())) casting = true;
-        FearData d = FearData.get(s);
-        FearData.Victim mine = d.victims.get(p.getUUID());
-        if (casting) endCaster(s, p.getUUID());
-        // a teleport during logout is not saved (singleplayer quit inside one's own nightmare): keep the record so login brings them home
-        if (mine != null && p.level().dimension() == FearRealm.DIM && !d.victims.containsKey(p.getUUID())) { d.victims.put(p.getUUID(), mine); d.setDirty(); }
-        FearLive own = LIVE.get(p.getUUID());
-        if (own != null && own.state == FearLive.ENTERING) release(s, p.getUUID(), false);
+        // never teleport a player who is logging out (cross-dimension teleport here crashes chunk-loading mods
+        // and is not saved anyway): their record stays and login() brings them home
+        LEAVING.add(p.getUUID());
+        try {
+            if (casting) endCaster(s, p.getUUID());
+            FearLive own = LIVE.get(p.getUUID());
+            if (own != null && own.state == FearLive.ENTERING) release(s, p.getUUID(), false);
+        } finally { LEAVING.remove(p.getUUID()); }
     }
 
     @SubscribeEvent
