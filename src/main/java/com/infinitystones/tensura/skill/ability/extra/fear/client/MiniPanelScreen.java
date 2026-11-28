@@ -44,8 +44,12 @@ final class MiniPanelScreen extends FearUi {
         add(x, y + 80, w, 16, Component.translatable(killer ? "infinity.fear.mini.killer" : "infinity.fear.mini.scare"), killer, () -> {
             killer = !killer; cmd(FearNet.MODE, "", killer ? FearApi.HUNT : FearApi.SCARE); rebuild();
         }).danger = killer;
-        slider(x, y + 100, w, Component.translatable("infinity.fear.ui.intensity"), 0, 100, intensity, v -> { intensity = v; cmd(FearNet.ENV, "intensity", v); });
-        add(x, y + 122, w, 18, Component.translatable("infinity.fear.mini.exit"), false, () -> { cmd(FearNet.PULL, "", 0); onClose(); }).danger = true;
+        boolean dark = (FearState.flags & FearNet.F_BLACKOUT) != 0;
+        add(x, y + 100, w, 16, Component.translatable(dark ? "infinity.fear.mini.blackout.on" : "infinity.fear.mini.blackout.off"), dark, () -> {
+            FearState.flags ^= FearNet.F_BLACKOUT; cmd(FearNet.HUD, "blackout", dark ? 0 : 1); rebuild();
+        });
+        slider(x, y + 118, w, Component.translatable("infinity.fear.ui.intensity"), 0, 100, intensity, v -> { intensity = v; cmd(FearNet.ENV, "intensity", v); });
+        add(x, y + 136, w, 18, Component.translatable("infinity.fear.mini.exit"), false, () -> { cmd(FearNet.PULL, "", 0); onClose(); }).danger = true;
     }
 
     @Override

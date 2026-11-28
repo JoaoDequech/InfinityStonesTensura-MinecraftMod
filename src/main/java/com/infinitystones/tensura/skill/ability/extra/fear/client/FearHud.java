@@ -17,6 +17,7 @@ import static com.infinitystones.tensura.skill.ability.extra.fear.client.FearGfx
 final class FearHud {
     private static float light = 1F, swayX, swayY, lastYaw, lastPitch;
     private static boolean init;
+    private static long hintSince;
 
     static float lightLevel() { return light; }
 
@@ -71,12 +72,14 @@ final class FearHud {
         swayY += (-(pitch - lastPitch) * 5F - swayY) * 0.18F;
         lastYaw = yaw; lastPitch = pitch;
         float cx = w / 2F + Mth.clamp(swayX, -60, 60), cy = h / 2F + Mth.clamp(swayY, -40, 40) + h * 0.02F;
-        float base = Math.min(w, h) * 0.34F * L;
-        float dk = 0.55F + 0.44F * FearState.dark / 100F;
+        boolean blackout = (FearState.flags & FearNet.F_BLACKOUT) != 0;
+        float base = Math.min(w, h) * (blackout ? 0.27F : 0.34F) * L;
+        float dk = blackout ? 1F : 0.55F + 0.44F * FearState.dark / 100F;
         if (L < 0.02F) dk = Math.max(dk, 0.985F);
-        float r0 = Math.max(base * 0.12F, 5F), r1 = Math.max(base * 0.62F, 9F), r2 = Math.max(base, 16F), r3 = r2 * 1.7F, far = (float) Math.hypot(w, h) * 1.2F;
+        float r0 = Math.max(base * 0.12F, 5F), r1 = Math.max(base * 0.62F, 9F), r2 = Math.max(base, 16F), r3 = r2 * (blackout ? 1.18F : 1.7F), far = (float) Math.hypot(w, h) * 1.2F;
+        // blackout: nothing outside the beam, harder edge, wider than tall like a torch cone
         rings(g, cx, cy, new float[]{0F, r0, r1, r2, r3, far},
-                new int[]{argb(0F, 0), argb(0F, 0), argb(dk * 0.28F, 0), argb(dk * 0.78F, 0), argb(dk, 0), argb(dk, 0)}, 1.18F, 40);
+                new int[]{argb(0F, 0), argb(0F, 0), argb(dk * (blackout ? 0.12F : 0.28F), 0), argb(dk * (blackout ? 0.9F : 0.78F), 0), argb(dk, 0), argb(dk, 0)}, blackout ? 1.45F : 1.18F, 40);
         if (L > 0.05F) {
             float a = 0.10F * L * FearCompat.glow();
             disc(g, cx, cy, r2 * 1.1F, r2 * 0.95F, argb(a, 0xFFE9BF), argb(0F, 0xFFE9BF), 36, true);
@@ -88,11 +91,37 @@ final class FearHud {
                 if (al > 0.02F) g.fill((int) x, (int) y, (int) x + 2, (int) y + 2, argb(al, 0xFFF3DA));
             }
         }
+        if (blackout) lurker(g, w, h, cx, cy, r3, t);
         if (FearState.fear > 45) {
             float puff = (t % 90) / 90F;
             if (puff < 0.6F) disc(g, w / 2F, h * 0.97F, w * (0.1F + puff * 0.25F), h * (0.04F + puff * 0.08F), argb(0.08F * (1F - puff / 0.6F), 0xE8F0FF), argb(0F, 0xE8F0FF), 20, false);
         }
-        if (FearState.victim && FearState.watchMode == 0) battery(g, w, h);
+        if (FearState.victim && FearState.watchMode == 0) { battery(g, w, h); hint(g, w, h, mc, L < 0.05F); }
+    }
+
+    /** Blackout only: a pair of eyes opens somewhere in the dark for ~4 s every ~12 s and closes if the beam swings onto it. */
+    private static void lurker(GuiGraphics g, int w, int h, float cx, float cy, float beam, float t) {
+        int slot = (int) (t / 240F);
+        float age = t - slot * 240F;
+        if (age > 80F || FearGfx.hash(slot, 7) < 0.35F) return;
+        float ex = w * (0.08F + 0.84F * FearGfx.hash(slot, 8)), ey = h * (0.18F + 0.55F * FearGfx.hash(slot, 9));
+        if (Math.hypot(ex - cx, (ey - cy) * 1.45F) < beam) return;
+        float blink = (int) (age / 3F) % 23 == 0 ? 0F : 1F;
+        float a = Mth.clamp(age / 20F, 0F, 1F) * Mth.clamp((80F - age) / 10F, 0F, 1F) * blink * 0.85F;
+        if (a <= 0.02F) return;
+        int gap = 5 + (int) (FearGfx.hash(slot, 10) * 4);
+        g.fill((int) ex - gap - 2, (int) ey, (int) ex - gap, (int) ey + 1, argb(a, 0xE02018));
+        g.fill((int) ex + gap, (int) ey, (int) ex + gap + 2, (int) ey + 1, argb(a, 0xE02018));
+    }
+
+    /** Small reminder of how to use the flashlight; always shown while it is off, faded out after the arrival otherwise. */
+    private static void hint(GuiGraphics g, int w, int h, Minecraft mc, boolean off) {
+        if (FearState.enter.on()) { hintSince = FearState.ticks; return; }
+        if (FearState.battery <= 0) return;
+        float a = off ? 0.75F : Mth.clamp(1F - (FearState.ticks - hintSince - 200) / 60F, 0F, 0.6F);
+        if (a <= 0.02F) return;
+        Component c = Component.translatable("infinity.fear.hint.flashlight", mc.options.keyAttack.getTranslatedKeyMessage());
+        g.drawString(mc.font, c, w - 50 - mc.font.width(c), h - 19, argb(a, 0xD8D0C0), false);
     }
 
     private static void battery(GuiGraphics g, int w, int h) {

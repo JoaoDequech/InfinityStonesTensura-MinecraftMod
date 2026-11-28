@@ -83,7 +83,7 @@ public final class FearExtras {
     }
 
     static void hud(FearLive live, ServerPlayer v, String what, boolean on) {
-        int bit = switch (what) { case "meter" -> FearNet.F_METER; case "fake" -> FearNet.F_FAKE; case "real" -> FearNet.F_REAL; default -> 0; };
+        int bit = switch (what) { case "meter" -> FearNet.F_METER; case "fake" -> FearNet.F_FAKE; case "real" -> FearNet.F_REAL; case "blackout" -> FearNet.F_BLACKOUT; default -> 0; };
         if (bit == 0) return;
         if (on) live.hud |= bit; else live.hud &= ~bit;
         if (bit == FearNet.F_REAL) { if (on) placeCandles(live, v); else clearCandles(live, v.serverLevel()); }

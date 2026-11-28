@@ -55,7 +55,7 @@ final class FearPresets {
         t.putInt("cats", Mth.clamp(in.getInt("cats"), 0, 15));
         t.putInt("intensity", Mth.clamp(in.getInt("intensity"), 0, 100));
         t.putInt("freq", Mth.clamp(in.getInt("freq"), 10, 200));
-        t.putInt("hud", in.getInt("hud") & (FearNet.F_METER | FearNet.F_FAKE | FearNet.F_REAL));
+        t.putInt("hud", in.getInt("hud") & (FearNet.F_METER | FearNet.F_FAKE | FearNet.F_REAL | FearNet.F_BLACKOUT));
         t.putInt("battery", Mth.clamp(in.getInt("battery"), 10, 100));
         t.putInt("duration", Mth.clamp(in.getInt("duration"), 0, 7200));
         t.putInt("fog", Mth.clamp(in.getInt("fog"), 0, 100));
