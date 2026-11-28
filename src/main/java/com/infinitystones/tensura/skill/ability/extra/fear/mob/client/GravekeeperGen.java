@@ -8,22 +8,22 @@ import net.minecraft.client.model.geom.builders.*;
 final class GravekeeperGen {
  static final ModelLayerLocation LAYER = new ModelLayerLocation(InfinityStones.id("fear_gravekeeper"), "main");
  static LayerDefinition layer() {
- MeshDefinition mesh = new MeshDefinition();
- PartDefinition root = mesh.getRoot();
- PartDefinition hips = root.addOrReplaceChild("hips", CubeListBuilder.create().texOffs(0, 34).addBox(-3F, -2F, -2F, 6F, 5F, 4F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
- PartDefinition coat = hips.addOrReplaceChild("coat", CubeListBuilder.create().texOffs(0, 44).addBox(-4F, 0F, -3F, 8F, 12F, 6F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
- PartDefinition torso = hips.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, -10F, -2.5F, 8F, 10F, 5F), PartPose.offsetAndRotation(0F, -2F, 0F, 0F, 0F, 0F));
- PartDefinition neck = torso.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(18, 18).addBox(-1.5F, -3F, -1.5F, 3F, 3F, 3F), PartPose.offsetAndRotation(0F, -10F, 0F, 0F, 0F, 0F));
- PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 18).addBox(-3F, -5F, -3F, 6F, 5F, 6F), PartPose.offsetAndRotation(0F, -3F, 0F, 0F, 0F, 0F));
- PartDefinition hat = head.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(20, 18).addBox(-4F, -2F, -4F, 8F, 2F, 8F).texOffs(28, 22).addBox(-3F, -5F, -3F, 6F, 3F, 6F), PartPose.offsetAndRotation(0F, -5F, 0F, 0F, 0F, 0F));
- PartDefinition lantern = head.addOrReplaceChild("lantern", CubeListBuilder.create().texOffs(40, 18).addBox(-1.5F, -2F, -1.5F, 3F, 3F, 3F), PartPose.offsetAndRotation(0F, -3F, -4F, 0F, 0F, 0F));
- PartDefinition armL = torso.addOrReplaceChild("armL", CubeListBuilder.create().texOffs(42, 0).addBox(-1.5F, 0F, -1.5F, 3F, 9F, 3F), PartPose.offsetAndRotation(5F, -9F, 0F, 0F, 0F, 0F));
- PartDefinition foreL = armL.addOrReplaceChild("foreL", CubeListBuilder.create().texOffs(52, 0).addBox(-1F, 0F, -1F, 2F, 8F, 2F), PartPose.offsetAndRotation(0F, 9F, 0F, 0F, 0F, 0F));
- PartDefinition handL = foreL.addOrReplaceChild("handL", CubeListBuilder.create().texOffs(60, 0).addBox(-1F, 0F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(0F, 8F, 0F, 0F, 0F, 0F));
- PartDefinition armR = torso.addOrReplaceChild("armR", CubeListBuilder.create().texOffs(42, 12).addBox(-1.5F, 0F, -1.5F, 3F, 9F, 3F), PartPose.offsetAndRotation(-5F, -9F, 0F, 0F, 0F, 0F));
- PartDefinition foreR = armR.addOrReplaceChild("foreR", CubeListBuilder.create().texOffs(52, 12).addBox(-1F, 0F, -1F, 2F, 8F, 2F), PartPose.offsetAndRotation(0F, 9F, 0F, 0F, 0F, 0F));
- PartDefinition handR = foreR.addOrReplaceChild("handR", CubeListBuilder.create().texOffs(60, 12).addBox(-1F, 0F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(0F, 8F, 0F, 0F, 0F, 0F));
- return LayerDefinition.create(mesh, 64, 64);
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition hips = root.addOrReplaceChild("hips", CubeListBuilder.create().texOffs(104, 18).addBox(-3.0F, -2.0F, -2.0F, 6F, 5F, 4F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition coat = hips.addOrReplaceChild("coat", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, 0.0F, -3.0F, 8F, 12F, 6F).texOffs(48, 18).addBox(-4.5F, 10F, -3.5F, 9F, 2F, 7F).texOffs(56, 28).addBox(-3F, 2F, -3.3F, 1F, 1F, 1F).texOffs(60, 28).addBox(-3F, 5F, -3.3F, 1F, 1F, 1F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition torso = hips.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(28, 0).addBox(-4.0F, -10.0F, -2.5F, 8F, 10F, 5F), PartPose.offsetAndRotation(0.0F, -2.0F, 0.0F, 0.35F, 0F, 0F));
+        PartDefinition neck = torso.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(0, 28).addBox(-1.5F, -3.0F, -1.5F, 3F, 3F, 3F), PartPose.offsetAndRotation(0.0F, -10.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create().texOffs(82, 0).addBox(-3.0F, -5.0F, -3.0F, 6F, 5F, 6F), PartPose.offsetAndRotation(0.0F, -3.0F, 0.0F, -0.2F, 0F, 0.1F));
+        PartDefinition hat = head.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(0, 18).addBox(-4.0F, -2.0F, -4.0F, 8F, 2F, 8F).texOffs(80, 18).addBox(-3.0F, -5.0F, -3.0F, 6F, 3F, 6F), PartPose.offsetAndRotation(0.0F, -5.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition lantern = head.addOrReplaceChild("lantern", CubeListBuilder.create().texOffs(12, 28).addBox(-1.5F, -2.0F, -1.5F, 3F, 3F, 3F).texOffs(24, 28).addBox(-1F, -1F, -1F, 2F, 2F, 2F).texOffs(64, 28).addBox(-0.5F, -2.5F, -0.5F, 1F, 1F, 1F), PartPose.offsetAndRotation(0.0F, -3.0F, -4.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition armL = torso.addOrReplaceChild("armL", CubeListBuilder.create().texOffs(58, 0).addBox(-1.5F, 0.0F, -1.5F, 3F, 9F, 3F), PartPose.offsetAndRotation(5.0F, -9.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition foreL = armL.addOrReplaceChild("foreL", CubeListBuilder.create().texOffs(32, 18).addBox(-1.0F, 0.0F, -1.0F, 2F, 8F, 2F), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition handL = foreL.addOrReplaceChild("handL", CubeListBuilder.create().texOffs(32, 28).addBox(-1.0F, 0.0F, -1.0F, 2F, 2F, 2F).texOffs(54, 0).addBox(-0.5F, -6F, -0.5F, 1F, 14F, 1F).texOffs(40, 28).addBox(-1.5F, 8F, -1F, 3F, 3F, 1F), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition armR = torso.addOrReplaceChild("armR", CubeListBuilder.create().texOffs(70, 0).addBox(-1.5F, 0.0F, -1.5F, 3F, 9F, 3F), PartPose.offsetAndRotation(-5.0F, -9.0F, 0.0F, -1.0F, 0F, -0.15F));
+        PartDefinition foreR = armR.addOrReplaceChild("foreR", CubeListBuilder.create().texOffs(40, 18).addBox(-1.0F, 0.0F, -1.0F, 2F, 8F, 2F), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, -0.4F, 0F, 0F));
+        PartDefinition handR = foreR.addOrReplaceChild("handR", CubeListBuilder.create().texOffs(48, 28).addBox(-1.0F, 0.0F, -1.0F, 2F, 2F, 2F), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 64);
  }
  static final String[] BONES = {"hips", "hips/coat", "hips/torso", "hips/torso/neck", "hips/torso/neck/head", "hips/torso/neck/head/hat", "hips/torso/neck/head/lantern", "hips/torso/armL", "hips/torso/armL/foreL", "hips/torso/armL/foreL/handL", "hips/torso/armR", "hips/torso/armR/foreR", "hips/torso/armR/foreR/handR"};
  static final String[] CLIPS = {

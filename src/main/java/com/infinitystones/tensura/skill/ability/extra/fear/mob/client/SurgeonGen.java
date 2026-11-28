@@ -8,25 +8,25 @@ import net.minecraft.client.model.geom.builders.*;
 final class SurgeonGen {
  static final ModelLayerLocation LAYER = new ModelLayerLocation(InfinityStones.id("fear_surgeon"), "main");
  static LayerDefinition layer() {
- MeshDefinition mesh = new MeshDefinition();
- PartDefinition root = mesh.getRoot();
- PartDefinition hips = root.addOrReplaceChild("hips", CubeListBuilder.create().texOffs(0, 36).addBox(-3F, -2F, -2F, 6F, 5F, 4F), PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 0F, 0F));
- PartDefinition torso = hips.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -11F, -2.5F, 9F, 11F, 5F).texOffs(22, 0).addBox(-5F, -9F, -3F, 10F, 2F, 1F), PartPose.offsetAndRotation(0F, -2F, 0F, 0F, 0F, 0F));
- PartDefinition neck = torso.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(18, 18).addBox(-1.5F, -3F, -1.5F, 3F, 3F, 3F), PartPose.offsetAndRotation(0F, -11F, 0F, 0F, 0F, 0F));
- PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 18).addBox(-3F, -5F, -3F, 6F, 5F, 6F).texOffs(32, 18).addBox(-2.5F, -3.5F, -4F, 5F, 1.5F, 1F), PartPose.offsetAndRotation(0F, -3F, 0F, 0F, 0F, 0F));
- PartDefinition armL1 = torso.addOrReplaceChild("armL1", CubeListBuilder.create().texOffs(44, 0).addBox(-1F, 0F, -1F, 2F, 7F, 2F), PartPose.offsetAndRotation(5.5F, -10F, 0F, 0F, 0F, 0.3F));
- PartDefinition foreL1 = armL1.addOrReplaceChild("foreL1", CubeListBuilder.create().texOffs(52, 0).addBox(-1F, 0F, -1F, 2F, 6F, 2F), PartPose.offsetAndRotation(0F, 7F, 0F, 0F, 0F, 0F));
- PartDefinition handL1 = foreL1.addOrReplaceChild("handL1", CubeListBuilder.create().texOffs(60, 0).addBox(-1F, 0F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(0F, 6F, 0F, 0F, 0F, 0F));
- PartDefinition armL2 = torso.addOrReplaceChild("armL2", CubeListBuilder.create().texOffs(44, 10).addBox(-1F, 0F, -1F, 2F, 7F, 2F), PartPose.offsetAndRotation(5.5F, -8F, 0F, 0F, 0F, 0.2F));
- PartDefinition foreL2 = armL2.addOrReplaceChild("foreL2", CubeListBuilder.create().texOffs(52, 10).addBox(-1F, 0F, -1F, 2F, 6F, 2F), PartPose.offsetAndRotation(0F, 7F, 0F, 0F, 0F, 0F));
- PartDefinition handL2 = foreL2.addOrReplaceChild("handL2", CubeListBuilder.create().texOffs(60, 10).addBox(-1F, 0F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(0F, 6F, 0F, 0F, 0F, 0F));
- PartDefinition armR1 = torso.addOrReplaceChild("armR1", CubeListBuilder.create().texOffs(44, 20).addBox(-1F, 0F, -1F, 2F, 7F, 2F), PartPose.offsetAndRotation(-5.5F, -10F, 0F, 0F, 0F, -0.3F));
- PartDefinition foreR1 = armR1.addOrReplaceChild("foreR1", CubeListBuilder.create().texOffs(52, 20).addBox(-1F, 0F, -1F, 2F, 6F, 2F), PartPose.offsetAndRotation(0F, 7F, 0F, 0F, 0F, 0F));
- PartDefinition handR1 = foreR1.addOrReplaceChild("handR1", CubeListBuilder.create().texOffs(60, 20).addBox(-1F, 0F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(0F, 6F, 0F, 0F, 0F, 0F));
- PartDefinition armR2 = torso.addOrReplaceChild("armR2", CubeListBuilder.create().texOffs(44, 30).addBox(-1F, 0F, -1F, 2F, 7F, 2F), PartPose.offsetAndRotation(-5.5F, -8F, 0F, 0F, 0F, -0.2F));
- PartDefinition foreR2 = armR2.addOrReplaceChild("foreR2", CubeListBuilder.create().texOffs(52, 30).addBox(-1F, 0F, -1F, 2F, 6F, 2F), PartPose.offsetAndRotation(0F, 7F, 0F, 0F, 0F, 0F));
- PartDefinition handR2 = foreR2.addOrReplaceChild("handR2", CubeListBuilder.create().texOffs(60, 30).addBox(-1F, 0F, -1F, 2F, 2F, 2F), PartPose.offsetAndRotation(0F, 6F, 0F, 0F, 0F, 0F));
- return LayerDefinition.create(mesh, 64, 64);
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition hips = root.addOrReplaceChild("hips", CubeListBuilder.create().texOffs(96, 0).addBox(-3.0F, -2.0F, -2.0F, 6F, 5F, 4F), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition torso = hips.addOrReplaceChild("torso", CubeListBuilder.create().texOffs(0, 0).addBox(-4.5F, -11.0F, -2.5F, 9F, 11F, 5F).texOffs(20, 25).addBox(-5.0F, -9.0F, -3.0F, 10F, 2F, 1F).texOffs(52, 0).addBox(-3.5F, -9F, -3F, 7F, 9F, 1F).texOffs(56, 16).addBox(-4.5F, -11F, -2.5F, 1F, 2F, 5F).texOffs(68, 16).addBox(3.5F, -11F, -2.5F, 1F, 2F, 5F), PartPose.offsetAndRotation(0.0F, -2.0F, 0.0F, 0.4F, 0F, 0F));
+        PartDefinition neck = torso.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(92, 16).addBox(-1.5F, -3.0F, -1.5F, 3F, 3F, 3F), PartPose.offsetAndRotation(0.0F, -11.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create().texOffs(28, 0).addBox(-3.0F, -5.0F, -3.0F, 6F, 5F, 6F).texOffs(56, 25).addBox(-2.5F, -3.5F, -4.0F, 5F, 2F, 1F).texOffs(68, 0).addBox(-3.5F, -5.6F, -3.5F, 7F, 2F, 7F).texOffs(42, 25).addBox(-3.2F, -2F, -3.4F, 6F, 2F, 1F), PartPose.offsetAndRotation(0.0F, -3.0F, 0.0F, -0.25F, 0F, 0.25F));
+        PartDefinition armL1 = torso.addOrReplaceChild("armL1", CubeListBuilder.create().texOffs(116, 0).addBox(-1.0F, 0.0F, -1.0F, 2F, 7F, 2F), PartPose.offsetAndRotation(5.5F, -10.0F, 0.0F, -1.3F, 0.2F, 0.35F));
+        PartDefinition foreL1 = armL1.addOrReplaceChild("foreL1", CubeListBuilder.create().texOffs(24, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 6F, 2F), PartPose.offsetAndRotation(0.0F, 7.0F, 0.0F, -0.5F, 0F, 0F));
+        PartDefinition handL1 = foreL1.addOrReplaceChild("handL1", CubeListBuilder.create().texOffs(104, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 2F, 2F).texOffs(74, 25).addBox(-0.5F, 2F, -0.5F, 1F, 1F, 1F).texOffs(80, 16).addBox(-0.5F, 3F, -3.5F, 1F, 2F, 5F), PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition armL2 = torso.addOrReplaceChild("armL2", CubeListBuilder.create().texOffs(0, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 7F, 2F), PartPose.offsetAndRotation(5.5F, -6F, 1F, 0.35F, 0F, 0.45F));
+        PartDefinition foreL2 = armL2.addOrReplaceChild("foreL2", CubeListBuilder.create().texOffs(32, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 6F, 2F), PartPose.offsetAndRotation(0.0F, 7.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition handL2 = foreL2.addOrReplaceChild("handL2", CubeListBuilder.create().texOffs(112, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 2F, 2F).texOffs(8, 25).addBox(-1.5F, 1.5F, -1F, 1F, 3F, 1F).texOffs(12, 25).addBox(0.5F, 1.5F, -1F, 1F, 3F, 1F), PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition armR1 = torso.addOrReplaceChild("armR1", CubeListBuilder.create().texOffs(8, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 7F, 2F), PartPose.offsetAndRotation(-5.5F, -10.0F, 0.0F, -1.1F, -0.2F, -0.35F));
+        PartDefinition foreR1 = armR1.addOrReplaceChild("foreR1", CubeListBuilder.create().texOffs(40, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 6F, 2F), PartPose.offsetAndRotation(0.0F, 7.0F, 0.0F, -0.7F, 0F, 0F));
+        PartDefinition handR1 = foreR1.addOrReplaceChild("handR1", CubeListBuilder.create().texOffs(120, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 2F, 2F).texOffs(78, 25).addBox(-0.5F, 2F, -1.5F, 1F, 1F, 1F).texOffs(68, 25).addBox(-0.5F, 2F, -3.5F, 1F, 1F, 2F), PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition armR2 = torso.addOrReplaceChild("armR2", CubeListBuilder.create().texOffs(16, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 7F, 2F), PartPose.offsetAndRotation(-5.5F, -6F, 1F, 0.25F, 0F, -0.45F));
+        PartDefinition foreR2 = armR2.addOrReplaceChild("foreR2", CubeListBuilder.create().texOffs(48, 16).addBox(-1.0F, 0.0F, -1.0F, 2F, 6F, 2F), PartPose.offsetAndRotation(0.0F, 7.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition handR2 = foreR2.addOrReplaceChild("handR2", CubeListBuilder.create().texOffs(0, 25).addBox(-1.0F, 0.0F, -1.0F, 2F, 2F, 2F).texOffs(16, 25).addBox(-0.5F, 2F, -0.5F, 1F, 3F, 1F).texOffs(82, 25).addBox(-0.5F, 4F, -1.5F, 1F, 1F, 1F), PartPose.offsetAndRotation(0.0F, 6.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 32);
  }
  static final String[] BONES = {"hips", "hips/torso", "hips/torso/neck", "hips/torso/neck/head", "hips/torso/armL1", "hips/torso/armL1/foreL1", "hips/torso/armL1/foreL1/handL1", "hips/torso/armL2", "hips/torso/armL2/foreL2", "hips/torso/armL2/foreL2/handL2", "hips/torso/armR1", "hips/torso/armR1/foreR1", "hips/torso/armR1/foreR1/handR1", "hips/torso/armR2", "hips/torso/armR2/foreR2", "hips/torso/armR2/foreR2/handR2"};
  static final String[] CLIPS = {
