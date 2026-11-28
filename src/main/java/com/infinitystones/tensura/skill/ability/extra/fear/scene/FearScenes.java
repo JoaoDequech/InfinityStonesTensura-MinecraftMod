@@ -199,6 +199,8 @@ public final class FearScenes implements FearApi.Scenes {
                     }
                 }
             } catch (RuntimeException ex) {
+                InfinityStones.LOGGER.error("[FearScenes] session tick failed: scene={} phase={} victim={}",
+                        scene.id(), phase, ctx.victim(), ex);
                 if (phase != Phase.CLEAR && phase != Phase.LIVE) {
                     // a broken scene must not take the server down: keep whatever was built and go on
                     arena = null;
@@ -257,7 +259,8 @@ public final class FearScenes implements FearApi.Scenes {
                 try {
                     r.run();
                 } catch (RuntimeException ex) {
-                    // one broken step only loses its own props
+                    InfinityStones.LOGGER.error("[FearScenes] gen step failed: scene={} step={}/{} victim={}",
+                            scene.id(), step, steps.size(), ctx.victim(), ex);
                 }
                 if (System.nanoTime() - t0 > GEN_NANOS) return;
             }
