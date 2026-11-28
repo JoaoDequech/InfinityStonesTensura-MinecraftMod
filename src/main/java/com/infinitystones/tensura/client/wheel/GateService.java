@@ -145,6 +145,8 @@ public final class GateService {
 
         PacketDistributor.sendToPlayer(p, new GatePayloads.GateList(listForPlayer(p)));
         broadcastSync(gate);
+        openFx(p.serverLevel(), fromPos);
+        openFx(toLevel, toPos);
         p.displayClientMessage(Component.translatable("infinity.gate.opened").withStyle(ChatFormatting.AQUA), true);
     }
 
@@ -172,7 +174,9 @@ public final class GateService {
         SEEN.clear();
         for (OpenGate gate : OPEN_GATES.values()) {
             // the look is drawn client-side (rift renderer); re-sync now and then for players who arrive later
-            if ((gameTime - gate.openedAt()) % 100 == 0) broadcastSync(gate);
+            long age = gameTime - gate.openedAt();
+            if (age % 100 == 0) broadcastSync(gate);
+            if (age % 80 == 40) { hum(gate.fromLevel(), gate.fromPos()); hum(gate.toLevel(), gate.toPos()); }
 
             // Directional traversal detection with cooldown
             checkTraversal(gate, gate.fromLevel(), gate.fromPos(), gate.toLevel(), gate.toPos(), gate.fromNormal(), gameTime);
@@ -229,11 +233,50 @@ public final class GateService {
             );
 
             if (fromLevel.dimension().equals(toLevel.dimension())) {
+                crossFx(fromLevel, e.position());
                 e.teleportTo(dest.x, dest.y, dest.z);
+                crossFx(toLevel, dest);
+                if (e instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new GatePayloads.Traversed());
                 TRAVERSAL_COOLDOWNS.put(e.getUUID(), currentTick);
                 PREV_POSITIONS.put(e.getUUID(), dest);
             }
         }
+    }
+
+    // ---- sound and burst effects (the look itself is the client rift renderer) ----
+
+    private static void sound(ServerLevel l, double x, double y, double z, net.minecraft.sounds.SoundEvent s, float vol, float pitch) {
+        l.playSound(null, x, y, z, s, net.minecraft.sounds.SoundSource.PLAYERS, vol, pitch);
+    }
+
+    /** Tearing open: deep charge, crystalline ring, a burst of reversed-portal sparks along the rim. */
+    private static void openFx(ServerLevel l, BlockPos at) {
+        double x = at.getX() + 0.5, y = at.getY() + 1.7, z = at.getZ() + 0.5;
+        sound(l, x, y, z, net.minecraft.sounds.SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.2F, 0.55F);
+        sound(l, x, y, z, net.minecraft.sounds.SoundEvents.BEACON_ACTIVATE, 1.0F, 1.5F);
+        sound(l, x, y, z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0F, 0.6F);
+        sound(l, x, y, z, net.minecraft.sounds.SoundEvents.ILLUSIONER_CAST_SPELL, 0.7F, 0.5F);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, x, y, z, 90, 0.35, 1.3, 0.35, 0.25);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.FLASH, x, y, z, 1, 0, 0, 0, 0);
+    }
+
+    /** Low hum while it stays open. */
+    private static void hum(ServerLevel l, BlockPos at) {
+        sound(l, at.getX() + 0.5, at.getY() + 1.7, at.getZ() + 0.5, net.minecraft.sounds.SoundEvents.BEACON_AMBIENT, 0.6F, 0.7F);
+    }
+
+    /** Whoosh on both sides when something goes through. */
+    private static void crossFx(ServerLevel l, Vec3 p) {
+        sound(l, p.x, p.y + 1, p.z, net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, 0.9F, 0.7F);
+        sound(l, p.x, p.y + 1, p.z, net.minecraft.sounds.SoundEvents.CHORUS_FRUIT_TELEPORT, 0.7F, 1.4F);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, p.x, p.y + 1, p.z, 40, 0.3, 0.8, 0.3, 0.15);
+    }
+
+    private static void closeFx(ServerLevel l, BlockPos at) {
+        double x = at.getX() + 0.5, y = at.getY() + 1.7, z = at.getZ() + 0.5;
+        sound(l, x, y, z, net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, 1.0F, 1.3F);
+        sound(l, x, y, z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_BREAK, 1.0F, 0.6F);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL, x, y, z, 60, 0.3, 1.0, 0.3, 0.6);
     }
 
     private static BlockPos findSafeLanding(ServerLevel level, double x, double y, double z) {
@@ -287,6 +330,8 @@ public final class GateService {
     public static void removeGate(UUID gateId) {
         OpenGate gate = OPEN_GATES.remove(gateId);
         if (gate == null) return;
+        closeFx(gate.fromLevel(), gate.fromPos());
+        closeFx(gate.toLevel(), gate.toPos());
         Set<UUID> pg = PLAYER_GATES.get(gate.owner());
         if (pg != null) pg.remove(gateId);
         removeChunkTickets(gate.fromLevel(), gate.fromPos());

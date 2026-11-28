@@ -24,7 +24,7 @@ import org.joml.Matrix4f;
  */
 @EventBusSubscriber(modid = InfinityStones.MOD_ID, value = Dist.CLIENT)
 public final class GateRift {
-    private static final float HALF_H = 1.65F, HALF_W = 0.85F, ROWS = 44;
+    private static final float HALF_H = 1.65F, HALF_W = 0.85F, ROWS = 44, TUNNEL = 1.6F;
 
     /** Additive glow (rim, halo, arcs, shards). */
     private static final RenderType GLOW = Types.GLOW;
@@ -35,7 +35,7 @@ public final class GateRift {
     public static void render(RenderLevelStageEvent e) {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) return;
+        if (mc.level == null || GateWindow.rendering()) return; // not inside the view seen through a portal
         var gates = GateClientState.gates();
         if (gates.isEmpty()) return;
         String dim = mc.level.dimension().location().toString();
@@ -50,15 +50,16 @@ public final class GateRift {
         for (GatePayloads.GateSync g : gates) {
             float age = Math.max(0F, now - g.openedAt());
             int seed = g.id().hashCode();
-            if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp);
-            if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp);
+            String key = g.id().toString();
+            if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp, (key + ":from").equals(GateWindow.shown));
+            if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp, (key + ":to").equals(GateWindow.shown));
         }
         buf.endBatch(CORE);
         buf.endBatch(GLOW);
         ps.popPose();
     }
 
-    private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp) {
+    private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp, boolean window) {
         double cx = at.getX() + 0.5, cy = at.getY() + HALF_H + 0.05, cz = at.getZ() + 0.5;
         if (cp.distanceToSqr(cx, cy, cz) > 160 * 160) return;
         float len = Mth.sqrt(nx * nx + nz * nz);
@@ -69,7 +70,10 @@ public final class GateRift {
         float t = now / 20F;
         float open = openCurve(age);
         float flash = Mth.clamp(1F - age / 12F, 0F, 1F);
-        Plane p = new Plane(m, cx, cy, cz, rx, rz);
+        // the tunnel always sinks away from the viewer, so it reads as a hole from both sides
+        float side = (float) ((cp.x - cx) * nx + (cp.z - cz) * nz) >= 0 ? -1F : 1F;
+        Plane p = new Plane(m, cx, cy, cz, rx, rz, nx * side, nz * side);
+        suck(cx, cy, cz, rx, rz, open, seed, now);
 
         VertexConsumer core = buf.getBuffer(CORE);
         VertexConsumer glow = buf.getBuffer(GLOW);
@@ -81,12 +85,17 @@ public final class GateRift {
             wl[i] = edge(v, -1, t, seed) * open;
             wr[i] = edge(v, 1, t, seed) * open;
         }
+        window &= open > 0.3F && GateWindow.target() != null;
+        if (window) window(p, wl, wr, vs, open);
         for (int i = 0; i < n; i++) {
             float v0 = vs[i], v1 = vs[i + 1];
+            if (!window) {
             // dark core: rim colour -> black centre -> rim colour
-            int rim = argb(0.93F, 0x2A0B55), mid = argb(0.985F, 0x040108);
-            p.quad(core, -wl[i], v0, rim, 0, v0, mid, 0, v1, mid, -wl[i + 1], v1, rim);
-            p.quad(core, 0, v0, mid, wr[i], v0, rim, wr[i + 1], v1, rim, 0, v1, mid);
+            int mid = argb(0.99F, 0x030008);
+            float D = TUNNEL * open;
+            p.quadDepth(core, -wl[i] * 0.35F, v0 * 0.45F, D, mid, 0, v0 * 0.45F, D, mid, 0, v1 * 0.45F, D, mid, -wl[i + 1] * 0.35F, v1 * 0.45F, D, mid);
+            p.quadDepth(core, 0, v0 * 0.45F, D, mid, wr[i] * 0.35F, v0 * 0.45F, D, mid, wr[i + 1] * 0.35F, v1 * 0.45F, D, mid, 0, v1 * 0.45F, D, mid);
+            }
             // white-hot rim and blue halo on both sides
             for (int s = -1; s <= 1; s += 2) {
                 float a0 = s < 0 ? -wl[i] : wr[i], a1 = s < 0 ? -wl[i + 1] : wr[i + 1];
@@ -97,15 +106,24 @@ public final class GateRift {
                 p.quad(glow, a0 + s * rimW, v0, argb(0.55F + 0.4F * flash, 0x3A8CFF), a0 + s * (rimW + haloW), v0, 0,
                         a1 + s * (rimW + haloW), v1, 0, a1 + s * rimW, v1, argb(0.55F + 0.4F * flash, 0x3A8CFF));
             }
-            // inner contours turning inwards: the feeling of depth
-            for (int k = 0; k < 4; k++) {
-                float ph = (t * 0.35F + k / 4F) % 1F;
-                float sc = 1F - ph * 0.92F;
-                float al = 0.42F * Mth.sin(ph * Mth.PI) * open;
+            if (window) continue;
+            // tunnel wall: from the rim it narrows and sinks to the far end
+            for (int s = -1; s <= 1; s += 2) {
+                float a0 = s < 0 ? -wl[i] : wr[i], a1 = s < 0 ? -wl[i + 1] : wr[i + 1];
+                p.depth = 0; float x00 = a0, x01 = a1;
+                p.quadDepth(core, x00, v0, 0F, argb(0.95F, 0x3A1470), x01, v1, 0F, argb(0.95F, 0x3A1470),
+                        x01 * 0.35F, v1 * 0.45F, TUNNEL * open, argb(0.99F, 0x020006), x00 * 0.35F, v0 * 0.45F, TUNNEL * open, argb(0.99F, 0x020006));
+            }
+            // contours sliding down the tunnel: the feeling of depth
+            for (int k = 0; k < 5; k++) {
+                float ph = (t * 0.35F + k / 5F) % 1F;
+                float sc = 1F - ph * 0.65F, d = ph * TUNNEL * open;
+                float al = 0.55F * Mth.sin(ph * Mth.PI) * open;
                 int col = k % 2 == 0 ? 0x7A3BFF : 0x2F7BFF;
                 for (int s = -1; s <= 1; s += 2) {
                     float a0 = (s < 0 ? -wl[i] : wr[i]) * sc, a1 = (s < 0 ? -wl[i + 1] : wr[i + 1]) * sc;
-                    p.quad(glow, a0, v0 * sc, argb(al, col), a0 - s * 0.03F, v0 * sc, 0, a1 - s * 0.03F, v1 * sc, 0, a1, v1 * sc, argb(al, col));
+                    float ys = 1F - ph * 0.55F;
+                    p.quadDepth(glow, a0, v0 * ys, d, argb(al, col), a0 - s * 0.035F, v0 * ys, d, 0, a1 - s * 0.035F, v1 * ys, d, 0, a1, v1 * ys, d, argb(al, col));
                 }
             }
         }
@@ -114,6 +132,43 @@ public final class GateRift {
                 0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF), -0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF));
         arcs(p, glow, t, seed, open, wl, wr, vs);
         shards(p, glow, t, seed, open);
+    }
+
+    /** The live view inside the tear: the off-screen image sampled at screen position, with a violet fade at the rim. */
+    private static void window(Plane p, float[] wl, float[] wr, float[] vs, float open) {
+        var tes = com.mojang.blaze3d.vertex.Tesselator.getInstance();
+        var bb = tes.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        int edge = argb(0.25F, 0x5A2BC8), clear = argb(1F, 0xFFFFFF);
+        for (int i = 0; i < vs.length - 1; i++) {
+            float v0 = vs[i], v1 = vs[i + 1];
+            // edge band fades from violet to the clear view, then the clear middle
+            for (int s = -1; s <= 1; s += 2) {
+                float a0 = s < 0 ? -wl[i] : wr[i], a1 = s < 0 ? -wl[i + 1] : wr[i + 1];
+                p.quad(bb, a0, v0, edge, a0 * 0.8F, v0, clear, a1 * 0.8F, v1, clear, a1, v1, edge);
+                p.quad(bb, a0 * 0.8F, v0, clear, 0, v0, clear, 0, v1, clear, a1 * 0.8F, v1, clear);
+            }
+        }
+        var mesh = bb.build();
+        if (mesh == null) return;
+        com.mojang.blaze3d.systems.RenderSystem.setShader(() -> GateWindow.shader);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, GateWindow.target().getColorTextureId());
+        com.mojang.blaze3d.systems.RenderSystem.disableCull();
+        com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(mesh);
+        com.mojang.blaze3d.systems.RenderSystem.enableCull();
+    }
+
+    /** A few portal motes pulled in from around the tear (vanilla portal particles fly back to where they spawn). */
+    private static void suck(double cx, double cy, double cz, float rx, float rz, float open, int seed, float now) {
+        Minecraft mc = Minecraft.getInstance();
+        if (open < 0.5F || mc.isPaused() || (int) now % 2 != 0 || mc.level == null) return;
+        var r = mc.level.random;
+        for (int i = 0; i < 2; i++) {
+            float ang = r.nextFloat() * Mth.TWO_PI, rad = 1.4F + r.nextFloat() * 0.8F;
+            float ox = Mth.cos(ang) * rad * 0.7F, oy = Mth.sin(ang) * rad * 1.1F;
+            mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.PORTAL, cx, cy, cz, rx * ox, oy, rz * ox);
+        }
     }
 
     /** Short lightning arcs leaping out of the rim; a new shape every few ticks. */
@@ -177,8 +232,18 @@ public final class GateRift {
 
     private static int argb(float a, int rgb) { return (Mth.clamp((int) (a * 255), 0, 255) << 24) | (rgb & 0xFFFFFF); }
 
-    /** A vertical plane in the world: local (x along R, y up) to world vertices. */
-    private record Plane(Matrix4f m, double cx, double cy, double cz, float rx, float rz) {
+    /** A vertical plane in the world: local (x along R, y up, depth along the far-side normal) to world vertices. */
+    private static final class Plane {
+        final Matrix4f m; final double cx, cy, cz; final float rx, rz, fx, fz; float depth;
+        Plane(Matrix4f m, double cx, double cy, double cz, float rx, float rz, float fx, float fz) {
+            this.m = m; this.cx = cx; this.cy = cy; this.cz = cz; this.rx = rx; this.rz = rz; this.fx = fx; this.fz = fz;
+        }
+
+        void quadDepth(VertexConsumer vc, float x0, float y0, float d0, int c0, float x1, float y1, float d1, int c1,
+                       float x2, float y2, float d2, int c2, float x3, float y3, float d3, int c3) {
+            vd(vc, x0, y0, d0, c0); vd(vc, x1, y1, d1, c1); vd(vc, x2, y2, d2, c2); vd(vc, x3, y3, d3, c3);
+        }
+
         void quad(VertexConsumer vc, float x0, float y0, int c0, float x1, float y1, int c1, float x2, float y2, int c2, float x3, float y3, int c3) {
             v(vc, x0, y0, c0); v(vc, x1, y1, c1); v(vc, x2, y2, c2); v(vc, x3, y3, c3);
         }
@@ -190,8 +255,10 @@ public final class GateRift {
             quad(vc, x0 + ox, y0 + oy, c, x0 - ox, y0 - oy, c, x1 - ox, y1 - oy, c, x1 + ox, y1 + oy, c);
         }
 
-        private void v(VertexConsumer vc, float x, float y, int c) {
-            vc.addVertex(m, (float) (cx + rx * x), (float) (cy + y), (float) (cz + rz * x)).setColor(c);
+        private void v(VertexConsumer vc, float x, float y, int c) { vd(vc, x, y, depth, c); }
+
+        private void vd(VertexConsumer vc, float x, float y, float d, int c) {
+            vc.addVertex(m, (float) (cx + rx * x + fx * d), (float) (cy + y), (float) (cz + rz * x + fz * d)).setColor(c);
         }
     }
 
@@ -208,7 +275,7 @@ public final class GateRift {
                 false, true, CompositeState.builder()
                         .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                        .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .setWriteMaskState(COLOR_WRITE)
                         .setCullState(NO_CULL)
                         .createCompositeState(false));
 
