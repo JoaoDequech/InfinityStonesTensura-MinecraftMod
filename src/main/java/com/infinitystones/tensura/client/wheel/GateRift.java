@@ -24,7 +24,7 @@ import org.joml.Matrix4f;
  */
 @EventBusSubscriber(modid = InfinityStones.MOD_ID, value = Dist.CLIENT)
 public final class GateRift {
-    static final float CLOSE_TICKS = 22F;
+    static final float CLOSE_TICKS = 32F;
     private static final float HALF_H = 1.65F, HALF_W = 0.85F, ROWS = 44, TUNNEL = 1.6F;
 
     /** Additive glow (rim, halo, arcs, shards). */
@@ -63,7 +63,6 @@ public final class GateRift {
         for (GateClientState.Closing c : closing) {
             GatePayloads.GateSync g = c.gate();
             float k = Mth.clamp((wall - c.since()) / (CLOSE_TICKS * 50F), 0F, 1F);
-            if (wall - lastLog > 150) { lastLog = wall; org.slf4j.LoggerFactory.getLogger("infinity/gate").info("closing k={} dim={} from={} {}", k, dim, g.dimFrom(), g.from()); }
             int seed = g.id().hashCode();
             if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), 999, now, seed, cp, false, k);
             if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), 999, now, seed * 31 + 7, cp, false, k);
@@ -72,8 +71,6 @@ public final class GateRift {
         buf.endBatch(GLOW);
         ps.popPose();
     }
-
-    private static long lastLog;
 
     /** Is "far" roughly straight behind "near" as seen from the camera? */
     private static boolean behind(Vec3 cam, BlockPos near, BlockPos far) {
