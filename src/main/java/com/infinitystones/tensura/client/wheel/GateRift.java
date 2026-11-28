@@ -54,12 +54,16 @@ public final class GateRift {
             float age = Math.max(0F, now - g.openedAt());
             int seed = g.id().hashCode();
             String key = g.id().toString();
-            if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp, (key + ":from").equals(GateWindow.shown), -1);
-            if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp, (key + ":to").equals(GateWindow.shown), -1);
+            boolean winFrom = (key + ":from").equals(GateWindow.shown), winTo = (key + ":to").equals(GateWindow.shown);
+            // the far end seen straight through the live window is already in the picture: don't paint it on top
+            boolean hideTo = winFrom && behind(cp, g.from(), g.to()), hideFrom = winTo && behind(cp, g.to(), g.from());
+            if (dim.equals(g.dimFrom()) && !hideFrom) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp, winFrom, -1);
+            if (dim.equals(g.dimTo()) && !hideTo) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp, winTo, -1);
         }
         for (GateClientState.Closing c : closing) {
             GatePayloads.GateSync g = c.gate();
             float k = Mth.clamp((wall - c.since()) / (CLOSE_TICKS * 50F), 0F, 1F);
+            if (wall - lastLog > 150) { lastLog = wall; org.slf4j.LoggerFactory.getLogger("infinity/gate").info("closing k={} dim={} from={} {}", k, dim, g.dimFrom(), g.from()); }
             int seed = g.id().hashCode();
             if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), 999, now, seed, cp, false, k);
             if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), 999, now, seed * 31 + 7, cp, false, k);
@@ -67,6 +71,14 @@ public final class GateRift {
         buf.endBatch(CORE);
         buf.endBatch(GLOW);
         ps.popPose();
+    }
+
+    private static long lastLog;
+
+    /** Is "far" roughly straight behind "near" as seen from the camera? */
+    private static boolean behind(Vec3 cam, BlockPos near, BlockPos far) {
+        Vec3 a = Vec3.atBottomCenterOf(near).add(0, HALF_H, 0).subtract(cam), b = Vec3.atBottomCenterOf(far).add(0, HALF_H, 0).subtract(cam);
+        return b.lengthSqr() > a.lengthSqr() && a.normalize().dot(b.normalize()) > 0.93;
     }
 
     private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp, boolean window, float closeK) {
