@@ -1,0 +1,51 @@
+package com.infinitystones.tensura.compat.create;
+
+import com.infinitystones.tensura.InfinityStones;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Decorative blocks for Create Aeronautics trains and ships. Only registered when Create is
+ * present; calling {@link #register} without Create installed is a no-op guarded by
+ * {@link CreateCompat#isLoaded()}. Block items are registered on the same deferred register
+ * so they share the registry lifecycle.
+ */
+public final class CreateBlocks {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(InfinityStones.MOD_ID);
+    public static final DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(InfinityStones.MOD_ID);
+
+    public static final DeferredBlock<Block> COSMIC_PANEL = BLOCKS.registerSimpleBlock("cosmic_panel",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).sound(SoundType.METAL)
+                    .strength(2.0F, 6.0F).requiresCorrectToolForDrops());
+
+    public static final DeferredBlock<Block> STARLIGHT_WINDOW = BLOCKS.registerSimpleBlock("starlight_window",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).sound(SoundType.GLASS)
+                    .strength(0.5F, 3.0F).noOcclusion());
+
+    public static final DeferredBlock<Block> VOID_PLATING = BLOCKS.registerSimpleBlock("void_plating",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).sound(SoundType.NETHERITE_BLOCK)
+                    .strength(3.0F, 8.0F).requiresCorrectToolForDrops());
+
+    public static final DeferredItem<BlockItem> COSMIC_PANEL_ITEM = BLOCK_ITEMS.registerSimpleBlockItem(
+            "cosmic_panel", COSMIC_PANEL);
+    public static final DeferredItem<BlockItem> STARLIGHT_WINDOW_ITEM = BLOCK_ITEMS.registerSimpleBlockItem(
+            "starlight_window", STARLIGHT_WINDOW);
+    public static final DeferredItem<BlockItem> VOID_PLATING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem(
+            "void_plating", VOID_PLATING);
+
+    public static final DeferredBlock<CosmicReactorBlock> COSMIC_REACTOR_BLOCK = BLOCKS.register("cosmic_reactor",
+            () -> new CosmicReactorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE)
+                    .sound(SoundType.METAL).strength(4.0F, 10.0F).requiresCorrectToolForDrops()));
+
+    public static final DeferredItem<BlockItem> COSMIC_REACTOR_ITEM = BLOCK_ITEMS.registerSimpleBlockItem(
+            "cosmic_reactor", COSMIC_REACTOR_BLOCK);
+
+    private CreateBlocks() {}
+}

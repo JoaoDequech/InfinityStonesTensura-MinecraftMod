@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "infinity:cosmic_crystal"
+    }
+  },
+  "result": {
+    "count": 4,
+    "id": "infinity:cosmic_gear"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IGI",
+    "GCG",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "infinity:cosmic_gear"
+    },
+    "C": {
+      "item": "infinity:cosmic_crystal"
+    }
+  },
+  "result": {
+    "count": 4,
+    "id": "infinity:cosmic_panel"
+  }
+}

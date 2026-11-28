@@ -34,6 +34,7 @@ public final class InfinityStones {
         ModMisc.TABS.register(modBus);
 com.infinitystones.tensura.skill.ability.extra.fear.FearRealm.GENERATORS.register(modBus);
         com.infinitystones.tensura.skill.ability.extra.fear.mob.FearMobs.init(modBus);
+        com.infinitystones.tensura.compat.create.CreateRegistrar.init(modBus);
         LOGGER.info("Infinity Stones (Tensura edition) registries attached");
     }
 
