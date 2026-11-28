@@ -22,6 +22,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * Destination menu (middle click on a destination power in the wheel): pick any dimension the server has — vanilla
@@ -49,6 +50,7 @@ public final class DestinationScreen extends Screen {
     private long confirmFlash = -1;
     private long lastFrame = -1;
     private final List<float[]> motes = new ArrayList<>(); // x, y, vx, vy, life, max
+    private int gateScroll;
 
     public DestinationScreen(int stone, String node, boolean movesTarget, int color) {
         super(Component.translatable("infinity.dest.title"));
@@ -209,8 +211,52 @@ public final class DestinationScreen extends Screen {
             for (FormattedCharSequence l : font.split(tip, 156)) { g.drawString(font, l, rx, yy, 0xFF7E8496, false); yy += 10; }
         }
 
-        // confirm / cancel
-        int cbx = x0 + W - 112, cby = y0 + H - 30;
+        // gate list (above bottom buttons)
+        List<GatePayloads.GateEntry> gates = GateClientState.gateList;
+        if (!gates.isEmpty()) {
+            int glx = x0 + 8, gly = y0 + H - 90;
+            int glW = W - 16, glH = 56;
+            glowFrame(g, glx, gly, glW, glH, col, open, pulse * 0.3F);
+            g.fill(glx, gly, glx + glW, gly + glH, a(0xD0, 0x0A0A12, open));
+            g.drawString(font, Component.translatable("infinity.gate.list_title").withStyle(ChatFormatting.BOLD), glx + 6, gly + 4, lighten(col, 0.3F) & 0xFFFFFF, false);
+            int rowH = 14, maxRows = 3;
+            for (int i = 0; i < Math.min(maxRows, gates.size()); i++) {
+                GatePayloads.GateEntry ge = gates.get(i + gateScroll);
+                int ry = gly + 16 + i * rowH;
+                boolean hov = inside(mouseX, mouseY, glx + 4, ry, glW - 8, rowH);
+                if (hov) g.fill(glx + 4, ry, glx + glW - 4, ry + rowH, a(0x40, col, open));
+                String dimLabel = font.plainSubstrByWidth(dimName(ResourceLocation.parse(ge.dimension())), 80);
+                g.drawString(font, dimLabel, glx + 8, ry + 3, 0xFFC8CCD8, false);
+                String coords = ge.x() + " " + ge.y() + " " + ge.z();
+                g.pose().pushPose();
+                g.pose().translate(glx + 96, ry + 3, 0);
+                g.pose().scale(0.7F, 0.7F, 1);
+                g.drawString(font, coords, 0, 0, 0xFF8A90A0, false);
+                g.pose().popPose();
+                // close button
+                int cbw = 36, cbx2 = glx + glW - cbw - 6;
+                boolean hcb = inside(mouseX, mouseY, cbx2, ry + 1, cbw, rowH - 2);
+                g.fill(cbx2, ry + 1, cbx2 + cbw, ry + rowH - 1, a(0xFF, hcb ? darken(col, 0.4F) : 0x1C1C26, open));
+                g.drawString(font, Component.translatable("infinity.gate.close_button"), cbx2 + 4, ry + 3, hcb ? 0xFFFFFFFF : 0xFF9AA0B0, false);
+            }
+            if (gates.size() > maxRows) {
+                int track = maxRows * rowH, thumb = Math.max(8, track * maxRows / gates.size());
+                int ty = gly + 16 + (track - thumb) * gateScroll / Math.max(1, gates.size() - maxRows);
+                g.fill(glx + glW - 2, ty, glx + glW, ty + thumb, a(0xC0, col, open));
+            }
+        }
+
+        // open gate / confirm / cancel
+        int cby = y0 + H - 30;
+        boolean canOpenGate = !movesTarget && com.infinitystones.tensura.skill.StoneTier.has(minecraft != null ? minecraft.player : null, com.infinitystones.tensura.skill.Stone.SPACE);
+        if (canOpenGate) {
+            int obx = x0 + W - 232;
+            boolean ho = inside(mouseX, mouseY, obx, cby, 114, 20);
+            glowFrame(g, obx, cby, 114, 20, col, open, ho ? 1 : pulse * 0.4F);
+            g.fill(obx, cby, obx + 114, cby + 20, a(0xFF, ho ? lighten(col, 0.1F) : darken(col, 0.8F), open));
+            g.drawCenteredString(font, Component.translatable("infinity.gate.open_btn").withStyle(ChatFormatting.BOLD), obx + 57, cby + 6, 0xFFFFFFFF);
+        }
+        int cbx = x0 + W - 112;
         boolean hc = inside(mouseX, mouseY, cbx, cby, 102, 20);
         float flash = confirmFlash < 0 ? 0 : Math.max(0, 1 - (time - confirmFlash) / 300F);
         int cfill = hc ? lighten(col, 0.15F) : darken(col, 0.75F);
@@ -338,7 +384,25 @@ public final class DestinationScreen extends Screen {
                 click(1.8F); return true;
             }
         }
+        // gate list close buttons
+        List<GatePayloads.GateEntry> gates = GateClientState.gateList;
+        if (!gates.isEmpty()) {
+            int glx = x0 + 8, gly = y0 + H - 90, glW = W - 16, rowH = 14, maxRows = 3;
+            for (int i = 0; i < Math.min(maxRows, gates.size()); i++) {
+                int ry = gly + 16 + i * rowH;
+                int cbw = 36, cbx2 = glx + glW - cbw - 6;
+                if (inside(mouseX, mouseY, cbx2, ry + 1, cbw, rowH - 2)) {
+                    PacketDistributor.sendToServer(new GatePayloads.CloseRequest(gates.get(i + gateScroll).id()));
+                    click(1.2F);
+                    return true;
+                }
+            }
+        }
+
         int cby = y0 + H - 30;
+        // "Open portal" button: sends a gate-open request instead of instant teleport
+        boolean canOpenGate = !movesTarget && com.infinitystones.tensura.skill.StoneTier.has(minecraft != null ? minecraft.player : null, com.infinitystones.tensura.skill.Stone.SPACE);
+        if (canOpenGate && inside(mouseX, mouseY, x0 + W - 232, cby, 114, 20)) { openGate(); return true; }
         if (inside(mouseX, mouseY, x0 + W - 112, cby, 102, 20)) { confirm(); return true; }
         if (inside(mouseX, mouseY, x0 + W - 172, cby, 54, 20)) { onClose(); return true; }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -354,6 +418,29 @@ public final class DestinationScreen extends Screen {
         if (keyCode == 265 && selected > 0) { selected--; if (selected < scroll) scroll = selected; return true; }
         if (keyCode == 264 && selected < dims.size() - 1) { selected++; if (selected >= scroll + visibleRows()) scroll++; return true; }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    /** Sends a gate-open request for the currently selected destination instead of instant teleport. */
+    private void openGate() {
+        if (dims.isEmpty()) return;
+        double x = 0, y = 0, z = 0;
+        if (!useDefault) {
+            try {
+                x = Double.parseDouble(bx.getValue());
+                z = Double.parseDouble(bz.getValue());
+                if (!autoY) y = Double.parseDouble(by.getValue());
+            } catch (NumberFormatException e) { click(0.6F); return; }
+        } else {
+            // default spawn: use player position as fallback target
+            if (minecraft != null && minecraft.player != null) {
+                var p = minecraft.player.blockPosition();
+                x = p.getX(); y = p.getY(); z = p.getZ();
+            }
+        }
+        ResourceLocation dim = dims.get(selected);
+        PacketDistributor.sendToServer(new GatePayloads.OpenRequest(stone, node, dim.toString(), x, y, z));
+        click(1.0F);
+        onClose();
     }
 
     private void confirm() {
