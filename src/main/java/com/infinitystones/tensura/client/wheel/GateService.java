@@ -182,11 +182,9 @@ public final class GateService {
         List<Entity> entities = fromLevel.getEntitiesOfClass(Entity.class, box, e -> !e.isPassenger() && !e.isVehicle());
 
         for (Entity e : entities) {
-            // Cooldown check per entity
             Long lastTraverse = TRAVERSAL_COOLDOWNS.get(e.getUUID());
             if (lastTraverse != null && currentTick - lastTraverse < TRAVERSAL_COOLDOWN_TICKS) continue;
 
-            // Fix #2: use previous position to detect plane crossing instead of getDeltaMovement()
             Vec3 prev = PREV_POSITIONS.get(e.getUUID());
             Vec3 curr = e.position();
             if (prev == null) {
@@ -194,35 +192,38 @@ public final class GateService {
                 continue;
             }
 
-            // Check if entity crossed the portal plane between ticks
-            // Portal plane is at fromPos center, perpendicular to normal
             double planeX = fromPos.getX() + 0.5;
             double planeZ = fromPos.getZ() + 0.5;
             double prevDot = (prev.x - planeX) * normal.x + (prev.z - planeZ) * normal.z;
             double currDot = (curr.x - planeX) * normal.x + (curr.z - planeZ) * normal.z;
 
-            // Entity must cross from behind the plane to in front (or through it)
-            boolean crossed = prevDot <= 0 && currDot > 0;
+            // v6: accept crossing in BOTH directions (sign change), not just one way
+            boolean crossed = (prevDot <= 0 && currDot > 0) || (prevDot >= 0 && currDot < 0);
             if (!crossed) {
                 PREV_POSITIONS.put(e.getUUID(), curr);
                 continue;
             }
 
-            // Fix #1: land 2 blocks past the exit, in the direction of the EXIT normal (toNormal)
-            // The toNormal here is the normal passed to this call, which is the exit direction
+            // v6: determine which side of the destination portal to land on.
+            // Compute the OTHER portal's normal so we land on the correct face.
+            Vec3 otherNormal;
+            if (fromPos.equals(gate.fromPos()) && toPos.equals(gate.toPos())) {
+                otherNormal = gate.toNormal();
+            } else {
+                otherNormal = gate.fromNormal();
+            }
+            double sign = currDot > 0 ? 1.0 : -1.0;
             Vec3 dest = new Vec3(
-                    toPos.getX() + 0.5 + normal.x * PORTAL_OFFSET_BLOCKS,
+                    toPos.getX() + 0.5 + otherNormal.x * sign * PORTAL_OFFSET_BLOCKS,
                     toPos.getY(),
-                    toPos.getZ() + 0.5 + normal.z * PORTAL_OFFSET_BLOCKS
+                    toPos.getZ() + 0.5 + otherNormal.z * sign * PORTAL_OFFSET_BLOCKS
             );
 
             if (fromLevel.dimension().equals(toLevel.dimension())) {
                 e.teleportTo(dest.x, dest.y, dest.z);
                 TRAVERSAL_COOLDOWNS.put(e.getUUID(), currentTick);
-                // Update prev position to destination to prevent immediate re-trigger
                 PREV_POSITIONS.put(e.getUUID(), dest);
             }
-            // Etapa 2: cross-dimension teleport via ServerPlayer.changeDimension
         }
     }
 
