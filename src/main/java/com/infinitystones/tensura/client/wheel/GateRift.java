@@ -24,6 +24,7 @@ import org.joml.Matrix4f;
  */
 @EventBusSubscriber(modid = InfinityStones.MOD_ID, value = Dist.CLIENT)
 public final class GateRift {
+    static final float CLOSE_TICKS = 22F;
     private static final float HALF_H = 1.65F, HALF_W = 0.85F, ROWS = 44, TUNNEL = 1.6F;
 
     /** Additive glow (rim, halo, arcs, shards). */
@@ -37,7 +38,8 @@ public final class GateRift {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || GateWindow.rendering()) return; // not inside the view seen through a portal
         var gates = GateClientState.gates();
-        if (gates.isEmpty()) return;
+        var closing = GateClientState.closing(mc.level.getGameTime());
+        if (gates.isEmpty() && closing.isEmpty()) return;
         String dim = mc.level.dimension().location().toString();
         float pt = e.getPartialTick().getGameTimeDeltaPartialTick(true);
         float now = mc.level.getGameTime() + pt;
@@ -51,15 +53,22 @@ public final class GateRift {
             float age = Math.max(0F, now - g.openedAt());
             int seed = g.id().hashCode();
             String key = g.id().toString();
-            if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp, (key + ":from").equals(GateWindow.shown));
-            if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp, (key + ":to").equals(GateWindow.shown));
+            if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp, (key + ":from").equals(GateWindow.shown), -1);
+            if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp, (key + ":to").equals(GateWindow.shown), -1);
+        }
+        for (GateClientState.Closing c : closing) {
+            GatePayloads.GateSync g = c.gate();
+            float k = Mth.clamp((now - c.since()) / CLOSE_TICKS, 0F, 1F);
+            int seed = g.id().hashCode();
+            if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), 999, now, seed, cp, false, k);
+            if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), 999, now, seed * 31 + 7, cp, false, k);
         }
         buf.endBatch(CORE);
         buf.endBatch(GLOW);
         ps.popPose();
     }
 
-    private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp, boolean window) {
+    private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp, boolean window, float closeK) {
         double cx = at.getX() + 0.5, cy = at.getY() + HALF_H + 0.05, cz = at.getZ() + 0.5;
         if (cp.distanceToSqr(cx, cy, cz) > 160 * 160) return;
         float len = Mth.sqrt(nx * nx + nz * nz);
@@ -70,6 +79,12 @@ public final class GateRift {
         float t = now / 20F;
         float open = openCurve(age);
         float flash = Mth.clamp(1F - age / 12F, 0F, 1F);
+        if (closeK >= 0) {
+            // implosion: a short swell, then it is sucked shut into a white slit, and a ring snaps outwards
+            open = closeK < 0.15F ? 1F + closeK : (float) Math.pow(Math.max(0F, 1F - (closeK - 0.15F) / 0.75F), 2.2F) * 1.15F;
+            flash = closeK > 0.6F ? Mth.clamp((closeK - 0.6F) / 0.25F, 0F, 1F) * (1F - Mth.clamp((closeK - 0.9F) / 0.1F, 0F, 1F)) : 0F;
+            t += closeK * closeK * 3F; // everything spins faster while it collapses
+        }
         // the tunnel always sinks away from the viewer, so it reads as a hole from both sides
         float side = (float) ((cp.x - cx) * nx + (cp.z - cz) * nz) >= 0 ? -1F : 1F;
         Plane p = new Plane(m, cx, cy, cz, rx, rz, nx * side, nz * side);
@@ -130,6 +145,7 @@ public final class GateRift {
         // the slit itself while it snaps open
         if (flash > 0) p.quad(glow, -0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF), 0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF),
                 0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF), -0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF));
+        if (closeK > 0.85F) shock(p, glow, (closeK - 0.85F) / 0.15F);
         arcs(p, glow, t, seed, open, wl, wr, vs);
         shards(p, glow, t, seed, open);
     }
@@ -157,6 +173,18 @@ public final class GateRift {
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(mesh);
         com.mojang.blaze3d.systems.RenderSystem.enableCull();
+    }
+
+    /** Expanding ring when the tear snaps shut. */
+    private static void shock(Plane p, VertexConsumer vc, float k) {
+        float r = 0.3F + k * 2.6F, w = 0.08F + 0.2F * (1F - k);
+        int c = argb(0.9F * (1F - k), 0xCFE6FF);
+        int segs = 36;
+        for (int i = 0; i < segs; i++) {
+            float a0 = Mth.TWO_PI * i / segs, a1 = Mth.TWO_PI * (i + 1) / segs;
+            float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
+            p.quad(vc, c0 * r * 0.75F, s0 * r, c, c0 * (r + w) * 0.75F, s0 * (r + w), 0, c1 * (r + w) * 0.75F, s1 * (r + w), 0, c1 * r * 0.75F, s1 * r, c);
+        }
     }
 
     /** A few portal motes pulled in from around the tear (vanilla portal particles fly back to where they spawn). */

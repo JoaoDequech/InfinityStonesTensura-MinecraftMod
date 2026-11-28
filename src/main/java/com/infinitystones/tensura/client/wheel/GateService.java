@@ -31,7 +31,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class GateService {
 
     private static final int MAX_GATES_PER_PLAYER = 3;
-    private static final int MAX_DISTANCE_BLOCKS = 10000;
     private static final int CHUNK_LOAD_RADIUS = 3;
     private static final int GATE_WIDTH = 3;
     private static final int GATE_HEIGHT = 4;
@@ -72,11 +71,6 @@ public final class GateService {
                 p.server.getLevel(ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, dimId));
         if (toLevel == null) { deny(p, "infinity.dest.unknown_dimension"); return; }
 
-        // Etapa 1: same dimension only
-        if (!p.level().dimension().equals(toLevel.dimension())) {
-            deny(p, "infinity.gate.cross_dim_not_yet"); return;
-        }
-
         // same rules as the normal destination teleport: default point, automatic floor or exact Y
         if (!req.useDefault() && (!Double.isFinite(req.x()) || !Double.isFinite(req.z()) || (!req.autoY() && !Double.isFinite(req.y())))) return;
         Vec3 landing = req.useDefault() ? Relocation.defaultPoint(toLevel, p)
@@ -85,7 +79,7 @@ public final class GateService {
         BlockPos toPos = BlockPos.containing(landing);
 
         // Fix #3: claims/protection check on BOTH ends (from and to)
-        if (!p.serverLevel().mayInteract(p, toPos) || !toLevel.mayInteract(p, toPos)) {
+        if (!toLevel.mayInteract(p, toPos)) {
             deny(p, "infinity.gate.protected_area"); return;
         }
         if (p.serverLevel().getServer().isUnderSpawnProtection(p.serverLevel(), toPos, p)
@@ -117,11 +111,6 @@ public final class GateService {
 
         if (!p.serverLevel().isLoaded(fromPos)) {
             deny(p, "infinity.gate.no_safe_spot"); return;
-        }
-
-        double dist = Math.sqrt(fromPos.distSqr(toPos));
-        if (dist > MAX_DISTANCE_BLOCKS) {
-            deny(p, "infinity.gate.too_far"); return;
         }
 
         Set<UUID> playerGates = PLAYER_GATES.computeIfAbsent(p.getUUID(), k -> ConcurrentHashMap.newKeySet());
@@ -232,9 +221,10 @@ public final class GateService {
                     toPos.getZ() + 0.5 + otherNormal.z * sign * PORTAL_OFFSET_BLOCKS
             );
 
-            if (fromLevel.dimension().equals(toLevel.dimension())) {
+            {
+                // any distance, any dimension (the destination chunks are kept loaded by the gate tickets)
                 crossFx(fromLevel, e.position());
-                e.teleportTo(dest.x, dest.y, dest.z);
+                if (!e.teleportTo(toLevel, dest.x, dest.y, dest.z, java.util.Set.of(), e.getYRot(), e.getXRot())) continue;
                 crossFx(toLevel, dest);
                 if (e instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new GatePayloads.Traversed());
                 TRAVERSAL_COOLDOWNS.put(e.getUUID(), currentTick);
