@@ -198,6 +198,20 @@ abstract class FearUi extends Screen {
     }
 
     // ---- premium button rendering ----
+    /** Draws a label inside maxW: shrinks it down to 70% and, if still too wide, cuts it with an ellipsis (small GUI widths). */
+    protected void fitLabel(GuiGraphics g, Component label, int x, int y, int maxW, int color) {
+        int tw = font.width(label);
+        if (tw <= maxW) { g.drawString(font, label, x, y, color, false); return; }
+        float s = Math.max(0.7F, maxW / (float) tw);
+        String text = label.getString();
+        if (tw * s > maxW) text = font.plainSubstrByWidth(text, (int) (maxW / s) - font.width("…")) + "…";
+        g.pose().pushPose();
+        g.pose().translate(x, y + (1F - s) * 4F, 0F);
+        g.pose().scale(s, s, 1F);
+        g.drawString(font, text, 0, 0, color, false);
+        g.pose().popPose();
+    }
+
     private void drawButton(GuiGraphics g, Btn b, int base) {
         float a = 0.22F + b.hover * 0.35F + (b.on ? 0.28F : 0F);
         // background with subtle gradient
@@ -209,7 +223,7 @@ abstract class FearUi extends Screen {
         // top highlight
         g.fill(b.x + 2, b.y, b.x + b.w, b.y + 1, argb(0.08F + b.hover * 0.12F, 0xFFFFFF));
         // text
-        g.drawString(font, b.label, b.x + 8, b.y + (b.h - 8) / 2, b.on ? 0xFFFFF0D8 : 0xFFD0C4B8, false);
+        fitLabel(g, b.label, b.x + 8, b.y + (b.h - 8) / 2, b.w - 12, b.on ? 0xFFFFF0D8 : 0xFFD0C4B8);
         // active indicator
         if (b.on) {
             g.fill(b.x + b.w - 8, b.y + 4, b.x + b.w - 4, b.y + b.h - 4, argb(0.9F, 0x70FF90));

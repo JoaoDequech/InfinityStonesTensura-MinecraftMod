@@ -1,14 +1,8 @@
 package com.infinitystones.tensura.skill.ability.extra.fear.client;
 
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
@@ -16,43 +10,46 @@ import org.joml.Matrix4f;
 final class FearGfx {
     static int argb(float a, int rgb) { return (Mth.clamp((int) (a * 255), 0, 255) << 24) | (rgb & 0xFFFFFF); }
 
-    static void begin(boolean additive) {
-        RenderSystem.enableBlend();
-        if (additive) RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE); else RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-    }
+    /**
+     * All shapes go through the GUI's own batched buffer (RenderType.gui, same path as GuiGraphics.fill). Quads must be
+     * counter-clockwise on screen (like fill): the GUI culls back faces, which hid the darkness rings before. "additive" is kept for callers; it now blends normally.
+     */
+    private static VertexConsumer vc(GuiGraphics g) { return g.bufferSource().getBuffer(RenderType.gui()); }
 
-    static void end() { RenderSystem.defaultBlendFunc(); RenderSystem.disableBlend(); }
+    private static void quad(VertexConsumer v, Matrix4f m, float x0, float y0, int c0, float x1, float y1, int c1, float x2, float y2, int c2, float x3, float y3, int c3) {
+        v.addVertex(m, x0, y0, 0F).setColor(c0);
+        v.addVertex(m, x1, y1, 0F).setColor(c1);
+        v.addVertex(m, x2, y2, 0F).setColor(c2);
+        v.addVertex(m, x3, y3, 0F).setColor(c3);
+    }
 
     /** Filled ellipse with a colour at the centre and another at the rim. */
     static void disc(GuiGraphics g, float cx, float cy, float rx, float ry, int inner, int outer, int segs, boolean additive) {
         Matrix4f m = g.pose().last().pose();
-        begin(additive);
-        BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-        bb.addVertex(m, cx, cy, 0F).setColor(inner);
-        for (int i = 0; i <= segs; i++) {
-            double a = Math.PI * 2 * i / segs;
-            bb.addVertex(m, cx + (float) Math.cos(a) * rx, cy + (float) Math.sin(a) * ry, 0F).setColor(outer);
+        VertexConsumer v = vc(g);
+        for (int i = 0; i < segs; i++) {
+            double a0 = Math.PI * 2 * i / segs, a1 = Math.PI * 2 * (i + 1) / segs;
+            quad(v, m, cx, cy, inner, cx, cy, inner,
+                    cx + (float) Math.cos(a1) * rx, cy + (float) Math.sin(a1) * ry, outer,
+                    cx + (float) Math.cos(a0) * rx, cy + (float) Math.sin(a0) * ry, outer);
         }
-        BufferUploader.drawWithShader(bb.buildOrThrow());
-        end();
+        g.flush();
     }
 
     /** Concentric elliptical rings: radii[i] / colours[i]; the last ring is drawn out to {@code far} with the last colour. */
     static void rings(GuiGraphics g, float cx, float cy, float[] radii, int[] colors, float xs, int segs) {
         Matrix4f m = g.pose().last().pose();
-        begin(false);
+        VertexConsumer v = vc(g);
         for (int k = 0; k < radii.length - 1; k++) {
-            BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-            for (int i = 0; i <= segs; i++) {
-                double a = Math.PI * 2 * i / segs;
-                float c = (float) Math.cos(a), s = (float) Math.sin(a);
-                bb.addVertex(m, cx + c * radii[k] * xs, cy + s * radii[k], 0F).setColor(colors[k]);
-                bb.addVertex(m, cx + c * radii[k + 1] * xs, cy + s * radii[k + 1], 0F).setColor(colors[k + 1]);
+            float r0 = radii[k], r1 = radii[k + 1];
+            for (int i = 0; i < segs; i++) {
+                double a0 = Math.PI * 2 * i / segs, a1 = Math.PI * 2 * (i + 1) / segs;
+                float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+                quad(v, m, cx + c0 * r0 * xs, cy + s0 * r0, colors[k], cx + c1 * r0 * xs, cy + s1 * r0, colors[k],
+                        cx + c1 * r1 * xs, cy + s1 * r1, colors[k + 1], cx + c0 * r1 * xs, cy + s0 * r1, colors[k + 1]);
             }
-            BufferUploader.drawWithShader(bb.buildOrThrow());
         }
-        end();
+        g.flush();
     }
 
     /** Thick line as a quad. */
@@ -61,27 +58,17 @@ final class FearGfx {
         if (len < 0.01F) return;
         float nx = -dy / len * w * 0.5F, ny = dx / len * w * 0.5F;
         Matrix4f m = g.pose().last().pose();
-        begin(false);
-        BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        bb.addVertex(m, x0 + nx, y0 + ny, 0F).setColor(color);
-        bb.addVertex(m, x0 - nx, y0 - ny, 0F).setColor(color);
-        bb.addVertex(m, x1 - nx, y1 - ny, 0F).setColor(color);
-        bb.addVertex(m, x1 + nx, y1 + ny, 0F).setColor(color);
-        BufferUploader.drawWithShader(bb.buildOrThrow());
-        end();
+        VertexConsumer v = vc(g);
+        // both windings: the GUI culls back faces and the line direction is arbitrary
+        quad(v, m, x0 + nx, y0 + ny, color, x0 - nx, y0 - ny, color, x1 - nx, y1 - ny, color, x1 + nx, y1 + ny, color);
+        quad(v, m, x1 + nx, y1 + ny, color, x1 - nx, y1 - ny, color, x0 - nx, y0 - ny, color, x0 + nx, y0 + ny, color);
+        g.flush();
     }
 
     /** Quad with a vertical colour gradient. */
     static void vgrad(GuiGraphics g, float x0, float y0, float x1, float y1, int top, int bottom) {
-        Matrix4f m = g.pose().last().pose();
-        begin(false);
-        BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        bb.addVertex(m, x0, y0, 0F).setColor(top);
-        bb.addVertex(m, x0, y1, 0F).setColor(bottom);
-        bb.addVertex(m, x1, y1, 0F).setColor(bottom);
-        bb.addVertex(m, x1, y0, 0F).setColor(top);
-        BufferUploader.drawWithShader(bb.buildOrThrow());
-        end();
+        quad(vc(g), g.pose().last().pose(), x0, y0, top, x0, y1, bottom, x1, y1, bottom, x1, y0, top);
+        g.flush();
     }
 
     static float easeOutBack(float t) { float c1 = 1.70158F, c3 = c1 + 1; float u = t - 1; return 1 + c3 * u * u * u + c1 * u * u; }

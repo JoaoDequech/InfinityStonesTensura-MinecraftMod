@@ -64,9 +64,17 @@ final class ControlRoomScreen extends FearUi {
 
     private boolean watching() { return FearState.watchMode != 0; }
 
-    private int cx() { return watching() ? width - 318 : 222; }
+    /** All tabs in one row when they fit, otherwise two rows of four (small windows / big GUI scale). */
+    private int tabsPerRow(int w) { return w / TABS.length >= 72 ? TABS.length : (TABS.length + 1) / 2; }
 
-    private int cw() { return watching() ? 310 : width - 230; }
+    private int tabY(int row, int per) { return per == TABS.length ? 6 : 3 + row * 17; }
+
+    private int cx() { return watching() ? width - 318 : lw() + 18; }
+
+    private int cw() { return watching() ? 310 : width - lw() - 26; }
+
+    /** Width of the victim column: 204 on wide screens, narrower at big GUI scales so the tabs keep room. */
+    private int lw() { return Mth.clamp(width / 3, 120, 204); }
 
     // ------------------------------------------------------------------ layout
 
@@ -94,25 +102,24 @@ final class ControlRoomScreen extends FearUi {
         voice.visible = voice.active = false; presetName.visible = presetName.active = false;
         int x = cx(), y = 44, w = cw();
         // premium tab bar
-        int tabW = w / TABS.length;
+        int per = tabsPerRow(w), tabW = w / per, th = per == TABS.length ? 22 : 15;
         for (int i = 0; i < TABS.length; i++) {
             final int k = i;
-            Btn tb = add(x + i * tabW, 6, tabW - 2, 22, t("tab." + TABS[i]), tab == i, () -> { tab = k; rebuild(); });
-            tb.h = 22;
+            add(x + (i % per) * tabW, tabY(i / per, per), tabW - 2, th, t("tab." + TABS[i]), tab == i, () -> { tab = k; rebuild(); });
         }
         // left column - victim list
         int ly = 44;
         List<FearNet.VInfo> vs = p.victims();
         for (int i = 0; i < vs.size(); i++) {
             final int k = i;
-            Btn b = add(8, ly + i * 48, 204, 44, Component.empty(), i == selIdx, () -> { selIdx = k; rebuild(); });
+            Btn b = add(8, ly + i * 48, lw(), 44, Component.empty(), i == selIdx, () -> { selIdx = k; rebuild(); });
             b.label = Component.literal(vs.get(i).name());
         }
         boolean inRealm = Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == com.infinitystones.tensura.skill.ability.extra.fear.FearRealm.DIM;
-        if (inRealm && FearState.watchMode == 0) add(8, height - 58, 204, 18, t("booth.leave"), false, () -> { FearClient.cmd(FearNet.STOP_WATCH, new UUID(0, 0), "", 0); onClose(); });
-        else add(8, height - 58, 204, 18, t("booth"), false, () -> { FearClient.cmd(FearNet.BOOTH, new UUID(0, 0), "", 0); onClose(); });
-        add(8, height - 38, 204, 18, t("release_all"), false, () -> FearClient.cmd(FearNet.RELEASE_ALL, new UUID(0, 0), "", 0)).danger = true;
-        add(8, height - 18, 204, 14, t("close"), false, this::onClose);
+        if (inRealm && FearState.watchMode == 0) add(8, height - 58, lw(), 18, t("booth.leave"), false, () -> { FearClient.cmd(FearNet.STOP_WATCH, new UUID(0, 0), "", 0); onClose(); });
+        else add(8, height - 58, lw(), 18, t("booth"), false, () -> { FearClient.cmd(FearNet.BOOTH, new UUID(0, 0), "", 0); onClose(); });
+        add(8, height - 38, lw(), 18, t("release_all"), false, () -> FearClient.cmd(FearNet.RELEASE_ALL, new UUID(0, 0), "", 0)).danger = true;
+        add(8, height - 18, lw(), 14, t("close"), false, this::onClose);
         Grid g = new Grid(x, y, w);
         FearNet.VInfo v = cur();
         switch (tab) {
@@ -229,10 +236,11 @@ final class ControlRoomScreen extends FearUi {
     }
 
     private void tabPreset(Grid g) {
-        presetName.setX(g.x0); presetName.setY(g.y + 2); presetName.setWidth(130); presetName.visible = presetName.active = true;
-        add(g.x0 + 136, g.y, 70, 20, t("preset.save"), false, () -> { if (!draft.getString("name").isBlank()) PacketDistributor.sendToServer(new FearNet.PresetSave(draft.copy())); });
-        add(g.x0 + 212, g.y, 70, 20, t("preset.delete"), false, () -> { if (!draft.getString("name").isBlank()) FearClient.cmd(FearNet.PRESET_DELETE, new UUID(0, 0), draft.getString("name"), 0); }).danger = true;
-        add(g.x0 + 288, g.y, Math.max(90, g.w - 288), 20, t("preset.enter"), false, () -> { FearClient.cmd(FearNet.SELF_ENTER, new UUID(0, 0), draft.getString("name"), 0); onClose(); }).danger = true;
+        presetName.setX(g.x0); presetName.setY(g.y + 2); presetName.setWidth(Math.max(60, g.w - 150)); presetName.visible = presetName.active = true;
+        add(g.x0 + g.w - 146, g.y, 70, 20, t("preset.save"), false, () -> { if (!draft.getString("name").isBlank()) PacketDistributor.sendToServer(new FearNet.PresetSave(draft.copy())); });
+        add(g.x0 + g.w - 72, g.y, 70, 20, t("preset.delete"), false, () -> { if (!draft.getString("name").isBlank()) FearClient.cmd(FearNet.PRESET_DELETE, new UUID(0, 0), draft.getString("name"), 0); }).danger = true;
+        g.y += 24;
+        add(g.x0, g.y, g.w, 20, t("preset.enter"), false, () -> { FearClient.cmd(FearNet.SELF_ENTER, new UUID(0, 0), draft.getString("name"), 0); onClose(); }).danger = true;
         g.y += 28;
         for (int i = 0; i < FearState.presets.size(); i++) {
             CompoundTag pr = FearState.presets.get(i);
@@ -311,7 +319,7 @@ final class ControlRoomScreen extends FearUi {
     @Override
     public void render(GuiGraphics g, int mx, int my, float pt) {
         if (!watching()) g.fill(0, 0, width, height, argb(0.62F, 0x050204));
-        else { g.fill(0, 0, 216, height, argb(0.62F, 0x050204)); g.fill(width - 322, 0, width, height, argb(0.62F, 0x050204)); }
+        else { g.fill(0, 0, lw() + 12, height, argb(0.62F, 0x050204)); g.fill(width - 322, 0, width, height, argb(0.62F, 0x050204)); }
         // premium header gradient
         FearGfx.vgrad(g, 0, 0, width, 38, argb(0.85F, 0x300008), argb(0F, 0x300008));
         // header accent line
@@ -319,8 +327,8 @@ final class ControlRoomScreen extends FearUi {
         g.drawString(font, t("title"), 12, 14, 0xFFE0A0A0, true);
         // tab bar highlight
         int tx = cx(), tw = cw();
-        int activeTabX = tx + tab * (tw / TABS.length);
-        g.fill(activeTabX, 36, activeTabX + tw / TABS.length - 2, 38, argb(0.9F, accent));
+        int per = tabsPerRow(tw), activeTabX = tx + (tab % per) * (tw / per), ly = tabY(tab / per, per) + (per == TABS.length ? 22 : 15);
+        g.fill(activeTabX, ly, activeTabX + tw / per - 2, ly + 2, argb(0.9F, accent));
         FearNet.VInfo cur = cur();
         // victim cards with premium styling
         List<FearNet.VInfo> vs = p.victims();
@@ -329,23 +337,23 @@ final class ControlRoomScreen extends FearUi {
             int y = 44 + i * 48;
             boolean sel = i == selIdx;
             // card background
-            g.fill(8, y, 212, y + 44, argb(sel ? 0.45F : 0.25F, 0x0A0608));
+            g.fill(8, y, 8 + lw(), y + 44, argb(sel ? 0.45F : 0.25F, 0x0A0608));
             if (sel) g.fill(8, y, 10, y + 44, argb(0.9F, accent));
             // health bar
             float hp = Mth.clamp(v.health() / 20F, 0, 1);
-            g.fill(14, y + 18, 14 + (int) (192 * hp), y + 21, argb(0.9F, hp > 0.5F ? 0xC83030 : 0xE06030));
+            g.fill(14, y + 18, 14 + (int) ((lw() - 12) * hp), y + 21, argb(0.9F, hp > 0.5F ? 0xC83030 : 0xE06030));
             // fear bar with color shift
             float fk = Mth.clamp(v.fear() / 100F, 0, 1);
             int fearCol = fk > 0.66F ? 0xFF3040 : fk > 0.33F ? 0xD0A040 : 0x40C870;
-            g.fill(14, y + 24, 14 + (int) (192 * fk), y + 27, argb(0.9F, fearCol));
+            g.fill(14, y + 24, 14 + (int) ((lw() - 12) * fk), y + 27, argb(0.9F, fearCol));
             // info text
             g.drawString(font, Component.empty().append(idName("scene", v.scene())).append(" · " + v.secs() / 60 + ":" + String.format("%02d", v.secs() % 60)), 14, y + 30, 0xFFB8A8A0, false);
             String fl = ((v.flags() & 1) != 0 ? "☼ " : "○ ") + ((v.flags() & 2) != 0 ? "❄ " : "") + ((v.flags() & 4) != 0 ? "☠ " : "") + ((v.flags() & 8) != 0 ? "◉" : "") + " " + v.battery() + "%";
-            g.drawString(font, fl, 124, y + 30, 0xFFC8B890, false);
+            g.drawString(font, fl, 8 + lw() - font.width(fl) - 4, y + 18 - 12, 0xFFC8B890, false);
             g.drawString(font, v.name(), 14, y + 6, sel ? 0xFFFFE8D0 : 0xFFD0C0B8, false);
         }
         if (vs.isEmpty()) g.drawString(font, t("no_victims"), 14, 50, 0xFF907878, false);
-        scanlines(g, 0, 0, watching() ? 216 : width, height, 0.10F);
+        scanlines(g, 0, 0, watching() ? lw() + 12 : width, height, 0.10F);
         drawBtns(g, mx, my, pt);
         drawToast(g, cx() + 4, height - 22);
         if (cur != null) g.drawString(font, Component.translatable("infinity.fear.ui.selected", cur.name()), cx(), height - 36, 0xFFA89890, false);
