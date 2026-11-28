@@ -667,6 +667,13 @@ public final class FearSessions {
             if (p.level().dimension() == FearRealm.DIM) teleport(s, p, rec.origin());
             d.victims.remove(p.getUUID());
             d.setDirty();
+        } else if (rec == null && !LIVE.containsKey(p.getUUID()) && !d.watchers.containsKey(p.getUUID()) && p.level().dimension() == FearRealm.DIM) {
+            // nobody may stay in the nightmare without a session: send them to their respawn point (or world spawn)
+            ServerLevel home = s.getLevel(p.getRespawnDimension());
+            BlockPos bed = p.getRespawnPosition();
+            if (home == null || bed == null) { home = s.overworld(); bed = home.getSharedSpawnPos(); }
+            p.teleportTo(home, bed.getX() + 0.5, bed.getY() + 0.1, bed.getZ() + 0.5, p.getYRot(), 0F);
+            p.fallDistance = 0F;
         }
         FearData.Origin o = d.watchers.get(p.getUUID());
         if (o != null && !WATCH.containsKey(p.getUUID())) {
@@ -684,7 +691,11 @@ public final class FearSessions {
         PANEL.remove(p.getUUID());
         boolean casting = WATCH.containsKey(p.getUUID());
         for (FearLive l : LIVE.values()) if (l.caster.equals(p.getUUID())) casting = true;
+        FearData d = FearData.get(s);
+        FearData.Victim mine = d.victims.get(p.getUUID());
         if (casting) endCaster(s, p.getUUID());
+        // a teleport during logout is not saved (singleplayer quit inside one's own nightmare): keep the record so login brings them home
+        if (mine != null && p.level().dimension() == FearRealm.DIM && !d.victims.containsKey(p.getUUID())) { d.victims.put(p.getUUID(), mine); d.setDirty(); }
         FearLive own = LIVE.get(p.getUUID());
         if (own != null && own.state == FearLive.ENTERING) release(s, p.getUUID(), false);
     }
