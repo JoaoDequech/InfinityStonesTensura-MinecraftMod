@@ -92,6 +92,8 @@ public final class GateRift {
 
         VertexConsumer core = buf.getBuffer(CORE);
         VertexConsumer glow = buf.getBuffer(GLOW);
+        // first ticks: the bubble flickers and glitches before it tears open
+        glitch = closeK >= 0 ? 0F : Mth.clamp(1F - age / 14F, 0F, 1F);
         int n = (int) ROWS;
         float[] vs = new float[n + 1], wl = new float[n + 1], wr = new float[n + 1];
         for (int i = 0; i <= n; i++) {
@@ -236,8 +238,11 @@ public final class GateRift {
     }
 
     /** Half width of the tear at height v on one side: lens shape plus layered jagged noise (asymmetric). */
+    private static float glitch;
+
     private static float edge(float v, int side, float t, int seed) {
         float k = v / HALF_H;
+        if (glitch > 0 && hash((int) (t * 20F), (int) (v * 6F) + seed) < glitch * 0.6F) return HALF_W * (0.2F + 0.9F * hash((int) (t * 31F), (int) (v * 9F)));
         float base = HALF_W * (float) Math.pow(Math.max(0F, 1F - k * k), 0.55F);
         float jag = 0.11F * Mth.sin(v * 9F + t * 1.7F + side * 2F + seed)
                 + 0.07F * Mth.sin(v * 23F - t * 2.3F + side)

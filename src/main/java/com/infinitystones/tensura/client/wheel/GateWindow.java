@@ -105,7 +105,9 @@ public final class GateWindow {
         View cam = new View();
         cam.setup(mc.level, eye, !mc.options.getCameraType().isFirstPerson(), mc.options.getCameraType().isMirrored(), pt);
         Vec3 offset = Vec3.atLowerCornerOf(there.subtract(here));
-        Vec3 pos = cam.getPosition().add(offset);
+        // a fresh Camera never ticked has eye height 0: take the real eye (or the main camera when in third person)
+        Vec3 base = cam.isDetached() ? mc.gameRenderer.getMainCamera().getPosition() : eye.getEyePosition(pt);
+        Vec3 pos = base.add(offset);
         cam.place(pos, cam.getYRot(), cam.getXRot());
 
         double fov = (double) getFov.invoke(mc.gameRenderer, cam, pt, true);
