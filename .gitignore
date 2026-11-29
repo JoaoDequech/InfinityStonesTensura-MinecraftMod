@@ -3,3 +3,6 @@
 run/
 *.log
 libs/*.jar
+
+# Internal notes and tools (never public)
+notes/
