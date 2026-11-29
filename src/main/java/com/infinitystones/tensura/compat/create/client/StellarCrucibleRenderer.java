@@ -49,9 +49,9 @@ public final class StellarCrucibleRenderer implements BlockEntityRenderer<Stella
     public StellarCrucibleRenderer(BlockEntityRendererProvider.Context context) {
         ModelPart root = context.bakeLayer(StellarCrucibleModel.LAYER);
         this.base = root.getChild("base");
-        this.ringOuter = base.getChild("ringOuter");
-        this.ringMiddle = base.getChild("ringMiddle");
-        this.ringInner = base.getChild("ringInner");
+        this.ringOuter = base.getChild("ring_outer");
+        this.ringMiddle = base.getChild("ring_middle");
+        this.ringInner = base.getChild("ring_inner");
     }
 
     @Override
