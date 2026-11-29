@@ -1,6 +1,10 @@
 package com.infinitystones.tensura.compat.create;
 
 import com.infinitystones.tensura.InfinityStones;
+import com.infinitystones.tensura.compat.create.advancement.StellarCrucibleCraftedTrigger;
+import com.infinitystones.tensura.compat.create.advancement.StellarFusionCompletedTrigger;
+import com.infinitystones.tensura.compat.create.jei.StellarCrucibleJEICompat;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.neoforged.bus.api.IEventBus;
 
 /**
@@ -22,7 +26,12 @@ public final class CreateRegistrar {
             CreateBlocks.BLOCKS.register(modBus);
             CreateBlocks.BLOCK_ITEMS.register(modBus);
             CreateMachineBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
-            InfinityStones.LOGGER.info("Create detected: cosmic machines and decorative blocks registered");
+            InfinityRecipeTypes.register(modBus);
+            // Register custom advancement triggers for Stellar Crucible
+            CriteriaTriggers.register(StellarCrucibleCraftedTrigger.ID.toString(), StellarCrucibleCraftedTrigger.INSTANCE);
+            CriteriaTriggers.register(StellarFusionCompletedTrigger.ID.toString(), StellarFusionCompletedTrigger.INSTANCE);
+            StellarCrucibleJEICompat.logStatus();
+            InfinityStones.LOGGER.info("Create detected: cosmic machines, Stellar Crucible and recipes registered");
         } else {
             InfinityStones.LOGGER.info("Create not found: cosmic machines and decorative blocks skipped");
         }

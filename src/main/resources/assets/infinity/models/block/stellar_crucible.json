@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/orientable",
+ "textures": {
+ "top": "infinity:block/stellar_crucible_base",
+ "front": "infinity:block/stellar_crucible_side_panel",
+ "side": "infinity:block/stellar_crucible_side_panel"
+ }
+}

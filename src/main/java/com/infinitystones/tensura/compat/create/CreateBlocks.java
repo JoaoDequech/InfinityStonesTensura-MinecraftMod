@@ -47,5 +47,18 @@ public final class CreateBlocks {
     public static final DeferredItem<BlockItem> COSMIC_REACTOR_ITEM = BLOCK_ITEMS.registerSimpleBlockItem(
             "cosmic_reactor", COSMIC_REACTOR_BLOCK);
 
+    // --- Kinetic machines ---
+    public static final DeferredBlock<StellarCrucibleBlock> STELLAR_CRUCIBLE_BLOCK = BLOCKS.register("stellar_crucible",
+            () -> new StellarCrucibleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .sound(SoundType.METAL).strength(5.0F, 10.0F).requiresCorrectToolForDrops()
+                    .lightLevel(state -> {
+                        if (state.getValue(StellarCrucibleBlock.OVERLOADED)) return 15;
+                        if (state.getValue(StellarCrucibleBlock.ACTIVE)) return 8;
+                        return 0;
+                    })));
+
+    public static final DeferredItem<BlockItem> STELLAR_CRUCIBLE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem(
+            "stellar_crucible", STELLAR_CRUCIBLE_BLOCK);
+
     private CreateBlocks() {}
 }

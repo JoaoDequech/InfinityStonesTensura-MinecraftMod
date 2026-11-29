@@ -194,5 +194,77 @@
                                     "volume":  0.45
                                 }
                             ]
-             }
+             },
+    "crucible_activate":  {
+        "subtitle":  "subtitles.infinity.crucible_activate",
+        "sounds":  [
+                       {
+                           "name":  "infinity:crucible_activate",
+                           "volume":  0.45
+                       }
+                   ]
+    },
+    "crucible_beam":  {
+        "subtitle":  "subtitles.infinity.crucible_beam",
+        "sounds":  [
+                       {
+                           "name":  "infinity:crucible_beam",
+                           "volume":  0.45
+                       }
+                   ]
+    },
+    "crucible_complete":  {
+        "subtitle":  "subtitles.infinity.crucible_complete",
+        "sounds":  [
+                       {
+                           "name":  "infinity:crucible_complete",
+                           "volume":  0.45
+                       }
+                   ]
+    },
+    "crucible_hum_high":  {
+        "subtitle":  "subtitles.infinity.crucible_hum",
+        "sounds":  [
+                       {
+                           "name":  "infinity:crucible_hum_high",
+                           "volume":  0.45
+                       }
+                   ]
+    },
+    "crucible_hum_low":  {
+        "subtitle":  "subtitles.infinity.crucible_hum",
+        "sounds":  [
+                       {
+                           "name":  "infinity:crucible_hum_low",
+                           "volume":  0.45
+                       }
+                   ]
+    },
+    "crucible_hum_med":  {
+        "subtitle":  "subtitles.infinity.crucible_hum",
+        "sounds":  [
+                       {
+                           "name":  "infinity:crucible_hum_med",
+                           "volume":  0.45
+                       }
+                   ]
+    },
+    "crucible_overload":  {
+        "subtitle":  "subtitles.infinity.crucible_overload",
+        "sounds":  [
+                       {
+                           "name":  "infinity:crucible_overload",
+                           "volume":  0.45
+                       }
+                   ]
+    },
+    "crucible_shutdown":  {
+        "subtitle":  "subtitles.infinity.crucible_shutdown",
+        "sounds":  [
+                       {
+                           "name":  "infinity:crucible_shutdown",
+                           "volume":  0.45
+                       }
+                   ]
+    }
 }

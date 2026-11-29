@@ -1802,5 +1802,17 @@
   "infinity.cosmic_reactor.status.active": "Generating Cosmic Energy",
   "infinity.cosmic_reactor.status.overload": "WARNING: Gravitational Overload",
   "infinity.cosmic_reactor.tooltip.rpm": "Required RPM: %s-%s",
-  "infinity.cosmic_reactor.tooltip.output": "Output: %s Cosmic SU/t"
+  "infinity.cosmic_reactor.tooltip.output": "Output: %s Cosmic SU/t",
+  "block.infinity.stellar_crucible": "Stellar Crucible",
+  "infinity.stellar_crucible.status.idle": "Idle",
+  "infinity.stellar_crucible.status.active": "Fusing Stellar Matter",
+  "infinity.stellar_crucible.status.overload": "WARNING: Stellar Overload",
+  "infinity.stellar_crucible.tooltip.rpm": "Required RPM: %s-%s",
+  "infinity.stellar_crucible.tooltip.recipe": "Recipe: %s",
+  "subtitles.infinity.crucible_activate": "Stellar Crucible activates",
+  "subtitles.infinity.crucible_beam": "Stellar beam fires",
+  "subtitles.infinity.crucible_complete": "Stellar fusion complete",
+  "subtitles.infinity.crucible_hum": "Stellar Crucible hums",
+  "subtitles.infinity.crucible_overload": "Stellar Crucible overloads",
+  "subtitles.infinity.crucible_shutdown": "Stellar Crucible shuts down"
 }

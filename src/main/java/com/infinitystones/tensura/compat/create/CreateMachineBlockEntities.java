@@ -23,5 +23,13 @@ public final class CreateMachineBlockEntities {
                                     CreateBlocks.COSMIC_REACTOR_BLOCK.get())
                             .build(null));
 
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<StellarCrucibleBlockEntity>> STELLAR_CRUCIBLE =
+            BLOCK_ENTITY_TYPES.register("stellar_crucible", () ->
+                    BlockEntityType.Builder.<StellarCrucibleBlockEntity>of(
+                                    (pos, state) -> new StellarCrucibleBlockEntity(null, pos, state),
+                                    CreateBlocks.STELLAR_CRUCIBLE_BLOCK.get())
+                            .build(null));
+
     private CreateMachineBlockEntities() {}
 }
