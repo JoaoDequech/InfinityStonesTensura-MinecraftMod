@@ -106,6 +106,9 @@ public final class StellarCrucibleRenderer implements BlockEntityRenderer<Stella
             }
         }
 
+        // Spawn state-dependent particles every frame (client-side only, cheap)
+        be.spawnParticlesForState();
+
         pose.popPose();
     }
 

@@ -26,6 +26,7 @@ public final class CreateRegistrar {
             CreateBlocks.BLOCKS.register(modBus);
             CreateBlocks.BLOCK_ITEMS.register(modBus);
             CreateMachineBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
+            StellarCrucibleSounds.SOUNDS.register(modBus);
             InfinityRecipeTypes.register(modBus);
             // Register custom advancement triggers for Stellar Crucible
             CriteriaTriggers.register(StellarCrucibleCraftedTrigger.ID.toString(), StellarCrucibleCraftedTrigger.INSTANCE);
