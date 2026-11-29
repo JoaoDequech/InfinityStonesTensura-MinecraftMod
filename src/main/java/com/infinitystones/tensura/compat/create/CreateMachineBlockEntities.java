@@ -19,7 +19,7 @@ public final class CreateMachineBlockEntities {
     public static final Supplier<BlockEntityType<CosmicReactorBlockEntity>> COSMIC_REACTOR =
             BLOCK_ENTITY_TYPES.register("cosmic_reactor", () ->
                     BlockEntityType.Builder.<CosmicReactorBlockEntity>of(
-                                    (pos, state) -> new CosmicReactorBlockEntity(null, pos, state),
+                                    (pos, state) -> new CosmicReactorBlockEntity(CreateMachineBlockEntities.COSMIC_REACTOR.get(), pos, state),
                                     CreateBlocks.COSMIC_REACTOR_BLOCK.get())
                             .build(null));
 
@@ -27,7 +27,7 @@ public final class CreateMachineBlockEntities {
     public static final Supplier<BlockEntityType<StellarCrucibleBlockEntity>> STELLAR_CRUCIBLE =
             BLOCK_ENTITY_TYPES.register("stellar_crucible", () ->
                     BlockEntityType.Builder.<StellarCrucibleBlockEntity>of(
-                                    (pos, state) -> new StellarCrucibleBlockEntity(null, pos, state),
+                                    (pos, state) -> new StellarCrucibleBlockEntity(CreateMachineBlockEntities.STELLAR_CRUCIBLE.get(), pos, state),
                                     CreateBlocks.STELLAR_CRUCIBLE_BLOCK.get())
                             .build(null));
 
