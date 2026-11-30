@@ -33,7 +33,9 @@ public final class InfinityStones {
         ModMisc.PROFESSIONS.register(modBus);
         ModMisc.TABS.register(modBus);
 com.infinitystones.tensura.skill.ability.extra.fear.FearRealm.GENERATORS.register(modBus);
+        com.infinitystones.tensura.registry.ModEntities.init(modBus);
         com.infinitystones.tensura.skill.ability.extra.fear.mob.FearMobs.init(modBus);
+        com.infinitystones.tensura.entity.boss.HollowWardenSounds.SOUNDS.register(modBus);
 com.infinitystones.tensura.skill.ability.extra.fear.scene.FearScenes.register();
         com.infinitystones.tensura.compat.create.CreateRegistrar.init(modBus);
         LOGGER.info("Infinity Stones (Tensura edition) registries attached");
