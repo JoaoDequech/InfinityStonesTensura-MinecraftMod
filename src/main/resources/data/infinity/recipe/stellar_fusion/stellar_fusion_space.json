@@ -1,0 +1,12 @@
+{
+  "type": "infinity:stellar_fusion",
+  "ingredients": [
+    { "item": "minecraft:ender_pearl" }
+  ],
+  "results": [
+    { "item": "infinity:cosmic_crystal", "count": 2, "chance": 1.0 }
+  ],
+  "processingTime": 250,
+  "requiredGem": "infinity:space_stone",
+  "minimumRPM": 64
+}

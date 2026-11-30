@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north,active=false,overloaded=false": { "model": "infinity:block/stellar_crucible" },
+    "facing=east,active=false,overloaded=false": { "model": "infinity:block/stellar_crucible", "y": 90 },
+    "facing=south,active=false,overloaded=false": { "model": "infinity:block/stellar_crucible", "y": 180 },
+    "facing=west,active=false,overloaded=false": { "model": "infinity:block/stellar_crucible", "y": 270 },
+    "facing=north,active=true,overloaded=false": { "model": "infinity:block/stellar_crucible_active" },
+    "facing=east,active=true,overloaded=false": { "model": "infinity:block/stellar_crucible_active", "y": 90 },
+    "facing=south,active=true,overloaded=false": { "model": "infinity:block/stellar_crucible_active", "y": 180 },
+    "facing=west,active=true,overloaded=false": { "model": "infinity:block/stellar_crucible_active", "y": 270 },
+    "facing=north,active=true,overloaded=true": { "model": "infinity:block/stellar_crucible_overload" },
+    "facing=east,active=true,overloaded=true": { "model": "infinity:block/stellar_crucible_overload", "y": 90 },
+    "facing=south,active=true,overloaded=true": { "model": "infinity:block/stellar_crucible_overload", "y": 180 },
+    "facing=west,active=true,overloaded=true": { "model": "infinity:block/stellar_crucible_overload", "y": 270 }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GSG",
+    "SCS",
+    "GSG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "S": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "infinity:cosmic_crystal"
+    }
+  },
+  "result": {
+    "count": 4,
+    "id": "infinity:starlight_window"
+  }
+}

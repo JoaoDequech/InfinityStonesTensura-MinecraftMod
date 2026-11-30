@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "infinity:block/cosmic_reactor" },
+    "facing=south": { "model": "infinity:block/cosmic_reactor", "y": 180 },
+    "facing=east": { "model": "infinity:block/cosmic_reactor", "y": 90 },
+    "facing=west": { "model": "infinity:block/cosmic_reactor", "y": 270 }
+  }
+}

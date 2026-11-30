@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PGP",
+    "GCG",
+    "PGP"
+  ],
+  "key": {
+    "P": {
+      "item": "infinity:cosmic_panel"
+    },
+    "G": {
+      "item": "infinity:cosmic_gear"
+    },
+    "C": {
+      "item": "infinity:cosmic_crystal"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "infinity:cosmic_reactor"
+  }
+}
