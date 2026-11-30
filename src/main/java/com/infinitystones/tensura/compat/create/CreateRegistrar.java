@@ -6,6 +6,8 @@ import com.infinitystones.tensura.compat.create.advancement.StellarFusionComplet
 import com.infinitystones.tensura.compat.create.jei.StellarCrucibleJEICompat;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 /**
  * Wires Create-conditional registries into the mod bus. Called unconditionally from the main
@@ -32,10 +34,23 @@ public final class CreateRegistrar {
             CriteriaTriggers.register(StellarCrucibleCraftedTrigger.ID.toString(), StellarCrucibleCraftedTrigger.INSTANCE);
             CriteriaTriggers.register(StellarFusionCompletedTrigger.ID.toString(), StellarFusionCompletedTrigger.INSTANCE);
             StellarCrucibleJEICompat.logStatus();
+            // Register ItemHandler capability for Stellar Crucible so hoppers/funnels/belts can interact
+            modBus.addListener(CreateRegistrar::registerCapabilities);
             InfinityStones.LOGGER.info("Create detected: cosmic machines, Stellar Crucible and recipes registered");
         } else {
             InfinityStones.LOGGER.info("Create not found: cosmic machines and decorative blocks skipped");
         }
+    }
+
+    /**
+     * Register ItemHandler capability for Stellar Crucible so hoppers, funnels, belts and
+     * mechanical arms can insert/extract items through the standard NeoForge capability system.
+     */
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                CreateMachineBlockEntities.STELLAR_CRUCIBLE.get(),
+                (be, side) -> be.getItemHandlerCapability(side));
     }
 
     private CreateRegistrar() {}

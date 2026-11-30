@@ -1,0 +1,12 @@
+{
+ "type": "infinity:stellar_fusion",
+ "ingredients": [
+ { "item": "minecraft:amethyst_shard" }
+ ],
+ "results": [
+ { "item": "infinity:cosmic_gear", "count": 1, "chance": 1.0 }
+ ],
+ "processingTime": 200,
+ "requiredGem": "infinity:mind_stone",
+ "minimumRPM": 64
+}

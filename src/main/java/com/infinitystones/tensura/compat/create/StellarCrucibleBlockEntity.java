@@ -6,6 +6,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.item.SmartInventory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -17,7 +18,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Optional;
 
@@ -433,5 +438,51 @@ public class StellarCrucibleBlockEntity extends KineticBlockEntity implements IH
         }
         activeGemId = tag.getString("ActiveGem");
         cosmicEnergyAccumulated = tag.getLong("CosmicEnergy");
+    }
+
+    /**
+     * Expose inventory as IItemHandler for NeoForge capability system.
+     * Side-aware: bottom extracts output only, top/sides insert into input/gem slots.
+     */
+    @Nullable
+    public IItemHandler getItemHandlerCapability(@Nullable Direction side) {
+        InvWrapper inv = new InvWrapper(inventory);
+        if (side == Direction.DOWN) {
+            // Bottom: only allow extraction from output slot
+            return new SlotFilteredHandler(inv, SLOT_OUTPUT);
+        }
+        // Top and sides: full access (SmartInventory already enforces slot restrictions)
+        return inv;
+    }
+
+    /**
+     * Simple IItemHandler wrapper that restricts access to a single slot.
+     * Used for bottom-side extraction (output only).
+     */
+    private static class SlotFilteredHandler implements IItemHandler {
+        private final InvWrapper parent;
+        private final int allowedSlot;
+
+        SlotFilteredHandler(InvWrapper parent, int allowedSlot) {
+            this.parent = parent;
+            this.allowedSlot = allowedSlot;
+        }
+
+        @Override public int getSlots() { return 1; }
+        @Override public ItemStack getStackInSlot(int slot) {
+            return slot == 0 ? parent.getStackInSlot(allowedSlot) : ItemStack.EMPTY;
+        }
+        @Override public int getSlotLimit(int slot) {
+            return slot == 0 ? parent.getSlotLimit(allowedSlot) : 0;
+        }
+        @Override public boolean isItemValid(int slot, ItemStack stack) {
+            return false; // Output-only: no insertion from bottom
+        }
+        @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return stack; // Reject all inserts from bottom
+        }
+        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return slot == 0 ? parent.extractItem(allowedSlot, amount, simulate) : ItemStack.EMPTY;
+        }
     }
 }

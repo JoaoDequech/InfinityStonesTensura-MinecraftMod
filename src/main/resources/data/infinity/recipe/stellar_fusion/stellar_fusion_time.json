@@ -1,0 +1,12 @@
+{
+  "type": "infinity:stellar_fusion",
+  "ingredients": [
+    { "item": "minecraft:clock" }
+  ],
+  "results": [
+    { "item": "infinity:cosmic_gear", "count": 2, "chance": 1.0 }
+  ],
+  "processingTime": 300,
+  "requiredGem": "infinity:time_stone",
+  "minimumRPM": 96
+}
