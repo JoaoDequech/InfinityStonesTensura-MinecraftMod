@@ -1,12 +1,18 @@
 {
- "type": "infinity:stellar_fusion",
- "ingredients": [
- { "item": "minecraft:soul_sand" }
- ],
- "results": [
- { "item": "infinity:cosmic_crystal", "count": 1, "chance": 1.0 }
- ],
- "processingTime": 200,
- "requiredGem": "infinity:soul_stone",
- "minimumRPM": 64
+  "type": "infinity:stellar_fusion",
+  "ingredients": [
+    {
+      "item": "minecraft:soul_sand"
+    }
+  ],
+  "results": [
+    {
+      "id": "infinity:cosmic_crystal",
+      "count": 1,
+      "chance": 1.0
+    }
+  ],
+  "processingTime": 200,
+  "requiredGem": "infinity:soul_stone",
+  "minimumRPM": 64
 }

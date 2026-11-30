@@ -1,10 +1,16 @@
 {
   "type": "infinity:stellar_fusion",
   "ingredients": [
-    { "item": "minecraft:prismarine_shard" }
+    {
+      "item": "minecraft:prismarine_shard"
+    }
   ],
   "results": [
-    { "item": "infinity:cosmic_gear", "count": 1, "chance": 1.0 }
+    {
+      "id": "infinity:cosmic_gear",
+      "count": 1,
+      "chance": 1.0
+    }
   ],
   "processingTime": 200,
   "requiredGem": "infinity:reality_stone",

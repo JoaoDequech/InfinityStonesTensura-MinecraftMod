@@ -1,10 +1,16 @@
 {
   "type": "infinity:stellar_fusion",
   "ingredients": [
-    { "item": "minecraft:blaze_powder" }
+    {
+      "item": "minecraft:blaze_powder"
+    }
   ],
   "results": [
-    { "item": "infinity:cosmic_crystal", "count": 1, "chance": 1.0 }
+    {
+      "id": "infinity:cosmic_crystal",
+      "count": 1,
+      "chance": 1.0
+    }
   ],
   "processingTime": 200,
   "requiredGem": "infinity:power_stone",
