@@ -1,270 +1,450 @@
 {
-    "space_stone_portal":  {
-                               "sounds":  [
-                                              {
-                                                  "name":  "infinity:space_stone_portal",
-                                                  "volume":  0.45
-                                              },
-                                              {
-                                                  "name":  "infinity:space_stone_portal2",
-                                                  "volume":  0.45
-                                              },
-                                              {
-                                                  "name":  "infinity:space_stone_portal3",
-                                                  "volume":  0.45
-                                              },
-                                              {
-                                                  "name":  "infinity:space_stone_portal4",
-                                                  "volume":  0.45
-                                              },
-                                              {
-                                                  "name":  "infinity:space_stone_portal5",
-                                                  "volume":  0.45
-                                              }
-                                          ]
-                           },
-    "space_stone_grab":  {
-                             "sounds":  [
-                                            {
-                                                "name":  "infinity:space_stone_grab",
-                                                "volume":  0.45
-                                            }
-                                        ]
-                         },
-    "space_stone_random":  {
-                               "sounds":  [
-                                              {
-                                                  "name":  "infinity:space_stone_random",
-                                                  "volume":  0.45
-                                              }
-                                          ]
-                           },
-    "black_hole":  {
-                       "sounds":  [
-                                      {
-                                          "name":  "infinity:black_hole",
-                                          "volume":  0.45
-                                      }
-                                  ]
-                   },
-    "infinity_stone_equip":  {
-                                 "sounds":  [
-                                                {
-                                                    "name":  "infinity:infinity_stone_equip",
-                                                    "volume":  0.45
-                                                }
-                                            ]
-                             },
-    "use_infinity_gauntlet":  {
-                                  "sounds":  [
-                                                 {
-                                                     "name":  "infinity:use_infinity_gauntlet",
-                                                     "volume":  0.45
-                                                 }
-                                             ]
-                              },
-    "mind_stone_phase":  {
-                             "sounds":  [
-                                            {
-                                                "name":  "infinity:mind_stone_phase1",
-                                                "volume":  0.45
-                                            },
-                                            {
-                                                "name":  "infinity:mind_stone_phase2",
-                                                "volume":  0.45
-                                            }
-                                        ]
-                         },
-    "nano_gauntlet":  {
-                          "sounds":  [
-                                         {
-                                             "name":  "infinity:nano_gauntlet",
-                                             "volume":  0.45
-                                         }
-                                     ]
-                      },
-    "power_stone_beam1":  {
-                              "sounds":  [
-                                             {
-                                                 "name":  "infinity:power_stone_beam1",
-                                                 "volume":  0.45
-                                             },
-                                             {
-                                                 "name":  "infinity:power_stone_beam2",
-                                                 "volume":  0.45
-                                             },
-                                             {
-                                                 "name":  "infinity:power_stone_beam3",
-                                                 "volume":  0.45
-                                             }
-                                         ]
-                          },
-    "power_stone_explode":  {
-                                "sounds":  [
-                                               {
-                                                   "name":  "infinity:power_stone_explode",
-                                                   "volume":  0.45
-                                               }
-                                           ]
-                            },
-    "reality_stone_bubble":  {
-                                 "sounds":  [
-                                                {
-                                                    "name":  "infinity:reality_stone_bubble",
-                                                    "volume":  0.45
-                                                }
-                                            ]
-                             },
-    "reality_stone_invis":  {
-                                "sounds":  [
-                                               {
-                                                   "name":  "infinity:reality_stone_invis",
-                                                   "volume":  0.45
-                                               }
-                                           ]
-                            },
-    "reality_stone_size":  {
-                               "sounds":  [
-                                              {
-                                                  "name":  "infinity:reality_stone_size",
-                                                  "volume":  0.45
-                                              }
-                                          ]
-                           },
-    "reality_stone":  {
-                          "sounds":  [
-                                         {
-                                             "name":  "infinity:reality_stone1",
-                                             "volume":  0.45
-                                         },
-                                         {
-                                             "name":  "infinity:reality_stone2",
-                                             "volume":  0.45
-                                         },
-                                         {
-                                             "name":  "infinity:reality_stone3",
-                                             "volume":  0.45
-                                         }
-                                     ]
-                      },
-    "soul_stone":  {
-                       "sounds":  [
-                                      {
-                                          "name":  "infinity:soul_stone",
-                                          "volume":  0.45
-                                      }
-                                  ]
-                   },
-    "space_stone_forcefield":  {
-                                   "sounds":  [
-                                                  {
-                                                      "name":  "infinity:space_stone_forcefield",
-                                                      "volume":  0.45
-                                                  }
-                                              ]
-                               },
-    "stone_remove":  {
-                         "sounds":  [
-                                        {
-                                            "name":  "infinity:stone_remove",
-                                            "volume":  0.45
-                                        }
-                                    ]
-                     },
-    "time_stone":  {
-                       "sounds":  [
-                                      {
-                                          "name":  "infinity:time_stone1",
-                                          "volume":  0.45
-                                      },
-                                      {
-                                          "name":  "infinity:time_stone2",
-                                          "volume":  0.45
-                                      },
-                                      {
-                                          "name":  "infinity:time_stone3",
-                                          "volume":  0.45
-                                      }
-                                  ]
-                   },
-    "np52":  {
-                 "sounds":  [
-                                {
-                                    "name":  "infinity:np52",
-                                    "volume":  0.45
-                                }
-                            ]
-             },
-    "crucible_activate":  {
-        "subtitle":  "subtitles.infinity.crucible_activate",
-        "sounds":  [
-                       {
-                           "name":  "infinity:crucible_activate",
-                           "volume":  0.45
-                       }
-                   ]
+    "space_stone_portal": {
+        "sounds": [
+            {
+                "name": "infinity:space_stone_portal",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:space_stone_portal2",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:space_stone_portal3",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:space_stone_portal4",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:space_stone_portal5",
+                "volume": 0.45
+            }
+        ]
     },
-    "crucible_beam":  {
-        "subtitle":  "subtitles.infinity.crucible_beam",
-        "sounds":  [
-                       {
-                           "name":  "infinity:crucible_beam",
-                           "volume":  0.45
-                       }
-                   ]
+    "space_stone_grab": {
+        "sounds": [
+            {
+                "name": "infinity:space_stone_grab",
+                "volume": 0.45
+            }
+        ]
     },
-    "crucible_complete":  {
-        "subtitle":  "subtitles.infinity.crucible_complete",
-        "sounds":  [
-                       {
-                           "name":  "infinity:crucible_complete",
-                           "volume":  0.45
-                       }
-                   ]
+    "space_stone_random": {
+        "sounds": [
+            {
+                "name": "infinity:space_stone_random",
+                "volume": 0.45
+            }
+        ]
     },
-    "crucible_hum_high":  {
-        "subtitle":  "subtitles.infinity.crucible_hum",
-        "sounds":  [
-                       {
-                           "name":  "infinity:crucible_hum_high",
-                           "volume":  0.45
-                       }
-                   ]
+    "black_hole": {
+        "sounds": [
+            {
+                "name": "infinity:black_hole",
+                "volume": 0.45
+            }
+        ]
     },
-    "crucible_hum_low":  {
-        "subtitle":  "subtitles.infinity.crucible_hum",
-        "sounds":  [
-                       {
-                           "name":  "infinity:crucible_hum_low",
-                           "volume":  0.45
-                       }
-                   ]
+    "infinity_stone_equip": {
+        "sounds": [
+            {
+                "name": "infinity:infinity_stone_equip",
+                "volume": 0.45
+            }
+        ]
     },
-    "crucible_hum_med":  {
-        "subtitle":  "subtitles.infinity.crucible_hum",
-        "sounds":  [
-                       {
-                           "name":  "infinity:crucible_hum_med",
-                           "volume":  0.45
-                       }
-                   ]
+    "use_infinity_gauntlet": {
+        "sounds": [
+            {
+                "name": "infinity:use_infinity_gauntlet",
+                "volume": 0.45
+            }
+        ]
     },
-    "crucible_overload":  {
-        "subtitle":  "subtitles.infinity.crucible_overload",
-        "sounds":  [
-                       {
-                           "name":  "infinity:crucible_overload",
-                           "volume":  0.45
-                       }
-                   ]
+    "mind_stone_phase": {
+        "sounds": [
+            {
+                "name": "infinity:mind_stone_phase1",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:mind_stone_phase2",
+                "volume": 0.45
+            }
+        ]
     },
-    "crucible_shutdown":  {
-        "subtitle":  "subtitles.infinity.crucible_shutdown",
-        "sounds":  [
-                       {
-                           "name":  "infinity:crucible_shutdown",
-                           "volume":  0.45
-                       }
-                   ]
+    "nano_gauntlet": {
+        "sounds": [
+            {
+                "name": "infinity:nano_gauntlet",
+                "volume": 0.45
+            }
+        ]
+    },
+    "power_stone_beam1": {
+        "sounds": [
+            {
+                "name": "infinity:power_stone_beam1",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:power_stone_beam2",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:power_stone_beam3",
+                "volume": 0.45
+            }
+        ]
+    },
+    "power_stone_explode": {
+        "sounds": [
+            {
+                "name": "infinity:power_stone_explode",
+                "volume": 0.45
+            }
+        ]
+    },
+    "reality_stone_bubble": {
+        "sounds": [
+            {
+                "name": "infinity:reality_stone_bubble",
+                "volume": 0.45
+            }
+        ]
+    },
+    "reality_stone_invis": {
+        "sounds": [
+            {
+                "name": "infinity:reality_stone_invis",
+                "volume": 0.45
+            }
+        ]
+    },
+    "reality_stone_size": {
+        "sounds": [
+            {
+                "name": "infinity:reality_stone_size",
+                "volume": 0.45
+            }
+        ]
+    },
+    "reality_stone": {
+        "sounds": [
+            {
+                "name": "infinity:reality_stone1",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:reality_stone2",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:reality_stone3",
+                "volume": 0.45
+            }
+        ]
+    },
+    "soul_stone": {
+        "sounds": [
+            {
+                "name": "infinity:soul_stone",
+                "volume": 0.45
+            }
+        ]
+    },
+    "space_stone_forcefield": {
+        "sounds": [
+            {
+                "name": "infinity:space_stone_forcefield",
+                "volume": 0.45
+            }
+        ]
+    },
+    "stone_remove": {
+        "sounds": [
+            {
+                "name": "infinity:stone_remove",
+                "volume": 0.45
+            }
+        ]
+    },
+    "time_stone": {
+        "sounds": [
+            {
+                "name": "infinity:time_stone1",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:time_stone2",
+                "volume": 0.45
+            },
+            {
+                "name": "infinity:time_stone3",
+                "volume": 0.45
+            }
+        ]
+    },
+    "np52": {
+        "sounds": [
+            {
+                "name": "infinity:np52",
+                "volume": 0.45
+            }
+        ]
+    },
+    "crucible_activate": {
+        "subtitle": "subtitles.infinity.crucible_activate",
+        "sounds": [
+            {
+                "name": "infinity:crucible_activate",
+                "volume": 0.45
+            }
+        ]
+    },
+    "crucible_beam": {
+        "subtitle": "subtitles.infinity.crucible_beam",
+        "sounds": [
+            {
+                "name": "infinity:crucible_beam",
+                "volume": 0.45
+            }
+        ]
+    },
+    "crucible_complete": {
+        "subtitle": "subtitles.infinity.crucible_complete",
+        "sounds": [
+            {
+                "name": "infinity:crucible_complete",
+                "volume": 0.45
+            }
+        ]
+    },
+    "crucible_hum_high": {
+        "subtitle": "subtitles.infinity.crucible_hum",
+        "sounds": [
+            {
+                "name": "infinity:crucible_hum_high",
+                "volume": 0.45
+            }
+        ]
+    },
+    "crucible_hum_low": {
+        "subtitle": "subtitles.infinity.crucible_hum",
+        "sounds": [
+            {
+                "name": "infinity:crucible_hum_low",
+                "volume": 0.45
+            }
+        ]
+    },
+    "crucible_hum_med": {
+        "subtitle": "subtitles.infinity.crucible_hum",
+        "sounds": [
+            {
+                "name": "infinity:crucible_hum_med",
+                "volume": 0.45
+            }
+        ]
+    },
+    "crucible_overload": {
+        "subtitle": "subtitles.infinity.crucible_overload",
+        "sounds": [
+            {
+                "name": "infinity:crucible_overload",
+                "volume": 0.45
+            }
+        ]
+    },
+    "crucible_shutdown": {
+        "subtitle": "subtitles.infinity.crucible_shutdown",
+        "sounds": [
+            {
+                "name": "infinity:crucible_shutdown",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_ambient_drone": {
+        "subtitle": "subtitles.infinity.fear_ambient_drone",
+        "sounds": [
+            {
+                "name": "infinity:fear_ambient_drone",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_heartbeat_slow": {
+        "subtitle": "subtitles.infinity.fear_heartbeat_slow",
+        "sounds": [
+            {
+                "name": "infinity:fear_heartbeat_slow",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_whisper_layer": {
+        "subtitle": "subtitles.infinity.fear_whisper_layer",
+        "sounds": [
+            {
+                "name": "infinity:fear_whisper_layer",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_wind_hollow": {
+        "subtitle": "subtitles.infinity.fear_wind_hollow",
+        "sounds": [
+            {
+                "name": "infinity:fear_wind_hollow",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_metal_creak": {
+        "subtitle": "subtitles.infinity.fear_metal_creak",
+        "sounds": [
+            {
+                "name": "infinity:fear_metal_creak",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_glass_tinkle": {
+        "subtitle": "subtitles.infinity.fear_glass_tinkle",
+        "sounds": [
+            {
+                "name": "infinity:fear_glass_tinkle",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_apparition_appear": {
+        "subtitle": "subtitles.infinity.fear_apparition_appear",
+        "sounds": [
+            {
+                "name": "infinity:fear_apparition_appear",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_apparition_vanish": {
+        "subtitle": "subtitles.infinity.fear_apparition_vanish",
+        "sounds": [
+            {
+                "name": "infinity:fear_apparition_vanish",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_monster_idle": {
+        "subtitle": "subtitles.infinity.fear_monster_idle",
+        "sounds": [
+            {
+                "name": "infinity:fear_monster_idle",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_monster_alert": {
+        "subtitle": "subtitles.infinity.fear_monster_alert",
+        "sounds": [
+            {
+                "name": "infinity:fear_monster_alert",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_monster_chase": {
+        "subtitle": "subtitles.infinity.fear_monster_chase",
+        "sounds": [
+            {
+                "name": "infinity:fear_monster_chase",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_monster_attack": {
+        "subtitle": "subtitles.infinity.fear_monster_attack",
+        "sounds": [
+            {
+                "name": "infinity:fear_monster_attack",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_monster_death": {
+        "subtitle": "subtitles.infinity.fear_monster_death",
+        "sounds": [
+            {
+                "name": "infinity:fear_monster_death",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_portal_enter": {
+        "subtitle": "subtitles.infinity.fear_portal_enter",
+        "sounds": [
+            {
+                "name": "infinity:fear_portal_enter",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_portal_exit": {
+        "subtitle": "subtitles.infinity.fear_portal_exit",
+        "sounds": [
+            {
+                "name": "infinity:fear_portal_exit",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_scene_transition": {
+        "subtitle": "subtitles.infinity.fear_scene_transition",
+        "sounds": [
+            {
+                "name": "infinity:fear_scene_transition",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_jumpscare_stinger": {
+        "subtitle": "subtitles.infinity.fear_jumpscare_stinger",
+        "sounds": [
+            {
+                "name": "infinity:fear_jumpscare_stinger",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_safe_zone": {
+        "subtitle": "subtitles.infinity.fear_safe_zone",
+        "sounds": [
+            {
+                "name": "infinity:fear_safe_zone",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_demon_roar": {
+        "subtitle": "subtitles.infinity.fear_demon_roar",
+        "sounds": [
+            {
+                "name": "infinity:fear_demon_roar",
+                "volume": 0.45
+            }
+        ]
+    },
+    "fear_demon_laugh": {
+        "subtitle": "subtitles.infinity.fear_demon_laugh",
+        "sounds": [
+            {
+                "name": "infinity:fear_demon_laugh",
+                "volume": 0.45
+            }
+        ]
     }
 }
