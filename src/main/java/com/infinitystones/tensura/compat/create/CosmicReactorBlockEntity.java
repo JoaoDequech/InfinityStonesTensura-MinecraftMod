@@ -12,6 +12,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * converts it into an internal Cosmic Energy counter. Operates within a safe
  * RPM band (32-256); outside it, energy production stops and overload/decay
  * flags are set for visual feedback.
+ *
+ * <p>Visual states mirror the Stellar Crucible pattern so the renderer can
+ * drive distinct effects per state without polling multiple booleans.</p>
  */
 public class CosmicReactorBlockEntity extends KineticBlockEntity {
 
@@ -21,9 +24,17 @@ public class CosmicReactorBlockEntity extends KineticBlockEntity {
     public static final float ENERGY_PER_TICK_AT_MIN = 1.0f;
     public static final float ENERGY_PER_TICK_AT_MAX = 8.0f;
 
+    /** Visual machine states for the renderer. */
+    public enum MachineState {
+        IDLE, STARTING, WORKING, COMPLETED, OVERLOADED
+    }
+
     private long cosmicEnergyStored;
     private boolean overloaded;
     private boolean decaying;
+    private MachineState machineState = MachineState.IDLE;
+    private int ticksInState;
+    private long completionEnergyThreshold = 10_000L;
 
     public CosmicReactorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -39,10 +50,6 @@ public class CosmicReactorBlockEntity extends KineticBlockEntity {
             lastStressApplied = 0;
             return 0;
         }
-        // Stress scales linearly with RPM within the operating band; clamped to
-        // BASE_STRESS at MIN_RPM and 4x that at MAX_RPM so the network feels
-        // the load proportionally. Outside the band we still draw stress so the
-        // machine doesn't become "free" when misconfigured.
         float ratio = Math.min(1.0f, Math.max(0.0f, (rpm - MIN_RPM) / (float) (MAX_RPM - MIN_RPM)));
         float stress = BASE_STRESS * (1.0f + 3.0f * ratio);
         lastStressApplied = stress;
@@ -55,22 +62,54 @@ public class CosmicReactorBlockEntity extends KineticBlockEntity {
         if (level == null || level.isClientSide) return;
 
         float rpm = Math.abs(getSpeed());
-        if (rpm < MIN_RPM) {
-            decaying = true;
-            overloaded = false;
-            return;
-        }
+        ticksInState++;
+
+        // State machine
         if (rpm > MAX_RPM) {
+            transitionTo(MachineState.OVERLOADED);
             overloaded = true;
             decaying = false;
             return;
         }
+        if (rpm < MIN_RPM) {
+            if (machineState != MachineState.IDLE) {
+                transitionTo(MachineState.IDLE);
+            }
+            decaying = true;
+            overloaded = false;
+            return;
+        }
+
         overloaded = false;
         decaying = false;
 
         float ratio = (rpm - MIN_RPM) / (float) (MAX_RPM - MIN_RPM);
         float gain = ENERGY_PER_TICK_AT_MIN + (ENERGY_PER_TICK_AT_MAX - ENERGY_PER_TICK_AT_MIN) * ratio;
         cosmicEnergyStored += (long) Math.max(1, gain);
+
+        // State transitions based on energy accumulation
+        if (cosmicEnergyStored >= completionEnergyThreshold && machineState == MachineState.WORKING) {
+            transitionTo(MachineState.COMPLETED);
+        } else if (machineState == MachineState.COMPLETED && ticksInState > 40) {
+            // After completion flash, reset to working or idle
+            cosmicEnergyStored = 0;
+            completionEnergyThreshold = 10_000L + level.random.nextInt(5000);
+            transitionTo(MachineState.WORKING);
+        } else if (machineState == MachineState.IDLE || machineState == MachineState.STARTING) {
+            if (ticksInState > 60 && machineState == MachineState.STARTING) {
+                transitionTo(MachineState.WORKING);
+            } else if (machineState == MachineState.IDLE) {
+                transitionTo(MachineState.STARTING);
+            }
+        }
+    }
+
+    private void transitionTo(MachineState newState) {
+        if (machineState != newState) {
+            machineState = newState;
+            ticksInState = 0;
+            setChanged();
+        }
     }
 
     public long getCosmicEnergyStored() {
@@ -89,12 +128,28 @@ public class CosmicReactorBlockEntity extends KineticBlockEntity {
         return Math.abs(getSpeed()) > 0.1f;
     }
 
+    public MachineState getMachineState() {
+        return machineState;
+    }
+
+    public int getTicksInState() {
+        return ticksInState;
+    }
+
+    /** Progress toward next completion (0.0 to 1.0). */
+    public float getProgress() {
+        return Math.min(1.0f, cosmicEnergyStored / (float) completionEnergyThreshold);
+    }
+
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         tag.putLong("CosmicEnergy", cosmicEnergyStored);
         tag.putBoolean("Overloaded", overloaded);
         tag.putBoolean("Decaying", decaying);
+        tag.putString("MachineState", machineState.name());
+        tag.putInt("TicksInState", ticksInState);
+        tag.putLong("CompletionThreshold", completionEnergyThreshold);
     }
 
     @Override
@@ -103,5 +158,16 @@ public class CosmicReactorBlockEntity extends KineticBlockEntity {
         cosmicEnergyStored = tag.getLong("CosmicEnergy");
         overloaded = tag.getBoolean("Overloaded");
         decaying = tag.getBoolean("Decaying");
+        if (tag.contains("MachineState")) {
+            try {
+                machineState = MachineState.valueOf(tag.getString("MachineState"));
+            } catch (IllegalArgumentException e) {
+                machineState = MachineState.IDLE;
+            }
+        }
+        ticksInState = tag.getInt("TicksInState");
+        if (tag.contains("CompletionThreshold")) {
+            completionEnergyThreshold = tag.getLong("CompletionThreshold");
+        }
     }
 }

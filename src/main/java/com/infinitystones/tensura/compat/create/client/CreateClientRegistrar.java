@@ -29,12 +29,16 @@ public final class CreateClientRegistrar {
         event.registerBlockEntityRenderer(
                 CreateMachineBlockEntities.STELLAR_CRUCIBLE.get(),
                 StellarCrucibleRenderer::new);
+        event.registerBlockEntityRenderer(
+                CreateMachineBlockEntities.COSMIC_REACTOR.get(),
+                CosmicReactorRenderer::new);
     }
 
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         if (!CreateCompat.isLoaded()) return;
         event.registerLayerDefinition(StellarCrucibleModel.LAYER, StellarCrucibleModel::layer);
+        event.registerLayerDefinition(CosmicReactorModel.LAYER, CosmicReactorModel::layer);
     }
 
     /** Active hum sound instances keyed by block position. */

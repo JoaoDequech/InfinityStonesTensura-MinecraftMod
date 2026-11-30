@@ -1,8 +1,7 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "infinity:block/cosmic_reactor",
-    "front": "infinity:block/cosmic_reactor",
-    "side": "infinity:block/cosmic_reactor"
-  }
+    "particle": "infinity:block/cosmic_reactor/base"
+  },
+  "elements": []
 }
