@@ -25,7 +25,6 @@ public final class GateClientState {
     public static void removeGate(UUID id) {
         long now = System.currentTimeMillis();
         for (GatePayloads.GateSync g : activeGates) if (g.id().equals(id)) closing.add(new Closing(g, now));
-        org.slf4j.LoggerFactory.getLogger("infinity/gate").info("gate {} closing on client, {} active, {} closing", id, activeGates.size(), closing.size());
         activeGates.removeIf(g -> g.id().equals(id));
     }
 
