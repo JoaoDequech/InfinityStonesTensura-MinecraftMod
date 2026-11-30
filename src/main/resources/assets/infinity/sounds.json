@@ -446,5 +446,128 @@
                 "volume": 0.45
             }
         ]
+    },
+    "entity.hollow_warden.roar": {
+        "subtitle": "subtitles.entity.hollow_warden.roar",
+        "sounds": [
+            {
+                "name": "infinity:entity.hollow_warden.roar",
+                "volume": 0.45
+            }
+        ],
+        "category": "hostile"
+    },
+    "entity.hollow_warden.attack_slam": {
+        "subtitle": "subtitles.entity.hollow_warden.attack_slam",
+        "sounds": [
+            {
+                "name": "infinity:entity.hollow_warden.attack_slam",
+                "volume": 0.45
+            }
+        ],
+        "category": "hostile"
+    },
+    "entity.hollow_warden.attack_teleport": {
+        "subtitle": "subtitles.entity.hollow_warden.attack_teleport",
+        "sounds": [
+            {
+                "name": "infinity:entity.hollow_warden.attack_teleport",
+                "volume": 0.45
+            }
+        ],
+        "category": "hostile"
+    },
+    "entity.hollow_warden.attack_whisper": {
+        "subtitle": "subtitles.entity.hollow_warden.attack_whisper",
+        "sounds": [
+            {
+                "name": "infinity:entity.hollow_warden.attack_whisper",
+                "volume": 0.45
+            }
+        ],
+        "category": "hostile"
+    },
+    "entity.hollow_warden.attack_void_blast": {
+        "subtitle": "subtitles.entity.hollow_warden.attack_void_blast",
+        "sounds": [
+            {
+                "name": "infinity:entity.hollow_warden.attack_void_blast",
+                "volume": 0.45
+            }
+        ],
+        "category": "hostile"
+    },
+    "entity.hollow_warden.phase_transition": {
+        "subtitle": "subtitles.entity.hollow_warden.phase_transition",
+        "sounds": [
+            {
+                "name": "infinity:entity.hollow_warden.phase_transition",
+                "volume": 0.45
+            }
+        ],
+        "category": "hostile"
+    },
+    "entity.hollow_warden.death": {
+        "subtitle": "subtitles.entity.hollow_warden.death",
+        "sounds": [
+            {
+                "name": "infinity:entity.hollow_warden.death",
+                "volume": 0.45
+            }
+        ],
+        "category": "hostile"
+    },
+    "entity.hollow_warden.hurt": {
+        "subtitle": "subtitles.entity.hollow_warden.hurt",
+        "sounds": [
+            {
+                "name": "infinity:entity.hollow_warden.hurt",
+                "volume": 0.45
+            }
+        ],
+        "category": "hostile"
+    },
+    "entity.hollow_warden.ambient": {
+        "subtitle": "subtitles.entity.hollow_warden.ambient",
+        "sounds": [
+            {
+                "name": "infinity:entity.hollow_warden.ambient",
+                "volume": 0.45
+            }
+        ],
+        "category": "hostile"
+    },
+    "ambient.hollow_sanctum.drone": {
+        "subtitle": "subtitles.ambient.hollow_sanctum.drone",
+        "sounds": [
+            {
+                "name": "infinity:ambient.hollow_sanctum.drone",
+                "volume": 0.45,
+                "stream": true
+            }
+        ],
+        "category": "ambient"
+    },
+    "ambient.hollow_sanctum.whispers": {
+        "subtitle": "subtitles.ambient.hollow_sanctum.whispers",
+        "sounds": [
+            {
+                "name": "infinity:ambient.hollow_sanctum.whispers",
+                "volume": 0.45,
+                "stream": true
+            }
+        ],
+        "category": "ambient"
+    },
+    "ambient.hollow_sanctum.metal_creak": {
+        "subtitle": "subtitles.ambient.hollow_sanctum.metal_creak",
+        "sounds": [
+            {
+                "name": "infinity:ambient.hollow_sanctum.metal_creak",
+                "volume": 0.45,
+                "stream": true
+            }
+        ],
+        "category": "ambient"
     }
 }

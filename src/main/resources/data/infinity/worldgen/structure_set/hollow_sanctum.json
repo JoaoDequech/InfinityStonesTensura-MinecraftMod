@@ -1,0 +1,15 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 512,
+    "separation": 256,
+    "salt": 84729103,
+    "spread_type": "triangular"
+  },
+  "structures": [
+    {
+      "structure": "infinity:hollow_sanctum",
+      "weight": 1
+    }
+  ]
+}
