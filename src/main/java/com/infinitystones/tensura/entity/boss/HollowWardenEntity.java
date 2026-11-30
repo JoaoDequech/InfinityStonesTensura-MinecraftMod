@@ -46,6 +46,8 @@ public class HollowWardenEntity extends Monster {
             SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> ATTACK_STATE =
             SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> STUNNED =
+            SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.BOOLEAN);
 
     // --- Constants ---
     public static final int PHASE_1 = 0;
@@ -121,6 +123,11 @@ public class HollowWardenEntity extends Monster {
         builder.define(PHASE, PHASE_1);
         builder.define(TRANSITIONING, false);
         builder.define(ATTACK_STATE, ATK_NONE);
+        builder.define(STUNNED, false);
+    }
+
+    public boolean isStunned() {
+        return entityData.get(STUNNED);
     }
 
     // =========================================================================
@@ -192,7 +199,9 @@ public class HollowWardenEntity extends Monster {
             // Stun timer
             if (stunTimer > 0) {
                 stunTimer--;
+                entityData.set(STUNNED, true);
                 if (stunTimer <= 0) {
+                    entityData.set(STUNNED, false);
                     entityData.set(ATTACK_STATE, ATK_NONE);
                 }
             }
