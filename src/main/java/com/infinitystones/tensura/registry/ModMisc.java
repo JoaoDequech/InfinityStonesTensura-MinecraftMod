@@ -40,6 +40,8 @@ public final class ModMisc {
             PARTICLES.register("shockwave_ring", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FEAR_WHISPER =
             PARTICLES.register("fear_whisper", () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VOID_WISP =
+            PARTICLES.register("void_wisp", () -> new SimpleParticleType(true));
 
     // Original addon: soul_guardian POI on the command block, librarian work sound.
     public static final DeferredHolder<PoiType, PoiType> SOUL_GUARDIAN_POI = POI.register("soul_guardian",

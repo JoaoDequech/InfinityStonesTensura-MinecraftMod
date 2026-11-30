@@ -384,10 +384,18 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         ribR4.zRot = -ribWave * 0.6F;
         ribR5.zRot = -ribWave * 0.5F;
 
-        // Subtle arm sway
+        // === ARM DISABLED STATE ===
+        boolean leftArmDisabled = entity.isLeftArmDisabled();
+        boolean rightArmDisabled = entity.isRightArmDisabled();
+
+        // Subtle arm sway (skipped for disabled arms)
         float armSway = Mth.sin(ageInTicks * 0.04F) * 3F * deg;
-        upperArmL.zRot = armSway;
-        upperArmR.zRot = -armSway;
+        if (!leftArmDisabled) {
+            upperArmL.zRot = armSway;
+        }
+        if (!rightArmDisabled) {
+            upperArmR.zRot = -armSway;
+        }
         lowerArmL2.zRot = armSway * 0.7F;
         lowerArmR2.zRot = -armSway * 0.7F;
 
@@ -411,11 +419,15 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
             lowerLegR.xRot = legAngle * 0.5F;
             footR.xRot = -legAngle * 0.3F;
 
-            // Opposite arm swing
-            upperArmL.xRot = -legAngle * 0.6F;
-            upperArmR.xRot = legAngle * 0.6F;
-            lowerArmL.xRot = -legAngle * 0.3F;
-            lowerArmR.xRot = legAngle * 0.3F;
+            // Opposite arm swing (disabled arms stay limp)
+            if (!leftArmDisabled) {
+                upperArmL.xRot = -legAngle * 0.6F;
+                lowerArmL.xRot = -legAngle * 0.3F;
+            }
+            if (!rightArmDisabled) {
+                upperArmR.xRot = legAngle * 0.6F;
+                lowerArmR.xRot = legAngle * 0.3F;
+            }
 
             // Torso lean
             torsoUpper.xRot = Mth.sin(walkSpeed) * 3F * deg * limbSwingAmount;
@@ -427,17 +439,21 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
             float windup = Mth.sin(ageInTicks * 0.3F) * 15F * deg;
             switch (attackState) {
                 case HollowWardenEntity.ATK_GRASP, HollowWardenEntity.ATK_RENDING_GRASP -> {
-                    upperArmL.xRot = -40F * deg;
-                    upperArmR.xRot = -40F * deg;
-                    lowerArmL.xRot = -30F * deg;
-                    lowerArmR.xRot = -30F * deg;
+                    if (!leftArmDisabled) {
+                        upperArmL.xRot = -40F * deg;
+                        lowerArmL.xRot = -30F * deg;
+                    }
+                    if (!rightArmDisabled) {
+                        upperArmR.xRot = -40F * deg;
+                        lowerArmR.xRot = -30F * deg;
+                    }
                     torsoUpper.yRot = windup;
                 }
                 case HollowWardenEntity.ATK_LAMENT, HollowWardenEntity.ATK_SHATTER_LAMENT -> {
                     torsoUpper.xRot = -15F * deg;
                     jaw.xRot = 25F * deg;
-                    upperArmL.zRot = 30F * deg;
-                    upperArmR.zRot = -30F * deg;
+                    if (!leftArmDisabled) upperArmL.zRot = 30F * deg;
+                    if (!rightArmDisabled) upperArmR.zRot = -30F * deg;
                 }
                 case HollowWardenEntity.ATK_GAZE, HollowWardenEntity.ATK_UNMAKING_GAZE -> {
                     skullMain.xRot = -10F * deg;
@@ -446,8 +462,8 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                     faceSlitR.zRot = -5F * deg;
                 }
                 case HollowWardenEntity.ATK_PILLAR_SMASH -> {
-                    upperArmL.xRot = -60F * deg;
-                    upperArmR.xRot = -60F * deg;
+                    if (!leftArmDisabled) upperArmL.xRot = -60F * deg;
+                    if (!rightArmDisabled) upperArmR.xRot = -60F * deg;
                     torsoUpper.xRot = -20F * deg;
                 }
                 case HollowWardenEntity.ATK_ECHO_STEP, HollowWardenEntity.ATK_COLLAPSE_STEP -> {
@@ -487,28 +503,36 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
 
             jaw.xRot = 35F * deg;
 
-            upperArmL.zRot = 20F * deg + tremor;
-            upperArmR.zRot = -20F * deg - tremor;
-            lowerArmL2.zRot = 15F * deg;
-            lowerArmR2.zRot = -15F * deg;
+            if (!leftArmDisabled) {
+                upperArmL.zRot = 20F * deg + tremor;
+                lowerArmL2.zRot = 15F * deg;
+            }
+            if (!rightArmDisabled) {
+                upperArmR.zRot = -20F * deg - tremor;
+                lowerArmR2.zRot = -15F * deg;
+            }
         }
 
         // === PHASE 2 POSTURE ===
         if (phase == HollowWardenEntity.PHASE_2 && !transitioning) {
             torsoUpper.xRot = -5F * deg;
             float armSpread = enraged ? 25F : 15F;
-            upperArmL.zRot = armSpread * deg;
-            upperArmR.zRot = -armSpread * deg;
-            upperArmL.xRot = -10F * deg;
-            upperArmR.xRot = -10F * deg;
-            lowerArmL2.zRot = 10F * deg;
-            lowerArmR2.zRot = -10F * deg;
+            if (!leftArmDisabled) {
+                upperArmL.zRot = armSpread * deg;
+                upperArmL.xRot = -10F * deg;
+                lowerArmL2.zRot = 10F * deg;
+            }
+            if (!rightArmDisabled) {
+                upperArmR.zRot = -armSpread * deg;
+                upperArmR.xRot = -10F * deg;
+                lowerArmR2.zRot = -10F * deg;
+            }
 
-            // Void emitters rotate
+            // Void emitters rotate (only on active arms)
             float voidSpinSpeed = enraged ? 0.24F : 0.08F;
             float voidSpin = ageInTicks * voidSpinSpeed;
-            lowerArmL2.yRot = voidSpin;
-            lowerArmR2.yRot = -voidSpin;
+            if (!leftArmDisabled) lowerArmL2.yRot = voidSpin;
+            if (!rightArmDisabled) lowerArmR2.yRot = -voidSpin;
 
             float jawOpen = enraged ? 20F : 12F;
             jaw.xRot = jawOpen * deg;
@@ -520,8 +544,28 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
             torsoUpper.xRot += enrageTremor;
             torsoUpper.zRot += enrageTremor * 0.5F;
             skullMain.xRot += enrageTremor * 0.3F;
-            upperArmL.zRot += enrageTremor;
-            upperArmR.zRot -= enrageTremor;
+            if (!leftArmDisabled) upperArmL.zRot += enrageTremor;
+            if (!rightArmDisabled) upperArmR.zRot -= enrageTremor;
+        }
+
+        // === DISABLED ARM LIMP POSE (applied last to override everything) ===
+        if (leftArmDisabled) {
+            upperArmL.xRot = 30F * deg;
+            upperArmL.zRot = 0F;
+            upperArmL.yRot = 0F;
+            lowerArmL.xRot = 10F * deg;
+            lowerArmL.zRot = 0F;
+            lowerArmL2.zRot = 0F;
+            lowerArmL2.yRot = 0F;
+        }
+        if (rightArmDisabled) {
+            upperArmR.xRot = 30F * deg;
+            upperArmR.zRot = 0F;
+            upperArmR.yRot = 0F;
+            lowerArmR.xRot = 10F * deg;
+            lowerArmR.zRot = 0F;
+            lowerArmR2.zRot = 0F;
+            lowerArmR2.yRot = 0F;
         }
     }
 

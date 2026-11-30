@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.particles.ParticleTypes;
+import com.infinitystones.tensura.registry.ModMisc;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
@@ -159,7 +159,7 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
             double vy = -0.02 - entity.getRandom().nextDouble() * 0.02;
             double vz = (entity.getRandom().nextDouble() - 0.5) * 0.02;
 
-            entity.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, px, py, pz, vx, vy, vz);
+            entity.level().addParticle(ModMisc.VOID_WISP.get(), px, py, pz, vx, vy, vz);
         }
     }
 
@@ -170,7 +170,7 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
             double px = pos.x + (entity.getRandom().nextDouble() - 0.5) * 3.0;
             double py = pos.y + entity.getRandom().nextDouble() * entity.getBbHeight();
             double pz = pos.z + (entity.getRandom().nextDouble() - 0.5) * 3.0;
-            entity.level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, px, py, pz, 0, 0.05, 0);
+            entity.level().addParticle(ModMisc.VOID_WISP.get(), px, py, pz, 0, 0.05, 0);
         }
     }
 

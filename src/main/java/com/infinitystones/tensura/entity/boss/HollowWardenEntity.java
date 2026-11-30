@@ -48,6 +48,10 @@ public class HollowWardenEntity extends Monster {
             SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> STUNNED =
             SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> LEFT_ARM_DISABLED =
+            SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> RIGHT_ARM_DISABLED =
+            SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.BOOLEAN);
 
     // --- Constants ---
     public static final int PHASE_1 = 0;
@@ -124,10 +128,28 @@ public class HollowWardenEntity extends Monster {
         builder.define(TRANSITIONING, false);
         builder.define(ATTACK_STATE, ATK_NONE);
         builder.define(STUNNED, false);
+        builder.define(LEFT_ARM_DISABLED, false);
+        builder.define(RIGHT_ARM_DISABLED, false);
     }
 
     public boolean isStunned() {
         return entityData.get(STUNNED);
+    }
+
+    public boolean isLeftArmDisabled() {
+        return entityData.get(LEFT_ARM_DISABLED);
+    }
+
+    public boolean isRightArmDisabled() {
+        return entityData.get(RIGHT_ARM_DISABLED);
+    }
+
+    public void setLeftArmDisabled(boolean disabled) {
+        entityData.set(LEFT_ARM_DISABLED, disabled);
+    }
+
+    public void setRightArmDisabled(boolean disabled) {
+        entityData.set(RIGHT_ARM_DISABLED, disabled);
     }
 
     // =========================================================================
@@ -145,6 +167,8 @@ public class HollowWardenEntity extends Monster {
             tag.putInt("ArenaZ", arenaCenter.getZ());
         }
         tag.putInt("HeadHits", headHitCount);
+        tag.putBoolean("LeftArmDisabled", isLeftArmDisabled());
+        tag.putBoolean("RightArmDisabled", isRightArmDisabled());
     }
 
     @Override
@@ -156,6 +180,8 @@ public class HollowWardenEntity extends Monster {
             arenaCenter = new BlockPos(tag.getInt("ArenaX"), tag.getInt("ArenaY"), tag.getInt("ArenaZ"));
         }
         headHitCount = tag.getInt("HeadHits");
+        entityData.set(LEFT_ARM_DISABLED, tag.getBoolean("LeftArmDisabled"));
+        entityData.set(RIGHT_ARM_DISABLED, tag.getBoolean("RightArmDisabled"));
         updateBossBar();
     }
 

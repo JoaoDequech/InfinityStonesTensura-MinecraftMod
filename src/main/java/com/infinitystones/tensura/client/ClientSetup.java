@@ -3,6 +3,7 @@ package com.infinitystones.tensura.client;
 import com.infinitystones.tensura.InfinityStones;
 import com.infinitystones.tensura.fx.particle.EmberDropParticle;
 import com.infinitystones.tensura.fx.particle.FearWhisperParticle;
+import com.infinitystones.tensura.fx.particle.VoidWispParticle;
 import com.infinitystones.tensura.fx.particle.PlasmaOrbitParticle;
 import com.infinitystones.tensura.fx.particle.ShockwaveRingParticle;
 import com.infinitystones.tensura.fx.particle.SparkColoredParticle;
@@ -31,6 +32,7 @@ public final class ClientSetup {
         event.registerSpriteSet(ModMisc.EMBER_DROP.get(), EmberDropParticle.Provider::new);
         event.registerSpriteSet(ModMisc.SHOCKWAVE_RING.get(), ShockwaveRingParticle.Provider::new);
         event.registerSpriteSet(ModMisc.FEAR_WHISPER.get(), FearWhisperParticle.Provider::new);
+        event.registerSpriteSet(ModMisc.VOID_WISP.get(), VoidWispParticle.Provider::new);
     }
 
     /** Port of the original Palladium particle: lifetime 20, quad size 2, no physics, full brightness, opaque. */
