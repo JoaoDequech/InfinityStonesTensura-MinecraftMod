@@ -33,12 +33,14 @@ public final class FearMobsClient {
      */
     private static String placeholder(Apparition.Type t) {
         return switch (t) {
-            case RUSHER, SHADOW -> "stalker";
+            case RUSHER, SHADOW, WATCHER -> "stalker";
             case CRAWLER -> "drowned";
             case SCREAMER -> "smiler";
             case HANGING -> "priest";
             case BRIDE -> "lady";
             case CHILD -> "mascot";
+            case WEEPER -> "lady";
+            case SHADOW_ECHO -> "doppelganger";
         };
     }
 

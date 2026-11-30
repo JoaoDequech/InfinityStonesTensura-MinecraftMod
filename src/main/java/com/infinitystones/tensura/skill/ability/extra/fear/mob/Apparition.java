@@ -19,7 +19,8 @@ import java.util.Locale;
 public final class Apparition extends FearEntity {
     public enum Type {
         RUSHER(.8F, 2.1F, false), CRAWLER(1.0F, .8F, true), SCREAMER(1.0F, 1.6F, false), HANGING(.7F, 1.9F, false),
-        SHADOW(.8F, 2.2F, true), BRIDE(.8F, 2.0F, false), CHILD(.6F, 1.3F, true);
+        SHADOW(.8F, 2.2F, true), BRIDE(.8F, 2.0F, false), CHILD(.6F, 1.3F, true),
+        WATCHER(.7F, 2.4F, false), WEEPER(.8F, 1.7F, false), SHADOW_ECHO(.6F, 1.8F, true);
 
         public final float width, height;
         public final boolean grounded;
@@ -62,6 +63,9 @@ public final class Apparition extends FearEntity {
                 case SHADOW -> { off = Math.toRadians(55 + random.nextInt(30)) * (random.nextBoolean() ? 1 : -1); r = 11 + random.nextInt(5); }
                 case BRIDE -> { off = Math.toRadians(random.nextInt(50) - 25); r = 15 + random.nextInt(4); }
                 case CHILD -> { off = Math.toRadians(100 + random.nextInt(70)) * (random.nextBoolean() ? 1 : -1); r = 10 + random.nextInt(5); }
+                case WATCHER -> { off = Math.toRadians(random.nextInt(40) - 20); r = 18 + random.nextInt(8); }
+                case WEEPER -> { off = Math.toRadians(60 + random.nextInt(60)) * (random.nextBoolean() ? 1 : -1); r = 12 + random.nextInt(6); }
+                case SHADOW_ECHO -> { off = Math.toRadians(30 + random.nextInt(40)) * (random.nextBoolean() ? 1 : -1); r = 8 + random.nextInt(4); }
                 default -> { off = 0; r = 5; }
             }
             double dx = ln.x * Math.cos(off) - ln.z * Math.sin(off), dz = ln.x * Math.sin(off) + ln.z * Math.cos(off);
@@ -218,6 +222,77 @@ public final class Apparition extends FearEntity {
                     if (t % 5 == 0) Fx.play(sl, pos, FearSounds.CLICK, .7F, 1.2F);
                     if (d < 1.9) { Fx.play(sl, pos, FearSounds.SCREAM_B, 1.7F, 1.45F); end(sl, true, pos.add(0, .6, 0)); }
                 }
+            }
+            // --- Atmospheric apparitions: non-combat, psychological horror ---
+            case WATCHER -> {
+                // Stands still at end of corridors; vanishes when looked at directly
+                faceVictim(v);
+                if (t < 12) { act(A_APPEAR); break; }
+                act(A_STARE);
+                obsTicks = obs ? obsTicks + 1 : 0;
+                // Ambient whisper loop
+                if (t % 30 == 0) Fx.play(sl, pos, FearSounds.WHISPER, .6F, .7F + random.nextFloat() * .3F);
+                if (t % 50 == 0) Fx.play(sl, pos, FearSounds.BREATH, .4F, .5F);
+                // Vanish when observed for too long (player looks directly)
+                if (obsTicks > 8) {
+                    setShown(false);
+                    Fx.play(sl, pos, FearSounds.WHISPER, .8F, .4F);
+                    Fx.burst(sl, pos, false);
+                    if (t > obsTicks + 14) end(sl, false, pos);
+                }
+                // Also vanish after timeout
+                if (t > 180) { setShown(false); if (t > 194) end(sl, false, pos); }
+            }
+            case WEEPER -> {
+                // Curved figure sobbing; positional sound; fades when player approaches
+                faceVictim(v);
+                if (t < 10) { act(A_APPEAR); break; }
+                act(A_IDLE);
+                // Sobbing sounds — positional, rhythmic
+                if (t % 18 == 0) Fx.play(sl, pos, FearSounds.WHISPER, .7F, .5F + random.nextFloat() * .2F);
+                if (t % 35 == 0) Fx.play(sl, pos, FearSounds.BREATH, .5F, .6F);
+                // Slow drift toward player but stops at 6 blocks
+                if (d > 6) {
+                    Vec3 to = new Vec3(v.getX(), pos.y, v.getZ()).subtract(pos);
+                    setPos(pos.add(to.normalize().scale(.06)));
+                }
+                // Fade out when player gets close (< 4 blocks)
+                if (d < 4) {
+                    setShown(false);
+                    Fx.play(sl, pos, FearSounds.WHISPER, .9F, .3F);
+                    if (t % 4 == 0) sl.sendParticles(ParticleTypes.SMOKE, getX(), getY() + type.height * .5, getZ(), 2, .3, .5, .3, .01);
+                    if (d < 2.5 || t > 200) end(sl, false, pos);
+                }
+                if (t > 240) end(sl, false, pos);
+            }
+            case SHADOW_ECHO -> {
+                // Player silhouette that mimics movement with delay; appears at periphery
+                if (t < 8) { act(A_APPEAR); break; }
+                act(A_IDLE);
+                // Mimic player position with delay (lag behind by ~15 ticks worth of movement)
+                Vec3 target = v.position();
+                Vec3 dir = target.subtract(pos).multiply(1, 0, 1);
+                double dist = dir.length();
+                if (dist > 3) {
+                    setPos(pos.add(dir.normalize().scale(Math.min(dist * .08, .35))));
+                }
+                // Mirror player yaw with offset
+                float mirrorYaw = v.getYRot() + 180F + Mth.sin(t * .05F) * 15F;
+                setYRot(mirrorYaw); yBodyRot = mirrorYaw; yHeadRot = mirrorYaw;
+                // Subtle click/whisper ambient
+                if (t % 20 == 0) Fx.play(sl, pos, FearSounds.CLICK, .4F, .6F + random.nextFloat() * .4F);
+                if (t % 40 == 0) Fx.play(sl, pos, FearSounds.WHISPER, .3F, 1.2F);
+                // Observed reaction: freezes then fades
+                obsTicks = obs ? obsTicks + 1 : 0;
+                if (obsTicks > 15) {
+                    act(A_FROZEN);
+                    if (obsTicks > 30) {
+                        setShown(false);
+                        Fx.burst(sl, pos, false);
+                        end(sl, false, pos);
+                    }
+                }
+                if (t > 220) { setShown(false); end(sl, false, pos); }
             }
         }
         if (t % 3 == 0 && shown()) sl.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + type.height * .5, getZ(), 1, .2, .4, .2, .0);
