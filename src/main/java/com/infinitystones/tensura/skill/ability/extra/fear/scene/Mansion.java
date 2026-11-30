@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -229,7 +230,7 @@ public final class Mansion extends Scene {
         for (int z = -13; z <= 12; z++)
             for (int x = -4; x <= 3; x++) {
                 boolean dark = ((x + z) & 1) == 0;
-                BlockState tile = dark ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : Blocks.CALCITE.defaultBlockState();
+                BlockState tile = dark ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : Blocks.QUARTZ_BLOCK.defaultBlockState();
                 if (r.nextInt(14) == 0) tile = Blocks.COBBLED_DEEPSLATE.defaultBlockState();
                 if (r.nextInt(20) == 0) tile = Blocks.CRACKED_STONE_BRICKS.defaultBlockState();
                 a.set(x, 0, z, tile);
@@ -529,7 +530,7 @@ public final class Mansion extends Scene {
         for (int x = -16; x <= 16; x++)
             for (int z = -10; z <= 10; z++) {
                 if (r.nextInt(12) == 0) a.set(x, BY + 1, z, Blocks.WATER_CAULDRON.defaultBlockState()
-                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LEVEL_3, 1 + r.nextInt(3)));
+                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LEVEL, 1 + r.nextInt(3)));
                 else if (r.nextInt(8) == 0) a.set(x, BY + 1, z, Blocks.MUD.defaultBlockState());
             }
 

@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -164,8 +165,8 @@ public final class Church extends Scene {
         a.set(0, 10, NAVE_L, Blocks.RED_STAINED_GLASS);
         a.set(-1, 10, NAVE_L, Blocks.YELLOW_STAINED_GLASS);
         a.set(1, 10, NAVE_L, Blocks.ORANGE_STAINED_GLASS);
-        a.set(0, 11, NAVE_L, Blocks.AMBER_STAINED_GLASS_PANE);
-        a.set(0, 9, NAVE_L, Blocks.AMBER_STAINED_GLASS_PANE);
+        a.set(0, 11, NAVE_L, Blocks.ORANGE_STAINED_GLASS_PANE);
+        a.set(0, 9, NAVE_L, Blocks.ORANGE_STAINED_GLASS_PANE);
         a.pulseLight(0, 10, NAVE_L + 1, 3, 6);
 
         // Side windows — stained glass, some broken
@@ -179,8 +180,9 @@ public final class Church extends Scene {
                             case 0 -> Blocks.RED_STAINED_GLASS_PANE.defaultBlockState();
                             case 1 -> Blocks.YELLOW_STAINED_GLASS_PANE.defaultBlockState();
                             case 2 -> Blocks.BLUE_STAINED_GLASS_PANE.defaultBlockState();
-                            default -> Blocks.AMBER_STAINED_GLASS_PANE.defaultBlockState();
+                            default -> Blocks.ORANGE_STAINED_GLASS_PANE.defaultBlockState();
                         };
+                // Note: glass is already a BlockState, no .defaultBlockState() needed
                 for (int y = 4; y <= 9; y++) a.set(side, y, z, glass);
                 // Light shaft from intact windows
                 if (!broken) {
@@ -198,7 +200,7 @@ public final class Church extends Scene {
 
         // Central aisle carpet — faded red runner
         for (int z = -NAVE_L + 2; z < NAVE_L - 1; z++) {
-            a.set(0, 0, z, r.nextInt(8) == 0 ? Blocks.AIR.defaultBlockState() : Blocks.RED_CARPET);
+            a.set(0, 0, z, r.nextInt(8) == 0 ? Blocks.AIR.defaultBlockState() : Blocks.RED_CARPET.defaultBlockState());
             if (r.nextInt(12) == 0) a.set(0, 0, z, Blocks.BROWN_CARPET); // stained section
         }
 
@@ -376,7 +378,7 @@ public final class Church extends Scene {
                 int x0 = sx < 0 ? -6 : 3;
                 for (int k = 0; k < 3; k++) {
                     a.set(x0 + k, CY + 1, z, Blocks.STONE_BRICKS);
-                    a.set(x0 + k, CY + 2, z, k == 1 && r.nextInt(2) == 0 ? Blocks.AIR : slab(Blocks.STONE_BRICK_SLAB, false));
+                    a.set(x0 + k, CY + 2, z, k == 1 && r.nextInt(2) == 0 ? Blocks.AIR.defaultBlockState() : slab(Blocks.STONE_BRICK_SLAB, false));
                 }
                 a.set(x0 + (sx < 0 ? 3 : -1), CY + 1, z, stair(Blocks.STONE_BRICK_STAIRS,
                         sx < 0 ? Direction.WEST : Direction.EAST, false));
