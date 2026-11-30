@@ -8,6 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import com.infinitystones.tensura.registry.ModMisc;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -252,42 +253,62 @@ public class StellarCrucibleBlockEntity extends KineticBlockEntity implements IH
 
         switch (state) {
             case STARTING -> {
-                // Cosmic dust rising
+                // Stardust rising gently from the base
                 for (int i = 0; i < 2; i++) {
-                    double dx = worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.6;
+                    double dx = worldPosition.getX() + (level.random.nextDouble() - 0.5) * 0.6;
                     double dy = worldPosition.getY() + 0.2 + level.random.nextDouble() * 0.3;
-                    double dz = worldPosition.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.6;
-                    level.addParticle(ParticleTypes.END_ROD, dx, dy, dz, 0, 0.02, 0);
+                    double dz = worldPosition.getZ() + (level.random.nextDouble() - 0.5) * 0.6;
+                    level.addParticle(ModMisc.STARDUST_SUCK.get(), dx, dy, dz, 0, 0.02, 0);
                 }
             }
             case WORKING -> {
-                // Sparks and energy particles around the crucible
+                // Colored sparks flying outward from rings
                 for (int i = 0; i < 3; i++) {
                     double angle = level.random.nextDouble() * Math.PI * 2;
                     double radius = 0.4 + level.random.nextDouble() * 0.3;
                     double dx = worldPosition.getX() + 0.5 + Math.cos(angle) * radius;
                     double dy = worldPosition.getY() + 0.5 + (level.random.nextDouble() - 0.5) * 0.4;
                     double dz = worldPosition.getZ() + 0.5 + Math.sin(angle) * radius;
-                    level.addParticle(ParticleTypes.ELECTRIC_SPARK, dx, dy, dz,
+                    level.addParticle(ModMisc.SPARK_COLORED.get(), dx, dy, dz,
                             Math.cos(angle) * 0.02, 0.01, Math.sin(angle) * 0.02);
                 }
-                // Occasional end rod for beam effect
+                // Plasma orbiting the mini-star
+                if (level.random.nextInt(3) == 0) {
+                    level.addParticle(ModMisc.PLASMA_ORBIT.get(),
+                            worldPosition.getX() + 0.5, worldPosition.getY() + 0.75, worldPosition.getZ() + 0.5,
+                            0, 0, 0);
+                }
+                // Stardust being sucked toward center
                 if (level.random.nextInt(4) == 0) {
-                    level.addParticle(ParticleTypes.END_ROD,
-                            worldPosition.getX() + 0.5, worldPosition.getY() + 0.8, worldPosition.getZ() + 0.5,
-                            0, 0.05, 0);
+                    level.addParticle(ModMisc.STARDUST_SUCK.get(),
+                            worldPosition.getX(), worldPosition.getY() + 0.5, worldPosition.getZ(),
+                            0, 0, 0);
                 }
             }
             case OVERLOADED -> {
-                // Red warning particles + visual shake hint
+                // Incandescent embers falling from overheated rings
                 for (int i = 0; i < 4; i++) {
                     double dx = worldPosition.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.8;
-                    double dy = worldPosition.getY() + 0.5 + (level.random.nextDouble() - 0.5) * 0.6;
+                    double dy = worldPosition.getY() + 0.8 + level.random.nextDouble() * 0.3;
                     double dz = worldPosition.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.8;
-                    level.addParticle(ParticleTypes.LAVA, dx, dy, dz, 0, 0.03, 0);
+                    level.addParticle(ModMisc.EMBER_DROP.get(), dx, dy, dz,
+                            (level.random.nextDouble() - 0.5) * 0.02, -0.01, (level.random.nextDouble() - 0.5) * 0.02);
                 }
             }
-            default -> { /* IDLE and COMPLETED: no particles */ }
+            case COMPLETED -> {
+                // Brief burst of colored sparks on completion
+                if (level.random.nextInt(8) == 0) {
+                    for (int i = 0; i < 5; i++) {
+                        double angle = level.random.nextDouble() * Math.PI * 2;
+                        double dx = worldPosition.getX() + 0.5 + Math.cos(angle) * 0.2;
+                        double dy = worldPosition.getY() + 0.75;
+                        double dz = worldPosition.getZ() + 0.5 + Math.sin(angle) * 0.2;
+                        level.addParticle(ModMisc.SPARK_COLORED.get(), dx, dy, dz,
+                                Math.cos(angle) * 0.04, 0.03, Math.sin(angle) * 0.04);
+                    }
+                }
+            }
+            default -> { /* IDLE: no particles */ }
         }
     }
 
@@ -402,8 +423,10 @@ public class StellarCrucibleBlockEntity extends KineticBlockEntity implements IH
                     .withStyle(ChatFormatting.DARK_PURPLE));
         }
 
-        if (!activeGemId.isEmpty()) {
-            tooltip.add(Component.translatable("tooltip.infinity.stellar_crucible.gem", activeGemId)
+        ItemStack gemStack = inventory.getStackInSlot(SLOT_GEM);
+        if (!gemStack.isEmpty()) {
+            tooltip.add(Component.translatable("tooltip.infinity.stellar_crucible.gem",
+                            gemStack.getHoverName())
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
 

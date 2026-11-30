@@ -1,6 +1,12 @@
 package com.infinitystones.tensura.client;
 
 import com.infinitystones.tensura.InfinityStones;
+import com.infinitystones.tensura.fx.particle.EmberDropParticle;
+import com.infinitystones.tensura.fx.particle.FearWhisperParticle;
+import com.infinitystones.tensura.fx.particle.PlasmaOrbitParticle;
+import com.infinitystones.tensura.fx.particle.ShockwaveRingParticle;
+import com.infinitystones.tensura.fx.particle.SparkColoredParticle;
+import com.infinitystones.tensura.fx.particle.StardustSuckParticle;
 import com.infinitystones.tensura.registry.ModMisc;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -19,6 +25,12 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void particles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModMisc.SHOCKWAVE.get(), ShockwaveParticle.Provider::new);
+        event.registerSpriteSet(ModMisc.SPARK_COLORED.get(), SparkColoredParticle.Provider::new);
+        event.registerSpriteSet(ModMisc.PLASMA_ORBIT.get(), PlasmaOrbitParticle.Provider::new);
+        event.registerSpriteSet(ModMisc.STARDUST_SUCK.get(), StardustSuckParticle.Provider::new);
+        event.registerSpriteSet(ModMisc.EMBER_DROP.get(), EmberDropParticle.Provider::new);
+        event.registerSpriteSet(ModMisc.SHOCKWAVE_RING.get(), ShockwaveRingParticle.Provider::new);
+        event.registerSpriteSet(ModMisc.FEAR_WHISPER.get(), FearWhisperParticle.Provider::new);
     }
 
     /** Port of the original Palladium particle: lifetime 20, quad size 2, no physics, full brightness, opaque. */

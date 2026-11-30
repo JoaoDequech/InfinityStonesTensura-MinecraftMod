@@ -1,6 +1,12 @@
 {
   "sources": [
     { "type": "minecraft:single", "resource": "infinity:particle/stone_mote", "sprite": "infinity:stone_mote" },
-    { "type": "minecraft:single", "resource": "infinity:particle/stone_spark", "sprite": "infinity:stone_spark" }
+    { "type": "minecraft:single", "resource": "infinity:particle/stone_spark", "sprite": "infinity:stone_spark" },
+    { "type": "minecraft:single", "resource": "infinity:particle/spark_colored", "sprite": "infinity:spark_colored" },
+    { "type": "minecraft:single", "resource": "infinity:particle/plasma_orbit", "sprite": "infinity:plasma_orbit" },
+    { "type": "minecraft:single", "resource": "infinity:particle/stardust_suck", "sprite": "infinity:stardust_suck" },
+    { "type": "minecraft:single", "resource": "infinity:particle/ember_drop", "sprite": "infinity:ember_drop" },
+    { "type": "minecraft:single", "resource": "infinity:particle/shockwave_ring", "sprite": "infinity:shockwave_ring" },
+    { "type": "minecraft:single", "resource": "infinity:particle/fear_whisper", "sprite": "infinity:fear_whisper" }
   ]
 }
