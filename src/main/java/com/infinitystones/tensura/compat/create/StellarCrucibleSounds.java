@@ -23,6 +23,8 @@ public final class StellarCrucibleSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CRUCIBLE_OVERLOAD = register("crucible_overload");
     public static final DeferredHolder<SoundEvent, SoundEvent> CRUCIBLE_SHUTDOWN = register("crucible_shutdown");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> COSMIC_REACTOR_HUM = register("cosmic_reactor_hum");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(
                 ResourceLocation.fromNamespaceAndPath(InfinityStones.MOD_ID, name)));

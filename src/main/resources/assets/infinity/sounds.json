@@ -569,5 +569,13 @@
             }
         ],
         "category": "ambient"
+    },
+    "cosmic_reactor_hum": {
+        "sounds": [
+            {
+                "name": "infinity:crucible_hum_low",
+                "volume": 0.45
+            }
+        ]
     }
 }

@@ -3,6 +3,7 @@ package com.infinitystones.tensura.compat.create.client;
 import com.infinitystones.tensura.InfinityStones;
 import com.infinitystones.tensura.compat.create.CreateCompat;
 import com.infinitystones.tensura.compat.create.CreateMachineBlockEntities;
+import com.infinitystones.tensura.compat.create.CosmicReactorBlockEntity;
 import com.infinitystones.tensura.compat.create.StellarCrucibleBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -43,6 +44,7 @@ public final class CreateClientRegistrar {
 
     /** Active hum sound instances keyed by block position. */
     private static final Map<BlockPos, StellarCrucibleSoundInstance> ACTIVE_HUMS = new HashMap<>();
+    private static final Map<BlockPos, CosmicReactorSoundInstance> ACTIVE_REACTOR_HUMS = new HashMap<>();
 
     /**
      * Client tick handler that manages StellarCrucibleSoundInstance lifecycle.
@@ -56,6 +58,8 @@ public final class CreateClientRegistrar {
         if (mc.level == null) {
             ACTIVE_HUMS.values().forEach(StellarCrucibleSoundInstance::stopSound);
             ACTIVE_HUMS.clear();
+            ACTIVE_REACTOR_HUMS.values().forEach(CosmicReactorSoundInstance::stopSound);
+            ACTIVE_REACTOR_HUMS.clear();
             return;
         }
 
@@ -69,6 +73,24 @@ public final class CreateClientRegistrar {
             var state = crucible.getMachineState();
             boolean shouldHum = state == StellarCrucibleBlockEntity.MachineState.WORKING
                     || state == StellarCrucibleBlockEntity.MachineState.STARTING;
+            if (!shouldHum) {
+                entry.getValue().stopSound();
+                return true;
+            }
+            return false;
+        });
+
+        // Stop reactor sounds for removed or inactive BEs
+        ACTIVE_REACTOR_HUMS.entrySet().removeIf(entry -> {
+            BlockEntity be = mc.level.getBlockEntity(entry.getKey());
+            if (!(be instanceof CosmicReactorBlockEntity reactor)) {
+                entry.getValue().stopSound();
+                return true;
+            }
+            var state = reactor.getMachineState();
+            boolean shouldHum = state == CosmicReactorBlockEntity.MachineState.WORKING
+                    || state == CosmicReactorBlockEntity.MachineState.STARTING
+                    || state == CosmicReactorBlockEntity.MachineState.COMPLETED;
             if (!shouldHum) {
                 entry.getValue().stopSound();
                 return true;
@@ -93,6 +115,27 @@ public final class CreateClientRegistrar {
                         StellarCrucibleSoundInstance sound = new StellarCrucibleSoundInstance(checkPos);
                         mc.getSoundManager().play(sound);
                         ACTIVE_HUMS.put(checkPos, sound);
+                    }
+                }
+            }
+        }
+
+        // Start reactor sounds for newly active BEs within render distance
+        for (int x = -range; x <= range; x += 4) {
+            for (int y = -range; y <= range; y += 4) {
+                for (int z = -range; z <= range; z += 4) {
+                    BlockPos checkPos = playerPos.offset(x, y, z);
+                    if (ACTIVE_REACTOR_HUMS.containsKey(checkPos)) continue;
+                    BlockEntity be = mc.level.getBlockEntity(checkPos);
+                    if (!(be instanceof CosmicReactorBlockEntity reactor)) continue;
+                    var state = reactor.getMachineState();
+                    boolean shouldHum = state == CosmicReactorBlockEntity.MachineState.WORKING
+                            || state == CosmicReactorBlockEntity.MachineState.STARTING
+                            || state == CosmicReactorBlockEntity.MachineState.COMPLETED;
+                    if (shouldHum) {
+                        CosmicReactorSoundInstance sound = new CosmicReactorSoundInstance(checkPos);
+                        mc.getSoundManager().play(sound);
+                        ACTIVE_REACTOR_HUMS.put(checkPos, sound);
                     }
                 }
             }
