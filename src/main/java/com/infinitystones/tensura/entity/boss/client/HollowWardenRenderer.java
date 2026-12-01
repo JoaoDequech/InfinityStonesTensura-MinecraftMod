@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import com.infinitystones.tensura.entity.boss.client.HollowSanctumSoundInstance;
 
 public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, HollowWardenModel> {
 
@@ -45,10 +46,23 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
         return ALBEDO;
     }
 
+
+    // Ambient sound instance (started once on first render)
+    private boolean ambientSoundStarted = false;
+
     @Override
     public void render(HollowWardenEntity entity, float yaw, float partial, PoseStack pose,
                        MultiBufferSource buffers, int light) {
         boolean dead = entity.isDeadOrDying();
+        
+        // Start ambient sound on first client-side render
+        if (!ambientSoundStarted && !entity.isRemoved()) {
+            ambientSoundStarted = true;
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc != null && mc.getSoundManager() != null) {
+                mc.getSoundManager().play(new HollowSanctumSoundInstance(entity));
+            }
+        }
         float deathProgress = dead ? Mth.clamp(entity.deathTime / 100F, 0F, 1F) : 0F;
 
         pose.pushPose();
