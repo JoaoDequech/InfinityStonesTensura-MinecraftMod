@@ -137,6 +137,15 @@ public final class CosmicReactorModel {
         base.addOrReplaceChild("chamber", ch,
                 PartPose.offsetAndRotation(0F, -10F, 0F, 0F, 0F, 0F));
 
+        // ================================================================
+        // CORE — inner energy sphere (rendered with emissive pass)
+        // ================================================================
+        CubeListBuilder co = CubeListBuilder.create();
+        co.texOffs(96, 48).addBox(-1.5F, -1.5F, -1.5F, 3F, 3F, 3F);
+        co.texOffs(96, 54).addBox(-1F, -1F, -1F, 2F, 2F, 2F);
+        base.addOrReplaceChild("core", co,
+                PartPose.offsetAndRotation(0F, -10F, 0F, 0F, 0F, 0F));
+
         return LayerDefinition.create(mesh, 128, 128);
     }
 
