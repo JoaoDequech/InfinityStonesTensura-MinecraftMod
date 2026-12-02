@@ -1833,16 +1833,36 @@
     "infinity.fear.mini.blackout.on": "Blackout: ON",
     "infinity.fear.ui.hud.blackout": "Blackout (flashlight only)",
     "infinity.gate.close_button": "Close",
-    "infinity.gate.closed": "Gate closed",
+    "infinity.gate.closed": "Portal closed",
     "infinity.gate.cross_dim_not_yet": "Cross-dimensional gates are not yet available",
     "infinity.gate.invalid_node": "This power does not open gates",
     "infinity.gate.limit_reached": "You already have the maximum number of open gates",
-    "infinity.gate.list_title": "My Open Gates",
+    "infinity.gate.list_title": "My open portals",
     "infinity.gate.no_safe_spot": "No safe spot to open a gate here",
     "infinity.gate.not_owner": "This gate is not yours",
-    "infinity.gate.open_btn": "Open Gate",
-    "infinity.gate.opened": "Gate opened",
+    "infinity.gate.open_btn": "Open Portal",
+    "infinity.gate.opened": "Portal opened",
     "infinity.gate.protected_area": "This area is protected",
     "infinity.gate.spawn_protected": "Gates cannot open inside spawn protection",
     "infinity.gate.too_far": "Destination is too far"
+,
+    "subtitles.infinity.fear_breath": "Eerie breathing"
+,
+    "subtitles.infinity.fear_chant": "Distant chanting"
+,
+    "subtitles.infinity.fear_click": "Mechanical clicking"
+,
+    "subtitles.infinity.fear_drone": "Low drone hum"
+,
+    "subtitles.infinity.fear_rattle": "Bone rattling"
+,
+    "subtitles.infinity.fear_scream": "Piercing scream"
+,
+    "subtitles.infinity.fear_servo": "Servo whirring"
+,
+    "subtitles.infinity.fear_squelch": "Wet squelching"
+,
+    "subtitles.infinity.fear_stinger": "Sharp stinger"
+,
+    "subtitles.infinity.fear_whisper": "Faint whispering"
 }
