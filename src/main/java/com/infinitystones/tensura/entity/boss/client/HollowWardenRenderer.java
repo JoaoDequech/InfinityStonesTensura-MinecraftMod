@@ -25,9 +25,9 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
             InfinityStones.id("hollow_warden"), "main");
 
     private static final ResourceLocation ALBEDO =
-            InfinityStones.id("textures/entity/hollow_warden/hollow_warden_albedo.png");
+            InfinityStones.id("textures/entity/hollow_warden/hollow_warden.png");
     private static final ResourceLocation EMISSIVE =
-            InfinityStones.id("textures/entity/hollow_warden/hollow_warden_mer.png");
+            InfinityStones.id("textures/entity/hollow_warden/hollow_warden_glow.png");
 
     private static final float SCALE = 3.5F;
     private static final float SHADOW_SIZE = 2.0F;
@@ -111,32 +111,14 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
         if (stunned) {
             er = eg = eb = 255;
         } else if (phase == HollowWardenEntity.PHASE_2 || transitioning) {
-            er = STEEL_R; eg = STEEL_G; eb = STEEL_B;
+            er = 190; eg = 215; eb = 255;   // the glow texture carries its own colours; phase 2 only cools them
         } else {
-            er = AMBER_R; eg = AMBER_G; eb = AMBER_B;
+            er = eg = eb = 255;
         }
 
         VertexConsumer emissiveVc = buffers.getBuffer(RenderType.eyes(EMISSIVE));
         this.model.renderToBuffer(pose, emissiveVc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 FastColor.ARGB32.color(a, er, eg, eb));
-
-        // === RIM LIGHTING PASS (subtle amber outline in combat) ===
-        if (!dead && !stunned) {
-            float rimIntensity = 0.15F;
-            if (entity.getTarget() != null) {
-                rimIntensity = 0.35F; // brighter when aggroed
-            }
-            if (phase == HollowWardenEntity.PHASE_2) {
-                rimIntensity *= 1.3F;
-            }
-            int rimAlpha = (int) (255 * rimIntensity * cap);
-            if (rimAlpha > 5) {
-                // Use additive-ish blend via eyes render type with dim amber
-                VertexConsumer rimVc = buffers.getBuffer(RenderType.eyes(EMISSIVE));
-                this.model.renderToBuffer(pose, rimVc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                        FastColor.ARGB32.color(rimAlpha, AMBER_R, AMBER_G, AMBER_B));
-            }
-        }
 
         pose.popPose();
 
@@ -157,8 +139,6 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
             spawnTeleportParticles(entity, partial);
         }
 
-        // === FACE SLIT DYNAMICS ===
-        updateFaceSlit(entity, partial);
     }
 
     /**
@@ -209,51 +189,6 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
         }
 
         return Mth.clamp(cardiac, 0F, 1F);
-    }
-
-    /**
-     * Updates face slit bone scale based on entity state.
-     * idle=closed, aggro=30% open, attack=fully open and glowing.
-     */
-    private void updateFaceSlit(HollowWardenEntity entity, float partial) {
-        HollowWardenModel model = this.getModel();
-        float targetOpen;
-        int attackState = entity.getAttackState();
-
-        if (entity.isDeadOrDying()) {
-            targetOpen = 0F; // closes in death
-        } else if (attackState != 0) {
-            targetOpen = 1.0F; // fully open during attacks
-        } else if (entity.getTarget() != null) {
-            targetOpen = 0.3F; // partially open when aggroed
-        } else {
-            targetOpen = 0.0F; // closed when idle
-        }
-
-        // Smooth interpolation using tick-based lerp
-        float time = entity.tickCount + partial;
-        float smoothOpen = targetOpen * (0.5F + Mth.sin(time * 0.1F) * 0.05F); // subtle breathing
-
-        // Apply to face slit bones via Y scale
-        // The faceSlitL and faceSlitR bones control the slit opening
-        try {
-            var slitL = model.getClass().getDeclaredField("faceSlitL");
-            slitL.setAccessible(true);
-            var slitR = model.getClass().getDeclaredField("faceSlitR");
-            slitR.setAccessible(true);
-            net.minecraft.client.model.geom.ModelPart partL = (net.minecraft.client.model.geom.ModelPart) slitL.get(model);
-            net.minecraft.client.model.geom.ModelPart partR = (net.minecraft.client.model.geom.ModelPart) slitR.get(model);
-            if (partL != null) {
-                partL.yScale = 1.0F + smoothOpen * 0.5F;
-                partL.xScale = 1.0F + smoothOpen * 0.3F;
-            }
-            if (partR != null) {
-                partR.yScale = 1.0F + smoothOpen * 0.5F;
-                partR.xScale = 1.0F + smoothOpen * 0.3F;
-            }
-        } catch (Exception ignored) {
-            // Reflection fallback — face slit stays static if fields inaccessible
-        }
     }
 
     /**
