@@ -33,6 +33,7 @@ public final class HollowWardenBossBar {
     private static final class State {
         float shown = 1F, trail = 1F, last = 1F;
         long hitAt = -100;
+        long deadAt = -1;
     }
     private static final Map<UUID, State> STATES = new HashMap<>();
     private static final Map<UUID, Long> FIRST_SEEN = new HashMap<>();
@@ -57,7 +58,8 @@ public final class HollowWardenBossBar {
         boolean phase2 = ev.getColor() == BossEvent.BossBarColor.BLUE;
 
         long first = FIRST_SEEN.computeIfAbsent(ev.getId(), k -> now);
-        if (now - first < TITLE_TICKS) titleCard(g, font, ev, now - first + e.getPartialTick().getGameTimeDeltaPartialTick(false));
+        if (now - first < TITLE_TICKS && !HollowWardenCinematic.active() && now - HollowWardenCinematic.introAt > 200)
+            titleCard(g, font, ev.getName().getString(), now - first + e.getPartialTick().getGameTimeDeltaPartialTick(false));
         State st = STATES.computeIfAbsent(ev.getId(), k -> new State());
         if (STATES.size() > 8) STATES.keySet().removeIf(k -> !k.equals(ev.getId()));
         float prog = Mth.clamp(ev.getProgress(), 0F, 1F);
@@ -74,6 +76,13 @@ public final class HollowWardenBossBar {
             float k = 1F - since / 8F;
             x += (int) (Mth.sin(t * 9.1F) * 3F * k);
             y += (int) (Mth.cos(t * 7.3F) * 2F * k);
+        }
+
+        if (prog <= 0.0005F && st.deadAt < 0) st.deadAt = now;
+        float dying = st.deadAt < 0 ? -1F : now - st.deadAt + e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if (dying >= 0F) {
+            deathBar(g, font, ev.getName().getString(), x, y, cx, dying, t);
+            return;
         }
 
         // --- name: amber, with a dark halo; phase mark
@@ -129,25 +138,19 @@ public final class HollowWardenBossBar {
         // --- phase notch at half
         g.fill(x + W / 2, y - 3, x + W / 2 + 1, y + H + 3, 0xFFC4956A);
 
-        // --- six empty sockets of the gauntlet
+        // --- the six sockets of the gauntlet, each holding a cut gem (ghostly in phase 1, burning in phase 2)
         for (int k = 0; k < 6; k++) {
-            int sx = cx - 50 + k * 20, sy = y + H + 8;
-            g.fill(sx - 3, sy - 1, sx + 4, sy + 2, 0xFF8C8270);
-            g.fill(sx - 1, sy - 3, sx + 2, sy + 4, 0xFF8C8270);
-            int fillC = 0xFF0A0606;
-            if (phase2) {
-                float fl = 0.5F + 0.5F * Mth.sin(t * 0.3F + k * 1.1F);
-                fillC = lerpColor(0xFF0A0606, 0xFF000000 | GEMS[k], fl * (hash((int) (t / 3) + k) > 0.25F ? 1F : 0.2F));
-            } else if (((int) (t / 20) % 6) == k) {
-                fillC = 0xFF000000 | dim(GEMS[k], 0.35F);                  // a faint ghost of one stone at a time
-            }
-            g.fill(sx - 2, sy, sx + 3, sy + 1, fillC);
-            g.fill(sx, sy - 2, sx + 1, sy + 3, fillC);
+            int sx = cx - 55 + k * 22, sy = y + H + 10;
+            float lit;
+            if (phase2) lit = (0.65F + 0.35F * Mth.sin(t * 0.3F + k * 1.1F)) * (hash((int) (t / 3) + k) > 0.15F ? 1F : 0.5F);
+            else lit = ((int) (t / 20) % 6) == k ? 0.45F : 0.12F;
+            if (dying >= 0F) lit = dying < 20F ? 1F : 0F;
+            gem(g, sx, sy, GEMS[k], lit, t + k * 7);
         }
     }
 
     /** Cinematic name card the first time the boss bar shows: letters drift in, a bone line grows, the epithet fades. */
-    private static void titleCard(GuiGraphics g, Font font, LerpingBossEvent ev, float a) {
+    static void titleCard(GuiGraphics g, Font font, String rawName, float a) {
         var mc = Minecraft.getInstance();
         int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
         float in = Mth.clamp(a / 25F, 0F, 1F), out = Mth.clamp((TITLE_TICKS - a) / 25F, 0F, 1F);
@@ -160,7 +163,7 @@ public final class HollowWardenBossBar {
             int ins = k * sw / 14;
             g.fill(ins, cy - 26, sw - ins, cy + 30, (band / 6) << 24);
         }
-        String name = ev.getName().getString().toUpperCase(java.util.Locale.ROOT);
+        String name = rawName.toUpperCase(java.util.Locale.ROOT);
         float scale = 3F;
         float spread = (1F - in) * 14F;                                  // letters gather into place
         int total = 0;
@@ -187,6 +190,102 @@ public final class HollowWardenBossBar {
             String ep = net.minecraft.network.chat.Component.translatableWithFallback("boss.infinity.hollow_warden.epithet", "The Scar of the Six").getString();
             g.drawString(font, ep, sw / 2 - font.width(ep) / 2, cy + 21, ((int) (255 * ea) << 24) | 0xB8A890, false);
         }
+    }
+
+    /**
+     * The bar dies with it: cracks race across the plate, it splits into shards that fall away, the six gems
+     * flare and burst, the name dissolves letter by letter and black smoke curls up from where it was.
+     */
+    private static void deathBar(GuiGraphics g, Font font, String name, int x, int y, int cx, float d, float t) {
+        if (d > 90F) return;
+        int fade = (int) (255 * Mth.clamp(1F - (d - 60F) / 30F, 0F, 1F));
+        // name: letters vanish in random order, flickering red first
+        int nw = font.width(name), nx = cx - nw / 2;
+        for (int i = 0; i < name.length(); i++) {
+            String ch = String.valueOf(name.charAt(i));
+            float gone = hash(i * 31 + 7) * 40F + 5F;
+            if (d < gone) {
+                int col = d > gone - 8F && ((int) (t * 2) % 2 == 0) ? 0xFF6060 : 0xE0B070;
+                g.drawString(font, ch, nx, y - 11, (fade << 24) | col, false);
+            }
+            nx += font.width(ch);
+        }
+        if (d < 20F) {                                                      // intact plate, cracks spreading
+            g.fill(x - 6, y - 3, x + W + 6, y + H + 3, 0xF0141012);
+            g.fill(x - 1, y - 1, x + W + 1, y + H + 1, 0xFF050304);
+            int n = (int) (d * 3);
+            for (int k = 0; k < n; k++) {
+                int cx0 = x + (int) (hash(k * 7 + 1) * W), cy0 = y + (int) (hash(k * 13 + 3) * H);
+                for (int i = 0; i < 6; i++) g.fill(cx0 + i * (hash(k + 11) > 0.5F ? 1 : -1), cy0 + (int) (Mth.sin(i + k) * 2), cx0 + i * (hash(k + 11) > 0.5F ? 1 : -1) + 1, cy0 + (int) (Mth.sin(i + k) * 2) + 1, 0xFFFF4030);
+            }
+            if (((int) d) % 4 < 2) g.fill(x, y, x + W, y + H, 0x30FF2010);
+        } else {                                                            // shards fall and tumble away
+            float s = d - 20F;
+            for (int k = 0; k < 26; k++) {
+                int w0 = 4 + (int) (hash(k * 5) * 10);
+                float sx = x + k * (W / 26F) + (hash(k * 3) - 0.5F) * s * 1.5F;
+                float sy = y + s * s * 0.04F * (0.6F + hash(k * 9)) + (hash(k) - 0.5F) * s * 0.4F;
+                int col = hash(k * 17) > 0.5F ? 0xFF8C8270 : 0xFF141012;
+                g.fill((int) sx, (int) sy, (int) sx + w0, (int) sy + 3, (fade << 24) | (col & 0xFFFFFF));
+            }
+            for (int k = 0; k < 18; k++) {                                  // black smoke curling up
+                float px = x + hash(k * 23) * W + Mth.sin(s * 0.1F + k) * 6F;
+                float py = y - s * (0.4F + hash(k * 29) * 0.5F);
+                int r = 2 + (int) (s * 0.08F);
+                g.fill((int) px - r, (int) py - r, (int) px + r, (int) py + r, ((int) (fade * 0.35F) << 24) | 0x0A0408);
+            }
+        }
+        for (int k = 0; k < 6; k++) {                                       // gems flare, then burst into motes
+            int gx = cx - 55 + k * 22, gy = y + H + 10;
+            float burst = d - 8F - k * 3F;
+            if (burst < 0F) gem(g, gx, gy, GEMS[k], 1F, t + k * 7);
+            else if (burst < 30F) {
+                for (int m = 0; m < 8; m++) {
+                    float a = m * Mth.TWO_PI / 8F + k;
+                    int px = gx + (int) (Mth.cos(a) * burst * 1.4F), py = gy + (int) (Mth.sin(a) * burst * 1.4F) + (int) (burst * burst * 0.02F);
+                    int al = (int) (255 * (1F - burst / 30F));
+                    g.fill(px, py, px + 2, py + 2, (al << 24) | GEMS[k]);
+                }
+                if (burst < 4F) g.fill(gx - 8, gy - 8, gx + 9, gy + 11, ((int) (200 * (1F - burst / 4F)) << 24) | 0xFFFFFF);
+            }
+        }
+    }
+
+    /** A cut gem in a bone-gold bezel: dark outline, facets, table, sparkle, soft halo. 11x13 px. */
+    private static void gem(GuiGraphics g, int x, int y, int rgb, float lit, float t) {
+        // bezel
+        g.fill(x - 6, y - 5, x + 7, y + 8, 0xFF2A2218);
+        g.fill(x - 5, y - 6, x + 6, y + 9, 0xFF2A2218);
+        g.fill(x - 5, y - 4, x + 6, y + 7, 0xFF8C7A58);
+        g.fill(x - 4, y - 5, x + 5, y + 8, 0xFF8C7A58);
+        g.fill(x - 4, y - 4, x + 5, y + 7, 0xFF0A0606);
+        if (lit > 0.3F) {                                                   // halo
+            int ha = (int) (70 * (lit - 0.3F) / 0.7F);
+            g.fill(x - 8, y - 7, x + 9, y + 10, (ha / 3 << 24) | rgb);
+            g.fill(x - 7, y - 8, x + 8, y + 11, (ha / 3 << 24) | rgb);
+        }
+        int base = lerpColor(0xFF0A0606, 0xFF000000 | rgb, lit);
+        int dark = lerpColor(0xFF050303, 0xFF000000 | dim(rgb, 0.45F), lit);
+        int light = lerpColor(0xFF141010, 0xFF000000 | lerpRgb(rgb, 0xFFFFFF, 0.45F), lit);
+        // pointed oval: rows of the stone (width per row), facet split down the middle
+        int[] rows = {1, 3, 5, 7, 7, 7, 7, 5, 3, 1};
+        for (int r = 0; r < rows.length; r++) {
+            int hw = rows[r] / 2, yy = y - 3 + r;
+            for (int c = -hw; c <= hw; c++) {
+                int col = c < 0 ? (r < 5 ? light : base) : (r < 5 ? base : dark);
+                if (r == 3 || r == 4) col = (c > -2 && c < 2) ? light : col;          // the table
+                g.fill(x + c, yy, x + c + 1, yy + 1, col);
+            }
+        }
+        if (lit > 0.4F) {                                                   // a sparkle that travels across the facets
+            int sp = (int) ((t * 0.25F) % 14) - 4;
+            if (sp >= -2 && sp <= 2) g.fill(x + sp, y - 1 + Math.abs(sp), x + sp + 1, y + Math.abs(sp), 0xFFFFFFFF);
+            g.fill(x - 2, y - 1, x - 1, y, 0xE0FFFFFF);
+        }
+    }
+
+    private static int lerpRgb(int a, int b, float k) {
+        return lerpColor(0xFF000000 | a, 0xFF000000 | b, k) & 0xFFFFFF;
     }
 
     private static float hash(int n) {

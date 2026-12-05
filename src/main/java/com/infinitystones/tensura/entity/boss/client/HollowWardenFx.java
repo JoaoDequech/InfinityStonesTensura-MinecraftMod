@@ -92,9 +92,10 @@ public final class HollowWardenFx {
             }
             strike(e, tr, tr.last, s, t, m, vc);
         }
-        if (e.isTransitioning()) transition(t, m, vc);
+        if (e.isTransitioning()) transition(t - tr.transStart, t, m, vc);
+        if (e.isDeadOrDying()) death(e.deathTime + partial, t, m, vc);
         if (e.introLeft() > 0) intro(HollowWardenEntity.INTRO_TICKS - e.introLeft() + partial, t, m, vc);
-        if (e.getPhase() == HollowWardenEntity.PHASE_2 && !e.isDeadOrDying()) gemMotes(e, t, m, vc);
+        if (e.getPhase() == HollowWardenEntity.PHASE_2 && !e.isDeadOrDying() && !e.isTransitioning()) gemMotes(e, t, m, vc);
         if (tr.crackAt > -1000) cracks(t - tr.crackAt, tr.crackColor, tr.crackR, e.getId(), m, vc);
     }
 
@@ -204,16 +205,89 @@ public final class HollowWardenFx {
         }
     }
 
-    private static void transition(float t, Matrix4f m, VertexConsumer vc) {
-        int[] gems = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
-        for (int k = 0; k < 6; k++) {
-            float a = t * 0.05F + k * Mth.TWO_PI / 6F;
-            float x = Mth.cos(a) * 5F, z = Mth.sin(a) * 5F;
-            pillar(m, vc, x, z, 0.35F, 60F, gems[k], 170);
-            orb(m, vc, x, 7.5F + Mth.sin(t * 0.2F + k) * 1.5F, z, 0.9F, gems[k], 200);
+    private static final int[] GEMS = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
+
+    /** Phase break: the six stones leave the core one by one, orbit wider and wider with trails, then slam back. */
+    private static void transition(float k, float t, Matrix4f m, VertexConsumer vc) {
+        float core = 7.5F;
+        float out = k < 24F ? 0F : (k < 90F ? Math.min(1F, (k - 24F) / 50F) : Math.max(0F, 1F - (k - 90F) / 14F));
+        for (int g = 0; g < 6; g++) {
+            float born = k - (24F + g * 10F);
+            if (born < 0F) continue;
+            float tear = Math.min(1F, born / 8F);
+            for (int tr = 0; tr < 8; tr++) {                         // the stone and its trail
+                float tt = t - tr * 0.8F;
+                float a = tt * 0.09F + g * Mth.TWO_PI / 6F;
+                float r = (1.5F + 7.5F * out) * tear;
+                float x = Mth.cos(a) * r, z = Mth.sin(a) * r, y = core + 1.5F * out + Mth.sin(tt * 0.12F + g) * 2F * out;
+                orb(m, vc, x, y, z, (tr == 0 ? 0.7F : 0.45F) * (1F - tr / 9F), tr == 0 ? 0xFFFFFF : GEMS[g], (int) (230 * (1F - tr / 8F)));
+                if (tr == 0) {
+                    orb(m, vc, x, y, z, 1.4F, GEMS[g], 90);
+                    pillar(m, vc, x, z, 0.12F, 50F, GEMS[g], (int) (120 * out));
+                }
+            }
+            if (born < 4F) orb(m, vc, 0F, core, 0F, 3.5F * (1F - born / 4F), GEMS[g], 220);   // the tear-out flash
         }
-        pillar(m, vc, 0F, 0F, 1.4F, 80F, 0xFFFFFF, (int) (120 + 80 * Mth.sin(t * 0.5F)));
-        ring(m, vc, 0.1F, 0F, 9F, 0xC4956A, (int) (60 + 40 * Mth.sin(t * 0.7F)));
+        ring(m, vc, 0.1F, 0F, 9F * out + 2F, 0x0A0612, (int) (200 * Math.max(out, 0.3F)));
+        ring(m, vc, 0.12F, 9F * out + 1.5F, 9F * out + 2F, 0xC4956A, 180);
+        if (k > 88F && k < 108F) {                                  // converging: beams from each stone into the core
+            float c = (k - 88F) / 20F;
+            for (int g = 0; g < 6; g++) {
+                float a = t * 0.09F + g * Mth.TWO_PI / 6F, r = 9F * (1F - c);
+                float x = Mth.cos(a) * r, z = Mth.sin(a) * r;
+                quad(m, vc, new float[]{x, core - 0.15F, z}, new float[]{x, core + 0.15F, z}, new float[]{0, core + 0.15F, 0}, new float[]{0, core - 0.15F, 0}, GEMS[g], 220, 220);
+            }
+            orb(m, vc, 0F, core, 0F, 1F + 2F * c, 0xFFFFFF, (int) (150 + 100 * c));
+        }
+        if (k >= 108F) {
+            float s = k - 108F;
+            shock(m, vc, s, 26F, 0xFFFFFF);
+            for (int g = 0; g < 6; g++) shock(m, vc, s - g * 0.8F, 14F + g * 2.5F, GEMS[g]);
+            pillar(m, vc, 0F, 0F, 2.5F * Math.max(0F, 1F - s / 12F), 90F, 0xFFFFFF, 230);
+        }
+    }
+
+    /** Death: the stones tear out as beams into the sky, a dark vortex, the implosion, the white detonation. */
+    private static void death(float d, float t, Matrix4f m, VertexConsumer vc) {
+        float core = 7.5F;
+        for (int g = 0; g < 6; g++) {
+            float s = d - (10F + g * 12F);
+            if (s < 0F) continue;
+            float a = g * Mth.TWO_PI / 6F + 0.3F;
+            float fly = Math.min(1F, s / 30F);
+            float x = Mth.cos(a) * (2F + 10F * fly), z = Mth.sin(a) * (2F + 10F * fly), y = core + 22F * fly * fly;
+            if (fly < 1F) {
+                quad(m, vc, new float[]{0, core - 0.12F, 0}, new float[]{0, core + 0.12F, 0}, new float[]{x, y + 0.12F, z}, new float[]{x, y - 0.12F, z}, GEMS[g], (int) (220 * (1F - fly)), 200);
+                orb(m, vc, x, y, z, 0.8F, 0xFFFFFF, 240);
+                orb(m, vc, x, y, z, 1.8F, GEMS[g], 120);
+            }
+            if (s < 5F) orb(m, vc, 0F, core, 0F, 4F * (1F - s / 5F), GEMS[g], 230);
+            if (s < 10F) pillar(m, vc, 0F, 0F, 0.6F * (1F - s / 10F), 80F, GEMS[g], 200);
+        }
+        if (d > 20F && d < 172F) {                                  // a slow black vortex on the ground
+            float a = Math.min(1F, (d - 20F) / 30F);
+            for (int k = 0; k < 5; k++) {
+                float r = 3F + k * 3F + Mth.sin(t * 0.05F + k) * 0.6F;
+                ring(m, vc, 0.08F + k * 0.01F, r - 0.6F, r, k % 2 == 0 ? 0x0A0410 : 0x3A1030, (int) (190 * a));
+            }
+        }
+        if (d > 140F && d < 172F) {                                 // implosion: rings collapsing into the heart
+            float c = (d - 140F) / 32F;
+            for (int k = 0; k < 4; k++) {
+                float r = 18F * (1F - ((c * 2F + k * 0.25F) % 1F));
+                ring(m, vc, core + (k - 1.5F) * 1.5F, r - 0.3F, r, 0xFFFFFF, (int) (200 * c));
+            }
+            orb(m, vc, 0F, core, 0F, 0.4F + 2.2F * c, 0x000000, 255);
+            orb(m, vc, 0F, core, 0F, 0.6F + 2.6F * c, 0xFFE0C0, (int) (120 + 120 * c));
+        }
+        if (d >= 172F) {                                            // detonation
+            float s = d - 172F;
+            orb(m, vc, 0F, core, 0F, 2F + s * 2.2F, 0xFFFFFF, (int) (255 * Math.max(0F, 1F - s / 10F)));
+            shock(m, vc, s, 40F, 0xFFFFFF);
+            for (int g = 0; g < 6; g++) shock(m, vc, s - 1F - g, 18F + g * 4F, GEMS[g]);
+            pillar(m, vc, 0F, 0F, 3F * Math.max(0F, 1F - s / 14F), 120F, 0xFFFFFF, 240);
+            if (s > 4F) pillar(m, vc, 0F, 0F, 0.5F, 60F, 0xFFD890, (int) (160 * Math.max(0F, 1F - (s - 4F) / 24F)));
+        }
     }
 
     /** Two strands of light spiralling in from the ground and sucked into the core while it charges. */

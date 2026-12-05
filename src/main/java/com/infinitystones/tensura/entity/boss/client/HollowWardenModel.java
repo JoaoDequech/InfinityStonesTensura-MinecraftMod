@@ -32,7 +32,8 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         int atk, start, last, strikeStart = -1000;
         boolean shook, fxFired;
         float slit, beamYaw, beamPitch;
-        int crackAt = -1000, crackColor;
+        int crackAt = -1000, crackColor, transStart = -1000;
+        boolean wasTrans;
         float crackR;
     }
     private static final Map<Integer, Track> tracks = new HashMap<>();
@@ -139,7 +140,7 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
             tr.atk = st;
         }
         int cur = st != HollowWardenEntity.ATK_NONE ? st : tr.last;
-        float wa = 0F, ws = 0F, tremble = 0F;
+        float wa = 0F, ws = 0F, tremble = 0F, settle = 0F;
         if (st != HollowWardenEntity.ATK_NONE) {
             float w = clamp01((t - tr.start) / windup(st));
             wa = easeInOut(w);
@@ -154,6 +155,7 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 float recover = s < 9F ? 0F : easeInOut((s - 9F) / 19F);
                 wa = Math.max(0F, 1F - impact) * (1F - recover);
                 ws = impact * (1F - recover);
+                if (s > 4F) settle = (float) Math.exp(-(s - 4F) / 4F) * Mth.sin((s - 4F) * 1.4F);   // the mass rings after the hit
                 if (!tr.shook && s >= 1F) {
                     tr.shook = true;
                     impactFeel(e, tr.last);
@@ -219,6 +221,15 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         // ---------------------------------------------------------- attacks
         animT = t;
         if (cur != HollowWardenEntity.ATK_NONE && (wa > 0F || ws > 0F)) attack(cur, wa, ws);
+        if (settle != 0F) {                                       // follow-through: body and head lag behind the blow
+            chest.xRot += settle * 0.08F;
+            spine.xRot -= settle * 0.05F;
+            neck.xRot -= settle * 0.1F;
+            head.xRot -= settle * 0.12F;
+            upperArmL.zRot += settle * 0.06F;
+            upperArmR.zRot -= settle * 0.06F;
+            pelvis.y += settle * 0.8F;
+        }
         if (tremble > 0F) {
             float j = Mth.sin(t * 3.1F) * 0.035F * tremble;
             chest.zRot += j;
@@ -249,29 +260,15 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
             if (Mth.sin(t * 0.9F) > 0.97F) head.zRot += 0.25F;
             slitTarget = 0F;
         }
+        if (e.isTransitioning() && !tr.wasTrans) tr.transStart = now;
+        tr.wasTrans = e.isTransitioning();
         if (e.isTransitioning()) {
-            ModelPart[] all = {spine, chest, neck, head, upperArmL, upperArmR, arm2L, arm2R, thighL, thighR};
-            for (int i = 0; i < all.length; i++) all[i].xRot += Mth.sin(t * 2.3F + i * 1.3F) * 0.07F;
-            chest.xRot -= 0.3F;
-            head.xRot -= 0.7F;
-            jaw.xRot += 0.6F;
-            upperArmL.xRot -= 0.4F;
-            upperArmR.xRot -= 0.4F;
-            upperArmL.zRot -= 0.9F;
-            upperArmR.zRot += 0.9F;
-            slitTarget = 1.5F;
+            slitTarget = transition(t - tr.transStart, t);
         }
         if (e.isLeftArmDisabled()) limp(upperArmL, lowerArmL, handL, fingersL, t, 0F);
         if (e.isRightArmDisabled()) limp(upperArmR, lowerArmR, handR, fingersR, t, 1.3F);
         if (e.isDeadOrDying()) {
-            float d = clamp01((e.deathTime + partial) / 20F);
-            head.xRot -= 0.8F * d;
-            jaw.xRot += 0.7F * d;
-            chest.xRot -= 0.4F * d;
-            upperArmL.zRot -= 1.2F * d;
-            upperArmR.zRot += 1.2F * d;
-            chest.zRot += Mth.sin(t * 2.7F) * 0.05F * d;
-            slitTarget = 0F;
+            slitTarget = death(e.deathTime + partial, t);
         }
         // ---------------------------------------------------------- entrance: rises folded out of the void, unfolds, roars
         if (e.introLeft() > 0) {
@@ -304,6 +301,118 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
     }
 
     private float animT;
+
+    /** Phase break, 120 ticks: buckles to a knee, rises with arms flung wide as the stones tear out, curls, bursts. */
+    private float transition(float k, float t) {
+        float kneel = k < 20F ? easeOutBack(k / 20F) : (k < 34F ? 1F - easeInOut((k - 20F) / 14F) : 0F);
+        float rise = k < 24F ? 0F : (k < 90F ? easeInOut((k - 24F) / 30F) : 1F - easeInOut((k - 90F) / 12F));
+        float curl = k < 88F ? 0F : (k < 108F ? easeInOut((k - 88F) / 14F) : 1F - easeOutBack((k - 108F) / 8F));
+        float burst = k < 108F ? 0F : (k < 116F ? easeOutBack((k - 108F) / 8F) : 1F - easeInOut((k - 116F) / 4F));
+        // kneel
+        thighL.xRot -= 1.2F * kneel;
+        shinL.xRot += 1.6F * kneel;
+        thighR.xRot += 0.3F * kneel;
+        pelvis.y += 7F * kneel;
+        chest.xRot += 0.5F * kneel;
+        head.xRot += 0.4F * kneel;
+        upperArmR.xRot -= 0.6F * kneel;                  // gauntlet braced on the ground
+        // rise: levitates, crucified, head thrown back, jolting each time a stone leaves
+        float jolt = 0F;
+        for (int g = 0; g < 6; g++) {
+            float s = k - (24F + g * 10F);
+            if (s >= 0F && s < 6F) jolt = Math.max(jolt, 1F - s / 6F);
+        }
+        pelvis.y -= 6F * rise;
+        chest.xRot -= (0.4F + 0.25F * jolt) * rise;
+        head.xRot -= (0.6F + 0.3F * jolt) * rise;
+        jaw.xRot += (0.5F + 0.4F * jolt) * rise;
+        upperArmL.zRot -= 1.4F * rise;
+        upperArmR.zRot += 1.4F * rise;
+        upperArmL.xRot -= 0.5F * rise;
+        upperArmR.xRot -= 0.5F * rise;
+        fingersL.xRot -= 1.0F * rise;
+        fingersR.xRot -= 1.0F * rise;
+        arm2L.zRot -= 0.9F * rise;
+        arm2R.zRot += 0.9F * rise;
+        thighL.xRot += 0.3F * rise;
+        thighR.xRot += 0.2F * rise;
+        shinL.xRot += 0.5F * rise;
+        shinR.xRot += 0.6F * rise;
+        // curl: the stones slam back in, it folds around its core, shaking harder and harder
+        float shakeAmt = curl * (0.05F + 0.1F * curl);
+        chest.xRot += 0.9F * curl + Mth.sin(t * 3.3F) * shakeAmt;
+        head.xRot += 0.6F * curl;
+        upperArmL.xRot -= 1.2F * curl;
+        upperArmR.xRot -= 1.2F * curl;
+        upperArmL.zRot += 0.8F * curl;
+        upperArmR.zRot -= 0.8F * curl;
+        lowerArmL.xRot -= 1.4F * curl;
+        lowerArmR.xRot -= 1.4F * curl;
+        fore2L.yRot += 0.6F * curl;
+        fore2R.yRot -= 0.6F * curl;
+        chest.zRot += Mth.sin(t * 2.9F) * shakeAmt;
+        // burst: everything flung open, a scream
+        chest.xRot -= 0.5F * burst;
+        head.xRot -= 0.7F * burst;
+        jaw.xRot += 1.0F * burst;
+        upperArmL.zRot -= 1.6F * burst;
+        upperArmR.zRot += 1.6F * burst;
+        arm2L.zRot -= 1.0F * burst;
+        arm2R.zRot += 1.0F * burst;
+        return 0.6F + 1.4F * Math.max(rise, burst);
+    }
+
+    /** Death, 200 ticks: wail, six jolts as the stones are torn out, sinks to its knees, curls into the implosion. */
+    private float death(float d, float t) {
+        float wail = d < 10F ? easeOutBack(d / 10F) : (d < 80F ? 1F : 1F - easeInOut((d - 80F) / 15F));
+        float jolt = 0F;
+        for (int g = 0; g < 6; g++) {
+            float s = d - (10F + g * 12F);
+            if (s >= 0F && s < 7F) jolt = Math.max(jolt, 1F - s / 7F);
+        }
+        float sink = d < 80F ? 0F : easeInOut((d - 80F) / 30F);
+        float curl = d < 140F ? 0F : easeInOut((d - 140F) / 30F);
+        float shakeAmt = 0.03F + 0.04F * jolt + 0.12F * curl;
+        // wail: head back, arms out and up, levitating a little; each stone yanks the chest back
+        pelvis.y -= 3F * wail * (1F - sink);
+        chest.xRot -= (0.3F + 0.4F * jolt) * wail;
+        head.xRot -= (0.6F + 0.3F * jolt) * wail;
+        jaw.xRot += (0.6F + 0.4F * jolt) * wail;
+        upperArmL.zRot -= (1.0F + 0.3F * jolt) * wail;
+        upperArmR.zRot += (1.0F + 0.3F * jolt) * wail;
+        upperArmL.xRot -= 0.7F * wail;
+        upperArmR.xRot -= 0.7F * wail;
+        fingersL.xRot -= 1.0F * wail;
+        fingersR.xRot -= 1.0F * wail;
+        // sink: drops to both knees, slumps forward, arms hang dead
+        thighL.xRot -= 1.5F * sink;
+        thighR.xRot -= 1.5F * sink;
+        shinL.xRot += 2.0F * sink;
+        shinR.xRot += 2.0F * sink;
+        pelvis.y += 11F * sink;
+        chest.xRot += 0.7F * sink;
+        neck.xRot += 0.4F * sink;
+        head.xRot += 0.5F * sink;
+        jaw.xRot += 0.4F * sink;
+        upperArmL.zRot += 0.3F * sink;
+        upperArmR.zRot -= 0.3F * sink;
+        upperArmL.xRot += 0.2F * sink;
+        upperArmR.xRot += 0.2F * sink;
+        // curl: folds into its core as it implodes
+        chest.xRot += 0.5F * curl;
+        upperArmL.xRot -= 1.3F * curl;
+        upperArmR.xRot -= 1.3F * curl;
+        lowerArmL.xRot -= 1.5F * curl;
+        lowerArmR.xRot -= 1.5F * curl;
+        upperArmL.zRot += 0.7F * curl;
+        upperArmR.zRot -= 0.7F * curl;
+        head.xRot += 0.4F * curl;
+        chest.zRot += Mth.sin(t * 3.1F) * shakeAmt;
+        head.zRot += Mth.sin(t * 2.7F + 1F) * shakeAmt;
+        upperArmL.zRot += Mth.sin(t * 3.7F) * shakeAmt;
+        upperArmR.zRot -= Mth.sin(t * 3.9F) * shakeAmt;
+        return d < 80F ? 1.6F : (d < 140F ? 0.5F * (1F - sink) : 2F * curl);
+    }
 
     /** Additive attack poses, one per power: wa = anticipation weight, ws = strike weight. */
     private void attack(int atk, float wa, float ws) {

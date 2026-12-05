@@ -43,7 +43,7 @@ import org.lwjgl.glfw.GLFW;
 /** Client side of the fear realm: receives the server's events and renders the nightmare (HUD, camera, fog, sky, post effects). */
 @EventBusSubscriber(modid = InfinityStones.MOD_ID, value = Dist.CLIENT)
 public final class FearClient {
-    public static final KeyMapping PANEL_KEY = new KeyMapping("key.infinity.fear_panel", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.infinity");
+    public static final KeyMapping PANEL_KEY = new KeyMapping("key.infinity.fear_panel", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.infinity");
     private static boolean waitingOpen, waitingMini;
     private static long lastBeat = -100;
 

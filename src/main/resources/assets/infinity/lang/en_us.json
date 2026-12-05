@@ -1871,5 +1871,12 @@
     "subtitles.entity.hollow_warden.soul_drain": "Souls are torn away",
     "subtitles.entity.hollow_warden.soul_heal": "Warden feeds",
     "subtitles.entity.hollow_warden.gem_shatter": "Ghost stones shatter",
-    "boss.infinity.hollow_warden.epithet": "The Scar of the Six"
+    "boss.infinity.hollow_warden.epithet": "The Scar of the Six",
+    "subtitles.entity.hollow_warden.swing_heavy": "Huge limb swings",
+    "subtitles.entity.hollow_warden.death_toll": "A deep bell tolls",
+    "subtitles.entity.hollow_warden.phase_choir": "Six voices rise",
+    "subtitles.entity.hollow_warden.ritual": "Netherite burns into the altar",
+    "boss.infinity.hollow_warden.intro": "The scar left by the six stones awakens.",
+    "boss.infinity.hollow_warden.phase": "The residue of the stones answers its call.",
+    "boss.infinity.hollow_warden.death": "What the stones left behind returns to nothing."
 }

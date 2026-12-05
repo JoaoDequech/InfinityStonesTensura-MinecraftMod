@@ -85,7 +85,9 @@ public class HollowWardenEntity extends Monster {
     public static final float HIT_VOID = 0.5f;
 
     // Phase transition timing
-    private static final int TRANSITION_TICKS = 60; // 3 seconds at 20 tps
+    public static final int TRANSITION_TICKS = 120; // 6 s: kneels, rises, the six stones tear out, orbit and slam back in
+    /** Length of the death sequence (the body stays until the end, then the loot drops). */
+    public static final int DEATH_TICKS = 200;
     private int transitionTimer = 0;
 
     // Arena anchor (set on spawn or first tick)
@@ -239,6 +241,19 @@ public class HollowWardenEntity extends Monster {
             if (arenaCenter == null) {
                 arenaCenter = blockPosition();
             }
+            tickFrozen();
+            // never lost: fell out of the arena or got pushed far away -> rifts back to the centre
+            if (tickCount % 10 == 0 && !isDeadOrDying()) {
+                Vec3 c = Vec3.atBottomCenterOf(arenaCenter);
+                double hd = Math.hypot(getX() - c.x, getZ() - c.z);
+                if (getY() < c.y - 8 || getY() < level().getMinBuildHeight() + 2 || hd > ARENA_RADIUS * 2.5) {
+                    particle(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, position().add(0, 4, 0), 120, 1.5, 0.4);
+                    teleportTo(c.x, c.y, c.z);
+                    setDeltaMovement(Vec3.ZERO);
+                    sfx(HollowWardenSounds.SPACE_BLINK.get(), 4.0F, 0.8F);
+                    particle(net.minecraft.core.particles.ParticleTypes.PORTAL, c.add(0, 6, 0), 160, 1.5, 1.2);
+                }
+            }
 
             // Phase check
             if (!isTransitioning() && getPhase() == PHASE_1 && getHealth() <= PHASE_THRESHOLD) {
@@ -300,17 +315,35 @@ public class HollowWardenEntity extends Monster {
         getNavigation().stop();
         pending.clear();
         // the residue of all six stones tears loose at once
-        sfx(HollowWardenSounds.PHASE_TRANSITION.get(), 4.0F, 0.8F);
+        sfx(HollowWardenSounds.PHASE_CHOIR.get(), 6.0F, 1.0F);
         sfx(SoundEvents.WITHER_SPAWN, 4.0F, 0.6F);
         sfx(SoundEvents.WARDEN_EMERGE, 4.0F, 0.5F);
         int[] gems = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
-        for (int k = 0; k < TRANSITION_TICKS; k += 6) {
+        // 0-20: it buckles to one knee, the core cracks
+        later(4, () -> { sfx(SoundEvents.ANVIL_LAND, 3.0F, 0.4F); particle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, position(), 80, 3.0, 0.05); });
+        // 24-84: rises, one stone tears out of the gauntlet every 10 ticks
+        for (int g = 0; g < 6; g++) {
+            int gg = g;
+            later(24 + g * 10, () -> {
+                sfx(SoundEvents.BELL_BLOCK, 4.0F, 0.5F + gg * 0.1F);
+                sfx(SoundEvents.AMETHYST_BLOCK_BREAK, 4.0F, 0.6F);
+                sparks(core(), gems[gg], 140, 1.5, 0.9);
+                dust(core().add(0, 2, 0), gems[gg], 3.5F, 60, 1.0, 0.4);
+                particle(net.minecraft.core.particles.ParticleTypes.FLASH, core(), 1, 0, 0);
+            });
+        }
+        for (int k = 20; k < 96; k += 4) {
             int kk = k;
             later(k, () -> {
-                ring(position(), 4 + kk / 3.0, gems[(kk / 6) % 6], 60);
-                sparks(core(), gems[(kk / 6) % 6], 50, 2.5, 0.6);
-                dust(core(), gems[(kk / 6) % 6], 3.0F, 30, 2.0, 0.3);
+                ring(position(), 3 + (kk % 24) / 2.0, gems[(kk / 4) % 6], 50);
+                particle(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, core(), 30, 4.0, 0.3);
             });
+        }
+        // 90-110: the stones slam back in; it convulses, light pours out of the cracks
+        later(90, () -> { sfx(HollowWardenSounds.CHARGE_POWER.get(), 5.0F, 0.6F); sfx(SoundEvents.WARDEN_SONIC_CHARGE, 4.0F, 0.5F); });
+        for (int k = 96; k < 116; k += 3) {
+            int kk = k;
+            later(k, () -> { for (int g = 0; g < 6; g++) sparks(core(), gems[g], 25, 0.6, 1.2); });
         }
         later(TRANSITION_TICKS - 2, () -> {
             sfx(HollowWardenSounds.GEM_SHATTER.get(), 6.0F, 1.0F);
@@ -422,11 +455,78 @@ public class HollowWardenEntity extends Monster {
     // Death
     // =========================================================================
 
+    private DamageSource deathCause;
+    private boolean lootDropped;
+
     @Override
     public void die(DamageSource cause) {
         super.die(cause);
         if (!level().isClientSide) {
             bossEvent.setProgress(0.0f);
+            pending.clear();
+            entityData.set(ATTACK_STATE, ATK_NONE);
+            frozen.clear();
+        }
+    }
+
+    /** Loot waits for the end of the death sequence (see tickDeath). */
+    @Override
+    protected void dropAllDeathLoot(net.minecraft.server.level.ServerLevel level, DamageSource source) {
+        deathCause = source;
+    }
+
+    /**
+     * Death: it wails and freezes, the six stones are torn out of it one by one and fly into the sky, it sinks
+     * to its knees while black ash rises, everything is sucked into the core, silence, then it detonates
+     * into light and the gauntlet falls where its heart was.
+     */
+    @Override
+    protected void tickDeath() {
+        ++deathTime;
+        setDeltaMovement(Vec3.ZERO);
+        if (level().isClientSide) return;
+        int t = deathTime;
+        int[] gems = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
+        if (t == 1) {
+            sfx(HollowWardenSounds.ROAR_LAYER.get(), 6.0F, 0.6F);
+            sfx(HollowWardenSounds.DEATH_TOLL.get(), 8.0F, 1.0F);
+            sfx(SoundEvents.WARDEN_DEATH, 4.0F, 0.4F);
+            sfx(SoundEvents.WITHER_DEATH, 2.0F, 0.5F);
+        }
+        if (t >= 10 && t <= 76 && (t - 10) % 12 == 0) {                         // the stones tear out
+            int g = (t - 10) / 12;
+            sfx(SoundEvents.BELL_BLOCK, 5.0F, 0.45F + g * 0.08F);
+            sfx(HollowWardenSounds.IMPACT_POWER.get(), 3.0F, 1.4F);
+            sparks(core(), gems[g], 200, 1.2, 1.1);
+            particle(net.minecraft.core.particles.ParticleTypes.FLASH, core(), 1, 0, 0);
+        }
+        if (t > 10 && t < 140 && t % 2 == 0) {                                  // black ash and souls rising
+            particle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, position().add(0, 3, 0), 12, 2.5, 0.06);
+            dust(position().add(0, 5 + random.nextDouble() * 6, 0), 0x140A12, 3.5F, 10, 2.0, 0.02);
+            if (t % 6 == 0) particle(net.minecraft.core.particles.ParticleTypes.SOUL, position().add(0, 4, 0), 10, 3.0, 0.05);
+        }
+        if (t == 84) { sfx(SoundEvents.ANVIL_LAND, 4.0F, 0.35F); particle(net.minecraft.core.particles.ParticleTypes.EXPLOSION, position(), 6, 3.0, 0); debris(position(), 200, 4.0); }
+        if (t == 140) { sfx(HollowWardenSounds.SPACE_CHARGE.get(), 6.0F, 0.5F); sfx(SoundEvents.BEACON_DEACTIVATE, 5.0F, 0.4F); }
+        if (t > 140 && t < 170) particle(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, core(), 40, 6.0, 0.6);
+        if (t == 172) {                                                          // detonation
+            sfx(HollowWardenSounds.GEM_SHATTER.get(), 8.0F, 0.8F);
+            sfx(SoundEvents.GENERIC_EXPLODE, 6.0F, 0.4F);
+            sfx(SoundEvents.TOTEM_USE, 3.0F, 0.5F);
+            particle(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, core(), 4, 2.5, 0);
+            particle(net.minecraft.core.particles.ParticleTypes.FLASH, core(), 3, 1.0, 0);
+            for (int g = 0; g < 6; g++) sparks(core(), gems[g], 120, 3.0, 1.4);
+            particle(net.minecraft.core.particles.ParticleTypes.END_ROD, core(), 200, 1.0, 0.8);
+            for (int r = 4; r <= 28; r += 4) ring(position(), r, 0xFFFFFF, r * 8);
+        }
+        if (t == 176 && !lootDropped && level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            lootDropped = true;
+            DamageSource src = deathCause != null ? deathCause : damageSources().generic();
+            super.dropAllDeathLoot(sl, src);
+            HollowWardenRitual.markRelics(sl, core(), 6.0);
+        }
+        if (t >= DEATH_TICKS) {
+            level().broadcastEntityEvent(this, (byte) 60);
+            remove(RemovalReason.KILLED);
         }
     }
 
@@ -658,6 +758,68 @@ public class HollowWardenEntity extends Monster {
         });
     }
 
+    /** Chunks of the floor it stands on, thrown up by a blow. */
+    void debris(Vec3 at, int count, double spread) {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        var state = level().getBlockState(net.minecraft.core.BlockPos.containing(at).below());
+        if (state.isAir()) return;
+        sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, state), at.x, at.y + 0.5, at.z, count, spread, 0.6, spread, 0.4);
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, at.x, at.y + 0.3, at.z, count / 8, spread, 0.2, spread, 0.03);
+    }
+
+    private final java.util.Map<java.util.UUID, Integer> frozen = new java.util.HashMap<>();
+
+    /** Time stop: the player is held where they stand (no walking, no jumping, no flying off). */
+    void freeze(Player p, int ticks) {
+        frozen.put(p.getUUID(), tickCount + ticks);
+        p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, false));
+    }
+
+    private void tickFrozen() {
+        if (frozen.isEmpty()) return;
+        frozen.entrySet().removeIf(en -> {
+            Player p = level().getPlayerByUUID(en.getKey());
+            if (p == null || tickCount > en.getValue()) return true;
+            Vec3 v = p.getDeltaMovement();
+            p.setDeltaMovement(0, Math.min(v.y, 0), 0);
+            p.hurtMarked = true;
+            if (tickCount % 4 == 0) dust(p.position().add(0, 1, 0), gemColor(ATK_SHATTER_LAMENT), 1.5F, 6, 0.4, 0.0);
+            return false;
+        });
+    }
+
+    /** Where a teleport may land: inside the arena, on solid ground with room to stand; else near the fallback. */
+    Vec3 safeSpot(Vec3 want, Vec3 fallback) {
+        Vec3 c = arenaCenter == null ? fallback : Vec3.atBottomCenterOf(arenaCenter);
+        Vec3 d = new Vec3(want.x - c.x, 0, want.z - c.z);
+        double max = ARENA_RADIUS - 3;
+        if (d.length() > max) want = c.add(d.normalize().scale(max)).add(0, want.y - c.y, 0);
+        for (Vec3 cand : new Vec3[]{want, want.add(fallback.subtract(want).scale(0.5)), fallback}) {
+            for (int dy = 4; dy >= -8; dy--) {
+                net.minecraft.core.BlockPos bp = net.minecraft.core.BlockPos.containing(cand.x, cand.y + dy, cand.z);
+                if (!level().getBlockState(bp.below()).isFaceSturdy(level(), bp.below(), net.minecraft.core.Direction.UP)) continue;
+                Vec3 at = new Vec3(cand.x, bp.getY(), cand.z);
+                if (level().noCollision(this, getBoundingBox().move(at.subtract(position())))) return at;
+            }
+        }
+        return position();
+    }
+
+    @Override
+    public boolean causeFallDamage(float dist, float mult, net.minecraft.world.damagesource.DamageSource src) {
+        return false;
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double dist) {
+        return false;
+    }
+
     private List<Player> playersIn(Vec3 c, double r) {
         return level().getEntitiesOfClass(Player.class, new AABB(c, c).inflate(r, 8, r),
                 p -> p.isAlive() && !p.isSpectator() && !p.isCreative() && p.position().distanceTo(c) <= r + 0.5);
@@ -815,6 +977,8 @@ public class HollowWardenEntity extends Monster {
 
         private void windupSound(int a) {
             HollowWardenEntity w = warden;
+            if (a == ATK_GRASP || a == ATK_PILLAR_SMASH || a == ATK_RENDING_GRASP || a == ATK_COLLAPSE_STEP || a == ATK_LAMENT)
+                w.later(Math.max(0, windupTicks(a) - 7), () -> w.sfx(HollowWardenSounds.SWING_HEAVY.get(), 4.0F, 0.85F + w.random.nextFloat() * 0.2F));
             switch (a) {
                 case ATK_GRASP, ATK_PILLAR_SMASH -> { w.sfx(HollowWardenSounds.CHARGE_POWER.get(), 4.0F, a == ATK_GRASP ? 1.15F : 0.9F); w.sfx(SoundEvents.WARDEN_SONIC_CHARGE, 2.0F, 0.4F); }
                 case ATK_LAMENT -> { w.sfx(HollowWardenSounds.MIND_LAMENT.get(), 4.0F, 1.0F); w.sfx(SoundEvents.WARDEN_TENDRIL_CLICKS, 3.0F, 0.5F); }
@@ -851,6 +1015,7 @@ public class HollowWardenEntity extends Monster {
                 w.later(delay, () -> {
                     w.sfx(HollowWardenSounds.IMPACT_POWER.get(), 5.0F, 0.9F + w.random.nextFloat() * 0.15F);
                     w.sfx(SoundEvents.MACE_SMASH_GROUND_HEAVY, 4.0F, 0.5F);
+                    w.debris(w.position(), 160, 5.0);
                     w.sfx(SoundEvents.GENERIC_EXPLODE, 2.0F, 0.5F);
                     w.particle(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, w.position(), 1, 0, 0);
                     w.sparks(w.position().add(0, 1, 0), gemColor(ATK_GRASP), 220, 3.0, 0.9);
@@ -908,7 +1073,7 @@ public class HollowWardenEntity extends Monster {
             w.sfx(SoundEvents.AMETHYST_BLOCK_RESONATE, 2.0F, 0.5F);
             for (Player p : w.playersIn(w.position(), radius)) {
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 9, false, false));
-                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.JUMP, 40, 200, false, false));
+                w.freeze(p, 40);   // pinned in place (jump boost 200 launched players in 1.21)
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN, 40, 4, false, false));
                 Vec3 spot = p.position();
                 for (int k = 0; k < 3; k++) {
@@ -941,7 +1106,7 @@ public class HollowWardenEntity extends Monster {
                     Vec3 from = w.position();
                     Vec3 back = t.getLookAngle().multiply(1, 0, 1).normalize().scale(-(last ? 9 : 12));
                     Vec3 side = new Vec3(-back.z, 0, back.x).normalize().scale(last ? 0 : (w.random.nextBoolean() ? 6 : -6));
-                    Vec3 to = t.position().add(back).add(side);
+                    Vec3 to = w.safeSpot(t.position().add(back).add(side), t.position());
                     w.particle(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, from.add(0, 6, 0), 160, 1.5, 0.6);
                     w.dust(from.add(0, 6, 0), gemColor(ATK_ECHO_STEP), 3.0F, 80, 1.5, 0.1);
                     w.sparks(from.add(0, 6, 0), gemColor(ATK_ECHO_STEP), 140, 2.0, 0.7);
@@ -954,6 +1119,7 @@ public class HollowWardenEntity extends Monster {
                         w.later(3, () -> {
                             w.sfx(SoundEvents.MACE_SMASH_GROUND_HEAVY, 4.0F, 0.6F);
                             w.sfx(HollowWardenSounds.SPACE_SLAM.get(), 5.0F, 1.0F);
+                            w.debris(w.position(), 120, 4.0);
                             w.ring(w.position(), 3, gemColor(ATK_ECHO_STEP), 30);
                             w.sparks(w.position().add(0, 1, 0), gemColor(ATK_ECHO_STEP), 200, 3.0, 0.9);
                             w.particle(net.minecraft.core.particles.ParticleTypes.FLASH, w.position().add(0, 1, 0), 1, 0, 0);

@@ -721,5 +721,41 @@
                 "attenuation_distance": 64
             }
         ]
+    },
+    "entity.hollow_warden.swing_heavy": {
+        "subtitle": "subtitles.entity.hollow_warden.swing_heavy",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/swing_heavy",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.death_toll": {
+        "subtitle": "subtitles.entity.hollow_warden.death_toll",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/death_toll",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.phase_choir": {
+        "subtitle": "subtitles.entity.hollow_warden.phase_choir",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/phase_choir",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.ritual": {
+        "subtitle": "subtitles.entity.hollow_warden.ritual",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/ritual",
+                "attenuation_distance": 64
+            }
+        ]
     }
 }

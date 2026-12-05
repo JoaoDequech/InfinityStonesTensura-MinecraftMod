@@ -67,25 +67,17 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
             }
         }
 
-        float deathProgress = dead ? Mth.clamp(entity.deathTime / 100F, 0F, 1F) : 0F;
+        float deathProgress = dead ? Mth.clamp((entity.deathTime + partial) / HollowWardenEntity.DEATH_TICKS, 0F, 1F) : 0F;
 
         pose.pushPose();
 
-        // Death animation: scale shrink + slight rotation collapse
+        // Death: the body holds through the sequence, swells for an instant at the detonation, then is gone
         float scale = SCALE;
         if (dead) {
-            // Core shatter phase (0-0.3): hold scale, then collapse inward (0.3-0.8), then vanish (0.8-1.0)
-            if (deathProgress < 0.3F) {
-                scale = SCALE * (1.0F - deathProgress * 0.1F); // subtle tremor
-            } else if (deathProgress < 0.8F) {
-                float collapseT = (deathProgress - 0.3F) / 0.5F;
-                scale = SCALE * (0.97F - collapseT * 0.9F);
-                // Slight inward rotation during collapse
-                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(collapseT * 15F));
-            } else {
-                float vanishT = (deathProgress - 0.8F) / 0.2F;
-                scale = SCALE * Math.max(0.01F, 0.07F * (1.0F - vanishT));
-            }
+            float dt = entity.deathTime + partial;
+            if (dt >= 168F && dt < 172F) scale = SCALE * (1F + (dt - 168F) / 4F * 0.12F);
+            else if (dt >= 172F) scale = SCALE * Math.max(0.01F, 1.12F * (1F - (dt - 172F) / 3F));
+            if (dt > 140F && dt < 172F) pose.translate((Math.random() - 0.5) * 0.15, 0, (Math.random() - 0.5) * 0.15);
         }
         if (scale < 0.01F) scale = 0.01F;
         pose.scale(scale, scale, scale);

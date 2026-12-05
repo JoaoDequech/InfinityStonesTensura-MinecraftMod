@@ -69,6 +69,15 @@ public final class HollowWardenSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GEM_SHATTER =
             register("entity.hollow_warden.gem_shatter");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SWING_HEAVY =
+            register("entity.hollow_warden.swing_heavy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DEATH_TOLL =
+            register("entity.hollow_warden.death_toll");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PHASE_CHOIR =
+            register("entity.hollow_warden.phase_choir");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RITUAL =
+            register("entity.hollow_warden.ritual");
+
     // --- Arena ambience ---
     public static final DeferredHolder<SoundEvent, SoundEvent> ARENA_DRONE =
             register("ambient.hollow_sanctum.drone");
