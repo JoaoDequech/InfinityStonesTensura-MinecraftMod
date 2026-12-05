@@ -1844,25 +1844,32 @@
     "infinity.gate.opened": "Portal opened",
     "infinity.gate.protected_area": "This area is protected",
     "infinity.gate.spawn_protected": "Gates cannot open inside spawn protection",
-    "infinity.gate.too_far": "Destination is too far"
-,
-    "subtitles.infinity.fear_breath": "Eerie breathing"
-,
-    "subtitles.infinity.fear_chant": "Distant chanting"
-,
-    "subtitles.infinity.fear_click": "Mechanical clicking"
-,
-    "subtitles.infinity.fear_drone": "Low drone hum"
-,
-    "subtitles.infinity.fear_rattle": "Bone rattling"
-,
-    "subtitles.infinity.fear_scream": "Piercing scream"
-,
-    "subtitles.infinity.fear_servo": "Servo whirring"
-,
-    "subtitles.infinity.fear_squelch": "Wet squelching"
-,
-    "subtitles.infinity.fear_stinger": "Sharp stinger"
-,
-    "subtitles.infinity.fear_whisper": "Faint whispering"
+    "infinity.gate.too_far": "Destination is too far",
+    "subtitles.infinity.fear_breath": "Eerie breathing",
+    "subtitles.infinity.fear_chant": "Distant chanting",
+    "subtitles.infinity.fear_click": "Mechanical clicking",
+    "subtitles.infinity.fear_drone": "Low drone hum",
+    "subtitles.infinity.fear_rattle": "Bone rattling",
+    "subtitles.infinity.fear_scream": "Piercing scream",
+    "subtitles.infinity.fear_servo": "Servo whirring",
+    "subtitles.infinity.fear_squelch": "Wet squelching",
+    "subtitles.infinity.fear_stinger": "Sharp stinger",
+    "subtitles.infinity.fear_whisper": "Faint whispering",
+    "subtitles.entity.hollow_warden.intro_rise": "The ground splits open",
+    "subtitles.entity.hollow_warden.roar_layer": "Hollow Warden roars",
+    "subtitles.entity.hollow_warden.charge_power": "Stone residue gathers",
+    "subtitles.entity.hollow_warden.impact_power": "Crushing impact",
+    "subtitles.entity.hollow_warden.mind_lament": "A lament fills your mind",
+    "subtitles.entity.hollow_warden.mind_wave": "Psychic wave",
+    "subtitles.entity.hollow_warden.time_charge": "Clock ticks faster",
+    "subtitles.entity.hollow_warden.time_freeze": "Time freezes",
+    "subtitles.entity.hollow_warden.space_charge": "Space folds",
+    "subtitles.entity.hollow_warden.space_blink": "Space implodes",
+    "subtitles.entity.hollow_warden.space_slam": "Warden lands",
+    "subtitles.entity.hollow_warden.reality_charge": "Reality crackles",
+    "subtitles.entity.hollow_warden.reality_beam": "Unmaking beam",
+    "subtitles.entity.hollow_warden.soul_drain": "Souls are torn away",
+    "subtitles.entity.hollow_warden.soul_heal": "Warden feeds",
+    "subtitles.entity.hollow_warden.gem_shatter": "Ghost stones shatter",
+    "boss.infinity.hollow_warden.epithet": "The Scar of the Six"
 }

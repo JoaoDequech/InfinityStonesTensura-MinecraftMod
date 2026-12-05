@@ -35,6 +35,40 @@ public final class HollowWardenSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBIENT =
             register("entity.hollow_warden.ambient");
 
+    // --- Power sounds (designed per effect, notes/1.1.0/sounds/hollow-warden/design.py) ---
+    public static final DeferredHolder<SoundEvent, SoundEvent> INTRO_RISE =
+            register("entity.hollow_warden.intro_rise");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROAR_LAYER =
+            register("entity.hollow_warden.roar_layer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHARGE_POWER =
+            register("entity.hollow_warden.charge_power");
+    public static final DeferredHolder<SoundEvent, SoundEvent> IMPACT_POWER =
+            register("entity.hollow_warden.impact_power");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIND_LAMENT =
+            register("entity.hollow_warden.mind_lament");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIND_WAVE =
+            register("entity.hollow_warden.mind_wave");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TIME_CHARGE =
+            register("entity.hollow_warden.time_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TIME_FREEZE =
+            register("entity.hollow_warden.time_freeze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPACE_CHARGE =
+            register("entity.hollow_warden.space_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPACE_BLINK =
+            register("entity.hollow_warden.space_blink");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPACE_SLAM =
+            register("entity.hollow_warden.space_slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REALITY_CHARGE =
+            register("entity.hollow_warden.reality_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REALITY_BEAM =
+            register("entity.hollow_warden.reality_beam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUL_DRAIN =
+            register("entity.hollow_warden.soul_drain");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUL_HEAL =
+            register("entity.hollow_warden.soul_heal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEM_SHATTER =
+            register("entity.hollow_warden.gem_shatter");
+
     // --- Arena ambience ---
     public static final DeferredHolder<SoundEvent, SoundEvent> ARENA_DRONE =
             register("ambient.hollow_sanctum.drone");

@@ -577,5 +577,149 @@
                 "volume": 0.45
             }
         ]
+    },
+    "entity.hollow_warden.intro_rise": {
+        "subtitle": "subtitles.entity.hollow_warden.intro_rise",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/intro_rise",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.roar_layer": {
+        "subtitle": "subtitles.entity.hollow_warden.roar_layer",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/roar_layer",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.charge_power": {
+        "subtitle": "subtitles.entity.hollow_warden.charge_power",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/charge_power",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.impact_power": {
+        "subtitle": "subtitles.entity.hollow_warden.impact_power",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/impact_power",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.mind_lament": {
+        "subtitle": "subtitles.entity.hollow_warden.mind_lament",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/mind_lament",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.mind_wave": {
+        "subtitle": "subtitles.entity.hollow_warden.mind_wave",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/mind_wave",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.time_charge": {
+        "subtitle": "subtitles.entity.hollow_warden.time_charge",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/time_charge",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.time_freeze": {
+        "subtitle": "subtitles.entity.hollow_warden.time_freeze",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/time_freeze",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.space_charge": {
+        "subtitle": "subtitles.entity.hollow_warden.space_charge",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/space_charge",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.space_blink": {
+        "subtitle": "subtitles.entity.hollow_warden.space_blink",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/space_blink",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.space_slam": {
+        "subtitle": "subtitles.entity.hollow_warden.space_slam",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/space_slam",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.reality_charge": {
+        "subtitle": "subtitles.entity.hollow_warden.reality_charge",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/reality_charge",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.reality_beam": {
+        "subtitle": "subtitles.entity.hollow_warden.reality_beam",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/reality_beam",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.soul_drain": {
+        "subtitle": "subtitles.entity.hollow_warden.soul_drain",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/soul_drain",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.soul_heal": {
+        "subtitle": "subtitles.entity.hollow_warden.soul_heal",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/soul_heal",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.gem_shatter": {
+        "subtitle": "subtitles.entity.hollow_warden.gem_shatter",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/gem_shatter",
+                "attenuation_distance": 64
+            }
+        ]
     }
 }

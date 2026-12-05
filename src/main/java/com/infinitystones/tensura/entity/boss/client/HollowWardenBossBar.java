@@ -35,6 +35,8 @@ public final class HollowWardenBossBar {
         long hitAt = -100;
     }
     private static final Map<UUID, State> STATES = new HashMap<>();
+    private static final Map<UUID, Long> FIRST_SEEN = new HashMap<>();
+    private static final int TITLE_TICKS = 140;
 
     static boolean isWarden(BossEvent ev) {
         return ev.getName().getContents() instanceof TranslatableContents tc && tc.getKey().equals("entity.infinity.hollow_warden");
@@ -54,6 +56,8 @@ public final class HollowWardenBossBar {
         float t = now + e.getPartialTick().getGameTimeDeltaPartialTick(false);
         boolean phase2 = ev.getColor() == BossEvent.BossBarColor.BLUE;
 
+        long first = FIRST_SEEN.computeIfAbsent(ev.getId(), k -> now);
+        if (now - first < TITLE_TICKS) titleCard(g, font, ev, now - first + e.getPartialTick().getGameTimeDeltaPartialTick(false));
         State st = STATES.computeIfAbsent(ev.getId(), k -> new State());
         if (STATES.size() > 8) STATES.keySet().removeIf(k -> !k.equals(ev.getId()));
         float prog = Mth.clamp(ev.getProgress(), 0F, 1F);
@@ -139,6 +143,49 @@ public final class HollowWardenBossBar {
             }
             g.fill(sx - 2, sy, sx + 3, sy + 1, fillC);
             g.fill(sx, sy - 2, sx + 1, sy + 3, fillC);
+        }
+    }
+
+    /** Cinematic name card the first time the boss bar shows: letters drift in, a bone line grows, the epithet fades. */
+    private static void titleCard(GuiGraphics g, Font font, LerpingBossEvent ev, float a) {
+        var mc = Minecraft.getInstance();
+        int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
+        float in = Mth.clamp(a / 25F, 0F, 1F), out = Mth.clamp((TITLE_TICKS - a) / 25F, 0F, 1F);
+        float al = Math.min(in, out);
+        if (al <= 0.02F) return;
+        int cy = sh / 3;
+        // dark band behind, fading at the edges
+        int band = (int) (150 * al);
+        for (int k = 0; k < 6; k++) {
+            int ins = k * sw / 14;
+            g.fill(ins, cy - 26, sw - ins, cy + 30, (band / 6) << 24);
+        }
+        String name = ev.getName().getString().toUpperCase(java.util.Locale.ROOT);
+        float scale = 3F;
+        float spread = (1F - in) * 14F;                                  // letters gather into place
+        int total = 0;
+        for (char c : name.toCharArray()) total += font.width(String.valueOf(c)) + 1;
+        float x = sw / 2F - (total * scale + spread * (name.length() - 1)) / 2F;
+        int aa = (int) (255 * al) << 24;
+        for (int i = 0; i < name.length(); i++) {
+            String ch = String.valueOf(name.charAt(i));
+            float jitter = (hash((int) a / 2 + i * 13) - 0.5F) * 2F * (1F - in);
+            g.pose().pushPose();
+            g.pose().translate(x, cy - 14 + jitter, 0);
+            g.pose().scale(scale, scale, 1F);
+            g.drawString(font, ch, 1, 1, aa | 0x120806, false);
+            g.drawString(font, ch, 0, 0, aa | 0xE8C890, false);
+            g.pose().popPose();
+            x += (font.width(ch) + 1) * scale + spread;
+        }
+        // bone line growing from the centre, with an amber heart
+        int lw = (int) (Mth.clamp((a - 10F) / 30F, 0F, 1F) * 150);
+        g.fill(sw / 2 - lw, cy + 14, sw / 2 + lw, cy + 15, aa | 0x8C8270);
+        g.fill(sw / 2 - 2, cy + 12, sw / 2 + 2, cy + 17, aa | 0xC4956A);
+        float ea = Mth.clamp((a - 30F) / 20F, 0F, 1F) * out;
+        if (ea > 0.05F) {
+            String ep = net.minecraft.network.chat.Component.translatableWithFallback("boss.infinity.hollow_warden.epithet", "The Scar of the Six").getString();
+            g.drawString(font, ep, sw / 2 - font.width(ep) / 2, cy + 21, ((int) (255 * ea) << 24) | 0xB8A890, false);
         }
     }
 

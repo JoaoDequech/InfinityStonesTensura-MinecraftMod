@@ -32,6 +32,8 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         int atk, start, last, strikeStart = -1000;
         boolean shook, fxFired;
         float slit, beamYaw, beamPitch;
+        int crackAt = -1000, crackColor;
+        float crackR;
     }
     private static final Map<Integer, Track> tracks = new HashMap<>();
 
@@ -215,6 +217,7 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         head.xRot += headPitch * deg * 0.6F;
 
         // ---------------------------------------------------------- attacks
+        animT = t;
         if (cur != HollowWardenEntity.ATK_NONE && (wa > 0F || ws > 0F)) attack(cur, wa, ws);
         if (tremble > 0F) {
             float j = Mth.sin(t * 3.1F) * 0.035F * tremble;
@@ -270,15 +273,44 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
             chest.zRot += Mth.sin(t * 2.7F) * 0.05F * d;
             slitTarget = 0F;
         }
+        // ---------------------------------------------------------- entrance: rises folded out of the void, unfolds, roars
+        if (e.introLeft() > 0) {
+            float el = HollowWardenEntity.INTRO_TICKS - e.introLeft() + partial;
+            float rise = 1F - easeInOut(clamp01(el / 50F));                 // 0..50: climbs out of the ground
+            float fold = 1F - easeOutBack(clamp01((el - 50F) / 14F));         // 50..64: unfolds
+            float roar = el < 64F ? 0F : (el < 72F ? easeOutBack((el - 64F) / 8F) : 1F - easeInOut((el - 72F) / 8F));
+            pelvis.y += 46F * rise;
+            chest.xRot += 0.95F * Math.max(0F, fold);
+            neck.xRot += 0.5F * Math.max(0F, fold);
+            head.xRot += 0.6F * Math.max(0F, fold) - 0.75F * roar;
+            jaw.xRot += 0.9F * roar;
+            upperArmL.xRot += -1.1F * Math.max(0F, fold) - 1.6F * roar;
+            upperArmR.xRot += -1.1F * Math.max(0F, fold) - 1.6F * roar;
+            upperArmL.zRot += 0.6F * Math.max(0F, fold) - 1.0F * roar;
+            upperArmR.zRot += -0.6F * Math.max(0F, fold) + 1.0F * roar;
+            lowerArmL.xRot += -1.3F * Math.max(0F, fold);
+            lowerArmR.xRot += -1.3F * Math.max(0F, fold);
+            chest.xRot -= 0.35F * roar;
+            if (roar > 0F) {
+                float j = Mth.sin(t * 3.7F) * 0.04F * roar;
+                chest.zRot += j;
+                head.zRot -= j;
+            }
+            slitTarget = el < 50F ? 0.2F : 1.8F;
+        }
         tr.slit += (slitTarget - tr.slit) * 0.15F;
         slit.xScale = 1F + tr.slit * 1.2F;
         slit.yScale = 1F + tr.slit * 0.35F;
     }
 
-    /** Additive attack poses: wa = anticipation weight, ws = strike weight. */
+    private float animT;
+
+    /** Additive attack poses, one per power: wa = anticipation weight, ws = strike weight. */
     private void attack(int atk, float wa, float ws) {
+        float t = animT;
         switch (atk) {
-            case HollowWardenEntity.ATK_GRASP, HollowWardenEntity.ATK_RENDING_GRASP -> {
+            case HollowWardenEntity.ATK_GRASP -> {
+                // Power: winds the gauntlet back over the shoulder, twists, smashes down across the body
                 upperArmR.xRot += -2.4F * wa - 0.9F * ws;
                 upperArmR.zRot += 0.35F * wa + 0.05F * ws;
                 lowerArmR.xRot += -0.5F * wa - 0.2F * ws;
@@ -287,35 +319,66 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 chest.yRot += 0.35F * wa - 0.25F * ws;
                 spine.xRot += 0.15F * ws;
                 head.xRot += -0.1F * wa + 0.2F * ws;
+                upperArmL.zRot -= 0.4F * wa;                      // off arm flung out for balance
                 pelvis.y += 1.5F * ws;
-                if (atk == HollowWardenEntity.ATK_RENDING_GRASP) {
-                    upperArmL.xRot += -1.7F * wa - 0.7F * ws;
-                    upperArmL.zRot += -0.25F * wa;
-                    fingersL.xRot += -0.6F * wa + 1.0F * ws;
-                    chest.yRot -= 0.35F * wa;          // both arms: no twist
-                }
             }
-            case HollowWardenEntity.ATK_LAMENT, HollowWardenEntity.ATK_SHATTER_LAMENT -> {
-                float k = atk == HollowWardenEntity.ATK_SHATTER_LAMENT ? 1.25F : 1F;
-                chest.xRot += (-0.35F * wa + 0.25F * ws) * k;
-                neck.xRot += -0.4F * wa + 0.25F * ws;
-                head.xRot += -0.45F * wa + 0.2F * ws;
-                jaw.xRot += 0.35F * wa + 0.9F * ws;
-                upperArmL.xRot += -0.9F * wa - 1.8F * ws;      // arms rise forward and up into a V, not a T
-                upperArmR.xRot += -0.9F * wa - 1.8F * ws;
-                upperArmL.zRot -= (0.55F * wa + 0.8F * ws) * k;
-                upperArmR.zRot += (0.55F * wa + 0.8F * ws) * k;
-                lowerArmL.xRot -= 0.5F * wa + 0.9F * ws;         // elbows bent, claws toward the sky
-                lowerArmR.xRot -= 0.5F * wa + 0.9F * ws;
-                arm2L.zRot -= 0.6F * wa + 0.9F * ws;
-                arm2R.zRot += 0.6F * wa + 0.9F * ws;
-                fore2L.yRot -= 1.0F * (wa + ws);
-                fore2R.yRot += 1.0F * (wa + ws);
-                fingersL.xRot -= 0.6F * wa + 0.9F * ws;
-                fingersR.xRot -= 0.6F * wa + 0.9F * ws;
+            case HollowWardenEntity.ATK_RENDING_GRASP -> {
+                // Soul: both claws reach out and spread, then rip back to the core, chest arching to feed
+                float shiver = Mth.sin(t * 2.9F) * 0.12F * wa;
+                upperArmL.xRot += -1.5F * wa + 0.4F * ws;
+                upperArmR.xRot += -1.5F * wa + 0.4F * ws;
+                upperArmL.zRot -= 0.35F * wa - 0.2F * ws;
+                upperArmR.zRot += 0.35F * wa - 0.2F * ws;
+                lowerArmL.xRot += -0.3F * wa - 1.4F * ws;
+                lowerArmR.xRot += -0.3F * wa - 1.4F * ws;
+                fingersL.xRot += -1.0F * wa + shiver + 1.3F * ws;
+                fingersR.xRot += -1.0F * wa - shiver + 1.3F * ws;
+                fore2L.yRot += 0.5F * ws;
+                fore2R.yRot -= 0.5F * ws;
+                chest.xRot += 0.3F * wa - 0.45F * ws;
+                head.xRot += 0.15F * wa - 0.6F * ws;
+                jaw.xRot += 0.2F * wa + 0.8F * ws;
+                pelvis.y -= 1.5F * ws;
+            }
+            case HollowWardenEntity.ATK_LAMENT -> {
+                // Mind: claws clutch the skull, head bowed; then it throws its head back and screams
+                upperArmL.xRot += -2.2F * wa - 0.4F * ws;
+                upperArmR.xRot += -2.2F * wa - 0.4F * ws;
+                upperArmL.zRot += 0.35F * wa - 1.1F * ws;
+                upperArmR.zRot -= 0.35F * wa - 1.1F * ws;
+                lowerArmL.xRot += -1.6F * wa + 1.0F * ws;
+                lowerArmR.xRot += -1.6F * wa + 1.0F * ws;
+                fingersL.xRot += 0.9F * wa - 0.9F * ws;
+                fingersR.xRot += 0.9F * wa - 0.9F * ws;
+                chest.xRot += 0.35F * wa - 0.4F * ws;
+                neck.xRot += 0.4F * wa - 0.5F * ws;
+                head.xRot += 0.35F * wa - 0.55F * ws;
+                head.zRot += Mth.sin(t * 1.7F) * 0.08F * wa;      // writhing
+                jaw.xRot += 0.1F * wa + 1.0F * ws;
+                arm2L.zRot -= 0.7F * ws;
+                arm2R.zRot += 0.7F * ws;
                 pelvis.y -= 1F * ws;
             }
-            case HollowWardenEntity.ATK_ECHO_STEP, HollowWardenEntity.ATK_COLLAPSE_STEP -> {
+            case HollowWardenEntity.ATK_SHATTER_LAMENT -> {
+                // Time: arms become the hands of a clock, winding backwards, then lock rigid at the stop
+                float wind = -t * 0.18F * wa;
+                upperArmL.xRot += -1.6F * wa - 0.6F * ws;
+                upperArmR.xRot += -1.0F * wa;
+                upperArmL.zRot += (Mth.sin(wind) * 0.9F - 0.3F) * wa - 1.3F * ws;
+                upperArmR.zRot += (Mth.cos(wind) * 0.9F + 0.3F) * wa + 1.55F * ws;
+                lowerArmL.xRot -= 0.3F * wa;
+                lowerArmR.xRot -= 0.3F * wa;
+                fingersL.xRot -= 0.9F * (wa + ws);
+                fingersR.xRot -= 0.9F * (wa + ws);
+                chest.xRot += -0.3F * wa - 0.15F * ws;
+                head.xRot += -0.5F * wa - 0.2F * ws;
+                jaw.xRot += 0.5F * ws;
+                arm2L.zRot -= 0.8F * (wa + ws);
+                arm2R.zRot += 0.8F * (wa + ws);
+                pelvis.y -= 1.5F * (wa + ws);                    // floats up
+            }
+            case HollowWardenEntity.ATK_ECHO_STEP -> {
+                // Space: a quick crouch and lean, as if about to step through a door
                 chest.xRot += 0.5F * wa - 0.3F * ws;
                 neck.xRot += 0.4F * wa;
                 head.xRot += 0.3F * wa - 0.3F * ws;
@@ -323,15 +386,34 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 upperArmR.xRot -= 0.6F * wa;
                 upperArmL.zRot += 0.3F * wa - 1.0F * ws;
                 upperArmR.zRot -= 0.3F * wa - 1.0F * ws;
-                fore2L.yRot += 0.3F * wa;
-                fore2R.yRot -= 0.3F * wa;
                 thighL.xRot += -0.6F * wa + 0.3F * ws;
                 thighR.xRot += -0.6F * wa + 0.3F * ws;
                 shinL.xRot += 0.8F * wa;
                 shinR.xRot += 0.8F * wa;
                 pelvis.y -= 2F * wa;
             }
-            case HollowWardenEntity.ATK_GAZE, HollowWardenEntity.ATK_UNMAKING_GAZE -> {
+            case HollowWardenEntity.ATK_COLLAPSE_STEP -> {
+                // Space, heavy: folds into itself, arms crossed over the core, then bursts open on landing
+                upperArmL.xRot += -0.9F * wa - 0.3F * ws;
+                upperArmR.xRot += -0.9F * wa - 0.3F * ws;
+                upperArmL.zRot += 0.9F * wa - 1.4F * ws;
+                upperArmR.zRot -= 0.9F * wa - 1.4F * ws;
+                lowerArmL.xRot += -1.3F * wa;
+                lowerArmR.xRot += -1.3F * wa;
+                fore2L.yRot += 0.6F * wa;
+                fore2R.yRot -= 0.6F * wa;
+                chest.xRot += 0.6F * wa - 0.35F * ws;
+                neck.xRot += 0.5F * wa - 0.3F * ws;
+                head.xRot += 0.3F * wa - 0.4F * ws;
+                jaw.xRot += 0.7F * ws;
+                thighL.xRot += -0.7F * wa;
+                thighR.xRot += -0.7F * wa;
+                shinL.xRot += 1.0F * wa;
+                shinR.xRot += 1.0F * wa;
+                pelvis.y += -3F * wa + 2F * ws;
+            }
+            case HollowWardenEntity.ATK_GAZE -> {
+                // Reality: frames the slit with both claws and stares
                 neck.xRot += 0.25F * wa;
                 head.xRot += 0.15F * wa - 0.15F * ws;
                 chest.xRot += 0.1F * wa - 0.2F * ws;
@@ -344,7 +426,29 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 fingersL.xRot -= 0.5F * wa;
                 fingersR.xRot -= 0.5F * wa;
             }
+            case HollowWardenEntity.ATK_UNMAKING_GAZE -> {
+                // Reality, full: arches back with arms flung wide, then the whole torso sweeps the beam
+                float sweep = Mth.sin(t * 0.13F) * 0.45F * ws;
+                chest.xRot += -0.35F * wa + 0.15F * ws;
+                chest.yRot += sweep;
+                spine.yRot += sweep * 0.5F;
+                neck.xRot += -0.3F * wa + 0.2F * ws;
+                head.xRot += -0.25F * wa + 0.1F * ws;
+                upperArmL.xRot += -0.4F * wa + 0.3F * ws;
+                upperArmR.xRot += -0.4F * wa + 0.3F * ws;
+                upperArmL.zRot -= 1.3F * (wa + ws);
+                upperArmR.zRot += 1.3F * (wa + ws);
+                lowerArmL.xRot -= 0.4F * (wa + ws);
+                lowerArmR.xRot -= 0.4F * (wa + ws);
+                fingersL.xRot -= 1.0F * (wa + ws) + Mth.sin(t * 3.3F) * 0.15F * ws;
+                fingersR.xRot -= 1.0F * (wa + ws) + Mth.sin(t * 3.7F) * 0.15F * ws;
+                arm2L.zRot -= 0.9F * (wa + ws);
+                arm2R.zRot += 0.9F * (wa + ws);
+                jaw.xRot += 0.4F * ws;
+                pelvis.y -= 1.5F * wa;
+            }
             case HollowWardenEntity.ATK_PILLAR_SMASH -> {
+                // Power, full: rises with both fists overhead, then drops its whole weight into the ground
                 upperArmL.xRot += -2.9F * wa - 0.5F * ws;
                 upperArmR.xRot += -2.9F * wa - 0.5F * ws;
                 upperArmL.zRot -= 0.15F * wa;
@@ -356,9 +460,12 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 chest.xRot += -0.45F * wa + 0.6F * ws;
                 spine.xRot += -0.2F * wa + 0.3F * ws;
                 head.xRot += -0.25F * wa + 0.3F * ws;
+                jaw.xRot += 0.3F * wa + 0.5F * ws;
                 arm2L.zRot -= 0.5F * ws;
                 arm2R.zRot += 0.5F * ws;
-                pelvis.y += -2F * wa + 3F * ws;
+                thighL.xRot += -0.4F * ws;
+                thighR.xRot += -0.4F * ws;
+                pelvis.y += -5F * wa + 4F * ws;
             }
             default -> { }
         }
@@ -392,7 +499,11 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 GameFeel.triggerShake(0.6F * fall, 18);
                 GameFeel.triggerFlash(0x40C4956A, 6);
             }
-            default -> { }
+            case HollowWardenEntity.ATK_COLLAPSE_STEP, HollowWardenEntity.ATK_UNMAKING_GAZE -> {
+                GameFeel.triggerShake(0.7F * fall, 16);
+                GameFeel.requestHitStop(2);
+            }
+            default -> GameFeel.triggerShake(0.3F * fall, 8);
         }
     }
 

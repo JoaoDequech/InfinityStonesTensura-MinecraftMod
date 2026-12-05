@@ -93,12 +93,23 @@ public final class HollowWardenFx {
             strike(e, tr, tr.last, s, t, m, vc);
         }
         if (e.isTransitioning()) transition(t, m, vc);
+        if (e.introLeft() > 0) intro(HollowWardenEntity.INTRO_TICKS - e.introLeft() + partial, t, m, vc);
+        if (e.getPhase() == HollowWardenEntity.PHASE_2 && !e.isDeadOrDying()) gemMotes(e, t, m, vc);
+        if (tr.crackAt > -1000) cracks(t - tr.crackAt, tr.crackColor, tr.crackR, e.getId(), m, vc);
     }
 
     private static void onStrike(HollowWardenEntity e, int atk) {
         var p = Minecraft.getInstance().player;
         if (p == null || p.distanceTo(e) > 48F) return;
         int c = HollowWardenEntity.gemColor(atk);
+        HollowWardenModel.Track tr = HollowWardenModel.track(e.getId());
+        if (tr != null && (atk == HollowWardenEntity.ATK_GRASP || atk == HollowWardenEntity.ATK_PILLAR_SMASH
+                || atk == HollowWardenEntity.ATK_COLLAPSE_STEP || atk == HollowWardenEntity.ATK_LAMENT || atk == HollowWardenEntity.ATK_SHATTER_LAMENT)) {
+            tr.crackAt = e.tickCount;
+            tr.crackColor = c;
+            tr.crackR = Math.max(6F, HollowWardenEntity.telegraphRadius(atk));
+        }
+        com.infinitystones.tensura.fx.GameFeel.triggerFlash(c, 6);
         switch (atk) {
             case HollowWardenEntity.ATK_PILLAR_SMASH, HollowWardenEntity.ATK_SHATTER_LAMENT,
                  HollowWardenEntity.ATK_UNMAKING_GAZE -> tint(c, 0.75F, 50);
@@ -136,6 +147,7 @@ public final class HollowWardenFx {
         }
         // the core flares while the stone residue gathers
         orb(m, vc, 0F, 7.5F, 0F, 0.6F + w * 1.4F, c, (int) (90 + 120 * w));
+        helix(t, w, c, m, vc);
     }
 
     // ------------------------------------------------------------------ the blow
@@ -202,6 +214,94 @@ public final class HollowWardenFx {
         }
         pillar(m, vc, 0F, 0F, 1.4F, 80F, 0xFFFFFF, (int) (120 + 80 * Mth.sin(t * 0.5F)));
         ring(m, vc, 0.1F, 0F, 9F, 0xC4956A, (int) (60 + 40 * Mth.sin(t * 0.7F)));
+    }
+
+    /** Two strands of light spiralling in from the ground and sucked into the core while it charges. */
+    private static void helix(float t, float w, int c, Matrix4f m, VertexConsumer vc) {
+        int n = 18;
+        for (int s = 0; s < 2; s++) {
+            for (int i = 0; i < n; i++) {
+                float u = ((i / (float) n) + t * 0.035F * (1F + w * 2F)) % 1F;   // 0 = far/low, 1 = in the core
+                float r = 7F * (1F - u) * (1F - u) + 0.3F;
+                float ang = u * 9F + s * Mth.PI + t * 0.08F;
+                float y = 0.3F + u * 7.2F;
+                int al = (int) (220 * w * Math.min(1F, u * 4F));
+                orb(m, vc, Mth.cos(ang) * r, y, Mth.sin(ang) * r, 0.18F + 0.25F * u, i % 3 == 0 ? 0xFFFFFF : c, al);
+            }
+        }
+    }
+
+    /** Glowing cracks left in the ground by a slam, cooling over three seconds. */
+    private static void cracks(float age, int c, float rMax, int seed, Matrix4f m, VertexConsumer vc) {
+        if (age < 0F || age > 60F) return;
+        float grow = Math.min(1F, age / 5F);
+        int al = (int) (230 * (1F - age / 60F));
+        int hot = age < 15F ? 0xFFFFFF : c;
+        for (int k = 0; k < 11; k++) {
+            float ang = k * Mth.TWO_PI / 11F + rand(seed + k) * 0.5F;
+            float x = 0F, z = 0F, len = rMax * (0.55F + 0.45F * rand(seed * 3 + k)) * grow;
+            int segs = 7;
+            for (int i = 0; i < segs; i++) {
+                float a2 = ang + (rand(seed + k * 17 + i) - 0.5F) * 0.9F;
+                float step = len / segs;
+                float nx = x + Mth.cos(a2) * step, nz = z + Mth.sin(a2) * step;
+                float w = 0.32F * (1F - i / (float) segs) + 0.06F;
+                float px = -Mth.sin(a2) * w, pz = Mth.cos(a2) * w;
+                quad(m, vc, new float[]{x - px, 0.08F, z - pz}, new float[]{x + px, 0.08F, z + pz},
+                        new float[]{nx + px, 0.08F, nz + pz}, new float[]{nx - px, 0.08F, nz - pz}, i < 2 ? hot : c, al, (int) (al * 0.8F));
+                x = nx;
+                z = nz;
+            }
+        }
+        ring(m, vc, 0.09F, 0F, 2.2F * grow, hot, al / 2);
+    }
+
+    private static float rand(int n) {
+        n = (n << 13) ^ n;
+        return ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / (float) 0x7fffffff;
+    }
+
+    /** Phase 2: the six ghost stones orbit the core, tied to it by flickering arcs. */
+    private static void gemMotes(HollowWardenEntity e, float t, Matrix4f m, VertexConsumer vc) {
+        for (int k = 0; k < 6; k++) {
+            int c = HollowWardenEntity.gemColor(new int[]{HollowWardenEntity.ATK_GRASP, HollowWardenEntity.ATK_LAMENT, HollowWardenEntity.ATK_ECHO_STEP,
+                    HollowWardenEntity.ATK_GAZE, HollowWardenEntity.ATK_RENDING_GRASP, HollowWardenEntity.ATK_SHATTER_LAMENT}[k]);
+            float a = t * 0.06F + k * Mth.TWO_PI / 6F;
+            float r = 4.2F + Mth.sin(t * 0.09F + k) * 0.6F;
+            float x = Mth.cos(a) * r, z = Mth.sin(a) * r, y = 7.5F + Mth.sin(t * 0.13F + k * 1.7F) * 2F;
+            orb(m, vc, x, y, z, 0.5F, c, 230);
+            orb(m, vc, x, y, z, 1.1F, c, 70);
+            if (rand((int) (t / 2) + k * 7 + e.getId()) > 0.55F) {          // arc to the core, jagged
+                float px = 0F, py = 7.5F, pz = 0F;
+                for (int i = 1; i <= 4; i++) {
+                    float u = i / 4F;
+                    float j = i == 4 ? 0F : (rand((int) t + k * 31 + i) - 0.5F) * 1.2F;
+                    float nx = x * u + j, ny = 7.5F + (y - 7.5F) * u + j * 0.5F, nz = z * u - j;
+                    quad(m, vc, new float[]{px, py - 0.07F, pz}, new float[]{px, py + 0.07F, pz},
+                            new float[]{nx, ny + 0.07F, nz}, new float[]{nx, ny - 0.07F, nz}, i % 2 == 0 ? 0xFFFFFF : c, 200, 200);
+                    px = nx; py = ny; pz = nz;
+                }
+            }
+        }
+    }
+
+    /** Entrance: the void opens, a column of light, rings climbing with it, then the roar shockwave. */
+    private static void intro(float el, float t, Matrix4f m, VertexConsumer vc) {
+        float open = Math.min(1F, el / 10F);
+        float close = el > 66F ? 1F - (el - 66F) / 14F : 1F;
+        ring(m, vc, 0.06F, 0F, 6F * open, 0x0A0612, (int) (230 * close));          // the void hole
+        ring(m, vc, 0.08F, 6F * open - 0.5F, 6F * open, 0xC4956A, (int) (220 * close));
+        pillar(m, vc, 0F, 0F, 2.4F * open, 70F, 0xC4956A, (int) (150 * close));
+        pillar(m, vc, 0F, 0F, 0.8F * open, 90F, 0xFFFFFF, (int) (200 * close));
+        for (int k = 0; k < 5; k++) {
+            float y = ((el * 0.35F + k * 3F) % 15F);
+            ring(m, vc, y, 3.2F - 0.2F, 3.2F + y * 0.12F, k % 2 == 0 ? 0xC4956A : 0xFFFFFF, (int) (160 * close * (1F - y / 15F)));
+        }
+        if (el >= 66F) {
+            float s = el - 66F;
+            shock(m, vc, s, 22F, 0xC4956A);
+            shock(m, vc, s - 3F, 30F, 0xFFFFFF);
+        }
     }
 
     // ------------------------------------------------------------------ primitives (additive, both windings)
