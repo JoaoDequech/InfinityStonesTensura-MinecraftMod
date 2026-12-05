@@ -122,6 +122,9 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
 
         pose.popPose();
 
+        // === WORLD FX: danger zones, shockwaves, beam, pillars, clock, rifts ===
+        HollowWardenFx.render(entity, partial, pose, buffers);
+
         // === VOID EMITTER PARTICLES (client-side, spiral pattern) ===
         if (!dead && entity.level().isClientSide) {
             spawnVoidParticles(entity, partial, phase, transitioning);

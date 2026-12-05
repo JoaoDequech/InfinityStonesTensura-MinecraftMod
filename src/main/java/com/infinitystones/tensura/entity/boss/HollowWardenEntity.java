@@ -193,9 +193,10 @@ public class HollowWardenEntity extends Monster {
     protected void registerGoals() {
         goalSelector.addGoal(0, new PhaseTransitionGoal(this));
         goalSelector.addGoal(1, new WardenAttackGoal(this));
-        goalSelector.addGoal(2, new ArenaReturnGoal(this));
-        goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 48.0f));
-        goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(2, new PursueGoal(this));
+        goalSelector.addGoal(3, new ArenaReturnGoal(this));
+        goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 48.0f));
+        goalSelector.addGoal(5, new RandomLookAroundGoal(this));
 
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
@@ -211,6 +212,7 @@ public class HollowWardenEntity extends Monster {
 
         if (!level().isClientSide) {
             updateBossBar();
+            runPending();
 
             // Set arena center on first tick if not set
             if (arenaCenter == null) {
@@ -275,7 +277,30 @@ public class HollowWardenEntity extends Monster {
         entityData.set(ATTACK_STATE, ATK_NONE);
         transitionTimer = TRANSITION_TICKS;
         getNavigation().stop();
-        // Sound and particles handled by renderer/sound system
+        pending.clear();
+        // the residue of all six stones tears loose at once
+        sfx(HollowWardenSounds.PHASE_TRANSITION.get(), 4.0F, 0.8F);
+        sfx(SoundEvents.WITHER_SPAWN, 4.0F, 0.6F);
+        sfx(SoundEvents.WARDEN_EMERGE, 4.0F, 0.5F);
+        int[] gems = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
+        for (int k = 0; k < TRANSITION_TICKS; k += 6) {
+            int kk = k;
+            later(k, () -> {
+                ring(position(), 4 + kk / 3.0, gems[(kk / 6) % 6], 60);
+                dust(core(), gems[(kk / 6) % 6], 3.0F, 30, 2.0, 0.3);
+            });
+        }
+        later(TRANSITION_TICKS - 2, () -> {
+            sfx(SoundEvents.GENERIC_EXPLODE, 4.0F, 0.5F);
+            sfx(SoundEvents.WARDEN_ROAR, 4.0F, 0.45F);
+            particle(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, core(), 3, 2.0, 0);
+            for (Player p : playersIn(position(), 16)) {
+                Vec3 out = p.position().subtract(position()).multiply(1, 0, 1).normalize();
+                p.push(out.x * 2.2, 0.9, out.z * 2.2);
+                p.hurtMarked = true;
+                p.hurt(hit(), 8.0F);
+            }
+        });
     }
 
     private void completePhaseTransition() {
@@ -464,14 +489,193 @@ public class HollowWardenEntity extends Monster {
         }
     }
 
+    // =========================================================================
+    // Gem-remnant combat (CLAUDE 05/12): every attack carries the residue of one stone.
+    // Power = purple slam, Mind = yellow scream, Space = blue rift step, Reality = red gaze,
+    // Soul = orange drain, Time = green freeze. Visual heavy lifting runs on the client
+    // (HollowWardenFx) from the synced attack state; the server owns damage, effects, sound.
+    // =========================================================================
+
+    /** Wind-up per attack, shared with the client model (anticipation length). */
+    public static int windupTicks(int attack) {
+        return switch (attack) {
+            case ATK_GRASP -> 16;
+            case ATK_LAMENT -> 24;
+            case ATK_ECHO_STEP -> 10;
+            case ATK_GAZE -> 20;
+            case ATK_RENDING_GRASP -> 12;
+            case ATK_SHATTER_LAMENT -> 20;
+            case ATK_COLLAPSE_STEP -> 8;
+            case ATK_UNMAKING_GAZE -> 16;
+            case ATK_PILLAR_SMASH -> 30;
+            default -> 20;
+        };
+    }
+
+    /** Telegraph radius drawn on the ground while winding up (client reads this too). */
+    public static float telegraphRadius(int attack) {
+        return switch (attack) {
+            case ATK_GRASP -> 7F;
+            case ATK_RENDING_GRASP -> 12F;
+            case ATK_LAMENT, ATK_SHATTER_LAMENT -> 20F;
+            case ATK_PILLAR_SMASH -> 10F;
+            case ATK_ECHO_STEP, ATK_COLLAPSE_STEP -> 5F;
+            default -> 0F;
+        };
+    }
+
+    /** Gem colour of an attack, 0xRRGGBB (TASTE-GUIDE §3). */
+    public static int gemColor(int attack) {
+        return switch (attack) {
+            case ATK_GRASP, ATK_PILLAR_SMASH -> 0xA040FF;          // Power
+            case ATK_LAMENT -> 0xFFD040;                            // Mind
+            case ATK_ECHO_STEP, ATK_COLLAPSE_STEP -> 0x3C8CFF;      // Space
+            case ATK_GAZE, ATK_UNMAKING_GAZE -> 0xFF2E2E;           // Reality
+            case ATK_RENDING_GRASP -> 0xFF8A20;                     // Soul
+            case ATK_SHATTER_LAMENT -> 0x40FF70;                    // Time
+            default -> 0xC4956A;
+        };
+    }
+
+    /** Beam direction is frozen when the gaze fires; the sweep is deterministic so client and server agree. */
+    public static float gazeYaw(float baseYaw, int attack, float ticksSinceStrike) {
+        if (attack != ATK_UNMAKING_GAZE) return baseYaw;
+        return baseYaw + Mth.sin(Mth.clamp(ticksSinceStrike / GAZE_TICKS, 0F, 1F) * Mth.PI * 2F) * 45F;
+    }
+    public static final int GAZE_TICKS = 24;
+
+    // ---------------------------------------------------------------- timed events
+    private record Pending(int at, Runnable run) { }
+    private final List<Pending> pending = new java.util.ArrayList<>();
+
+    private void later(int ticks, Runnable r) {
+        pending.add(new Pending(tickCount + ticks, r));
+    }
+
+    private void runPending() {
+        if (pending.isEmpty()) return;
+        List<Pending> due = new java.util.ArrayList<>();
+        pending.removeIf(p -> {
+            if (p.at() <= tickCount) { due.add(p); return true; }
+            return false;
+        });
+        for (Pending p : due) p.run().run();
+    }
+
+    // ---------------------------------------------------------------- sound & particles
+    private void sfx(net.minecraft.sounds.SoundEvent s, float vol, float pitch) {
+        level().playSound(null, getX(), getY() + 6, getZ(), s, net.minecraft.sounds.SoundSource.HOSTILE, vol, pitch);
+    }
+
+    private void sfx(net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> s, float vol, float pitch) {
+        level().playSound(null, getX(), getY() + 6, getZ(), s, net.minecraft.sounds.SoundSource.HOSTILE, vol, pitch);
+    }
+
+    private void sfxAt(Vec3 at, net.minecraft.sounds.SoundEvent s, float vol, float pitch) {
+        level().playSound(null, at.x, at.y, at.z, s, net.minecraft.sounds.SoundSource.HOSTILE, vol, pitch);
+    }
+
+    private static org.joml.Vector3f rgb(int c) {
+        return new org.joml.Vector3f(((c >> 16) & 255) / 255F, ((c >> 8) & 255) / 255F, (c & 255) / 255F);
+    }
+
+    private void dust(Vec3 at, int color, float size, int count, double spread, double speed) {
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(rgb(color), size),
+                    at.x, at.y, at.z, count, spread, spread, spread, speed);
+        }
+    }
+
+    private void particle(net.minecraft.core.particles.ParticleOptions o, Vec3 at, int count, double spread, double speed) {
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            sl.sendParticles(o, at.x, at.y, at.z, count, spread, spread * 0.5, spread, speed);
+        }
+    }
+
+    /** Ring of particles on the ground (server side, seen by everyone). */
+    private void ring(Vec3 c, double r, int color, int points) {
+        for (int i = 0; i < points; i++) {
+            double a = i * Math.PI * 2 / points;
+            dust(new Vec3(c.x + Math.cos(a) * r, c.y + 0.2, c.z + Math.sin(a) * r), color, 2.2F, 1, 0.05, 0);
+        }
+    }
+
+    private List<Player> playersIn(Vec3 c, double r) {
+        return level().getEntitiesOfClass(Player.class, new AABB(c, c).inflate(r, 8, r),
+                p -> p.isAlive() && !p.isSpectator() && !p.isCreative() && p.position().distanceTo(c) <= r + 0.5);
+    }
+
+    private DamageSource hit() {
+        return damageSources().mobAttack(this);
+    }
+
+    private Vec3 core() {
+        return position().add(0, 7.5, 0);
+    }
+
+    private Vec3 eye() {
+        return position().add(0, 11.8, 0);
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        return HollowWardenSounds.AMBIENT.get();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 140;
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource src) {
+        if (random.nextInt(3) == 0) sfx(SoundEvents.WARDEN_HURT, 2.0F, 0.55F + random.nextFloat() * 0.1F);
+        return HollowWardenSounds.HURT.get();
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getDeathSound() {
+        sfx(SoundEvents.WARDEN_DEATH, 4.0F, 0.5F);
+        sfx(SoundEvents.WITHER_DEATH, 3.0F, 0.6F);
+        return HollowWardenSounds.DEATH.get();
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 4.0F;   // variable-range events: 16 * volume = heard across the arena
+    }
+
+    // ---------------------------------------------------------------- pursuit
+    /** Drifts toward the target (it hovers): keeps a mid distance so every attack has room to read. */
+    static class PursueGoal extends Goal {
+        private final HollowWardenEntity w;
+        PursueGoal(HollowWardenEntity w) { this.w = w; setFlags(EnumSet.of(Flag.MOVE)); }
+        @Override public boolean canUse() {
+            LivingEntity t = w.getTarget();
+            return t != null && t.isAlive() && !w.isTransitioning() && w.stunTimer <= 0
+                    && w.getAttackState() == ATK_NONE && w.distanceTo(t) > 9;
+        }
+        @Override public boolean canContinueToUse() { return canUse() && !w.getNavigation().isDone(); }
+        @Override public void start() {
+            LivingEntity t = w.getTarget();
+            if (t != null) w.getNavigation().moveTo(t, 1.1);
+        }
+        @Override public void tick() {
+            LivingEntity t = w.getTarget();
+            if (t != null && w.tickCount % 10 == 0) w.getNavigation().moveTo(t, 1.1);
+        }
+        @Override public void stop() { w.getNavigation().stop(); }
+    }
+
     /**
-     * Main attack controller: selects attacks based on phase and distance,
-     * respects cooldown timers, and executes attack logic.
+     * Main attack controller: picks a remnant power by phase and distance, telegraphs it
+     * (the client draws the danger zone during the wind-up) and resolves it.
      */
     static class WardenAttackGoal extends Goal {
         private final HollowWardenEntity warden;
         private int currentAttack = ATK_NONE;
         private int attackTimer = 0;
+        private int lastAttack = ATK_NONE;
 
         WardenAttackGoal(HollowWardenEntity warden) {
             this.warden = warden;
@@ -483,20 +687,19 @@ public class HollowWardenEntity extends Monster {
             if (warden.isTransitioning() || warden.stunTimer > 0) return false;
             if (warden.attackCooldown > 0) return false;
             LivingEntity target = warden.getTarget();
-            return target != null && target.isAlive();
+            return target != null && target.isAlive() && warden.distanceTo(target) < 40;
         }
 
         @Override
         public void start() {
             LivingEntity target = warden.getTarget();
             if (target == null) return;
-
-            int phase = warden.getPhase();
-            double dist = warden.distanceTo(target);
-
-            currentAttack = selectAttack(phase, dist);
+            currentAttack = selectAttack(warden.getPhase(), warden.distanceTo(target));
+            lastAttack = currentAttack;
             warden.setAttackState(currentAttack);
-            attackTimer = getWindupTicks(currentAttack);
+            attackTimer = windupTicks(currentAttack);
+            warden.getNavigation().stop();
+            windupSound(currentAttack);
         }
 
         @Override
@@ -504,18 +707,22 @@ public class HollowWardenEntity extends Monster {
             LivingEntity target = warden.getTarget();
             if (target == null || !target.isAlive()) {
                 warden.setAttackState(ATK_NONE);
+                attackTimer = 0;
                 return;
             }
-
             warden.getLookControl().setLookAt(target, 30.0f, 30.0f);
-
+            // gathering energy around the core during the wind-up
+            if (warden.tickCount % 2 == 0) {
+                Vec3 c = warden.core();
+                double a = warden.tickCount * 0.6;
+                warden.dust(c.add(Math.cos(a) * 3, Math.sin(a * 0.7) * 1.5, Math.sin(a) * 3), gemColor(currentAttack), 2.5F, 2, 0.1, 0.0);
+            }
             if (attackTimer > 0) {
                 attackTimer--;
                 if (attackTimer == 0) {
                     executeAttack(currentAttack, target);
                     warden.setAttackState(ATK_NONE);
-                    int interval = warden.getPhase() == PHASE_2 ? MIN_ATTACK_INTERVAL_P2 : MIN_ATTACK_INTERVAL_P1;
-                    warden.attackCooldown = interval;
+                    warden.attackCooldown = warden.getPhase() == PHASE_2 ? 34 + warden.random.nextInt(16) : 55 + warden.random.nextInt(25);
                 }
             }
         }
@@ -532,120 +739,250 @@ public class HollowWardenEntity extends Monster {
         }
 
         private int selectAttack(int phase, double dist) {
-            if (phase == PHASE_1) {
-                if (dist < 6.0) return ATK_GRASP;
-                if (dist < 16.0) return randomChoice(ATK_GRASP, ATK_LAMENT);
-                if (dist < 32.0) return randomChoice(ATK_ECHO_STEP, ATK_GAZE);
-                return ATK_ECHO_STEP;
-            } else {
-                // Phase 2: all attacks available, weighted toward aggressive ones
-                if (dist < 6.0) return randomChoice(ATK_RENDING_GRASP, ATK_PILLAR_SMASH);
-                if (dist < 16.0) return randomChoice(ATK_RENDING_GRASP, ATK_SHATTER_LAMENT, ATK_PILLAR_SMASH);
-                if (dist < 32.0) return randomChoice(ATK_COLLAPSE_STEP, ATK_UNMAKING_GAZE, ATK_SHATTER_LAMENT);
-                return ATK_COLLAPSE_STEP;
-            }
+            int pick;
+            int tries = 0;
+            do {
+                if (phase == PHASE_1) {
+                    if (dist < 7.0) pick = randomChoice(ATK_GRASP, ATK_GRASP, ATK_LAMENT);
+                    else if (dist < 16.0) pick = randomChoice(ATK_GRASP, ATK_LAMENT, ATK_GAZE, ATK_ECHO_STEP);
+                    else pick = randomChoice(ATK_ECHO_STEP, ATK_GAZE, ATK_LAMENT);
+                } else {
+                    if (dist < 7.0) pick = randomChoice(ATK_RENDING_GRASP, ATK_PILLAR_SMASH, ATK_SHATTER_LAMENT);
+                    else if (dist < 16.0) pick = randomChoice(ATK_RENDING_GRASP, ATK_SHATTER_LAMENT, ATK_PILLAR_SMASH, ATK_UNMAKING_GAZE, ATK_COLLAPSE_STEP);
+                    else pick = randomChoice(ATK_COLLAPSE_STEP, ATK_UNMAKING_GAZE, ATK_SHATTER_LAMENT, ATK_RENDING_GRASP);
+                }
+            } while (pick == lastAttack && ++tries < 4);   // never the same power twice in a row
+            return pick;
         }
 
-        private int getWindupTicks(int attack) {
-            return switch (attack) {
-                case ATK_GRASP -> 16;           // 0.8s
-                case ATK_LAMENT -> 24;          // 1.2s
-                case ATK_ECHO_STEP -> 10;       // 0.5s
-                case ATK_GAZE -> 20;            // 1.0s
-                case ATK_RENDING_GRASP -> 12;   // 0.6s
-                case ATK_SHATTER_LAMENT -> 20;  // 1.0s
-                case ATK_COLLAPSE_STEP -> 8;    // 0.4s
-                case ATK_UNMAKING_GAZE -> 16;   // 0.8s
-                case ATK_PILLAR_SMASH -> 30;    // 1.5s
-                default -> 20;
-            };
+        private void windupSound(int a) {
+            HollowWardenEntity w = warden;
+            switch (a) {
+                case ATK_GRASP, ATK_PILLAR_SMASH -> { w.sfx(SoundEvents.WARDEN_ATTACK_IMPACT, 2.5F, 0.5F); w.sfx(SoundEvents.BEACON_POWER_SELECT, 3.0F, 0.5F); }
+                case ATK_LAMENT -> { w.sfx(HollowWardenSounds.ATTACK_WHISPER.get(), 3.0F, 0.9F); w.sfx(SoundEvents.WARDEN_TENDRIL_CLICKS, 3.0F, 0.5F); }
+                case ATK_SHATTER_LAMENT -> { w.sfx(SoundEvents.BEACON_DEACTIVATE, 4.0F, 0.5F); w.sfx(SoundEvents.CONDUIT_DEACTIVATE, 4.0F, 0.6F); }
+                case ATK_ECHO_STEP, ATK_COLLAPSE_STEP -> w.sfx(SoundEvents.PORTAL_TRIGGER, 1.6F, 1.8F);
+                case ATK_GAZE, ATK_UNMAKING_GAZE -> { w.sfx(SoundEvents.WARDEN_SONIC_CHARGE, 4.0F, 0.6F); w.sfx(SoundEvents.BEACON_ACTIVATE, 3.0F, 0.6F); }
+                case ATK_RENDING_GRASP -> { w.sfx(SoundEvents.SOUL_ESCAPE, 4.0F, 0.5F); w.sfx(SoundEvents.WARDEN_HEARTBEAT, 4.0F, 0.6F); }
+                default -> { }
+            }
         }
 
         private void executeAttack(int attack, LivingEntity target) {
-            Level level = warden.level();
-            if (level.isClientSide) return;
-
+            if (warden.level().isClientSide) return;
             switch (attack) {
-                case ATK_GRASP -> executeGrasp(target, 6.0, 3.0f, false);
-                case ATK_LAMENT -> executeLament(16.0, 4.0f, false);
-                case ATK_ECHO_STEP -> executeEchoStep(target);
-                case ATK_GAZE -> executeGaze(target, 2.0, false);
-                case ATK_RENDING_GRASP -> executeGrasp(target, 8.0, 4.0f, true);
-                case ATK_SHATTER_LAMENT -> executeLament(16.0, 4.0f, true);
-                case ATK_COLLAPSE_STEP -> executeCollapseStep(target);
-                case ATK_UNMAKING_GAZE -> executeGaze(target, 3.0, true);
-                case ATK_PILLAR_SMASH -> executePillarSmash(target);
-                default -> {}
+                case ATK_GRASP -> powerSlam(1, 7.0, 11.0F);
+                case ATK_PILLAR_SMASH -> powerSlam(3, 10.0, 15.0F);
+                case ATK_LAMENT -> mindLament(20.0, 7.0F);
+                case ATK_SHATTER_LAMENT -> timeFreeze(24.0);
+                case ATK_ECHO_STEP -> spaceStep(target, 1);
+                case ATK_COLLAPSE_STEP -> spaceStep(target, 3);
+                case ATK_GAZE -> realityGaze(false);
+                case ATK_UNMAKING_GAZE -> realityGaze(true);
+                case ATK_RENDING_GRASP -> soulDrain(12.0, 8.0F);
+                default -> { }
             }
         }
 
-        // --- Attack Implementations ---
-
-        private void executeGrasp(LivingEntity target, double range, float damage, boolean rending) {
-            List<Player> nearby = warden.level().getEntitiesOfClass(Player.class,
-                    warden.getBoundingBox().inflate(range), p -> p.isAlive() && !p.isSpectator());
-            for (Player p : nearby) {
-                p.hurt(warden.damageSources().mobAttack(warden), damage);
-                // Pull toward warden
-                Vec3 pull = warden.position().subtract(p.position()).normalize().scale(0.5);
-                p.push(pull.x, 0.1, pull.z);
-                if (rending) {
-                    p.addDeltaMovement(new Vec3(0, 0.4, 0)); // Lift
+        // --- Power: gauntlet slam, expanding shockwave rings that hit as they pass ---
+        private void powerSlam(int waves, double radius, float damage) {
+            HollowWardenEntity w = warden;
+            for (int k = 0; k < waves; k++) {
+                int delay = k * 9;
+                double rMax = radius + k * 3;
+                w.later(delay, () -> {
+                    w.sfx(HollowWardenSounds.ATTACK_SLAM.get(), 4.0F, 0.9F + w.random.nextFloat() * 0.1F);
+                    w.sfx(SoundEvents.MACE_SMASH_GROUND_HEAVY, 4.0F, 0.5F);
+                    w.sfx(SoundEvents.GENERIC_EXPLODE, 3.0F, 0.6F);
+                    w.particle(net.minecraft.core.particles.ParticleTypes.EXPLOSION_EMITTER, w.position(), 1, 0, 0);
+                    w.particle(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+                            w.level().getBlockState(w.blockPosition().below())), w.position().add(0, 0.5, 0), 120, 4.0, 0.4);
+                });
+                java.util.Set<Player> struck = new java.util.HashSet<>();
+                for (int step = 0; step <= 6; step++) {
+                    double r = rMax * (step + 1) / 7.0;
+                    w.later(delay + step, () -> {
+                        w.ring(w.position(), r, gemColor(ATK_GRASP), (int) (r * 8));
+                        for (Player p : w.playersIn(w.position(), r)) {
+                            if (!struck.add(p) || !p.onGround() && p.getY() > w.getY() + 1.5) continue;   // jump the wave
+                            p.hurt(w.hit(), damage);
+                            Vec3 out = p.position().subtract(w.position()).multiply(1, 0, 1).normalize();
+                            p.push(out.x * 1.3, 0.55, out.z * 1.3);
+                            p.hurtMarked = true;
+                        }
+                    });
                 }
             }
         }
 
-        private void executeLament(double radius, float damage, boolean shatter) {
-            List<Player> nearby = warden.level().getEntitiesOfClass(Player.class,
-                    warden.getBoundingBox().inflate(radius), p -> p.isAlive() && !p.isSpectator());
-            for (Player p : nearby) {
-                p.hurt(warden.damageSources().mobAttack(warden), damage);
+        // --- Mind: a scream that blinds, sickens and slows; sonic rings roll outward ---
+        private void mindLament(double radius, float damage) {
+            HollowWardenEntity w = warden;
+            w.sfx(HollowWardenSounds.ROAR.get(), 4.0F, 0.85F);
+            w.sfx(SoundEvents.WARDEN_ROAR, 4.0F, 0.55F);
+            w.sfx(SoundEvents.ELDER_GUARDIAN_CURSE, 3.0F, 0.6F);
+            for (int k = 0; k < 6; k++) {
+                int kk = k;
+                w.later(k * 2, () -> {
+                    Vec3 head = w.eye();
+                    w.particle(net.minecraft.core.particles.ParticleTypes.SONIC_BOOM, head.add(w.getLookAngle().scale(2 + kk * 2.5)), 1, 0, 0);
+                    w.ring(w.position().add(0, 1 + kk, 0), 3 + kk * 3, gemColor(ATK_LAMENT), 40 + kk * 10);
+                });
             }
-            // Shatter variant: environmental effect handled by arena system (not entity scope)
-        }
-
-        private void executeEchoStep(LivingEntity target) {
-            // Teleport near target and ground slam
-            Vec3 tp = target.position().add(
-                    (warden.getRandom().nextDouble() - 0.5) * 6,
-                    0,
-                    (warden.getRandom().nextDouble() - 0.5) * 6
-            );
-            warden.teleportTo(tp.x, tp.y, tp.z);
-            // Ground slam AoE
-            List<Player> nearby = warden.level().getEntitiesOfClass(Player.class,
-                    warden.getBoundingBox().inflate(4.0), p -> p.isAlive() && !p.isSpectator());
-            for (Player p : nearby) {
-                p.hurt(warden.damageSources().mobAttack(warden), 4.0f);
+            for (Player p : w.playersIn(w.position(), radius)) {
+                p.hurt(w.hit(), damage);
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DARKNESS, 120, 0));
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 140, 0));
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
             }
         }
 
-        private void executeCollapseStep(LivingEntity target) {
-            // Simplified: teleport to one of three positions, others are visual-only (renderer handles decoys)
-            executeEchoStep(target);
-        }
-
-        private void executeGaze(LivingEntity target, double width, boolean unmaking) {
-            // Beam damage applied over ticks via separate tick handler or ability system
-            // For now: single burst representing sustained beam contact
-            if (warden.hasLineOfSight(target)) {
-                float dmg = unmaking ? 3.0f : 2.0f;
-                target.hurt(warden.damageSources().mobAttack(warden), dmg);
-            }
-        }
-
-        private void executePillarSmash(LivingEntity target) {
-            // Directional cone damage in front of warden
-            Vec3 forward = warden.getForward();
-            List<Player> nearby = warden.level().getEntitiesOfClass(Player.class,
-                    warden.getBoundingBox().inflate(8.0), p -> p.isAlive() && !p.isSpectator());
-            for (Player p : nearby) {
-                Vec3 toPlayer = p.position().subtract(warden.position()).normalize();
-                if (forward.dot(toPlayer) > 0.5) { // Within ~60° cone
-                    p.hurt(warden.damageSources().mobAttack(warden), 4.0f);
-                    Vec3 kb = forward.scale(1.5);
-                    p.push(kb.x, 0.2, kb.z);
+        // --- Time: freezes everyone in place, then three blasts land where they stood ---
+        private void timeFreeze(double radius) {
+            HollowWardenEntity w = warden;
+            w.sfx(HollowWardenSounds.PHASE_TRANSITION.get(), 4.0F, 1.3F);
+            w.sfx(SoundEvents.BELL_RESONATE, 4.0F, 0.5F);
+            w.sfx(SoundEvents.AMETHYST_BLOCK_RESONATE, 4.0F, 0.5F);
+            for (Player p : w.playersIn(w.position(), radius)) {
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 9, false, false));
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.JUMP, 40, 200, false, false));
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN, 40, 4, false, false));
+                Vec3 spot = p.position();
+                for (int k = 0; k < 3; k++) {
+                    Vec3 at = spot.add((w.random.nextDouble() - 0.5) * 3 * k, 0, (w.random.nextDouble() - 0.5) * 3 * k);
+                    for (int t = 0; t < 28; t += 4) w.later(t, () -> w.ring(at, 2.5, gemColor(ATK_SHATTER_LAMENT), 18));   // telegraph
+                    w.later(30 + k * 6, () -> {
+                        w.sfxAt(at, SoundEvents.WARDEN_SONIC_BOOM, 3.0F, 0.9F);
+                        w.particle(net.minecraft.core.particles.ParticleTypes.EXPLOSION, at.add(0, 0.5, 0), 4, 1.0, 0);
+                        w.dust(at.add(0, 1, 0), gemColor(ATK_SHATTER_LAMENT), 3.0F, 60, 1.2, 0.2);
+                        for (Player q : w.playersIn(at, 2.6)) {
+                            q.hurt(w.hit(), 10.0F);
+                            q.push(0, 0.8, 0);
+                            q.hurtMarked = true;
+                        }
+                    });
                 }
+            }
+        }
+
+        // --- Space: tears open, vanishes, steps out of a rift behind the target and slams ---
+        private void spaceStep(LivingEntity target, int jumps) {
+            HollowWardenEntity w = warden;
+            for (int k = 0; k < jumps; k++) {
+                boolean last = k == jumps - 1;
+                w.later(k * 10, () -> {
+                    LivingEntity t = w.getTarget() != null ? w.getTarget() : target;
+                    Vec3 from = w.position();
+                    Vec3 back = t.getLookAngle().multiply(1, 0, 1).normalize().scale(-(last ? 5 : 9));
+                    Vec3 side = new Vec3(-back.z, 0, back.x).normalize().scale(last ? 0 : (w.random.nextBoolean() ? 6 : -6));
+                    Vec3 to = t.position().add(back).add(side);
+                    w.particle(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, from.add(0, 6, 0), 160, 1.5, 0.6);
+                    w.dust(from.add(0, 6, 0), gemColor(ATK_ECHO_STEP), 3.0F, 80, 1.5, 0.1);
+                    w.sfxAt(from, SoundEvents.ENDERMAN_TELEPORT, 3.0F, 0.45F);
+                    w.sfxAt(from, HollowWardenSounds.ATTACK_TELEPORT.get(), 3.0F, 1.0F);
+                    w.teleportTo(to.x, to.y, to.z);
+                    w.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, t.getEyePosition());
+                    w.particle(net.minecraft.core.particles.ParticleTypes.PORTAL, to.add(0, 6, 0), 160, 1.5, 1.2);
+                    w.sfxAt(to, SoundEvents.ENDERMAN_TELEPORT, 3.0F, 0.6F);
+                    if (last) {
+                        w.later(3, () -> {
+                            w.sfx(SoundEvents.MACE_SMASH_GROUND_HEAVY, 4.0F, 0.6F);
+                            w.sfx(SoundEvents.WARDEN_ATTACK_IMPACT, 4.0F, 0.6F);
+                            w.ring(w.position(), 3, gemColor(ATK_ECHO_STEP), 30);
+                            w.ring(w.position(), 5, gemColor(ATK_ECHO_STEP), 45);
+                            for (Player p : w.playersIn(w.position(), 5.0)) {
+                                p.hurt(w.hit(), 10.0F);
+                                Vec3 out = p.position().subtract(w.position()).multiply(1, 0, 1).normalize();
+                                p.push(out.x, 0.5, out.z);
+                                p.hurtMarked = true;
+                            }
+                        });
+                    }
+                });
+            }
+        }
+
+        // --- Reality: a beam out of the face slit; where it passes, reality stays torn and burns ---
+        private void realityGaze(boolean unmaking) {
+            HollowWardenEntity w = warden;
+            float baseYaw = w.getYHeadRot();
+            float pitch = w.getXRot();
+            w.sfx(SoundEvents.WARDEN_SONIC_BOOM, 4.0F, 0.6F);
+            w.sfx(HollowWardenSounds.ATTACK_VOID_BLAST.get(), 4.0F, 0.9F);
+            java.util.Map<Player, Integer> lastHit = new java.util.HashMap<>();
+            int dur = unmaking ? GAZE_TICKS : GAZE_TICKS / 2;
+            for (int t = 0; t <= dur; t++) {
+                int tt = t;
+                w.later(t, () -> {
+                    float yaw = gazeYaw(baseYaw, unmaking ? ATK_UNMAKING_GAZE : ATK_GAZE, tt);
+                    Vec3 dir = Vec3.directionFromRotation(pitch, yaw);
+                    Vec3 o = w.eye();
+                    for (double d = 2; d < 40; d += 1.0) {
+                        Vec3 p = o.add(dir.scale(d));
+                        if (!w.level().getBlockState(net.minecraft.core.BlockPos.containing(p)).isAir()) {
+                            if (tt % 3 == 0) tear(p);
+                            break;
+                        }
+                        if (tt % 2 == 0 && ((int) d) % 3 == 0) w.dust(p, gemColor(ATK_GAZE), 2.0F, 1, 0.15, 0);
+                        for (Player pl : w.playersIn(p, 1.4)) {
+                            if (Math.abs(pl.getY() + 1 - p.y) > 2.2) continue;
+                            Integer lh = lastHit.get(pl);
+                            if (lh != null && w.tickCount - lh < 5) continue;
+                            lastHit.put(pl, w.tickCount);
+                            pl.hurt(w.hit(), unmaking ? 6.0F : 5.0F);
+                            pl.igniteForSeconds(3);
+                        }
+                    }
+                    if (tt % 6 == 0) w.sfx(SoundEvents.BEACON_AMBIENT, 3.0F, 1.6F);
+                });
+            }
+        }
+
+        /** A burning tear in reality at a beam impact: lingers 6 s, hurts whoever stands in it. */
+        private void tear(Vec3 at) {
+            HollowWardenEntity w = warden;
+            Vec3 ground = at.add(0, 0.2, 0);
+            for (int t = 0; t < 120; t += 5) {
+                int tt = t;
+                w.later(t, () -> {
+                    w.dust(ground, gemColor(ATK_GAZE), 1.6F, 6, 0.8, 0.02);
+                    if (tt % 15 == 0) w.particle(net.minecraft.core.particles.ParticleTypes.LAVA, ground, 2, 0.5, 0);
+                    for (Player p : w.playersIn(ground, 1.6)) p.hurt(w.damageSources().magic(), 2.0F);
+                });
+            }
+        }
+
+        // --- Soul: rips the soul out of everyone nearby, drags them in and heals on it ---
+        private void soulDrain(double radius, float damage) {
+            HollowWardenEntity w = warden;
+            w.sfx(SoundEvents.WARDEN_ROAR, 3.0F, 0.8F);
+            w.sfx(SoundEvents.SCULK_SHRIEKER_SHRIEK, 3.0F, 0.6F);
+            float healed = 0;
+            for (Player p : w.playersIn(w.position(), radius)) {
+                p.hurt(w.hit(), damage);
+                healed += damage * 2.5F;
+                Vec3 pull = w.position().subtract(p.position()).multiply(1, 0, 1).normalize().scale(1.4);
+                p.push(pull.x, 0.35, pull.z);
+                p.hurtMarked = true;
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 120, 1));
+                Vec3 from = p.position().add(0, 1, 0);
+                Vec3 to = w.core();
+                for (int i = 0; i < 12; i++) {
+                    int ii = i;
+                    w.later(i, () -> {
+                        Vec3 at = from.lerp(to, ii / 12.0);
+                        w.particle(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, at, 6, 0.25, 0.01);
+                        w.dust(at, gemColor(ATK_RENDING_GRASP), 2.0F, 3, 0.2, 0);
+                    });
+                }
+            }
+            if (healed > 0) {
+                float h = healed;
+                w.later(12, () -> {
+                    w.heal(h);
+                    w.sfx(SoundEvents.SOUL_ESCAPE, 4.0F, 0.7F);
+                    w.particle(net.minecraft.core.particles.ParticleTypes.SCULK_SOUL, w.core(), 30, 1.0, 0.1);
+                });
             }
         }
 
