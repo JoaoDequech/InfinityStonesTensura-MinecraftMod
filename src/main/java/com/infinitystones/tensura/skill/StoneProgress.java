@@ -115,6 +115,22 @@ public final class StoneProgress {
         return BuyResult.OK;
     }
 
+    /** Dev command only (-Dinfinity.dev): marks every node of each learned stone as bought. Returns stones touched. */
+    public static int devGrantAll(ServerPlayer player) {
+        int n = 0;
+        for (Stone stone : Stone.values()) {
+            Optional<ManasSkillInstance> inst = instance(player, stone);
+            if (inst.isEmpty()) continue;
+            ListTag list = new ListTag();
+            for (String id : StoneTree.of(stone).nodes.keySet()) list.add(StringTag.valueOf(id));
+            inst.get().getOrCreateTag().put(BOUGHT, list);
+            inst.get().markDirty();
+            n++;
+        }
+        SkillAPI.getSkillsFrom(player).markDirty();
+        return n;
+    }
+
     private static boolean pay(ServerPlayer player, StoneTree.Cost cost) {
         if (player.getAbilities().instabuild) return true;
         if ("xp_levels".equals(cost.type())) {

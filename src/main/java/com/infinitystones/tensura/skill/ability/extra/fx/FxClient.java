@@ -100,8 +100,8 @@ public final class FxClient {
         Matrix4f m = ps.last().pose();
         float time = (mc.level.getGameTime() % 100000L + pt) / 20F;
         Draw core = new Draw(buf.getBuffer(FxRT.CORE), m, cp, 0.45F);
-        for (Inst i : ONE_SHOT) shape(core, i, pt, time, ps, buf, false);
-        for (Inst i : KEYED.values()) shape(core, i, pt, time, ps, buf, false);
+        for (Inst i : ONE_SHOT) if (thin(i)) shape(core, i, pt, time, ps, buf, false);
+        for (Inst i : KEYED.values()) if (thin(i)) shape(core, i, pt, time, ps, buf, false);
         buf.endBatch(FxRT.CORE);
         VertexConsumer vc = buf.getBuffer(FxRT.GLOW);
         Draw d = new Draw(vc, m, cp);
@@ -113,6 +113,18 @@ public final class FxClient {
         for (Inst i : KEYED.values()) shape(d, i, pt, time, ps, buf, true);
         buf.endBatch();
         ps.popPose();
+    }
+
+    /** Volumes attached to the local player: seen from inside in first person they only tint the whole screen. */
+    private static boolean onSelfFirstPerson(FxNet.Fx f) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && f.ea() == mc.player.getId() && mc.options.getCameraType().isFirstPerson();
+    }
+
+    /** Lines and rings get the translucent core; volumes (cube, dome, pillar, panel...) would tint the whole view from inside. */
+    private static boolean thin(Inst i) {
+        int k = i.f.kind();
+        return k == FxNet.BEAM || k == FxNet.TETHER || k == FxNet.CHAIN || k == FxNet.SHOCKWAVE || k == FxNet.RUNES || k == FxNet.SPIRAL;
     }
 
     /** Fade in over 5 ticks, out over the last 30% of life (long effects: last 20 ticks). */
@@ -204,6 +216,7 @@ public final class FxClient {
             case FxNet.CUBE -> {
                 Vec3 cen = entityPos(f.ea(), pt, A);
                 if (cen == null) return;
+                if (onSelfFirstPerson(f)) return;
                 if (f.ea() >= 0) {
                     Entity e = Minecraft.getInstance().level.getEntity(f.ea());
                     if (e != null) cen = cen.add(0, e.getBbHeight() / 2, 0);
@@ -249,6 +262,7 @@ public final class FxClient {
             case FxNet.ORB -> {
                 Vec3 cen = entityPos(f.ea(), pt, A);
                 if (cen == null) return;
+                if (onSelfFirstPerson(f)) return;
                 if (f.ea() >= 0) cen = cen.add(B);
                 float s = f.size() * (0.92F + 0.08F * Mth.sin(time * 9));
                 if (!textured) d.orb(cen, s, a, time);

@@ -46,6 +46,9 @@ public final class StoneTier {
         return store(p).getInt(KEY);
     }
 
+    /** Dev command only (-Dinfinity.dev). */
+    public static void devSetAll(Player p) { store(p).putInt(KEY, (1 << Stone.values().length) - 1); }
+
     public static boolean has(Player p, Stone stone) { return (mask(p) >> stone.ordinal() & 1) != 0; }
 
     /** Node of tier 2 that this player has not attuned for its stone. */

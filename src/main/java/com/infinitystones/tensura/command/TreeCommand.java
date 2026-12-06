@@ -45,6 +45,14 @@ public final class TreeCommand {
                                 })
                                 .executes(TreeCommand::buy)))));
         // test harness: only exists when the JVM runs with -Dinfinity.dev=true (lab), never in a normal game
+        if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_grant").requires(s -> s.hasPermission(2))
+                .executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    com.infinitystones.tensura.skill.StoneTier.devSetAll(p);
+                    int n = StoneProgress.devGrantAll(p);
+                    c.getSource().sendSuccess(() -> Component.literal("dev grant: " + n + " stones"), false);
+                    return 1;
+                }));
         if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_use").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("stone", StringArgumentType.word()).then(Commands.argument("node", StringArgumentType.word())
                         .then(Commands.argument("phase", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2)).executes(c -> {
