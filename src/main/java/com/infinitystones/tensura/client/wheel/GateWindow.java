@@ -178,22 +178,13 @@ public final class GateWindow {
         proj.m02(c.x).m12(c.y).m22(c.z + 1F).m32(c.w);
     }
 
-    private static Method setTimeout;
-    private static boolean noCullMod;
-
     /**
      * The Entity Culling mod hides entities that the player's own camera can't see (behind walls): seen through the
-     * portal they would be missing. Mark everything around the exit as "forced visible" for a moment (its own API).
+     * portal they would be missing. Mark everything around the exit as "forced visible" for a moment.
      */
     private static void uncull(Minecraft mc, BlockPos there) {
-        if (noCullMod) return;
-        try {
-            if (setTimeout == null) setTimeout = Class.forName("dev.tr7zw.entityculling.access.Cullable").getMethod("setTimeout");
-            for (Entity en : mc.level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(there).inflate(RANGE), x -> true))
-                if (setTimeout.getDeclaringClass().isInstance(en)) setTimeout.invoke(en);
-        } catch (Throwable t) {
-            noCullMod = true; // mod absent (or its API changed): nothing to undo
-        }
+        for (Entity en : mc.level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(there).inflate(RANGE), x -> true))
+            com.infinitystones.tensura.client.port.CullBypass.keep(en);
     }
 
     /** Iris shader pack in use (looked up by reflection; Iris is not a dependency). */
