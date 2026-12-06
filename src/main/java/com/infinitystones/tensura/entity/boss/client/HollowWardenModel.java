@@ -212,6 +212,15 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         arm2L.xRot -= beat * 0.05F;
         arm2R.xRot -= beat * 0.05F;
 
+        // ---------------------------------------------------------- combat stance: hunched forward, glaring, fist clenched
+        chest.xRot += 0.12F;
+        neck.xRot += 0.1F;
+        head.xRot += 0.08F;
+        fingersR.xRot += 0.9F;                                 // the empty gauntlet never opens at rest
+        upperArmR.xRot += -0.15F;
+        upperArmL.zRot += 0.12F;
+        lowerArmL.xRot += -0.25F;
+
         // ---------------------------------------------------------- gliding: leans in, limbs trail
         float amt = Math.min(1F, limbSwingAmount * 1.5F);
         chest.xRot += 0.22F * amt;
@@ -429,17 +438,26 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         float t = animT;
         switch (atk) {
             case HollowWardenEntity.ATK_GRASP -> {
-                // Power: winds the gauntlet back over the shoulder, twists, smashes down across the body
-                upperArmR.xRot += -2.4F * wa - 0.9F * ws;
-                upperArmR.zRot += 0.35F * wa + 0.05F * ws;
-                lowerArmR.xRot += -0.5F * wa - 0.2F * ws;
-                fingersR.xRot += -0.8F * wa + 1.2F * ws;
-                chest.xRot += -0.15F * wa + 0.35F * ws;
-                chest.yRot += 0.35F * wa - 0.25F * ws;
-                spine.xRot += 0.15F * ws;
-                head.xRot += -0.1F * wa + 0.2F * ws;
-                upperArmL.zRot -= 0.4F * wa;                      // off arm flung out for balance
-                pelvis.y += 1.5F * ws;
+                // Power, dash punch: coils like a spring (fist cocked at the hip, off hand aiming at the target,
+                // weight on the back leg), then flies forward and drives the gauntlet straight through
+                upperArmR.xRot += 0.9F * wa - 1.75F * ws;                 // cocked back -> thrust forward
+                upperArmR.zRot += 0.25F * wa - 0.15F * ws;
+                lowerArmR.xRot += -1.5F * wa + 1.2F * ws;                 // bent -> locked straight
+                fingersR.xRot += 1.3F * (wa + ws);                        // clenched fist
+                upperArmL.xRot += -1.45F * wa + 0.9F * ws;                // points at the target, then swings back
+                upperArmL.zRot += -0.1F * wa - 0.3F * ws;
+                lowerArmL.xRot += 0.35F * wa;
+                fingersL.xRot -= 0.6F * wa;
+                chest.yRot += 0.55F * wa - 0.6F * ws;                     // the twist that powers the punch
+                chest.xRot += -0.1F * wa + 0.45F * ws;                    // leans into it
+                spine.xRot += 0.1F * wa + 0.25F * ws;
+                head.xRot += 0.15F * wa + 0.1F * ws;                      // glaring down the arm
+                thighR.xRot += 0.6F * wa - 0.9F * ws;                     // back leg loads, then strides through
+                thighL.xRot += -0.5F * wa + 0.7F * ws;
+                shinR.xRot += 0.5F * wa;
+                pelvis.y += 1.8F * wa - 0.5F * ws;
+                pelvis.z += 2.5F * wa - 3.5F * ws;                        // the body rocks back, then lunges
+                jaw.xRot += 0.6F * ws;
             }
             case HollowWardenEntity.ATK_RENDING_GRASP -> {
                 // Soul: both claws reach out and spread, then rip back to the core, chest arching to feed
@@ -497,14 +515,15 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 pelvis.y -= 1.5F * (wa + ws);                    // floats up
             }
             case HollowWardenEntity.ATK_ECHO_STEP -> {
-                // Space: a quick crouch and lean, as if about to step through a door
+                // Space: the gauntlet points where it is going, a quick crouch, then it is gone
+                upperArmR.xRot += -1.5F * wa;
+                fingersR.xRot -= 0.7F * wa;
                 chest.xRot += 0.5F * wa - 0.3F * ws;
                 neck.xRot += 0.4F * wa;
                 head.xRot += 0.3F * wa - 0.3F * ws;
                 upperArmL.xRot -= 0.6F * wa;
-                upperArmR.xRot -= 0.6F * wa;
                 upperArmL.zRot += 0.3F * wa - 1.0F * ws;
-                upperArmR.zRot -= 0.3F * wa - 1.0F * ws;
+                upperArmR.zRot -= -1.0F * ws;
                 thighL.xRot += -0.6F * wa + 0.3F * ws;
                 thighR.xRot += -0.6F * wa + 0.3F * ws;
                 shinL.xRot += 0.8F * wa;
@@ -532,18 +551,22 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 pelvis.y += -3F * wa + 2F * ws;
             }
             case HollowWardenEntity.ATK_GAZE -> {
-                // Reality: frames the slit with both claws and stares
+                // Reality: the gauntlet covers one eye socket while the bare arm points straight at the target;
+                // on the shot the pointing arm jerks with the recoil and the head snaps back
                 neck.xRot += 0.25F * wa;
-                head.xRot += 0.15F * wa - 0.15F * ws;
-                chest.xRot += 0.1F * wa - 0.2F * ws;
-                upperArmL.xRot -= 1.6F * wa;
-                upperArmR.xRot -= 1.6F * wa;
-                lowerArmL.xRot -= 1.2F * wa;
-                lowerArmR.xRot -= 1.2F * wa;
-                upperArmL.zRot += 0.25F * wa - 0.6F * ws;
-                upperArmR.zRot -= 0.25F * wa - 0.6F * ws;
-                fingersL.xRot -= 0.5F * wa;
-                fingersR.xRot -= 0.5F * wa;
+                head.xRot += 0.1F * wa - 0.3F * ws;
+                head.zRot += 0.12F * wa;
+                chest.xRot += 0.1F * wa - 0.25F * ws;
+                chest.yRot += -0.2F * wa;
+                upperArmL.xRot += -1.65F * (wa + ws) + 0.35F * ws;        // the accusing arm
+                upperArmL.zRot += 0.15F * wa;
+                lowerArmL.xRot += -0.05F * wa;
+                fingersL.xRot -= 0.9F * wa;                                // finger straight out
+                upperArmR.xRot += -2.3F * wa - 0.2F * ws;                 // gauntlet up to the face
+                upperArmR.zRot += 0.5F * wa;
+                lowerArmR.xRot += -1.6F * wa;
+                fingersR.xRot += 0.4F * wa;
+                pelvis.z += 1.2F * ws;
             }
             case HollowWardenEntity.ATK_UNMAKING_GAZE -> {
                 // Reality, full: arches back with arms flung wide, then the whole torso sweeps the beam
@@ -582,8 +605,9 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 jaw.xRot += 0.3F * wa + 0.5F * ws;
                 arm2L.zRot -= 0.5F * ws;
                 arm2R.zRot += 0.5F * ws;
-                thighL.xRot += -0.4F * ws;
-                thighR.xRot += -0.4F * ws;
+                thighL.xRot += -1.3F * wa + 0.3F * ws;                    // the left leg rises for the stomp...
+                shinL.xRot += 1.1F * wa;
+                thighR.xRot += 0.2F * wa - 0.4F * ws;                     // ...and comes down with the fists
                 pelvis.y += -5F * wa + 4F * ws;
             }
             default -> { }

@@ -994,7 +994,7 @@ public class HollowWardenEntity extends Monster {
         private void executeAttack(int attack, LivingEntity target) {
             if (warden.level().isClientSide) return;
             switch (attack) {
-                case ATK_GRASP -> powerSlam(1, 7.0, 11.0F);
+                case ATK_GRASP -> dashPunch(target);
                 case ATK_PILLAR_SMASH -> powerSlam(3, 10.0, 15.0F);
                 case ATK_LAMENT -> mindLament(20.0, 7.0F);
                 case ATK_SHATTER_LAMENT -> timeFreeze(24.0);
@@ -1008,6 +1008,41 @@ public class HollowWardenEntity extends Monster {
         }
 
         // --- Power: gauntlet slam, expanding shockwave rings that hit as they pass ---
+        /** Power: it lunges at the target across the arena and drives the gauntlet in, then the ground erupts. */
+        private void dashPunch(LivingEntity target) {
+            HollowWardenEntity w = warden;
+            Vec3 from = w.position();
+            Vec3 dir = target.position().subtract(from).multiply(1, 0, 1);
+            double dist = dir.length();
+            if (dist < 4.0) { powerSlam(1, 7.0, 11.0F); return; }
+            dir = dir.normalize();
+            Vec3 to = w.safeSpot(target.position().subtract(dir.scale(2.5)), from);
+            w.sfx(HollowWardenSounds.SWING_HEAVY.get(), 5.0F, 0.7F);
+            w.sfx(SoundEvents.BREEZE_JUMP, 4.0F, 0.5F);
+            final int steps = 5;
+            for (int i = 1; i <= steps; i++) {
+                double u = i / (double) steps;
+                double e = 1 - (1 - u) * (1 - u);                       // fast out, braking into the hit
+                Vec3 p = from.lerp(to, e);
+                w.later(i, () -> {
+                    w.moveTo(p.x, p.y, p.z, w.getYRot(), w.getXRot());
+                    w.sparks(p.add(0, 6, 0), gemColor(ATK_GRASP), 40, 1.5, 0.05);
+                    w.particle(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, p.add(0, 2, 0), 20, 1.2, 0.02);
+                    w.particle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, p, 12, 1.5, 0.02);
+                });
+            }
+            final Vec3 fdir = dir;
+            w.later(steps, () -> {
+                for (Player p : w.playersIn(w.position().add(fdir.scale(2)), 4.5)) {    // the fist itself
+                    p.hurt(w.hit(), 13.0F);
+                    p.push(fdir.x * 2.4, 0.7, fdir.z * 2.4);
+                    p.hurtMarked = true;
+                }
+                w.sfx(SoundEvents.MACE_SMASH_AIR, 5.0F, 0.6F);
+            });
+            w.later(steps, () -> powerSlam(1, 7.0, 9.0F));
+        }
+
         private void powerSlam(int waves, double radius, float damage) {
             HollowWardenEntity w = warden;
             for (int k = 0; k < waves; k++) {

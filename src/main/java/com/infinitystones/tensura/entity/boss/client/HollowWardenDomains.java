@@ -275,6 +275,19 @@ public final class HollowWardenDomains {
             }
             orb(m, vc, (float) hand.x, (float) hand.y, (float) hand.z, 1F + k * 1.5F, c, a);
         }
+        Vec3 vel = e.position().subtract(e.xo, e.yo, e.zo).multiply(1, 0, 1);
+        if (s >= 0F && s < 8F && vel.lengthSqr() > 0.04) {    // the dash: purple speed streaks trailing behind him
+            Vec3 back = vel.normalize().scale(-1);
+            float len = (float) vel.length() * 5F;
+            for (int i = 0; i < 14; i++) {
+                float y = 1F + 13F * rand(i * 3), off = (rand(i * 3 + 1) - 0.5F) * 5F;
+                Vec3 sd = new Vec3(-back.z, 0, back.x).scale(off);
+                Vec3 p0 = sd.add(0, y, 0), p1 = p0.add(back.scale(len * (0.6F + rand(i * 3 + 2))));
+                quad(m, vc, new float[]{(float) p0.x, (float) p0.y - 0.15F, (float) p0.z}, new float[]{(float) p0.x, (float) p0.y + 0.15F, (float) p0.z},
+                        new float[]{(float) p1.x, (float) p1.y + 0.02F, (float) p1.z}, new float[]{(float) p1.x, (float) p1.y - 0.02F, (float) p1.z},
+                        i % 3 == 0 ? 0xFFFFFF : c, 220, 0);
+            }
+        }
         if (s >= 0F && s < 16F) {                               // the dome of force
             float r = 3F + s * 1.6F;
             int al = (int) (230 * (1F - s / 16F));
