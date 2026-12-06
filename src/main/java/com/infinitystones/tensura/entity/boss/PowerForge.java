@@ -75,6 +75,7 @@ public final class PowerForge {
     }
 
     private static final Set<String> TRIED = new HashSet<>();
+    public static void devReset() { TRIED.clear(); }
 
     // ------------------------------------------------------------------ attaching
 

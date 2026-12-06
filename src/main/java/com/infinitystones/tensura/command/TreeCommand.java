@@ -66,6 +66,27 @@ public final class TreeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("dev boss attack " + atk + " on " + fn), false);
                     return n;
                 })));
+        // lab only: show and reset a stone's seats/temples here, so the temple attaches again
+        if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_temple").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("stone", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+                    String st = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "stone");
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    var led = com.infinitystones.tensura.entity.boss.StoneBossLedger.get(c.getSource().getServer());
+                    int seats = led.seats(st).size();
+                    int forgot = led.devForgetForges(st, p.level().dimension().location().toString());
+                    led.devUnclaim(st);
+                    com.infinitystones.tensura.entity.boss.PowerForge.devReset();
+                    int sealed = com.infinitystones.tensura.entity.boss.StoneSeats.devReseal(p.serverLevel(), p.position());
+                    c.getSource().sendSuccess(() -> Component.literal("temple " + st + ": seats " + seats + ", forgot " + forgot + ", resealing " + sealed), false);
+                    return 1;
+                })));
+        // lab only: save the whole world now (singleplayer has no save-all; the lab is closed by killing the process)
+        if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_save").requires(s -> s.hasPermission(2))
+                .executes(c -> {
+                    boolean ok = c.getSource().getServer().saveEverything(false, true, true);
+                    c.getSource().sendSuccess(() -> Component.literal("dev save " + ok), false);
+                    return 1;
+                }));
         // lab only: forget that a stone was released in this world (new seats seal again, its temple can attach)
         if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_unclaim").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("stone", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {

@@ -94,6 +94,18 @@ public final class StoneSeats {
         }
     }
 
+    /** Lab only: stands and frames near the player that hold a stone are sealed again, as if they had just loaded. */
+    public static int devReseal(ServerLevel l, Vec3 near) {
+        int n = 0;
+        for (Entity en : l.getEntities((Entity) null, new net.minecraft.world.phys.AABB(near, near).inflate(96), x -> x instanceof ArmorStand || x instanceof ItemFrame)) {
+            en.removeTag(TAG_SEAT);
+            int before = TO_SEAL.size();
+            onJoin(new EntityJoinLevelEvent(en, l));
+            n += TO_SEAL.size() - before;
+        }
+        return n;
+    }
+
     /** Sealing happens one tick later: structure checks and new entities are not safe inside the join event. */
     private static void sealPending(ServerLevel l) {
         TO_SEAL.removeIf(p -> {

@@ -73,6 +73,10 @@ public final class StoneBossLedger extends SavedData {
     private final List<Forge> forges = new ArrayList<>();
     public List<Forge> forges() { return forges; }
     public void addForge(Forge f) { forges.add(f); setDirty(); }
+    /** Lab only: forget this stone's temples in a dimension (so it can be attached again). */
+    public int devForgetForges(String stone, String dim) {
+        int n = forges.size(); forges.removeIf(f -> f.stone.equals(stone) && f.dim.equals(dim)); setDirty(); return n - forges.size();
+    }
 
     /** True when this block belongs to a guardian temple whose stone has not been released yet. */
     public boolean locked(String dim, net.minecraft.core.BlockPos p) {
