@@ -26,13 +26,34 @@ public final class ModEntities {
                             .fireImmune()
                             .build(InfinityStones.MOD_ID + ":hollow_warden"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.infinitystones.tensura.entity.boss.TitanEntity>> TITAN =
+            ENTITIES.register("titan", () ->
+                    EntityType.Builder.of(com.infinitystones.tensura.entity.boss.TitanEntity::new, MobCategory.MONSTER)
+                            .sized(2.6f, 4.3f)
+                            .clientTrackingRange(128)
+                            .updateInterval(2)
+                            .fireImmune()
+                            .build(InfinityStones.MOD_ID + ":titan"));
+
+    /** Boss loot and eggs (hand-written; ModItems is generated). */
+    public static final net.neoforged.neoforge.registries.DeferredRegister.Items BOSS_ITEMS =
+            net.neoforged.neoforge.registries.DeferredRegister.createItems(InfinityStones.MOD_ID);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> TITAN_CORE = BOSS_ITEMS.register("titan_core",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().stacksTo(16).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> MOLTEN_CHAIN_LINK = BOSS_ITEMS.register("molten_chain_link",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.RARE)));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> TITAN_SPAWN_EGG = BOSS_ITEMS.register("titan_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(TITAN, 0x2A2426, 0xFF6A14, new net.minecraft.world.item.Item.Properties()));
+
     /** Called once from the mod constructor. */
     public static void init(IEventBus bus) {
         ENTITIES.register(bus);
+        BOSS_ITEMS.register(bus);
     }
 
     @SubscribeEvent
     public static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(HOLLOW_WARDEN.get(), HollowWardenEntity.createAttributes().build());
+        event.put(TITAN.get(), com.infinitystones.tensura.entity.boss.TitanEntity.createAttributes().build());
     }
 }
