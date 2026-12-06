@@ -963,9 +963,10 @@ public class HollowWardenEntity extends Monster {
             int tries = 0;
             do {
                 if (phase == PHASE_1) {
-                    if (dist < 7.0) pick = randomChoice(ATK_GRASP, ATK_GRASP, ATK_LAMENT);
-                    else if (dist < 16.0) pick = randomChoice(ATK_GRASP, ATK_LAMENT, ATK_GAZE, ATK_ECHO_STEP);
-                    else pick = randomChoice(ATK_ECHO_STEP, ATK_GAZE, ATK_LAMENT);
+                    // all six stones already answer in phase 1 (weaker cadence); phase 2 adds their great forms
+                    if (dist < 7.0) pick = randomChoice(ATK_GRASP, ATK_GRASP, ATK_LAMENT, ATK_RENDING_GRASP);
+                    else if (dist < 16.0) pick = randomChoice(ATK_GRASP, ATK_LAMENT, ATK_GAZE, ATK_ECHO_STEP, ATK_SHATTER_LAMENT, ATK_RENDING_GRASP);
+                    else pick = randomChoice(ATK_ECHO_STEP, ATK_GAZE, ATK_LAMENT, ATK_SHATTER_LAMENT);
                 } else {
                     if (dist < 7.0) pick = randomChoice(ATK_RENDING_GRASP, ATK_PILLAR_SMASH, ATK_SHATTER_LAMENT);
                     else if (dist < 16.0) pick = randomChoice(ATK_RENDING_GRASP, ATK_SHATTER_LAMENT, ATK_PILLAR_SMASH, ATK_UNMAKING_GAZE, ATK_COLLAPSE_STEP);

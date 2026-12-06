@@ -97,6 +97,7 @@ public final class HollowWardenFx {
         if (e.introLeft() > 0) intro(HollowWardenEntity.INTRO_TICKS - e.introLeft() + partial, t, m, vc);
         if (e.getPhase() == HollowWardenEntity.PHASE_2 && !e.isDeadOrDying() && !e.isTransitioning()) gemMotes(e, t, m, vc);
         if (tr.crackAt > -1000) cracks(t - tr.crackAt, tr.crackColor, tr.crackR, e.getId(), m, vc);
+        if (!e.isDeadOrDying()) HollowWardenDomains.render(e, tr, t, m, vc, buffers);   // last: it may switch buffers
     }
 
     private static void onStrike(HollowWardenEntity e, int atk) {
@@ -306,7 +307,7 @@ public final class HollowWardenFx {
     }
 
     /** Glowing cracks left in the ground by a slam, cooling over three seconds. */
-    private static void cracks(float age, int c, float rMax, int seed, Matrix4f m, VertexConsumer vc) {
+    static void cracks(float age, int c, float rMax, int seed, Matrix4f m, VertexConsumer vc) {
         if (age < 0F || age > 60F) return;
         float grow = Math.min(1F, age / 5F);
         int al = (int) (230 * (1F - age / 60F));
@@ -379,7 +380,7 @@ public final class HollowWardenFx {
     }
 
     // ------------------------------------------------------------------ primitives (additive, both windings)
-    private static void quad(Matrix4f m, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d, int col, int alA, int alB) {
+    static void quad(Matrix4f m, VertexConsumer vc, float[] a, float[] b, float[] c, float[] d, int col, int alA, int alB) {
         int r = (col >> 16) & 255, g = (col >> 8) & 255, bl = col & 255;
         vc.addVertex(m, a[0], a[1], a[2]).setColor(r, g, bl, alA);
         vc.addVertex(m, b[0], b[1], b[2]).setColor(r, g, bl, alA);
@@ -392,7 +393,7 @@ public final class HollowWardenFx {
     }
 
     /** Flat annulus at height y between radii r0 and r1. */
-    private static void ring(Matrix4f m, VertexConsumer vc, float y, float r0, float r1, int col, int alpha) {
+    static void ring(Matrix4f m, VertexConsumer vc, float y, float r0, float r1, int col, int alpha) {
         if (r1 <= 0F || alpha <= 2) return;
         r0 = Math.max(0F, r0);
         int seg = Math.max(24, (int) (r1 * 6));
@@ -406,7 +407,7 @@ public final class HollowWardenFx {
     }
 
     /** Expanding ground shockwave that fades as it grows (s = ticks since it fired). */
-    private static void shock(Matrix4f m, VertexConsumer vc, float s, float rMax, int col) {
+    static void shock(Matrix4f m, VertexConsumer vc, float s, float rMax, int col) {
         if (s < 0F || s > 12F) return;
         float k = 1F - (1F - s / 12F) * (1F - s / 12F);
         float r = rMax * k;
@@ -416,7 +417,7 @@ public final class HollowWardenFx {
         ring(m, vc, 1.2F + s * 0.25F, r * 0.92F - 0.4F, r * 0.92F, col, a / 2);
     }
 
-    private static void pillar(Matrix4f m, VertexConsumer vc, float x, float z, float w, float h, int col, int alpha) {
+    static void pillar(Matrix4f m, VertexConsumer vc, float x, float z, float w, float h, int col, int alpha) {
         alpha = Mth.clamp(alpha, 0, 255);
         quad(m, vc, new float[]{x - w, 0, z}, new float[]{x + w, 0, z}, new float[]{x + w, h, z}, new float[]{x - w, h, z}, col, alpha, 0);
         quad(m, vc, new float[]{x, 0, z - w}, new float[]{x, 0, z + w}, new float[]{x, h, z + w}, new float[]{x, h, z - w}, col, alpha, 0);
@@ -433,7 +434,7 @@ public final class HollowWardenFx {
     }
 
     /** Small glowing star: three crossed squares. */
-    private static void orb(Matrix4f m, VertexConsumer vc, float x, float y, float z, float r, int col, int alpha) {
+    static void orb(Matrix4f m, VertexConsumer vc, float x, float y, float z, float r, int col, int alpha) {
         alpha = Mth.clamp(alpha, 0, 255);
         quad(m, vc, new float[]{x - r, y - r, z}, new float[]{x + r, y - r, z}, new float[]{x + r, y + r, z}, new float[]{x - r, y + r, z}, col, alpha, alpha);
         quad(m, vc, new float[]{x, y - r, z - r}, new float[]{x, y - r, z + r}, new float[]{x, y + r, z + r}, new float[]{x, y + r, z - r}, col, alpha, alpha);
