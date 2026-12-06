@@ -46,11 +46,21 @@ public final class SeismicWave implements Ability {
             Vec3 dir = new Vec3(look.x, 0, look.z);
             if (dir.lengthSqr() < 1e-4) dir = Vec3.directionFromRotation(0, p.getYRot());
             Vec3 d = dir.normalize(), side = new Vec3(-d.z, 0, d.x);
+            Vec3[] last = {Ground.below(l, o.add(d.scale(1.5)).add(0, 3, 0), 8)};
             Tasks.add(a -> {
-                double dist = 1.5 + a;
+                double dist = 1.5 + a * 0.7; // a touch slower than 1 block/tick, so the crest can be followed
                 Vec3 c = Ground.below(l, o.add(d.scale(dist)).add(0, 3, 0), 8);
-                for (int s = -1; s <= 1; s++) crest(l, c.add(side.scale(s)), s == 0 ? 1.0F : 0.75F, 0.55 + (s == 0 ? 0.15 : 0));
-                l.sendParticles(Fx.dust(Stone.POWER, 2F), c.x, c.y + 0.3, c.z, 6, 1, 0.2, 1, 0);
+                // the crest: a tall middle row, flanks, and outer rows popping on alternate ticks (reads on any floor)
+                crest(l, c, 1.3F, 0.8);
+                for (int s = -1; s <= 1; s += 2) crest(l, c.add(side.scale(s)), 0.95F, 0.62);
+                if (a % 2 == 0) for (int s = -2; s <= 2; s += 4) crest(l, c.add(side.scale(s)), 0.6F, 0.45);
+                // glowing fissure left behind, in the stone's colours
+                FxNet.beam(l, last[0].add(0, 0.07, 0), c.add(0, 0.07, 0), PowerUtil.HOT, 0.22F, 46);
+                Fx.line(l, last[0].add(0, 0.12, 0), c.add(0, 0.12, 0), 0.5, Fx.dust(PowerUtil.COLOR, 2.2F));
+                last[0] = c;
+                if (a % 5 == 0) FxNet.shockwave(l, c.add(0, 0.1, 0), 2.6F, PowerUtil.COLOR, 10);
+                l.sendParticles(Fx.dust(Stone.POWER, 2F), c.x, c.y + 0.3, c.z, 8, 1, 0.25, 1, 0);
+                l.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 0.4, c.z, 2, 0.6, 0.2, 0.6, 0.04);
                 if (a % 4 == 0) Fx.sound(l, c, SoundEvents.ROOTED_DIRT_BREAK, 0.6F, 0.5F + l.random.nextFloat() * 0.3F);
                 for (LivingEntity e : PowerUtil.victims(p, l, c.add(0, 0.8, 0), 2.0)) {
                     if (!hit.add(e.getId())) continue;

@@ -44,6 +44,16 @@ public final class TreeCommand {
                                                     .filter(n -> n.cost() != null && !(me != null && StoneTier.hidden(me, n))).map(StoneTree.Node::id), b);
                                 })
                                 .executes(TreeCommand::buy)))));
+        // test harness: only exists when the JVM runs with -Dinfinity.dev=true (lab), never in a normal game
+        if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_use").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("stone", StringArgumentType.word()).then(Commands.argument("node", StringArgumentType.word())
+                        .then(Commands.argument("phase", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2)).executes(c -> {
+                            Stone s = stone(c);
+                            if (s == null) return 0;
+                            com.infinitystones.tensura.wheel.WheelService.use(c.getSource().getPlayerOrException(), s.ordinal(),
+                                    StringArgumentType.getString(c, "node"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "phase"), true);
+                            return 1;
+                        })))));
     }
 
     private static Stone stone(CommandContext<CommandSourceStack> c) {

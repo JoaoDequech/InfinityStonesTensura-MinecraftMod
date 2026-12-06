@@ -21,7 +21,9 @@ public final class TimeScreen {
         e.registerAboveAll(InfinityStones.id("time_screen"), (graphics, delta) -> {
             if (!PortVisuals.timeScreen()) return;
             RenderSystem.enableBlend();
+            graphics.setColor(1F, 1F, 1F, 0.5F); // full strength hid the world (and the power's own effects)
             graphics.blit(TEXTURE, 0, 0, graphics.guiWidth(), graphics.guiHeight(), 0, 0, 16, 16, 16, 16);
+            graphics.setColor(1F, 1F, 1F, 1F);
             RenderSystem.disableBlend();
         });
     }

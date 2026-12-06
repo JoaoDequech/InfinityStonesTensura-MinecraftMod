@@ -31,6 +31,7 @@ public final class SpatialBanishment {
         if (landing == null) return fail(caster);
         var fromDim = target.level().dimension();
         Vec3 from = target.position();
+        departure(caster, target);
         Entity moved = Relocation.move(target, destination, landing, netherRoof ? 0.68F : 1.18F);
         if (moved == null) return fail(caster);
         BanishLog.record(caster, target, fromDim, from, moved);
@@ -38,6 +39,21 @@ public final class SpatialBanishment {
                 ? "ability.infinity.space_stone.spatial_banishment.nether"
                 : "ability.infinity.space_stone.spatial_banishment.end"), true);
         return true;
+    }
+
+    /** The target is folded out of the world: a tear from the caster's hand, a collapsing ring and a flash where it stood. */
+    private static void departure(ServerPlayer caster, LivingEntity target) {
+        ServerLevel l = caster.serverLevel();
+        int c = com.infinitystones.tensura.skill.Stone.SPACE.color();
+        Vec3 mid = target.position().add(0, target.getBbHeight() * 0.5, 0);
+        Vec3 hand = caster.getEyePosition().add(caster.getLookAngle().scale(0.8)).add(0, -0.35, 0);
+        com.infinitystones.tensura.skill.ability.extra.Fx.line(l, hand, mid, 0.3, com.infinitystones.tensura.skill.ability.extra.Fx.dust(c, 1.2F));
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(l, target.position().add(0, 0.1, 0), 3.2F, c, 14);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flare(l, mid, 2.4F, c, 12);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, mid.x, mid.y, mid.z, 80, 0.5, target.getBbHeight() * 0.5, 0.5, 0.6);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, mid.x, mid.y, mid.z, 24, 0.2, 0.4, 0.2, 0.25);
+        l.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, net.minecraft.sounds.SoundSource.PLAYERS, 1F, 0.5F);
+        l.playSound(null, mid.x, mid.y, mid.z, net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, net.minecraft.sounds.SoundSource.PLAYERS, 0.8F, 1.8F);
     }
 
     /** The living entity under the caster's aim, or null. Riders/vehicles are excluded like in the original. */

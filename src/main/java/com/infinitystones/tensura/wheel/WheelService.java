@@ -58,7 +58,10 @@ public final class WheelService {
      * (right click). Aim mode is purely client-side: the use simply arrives when the player confirms, and is validated
      * here like any other. No cooldowns (user decision 18/11).
      */
-    public static void handleUse(ServerPlayer p, int stoneOrdinal, String nodeId, int phase) {
+    public static void handleUse(ServerPlayer p, int stoneOrdinal, String nodeId, int phase) { use(p, stoneOrdinal, nodeId, phase, false); }
+
+    /** dev = lab test harness (/infinity_dev_use): skips the carry / unlock / tier checks, nothing else. */
+    public static void use(ServerPlayer p, int stoneOrdinal, String nodeId, int phase, boolean dev) {
         if (com.infinitystones.tensura.skill.ability.extra.space.SpiritualGathering.isTrapped(p)) return;
         if (phase < 0 || phase > 2) return;
         if (stoneOrdinal < 0) { // legacy client id for immortality
@@ -71,11 +74,11 @@ public final class WheelService {
         if (com.infinitystones.tensura.skill.ability.extra.fear.FearSessions.selfLocked(p) && !(stone == Stone.MIND && com.infinitystones.tensura.skill.ability.extra.fear.FearExit.NODE.equals(nodeId))) return;
         StoneTree.Node node = StoneTree.of(stone).nodes.get(nodeId);
         if (node == null || !(node.isActive() || node.isPassiveToggle()) || StoneTree.HIDDEN_IN_WHEEL.contains(node.modeId())) return;
-        if (StoneTier.hidden(p, node)) return;
+        if (!dev && StoneTier.hidden(p, node)) return;
         if (phase == 1) { stopHold(p, node); return; }
         StoneTree.Node current = HOLDING.get(p.getUUID());
         if (current != null && current.modeId().equals(node.modeId())) { stopHold(p, node); return; } // channel = start/stop toggle
-        if (!stone.isHeldBy(p) || !StoneProgress.isUnlocked(p, stone, nodeId)) { deny(p, "infinity.wheel.locked"); return; }
+        if (!dev && !stone.isHeldBy(p) || !dev && !StoneProgress.isUnlocked(p, stone, nodeId)) { deny(p, "infinity.wheel.locked"); return; }
         boolean alt = phase == 2;
         boolean borrowed = com.infinitystones.tensura.shard.ShardGrants.isBorrowed(p, stone, node); // lent by a mini gem
         if (borrowed) {
