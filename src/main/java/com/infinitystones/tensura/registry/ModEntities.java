@@ -35,6 +35,15 @@ public final class ModEntities {
                             .fireImmune()
                             .build(InfinityStones.MOD_ID + ":titan"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.infinitystones.tensura.entity.boss.ClockmakerEntity>> CLOCKMAKER =
+            ENTITIES.register("clockmaker", () ->
+                    EntityType.Builder.of(com.infinitystones.tensura.entity.boss.ClockmakerEntity::new, MobCategory.MONSTER)
+                            .sized(1.1f, 3.7f)
+                            .clientTrackingRange(128)
+                            .updateInterval(2)
+                            .fireImmune()
+                            .build(InfinityStones.MOD_ID + ":clockmaker"));
+
     /** Boss loot and eggs (hand-written; ModItems is generated). */
     public static final net.neoforged.neoforge.registries.DeferredRegister.Items BOSS_ITEMS =
             net.neoforged.neoforge.registries.DeferredRegister.createItems(InfinityStones.MOD_ID);
@@ -44,6 +53,11 @@ public final class ModEntities {
             () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> TITAN_SPAWN_EGG = BOSS_ITEMS.register("titan_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(TITAN, 0x2A2430, 0xA040FF, new net.minecraft.world.item.Item.Properties()));
+
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> CLOCKWORK_HEART = BOSS_ITEMS.register("clockwork_heart",
+            () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().stacksTo(16).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> CLOCKMAKER_SPAWN_EGG = BOSS_ITEMS.register("clockmaker_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(CLOCKMAKER, 0x1A3430, 0x40FF70, new net.minecraft.world.item.Item.Properties()));
 
     /** Called once from the mod constructor. */
     public static void init(IEventBus bus) {
@@ -55,5 +69,6 @@ public final class ModEntities {
     public static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(HOLLOW_WARDEN.get(), HollowWardenEntity.createAttributes().build());
         event.put(TITAN.get(), com.infinitystones.tensura.entity.boss.TitanEntity.createAttributes().build());
+        event.put(CLOCKMAKER.get(), com.infinitystones.tensura.entity.boss.ClockmakerEntity.createAttributes().build());
     }
 }

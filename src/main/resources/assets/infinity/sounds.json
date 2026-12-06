@@ -1110,5 +1110,189 @@
                 "name": "infinity:titan/voice/taunt4"
             }
         ]
+    },
+    "clockmaker.voice.intro1": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/intro1"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.intro1"
+    },
+    "clockmaker.voice.intro2": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/intro2"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.intro2"
+    },
+    "clockmaker.voice.phase2": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/phase2"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.phase2"
+    },
+    "clockmaker.voice.phase3": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/phase3"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.phase3"
+    },
+    "clockmaker.voice.tick": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/tick"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.tick"
+    },
+    "clockmaker.voice.stopwatch": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/stopwatch"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.stopwatch"
+    },
+    "clockmaker.voice.rewind": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/rewind"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.rewind"
+    },
+    "clockmaker.voice.broken": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/broken"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.broken"
+    },
+    "clockmaker.voice.echo": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/echo"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.echo"
+    },
+    "clockmaker.voice.dash": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/dash"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.dash"
+    },
+    "clockmaker.voice.slow": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/slow"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.slow"
+    },
+    "clockmaker.voice.pendulum": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/pendulum"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.pendulum"
+    },
+    "clockmaker.voice.storm": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/storm"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.storm"
+    },
+    "clockmaker.voice.sand": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/sand"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.sand"
+    },
+    "clockmaker.voice.midnight": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/midnight"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.midnight"
+    },
+    "clockmaker.voice.last": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/last"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.last"
+    },
+    "clockmaker.voice.kill1": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/kill1"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.kill1"
+    },
+    "clockmaker.voice.kill2": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/kill2"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.kill2"
+    },
+    "clockmaker.voice.taunt1": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/taunt1"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.taunt1"
+    },
+    "clockmaker.voice.taunt2": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/taunt2"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.taunt2"
+    },
+    "clockmaker.voice.taunt3": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/taunt3"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.taunt3"
+    },
+    "clockmaker.voice.taunt4": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/taunt4"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.taunt4"
+    },
+    "clockmaker.voice.death": {
+        "sounds": [
+            {
+                "name": "infinity:clockmaker/voice/death"
+            }
+        ],
+        "subtitle": "voice.infinity.clockmaker.death"
     }
 }

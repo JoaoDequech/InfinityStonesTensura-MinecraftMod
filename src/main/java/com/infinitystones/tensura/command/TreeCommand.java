@@ -60,6 +60,8 @@ public final class TreeCommand {
                     int n = 0;
                     for (var t : p.serverLevel().getEntitiesOfClass(com.infinitystones.tensura.entity.boss.TitanEntity.class, p.getBoundingBox().inflate(64)))
                         if (t.devAttack(atk)) n++;
+                    for (var t : p.serverLevel().getEntitiesOfClass(com.infinitystones.tensura.entity.boss.ClockmakerEntity.class, p.getBoundingBox().inflate(64)))
+                        if (t.devAttack(atk)) n++;
                     final int fn = n;
                     c.getSource().sendSuccess(() -> Component.literal("dev boss attack " + atk + " on " + fn), false);
                     return n;
