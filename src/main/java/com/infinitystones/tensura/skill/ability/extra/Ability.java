@@ -24,6 +24,8 @@ public interface Ability {
 
     /** Menu entries (middle click / right click on menu powers); null = no menu. */
     default @Nullable List<MenuNet.Option> menu(ServerPlayer p) { return null; }
+    /** Optional 3D model per menu entry (entity data with "id"; empty tag = use the icon). Same order as {@link #menu}. */
+    default List<net.minecraft.nbt.CompoundTag> menuModels(ServerPlayer p) { return List.of(); }
     /** A menu entry was picked. */
     default void pick(ServerPlayer p, int index) {}
 }

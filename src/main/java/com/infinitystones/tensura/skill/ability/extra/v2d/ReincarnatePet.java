@@ -32,6 +32,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -40,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 /**
  * Reincarnate Companion (Reality + Soul). Every tamed pet that dies while its owner is online is remembered (full entity
@@ -51,10 +54,13 @@ import java.util.UUID;
 public final class ReincarnatePet implements Ability {
     public static final ReincarnatePet INSTANCE = new ReincarnatePet();
     private static final String NODE = "reincarnate_pet", KEY = "infinity_fallen_pets";
-    private static final int MAX = 20, RED = 0xE22B3B, ORANGE = 0xF28A1A, MAX_BYTES = 24_000;
+    private static final int MAX = 20, RED = 0xE22B3B, ORANGE = 0xF28A1A, MAX_BYTES = 128_000;
     private static final String[] STRIP = {"Pos", "Motion", "Rotation", "UUID", "Health", "DeathTime", "HurtTime", "HurtByTimestamp", "Fire",
-            "FallDistance", "Passengers", "Leash", "Brain", "AbsorptionAmount", "active_effects", "SleepingX", "SleepingY", "SleepingZ",
+            "FallDistance", "Passengers", "Leash", "Brain", "SleepingX", "SleepingY", "SleepingZ",
             "Air", "OnGround", "PortalCooldown", "AngryAt", "AngerTime", "attributes_backup"};
+    private static final int MODEL_BYTES = 4096;
+    private static final String[] MODEL_STRIP = {"neoforge:attachments", "NeoForgeData", "ForgeCaps", "ForgeData", "Items", "Inventory",
+            "active_effects", "CustomName", "CustomNameVisible", "Tags", "Passengers"};
 
     private static final Map<UUID, Boolean> NEWEST_FIRST = new HashMap<>();
     private static final Map<UUID, Long> BUSY = new HashMap<>();
@@ -85,6 +91,19 @@ public final class ReincarnatePet implements Ability {
         return out.isEmpty() ? null : out;
     }
 
+    /** Looks-only copy of each pet for the holographic menu: no inventories, attachments or other mods' hidden data; empty if too big (icon instead). */
+    @Override
+    public List<CompoundTag> menuModels(ServerPlayer p) {
+        List<CompoundTag> out = new ArrayList<>();
+        for (Entry e : view(p)) {
+            CompoundTag t = e.tag.getCompound("nbt").copy();
+            for (String k : MODEL_STRIP) t.remove(k);
+            t.putString("id", e.type());
+            out.add(t.sizeInBytes() > MODEL_BYTES ? new CompoundTag() : t);
+        }
+        return out;
+    }
+
     @Override
     public void pick(ServerPlayer p, int index) {
         if (!Stone.SOUL.isHeldBy(p) || !Stone.REALITY.isHeldBy(p)) { Fx.fail(p, "infinity.extra.v2d.pet.need_soul"); return; }
@@ -96,9 +115,8 @@ public final class ReincarnatePet implements Ability {
         Entry e = v.get(index);
         CompoundTag nbt = e.tag.getCompound("nbt").copy();
         nbt.putString("id", e.type());
-        ListTag list = list(p);
-        list.remove(e.index);
-        revive(p, nbt, e.name());
+        list(p).remove(e.index); // taken out now so it cannot be revived twice; put back if the body cannot be re-formed
+        revive(p, nbt, e.name(), () -> list(p).add(e.tag));
         BUSY.put(p.getUUID(), now + 70);
     }
 
@@ -136,6 +154,9 @@ public final class ReincarnatePet implements Ability {
         return "minecraft:bone";
     }
 
+    /** Snapshot taken when the death starts (gear, inventory and effects still on the body); committed only if the death goes through. */
+    private static final Map<LivingEntity, CompoundTag> PENDING = new WeakHashMap<>();
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void died(LivingDeathEvent e) {
         LivingEntity pet = e.getEntity();
@@ -146,14 +167,27 @@ public final class ReincarnatePet implements Ability {
         ServerPlayer op = pet.getServer() == null ? null : pet.getServer().getPlayerList().getPlayer(owner);
         if (op == null) return;
         CompoundTag nbt = new CompoundTag();
-        pet.saveWithoutId(nbt);
+        try { pet.saveWithoutId(nbt); }
+        catch (Exception ex) { InfinityStones.LOGGER.error("[reincarnate_pet] could not save {}", pet, ex); return; }
         for (String k : STRIP) nbt.remove(k);
-        if (nbt.sizeInBytes() > MAX_BYTES) return;
+        if (nbt.sizeInBytes() > MAX_BYTES) { Fx.fail(op, "infinity.extra.v2d.pet.too_big"); return; }
         CompoundTag entry = new CompoundTag();
         entry.putString("type", BuiltInRegistries.ENTITY_TYPE.getKey(pet.getType()).toString());
         entry.putString("name", pet.hasCustomName() ? pet.getCustomName().getString() : "");
         entry.putLong("time", pet.level().getGameTime());
+        entry.putUUID("owner", owner);
         entry.put("nbt", nbt);
+        PENDING.put(pet, entry);
+    }
+
+    /** The death really happened: remember the pet and keep its gear/inventory/loot in the soul instead of on the ground (no dupe on revive). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void drops(LivingDropsEvent e) {
+        CompoundTag entry = PENDING.remove(e.getEntity());
+        if (entry == null || e.getEntity().getServer() == null) return;
+        ServerPlayer op = e.getEntity().getServer().getPlayerList().getPlayer(entry.getUUID("owner"));
+        if (op == null) return;
+        e.setCanceled(true);
         ListTag l = list(op);
         l.add(entry);
         while (l.size() > MAX) {
@@ -163,9 +197,15 @@ public final class ReincarnatePet implements Ability {
         }
     }
 
+    /** No free XP from killing and reviving the same pet. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void xp(LivingExperienceDropEvent e) {
+        if (PENDING.containsKey(e.getEntity())) e.setDroppedExperience(0);
+    }
+
     // ------------------------------------------------------------------ the animation
 
-    private static void revive(ServerPlayer p, CompoundTag nbt, String name) {
+    private static void revive(ServerPlayer p, CompoundTag nbt, String name, Runnable giveBack) {
         ServerLevel l = p.serverLevel();
         Vec3 look = p.getLookAngle();
         Vec3 c = Ground.below(l, p.position().add(look.x * 2.6, 0.5, look.z * 2.6), 6);
@@ -180,7 +220,7 @@ public final class ReincarnatePet implements Ability {
         Fx.sound(l, at, SoundEvents.SOUL_ESCAPE.value(), 0.7F, 0.8F);
         Fx.bar(p, Stone.REALITY, "infinity.extra.v2d.pet.reviving", name.isEmpty() ? net.minecraft.network.chat.Component.translatable("infinity.extra.v2d.pet.unnamed") : net.minecraft.network.chat.Component.literal(name));
         Tasks.add(new Tasks.Task() {
-            Entity body;
+            boolean done;
             @Override public boolean tick(int age) {
                 if (age < 36) {
                     double h = 0.2 + 2.6 * (age / 36.0);
@@ -197,7 +237,8 @@ public final class ReincarnatePet implements Ability {
                     Fx.shell(l, at.add(0, 0.8, 0), 1.2 * (1 - k) + 0.2, 6, Fx.dust(RED, 1.1F));
                     if (age == 44) Fx.sound(l, at, SoundEvents.SOUL_ESCAPE.value(), 0.6F, 1.6F);
                 } else if (age == 52) {
-                    spawn(p, l, at, nbt);
+                    done = true;
+                    if (!spawn(p, l, at, nbt)) { giveBack.run(); return false; }
                     FxNet.kill(l, at, soul);
                     FxNet.shockwave(l, at.add(0, 0.1, 0), 6F, ORANGE, 18);
                     FxNet.flare(l, at.add(0, 0.9, 0), 3.5F, ORANGE, 12);
@@ -210,24 +251,33 @@ public final class ReincarnatePet implements Ability {
                 return true;
             }
             @Override public void end() {
+                if (!done) giveBack.run(); // server stopped mid-animation
                 FxNet.kill(l, at, soul);
                 FxNet.kill(l, at, circle);
             }
         });
     }
 
-    private static void spawn(ServerPlayer owner, ServerLevel l, Vec3 at, CompoundTag nbt) {
-        Optional<Entity> made = EntityType.create(nbt, l);
-        if (made.isEmpty()) {
-            Fx.fail(owner, "infinity.extra.v2d.pet.failed");
-            return;
+    /** Re-forms the body from the snapshot (attributes, effects, gear, inventory, age, owner, NeoForge attachments and other mods' data). */
+    private static boolean spawn(ServerPlayer owner, ServerLevel l, Vec3 at, CompoundTag nbt) {
+        try {
+            Optional<Entity> made = EntityType.create(nbt, l);
+            if (made.isPresent()) {
+                Entity e = made.get();
+                e.setUUID(UUID.randomUUID());
+                e.moveTo(at.x, at.y, at.z, owner.getYRot() + 180F, 0F);
+                e.setDeltaMovement(Vec3.ZERO);
+                e.clearFire();
+                e.setAirSupply(e.getMaxAirSupply());
+                if (e instanceof LivingEntity le) { le.setHealth(le.getMaxHealth()); le.deathTime = 0; le.hurtTime = 0; }
+                if (e instanceof TamableAnimal t) { t.setOrderedToSit(false); t.setInSittingPose(false); }
+                if (l.addFreshEntity(e)) return true;
+            }
+        } catch (Exception ex) {
+            InfinityStones.LOGGER.error("[reincarnate_pet] could not re-form {}", nbt.getString("id"), ex);
         }
-        Entity e = made.get();
-        e.moveTo(at.x, at.y, at.z, owner.getYRot() + 180F, 0F);
-        e.setDeltaMovement(Vec3.ZERO);
-        if (e instanceof LivingEntity le) { le.setHealth(le.getMaxHealth()); le.deathTime = 0; le.hurtTime = 0; }
-        if (e instanceof TamableAnimal t) t.setOrderedToSit(false);
-        l.addFreshEntity(e);
+        Fx.fail(owner, "infinity.extra.v2d.pet.failed");
+        return false;
     }
 
     private ReincarnatePet() {}

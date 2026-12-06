@@ -48,7 +48,7 @@ public final class TitanRitual {
     private TitanRitual() {}
 
     public static final String STONE = "power";
-    private static final int TICKS = 140, POWER = 0xA040FF, MAGMA = 0xFF6A14, WHITE = 0xF4E0FF;
+    private static final int TICKS = 140, POWER = 0xA040FF, MAGMA = 0xC060FF, WHITE = 0xF4E0FF;
     private static final Item[] OFFERING = {Items.IRON_BLOCK, Items.BLAZE_POWDER};
 
     private record Rite(ServerLevel level, BlockPos altar, int[] age, List<ItemEntity> held, Vec3 spawn) {}
@@ -65,7 +65,8 @@ public final class TitanRitual {
     @SubscribeEvent
     public static void onItemTick(EntityTickEvent.Post e) {
         if (!(e.getEntity() instanceof ItemEntity item) || !(item.level() instanceof ServerLevel l)) return;
-        if (item.tickCount % 10 != 0 || !item.onGround() || !item.getItem().is(OFFERING[0])) return;
+        if (item.tickCount % 10 != 0 || !item.getItem().is(OFFERING[0])) return;
+        if (!item.onGround() && item.getDeltaMovement().lengthSqr() > 1.0E-4) return;   // resting on a case top may not flag onGround
         BlockPos top = altarNear(l, item.position());
         if (top == null) return;
         // the second half of the offering must lie on the same pedestal
@@ -147,7 +148,7 @@ public final class TitanRitual {
             Fx.sound(l, end, SoundEvents.DEEPSLATE_BREAK, 2.5F, 0.5F);
             Fx.sound(l, end, SoundEvents.CHAIN_BREAK, 2F, 0.6F);
             FxNet.shake(l, floor, 32, 0.4F + arm * 0.15F, 12);
-            Fx.at(l, ParticleTypes.LAVA, end, 10, 0.6, 0.2);
+            Fx.at(l, ParticleTypes.WITCH, end, 10, 0.6, 0.2);
         }
         if (t > 60 && t < TICKS && t % 4 == 0) {                         // chains whipping up out of the cracks
             double ang = l.random.nextInt(4) * Math.PI / 2;

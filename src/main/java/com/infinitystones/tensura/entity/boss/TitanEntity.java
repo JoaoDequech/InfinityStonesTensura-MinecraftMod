@@ -70,7 +70,11 @@ public class TitanEntity extends Monster {
     private final ServerBossEvent bar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
     @Nullable private BlockPos center;
     private boolean started, lastStrikeUsed;
-    private int cooldown = 40, emptyTicks, lastAtk, atkTick;
+    private int cooldown = 40, emptyTicks, lastAtk, atkTick, barkAt = -400;
+
+    /** The Titan speaks: crazed, laughing, begging for more (see BossVoice). */
+    private void say(String line, int life) { BossVoice.say(this, "titan", line, EMBER, BossVoice.STYLE_MAD, life); barkAt = tickCount; }
+
     private float scaledMax = 900;
     private final Map<UUID, Float> damageBy = new HashMap<>();
     private record Pending(int at, Runnable run) {}
@@ -177,6 +181,7 @@ public class TitanEntity extends Monster {
             return;
         }
         if (attack() != ATK_NONE) {
+            if (pending.isEmpty()) { entityData.set(ATTACK, ATK_NONE); setPause(); return; }   // watchdog: an attack with nothing left to run is over
             getNavigation().stop();
             return; // the pending timeline clears it
         }
@@ -252,6 +257,7 @@ public class TitanEntity extends Monster {
             Fx.at(l, ParticleTypes.WITCH, at.add(0, 1, 0), 40, 2.5, 0.2);
             Fx.at(l, ParticleTypes.LARGE_SMOKE, at.add(0, 1, 0), 60, 3.0, 0.05);
         });
+        later(14, () -> say(random.nextBoolean() ? "intro1" : "intro2", 110));
         later(INTRO_TICKS, this::setPause);
     }
 
@@ -295,6 +301,7 @@ public class TitanEntity extends Monster {
         rescale(arenaPlayers(l));
         Vec3 at = position();
         Fx.sound(l, at, SoundEvents.RAVAGER_ROAR, 3.0F, want == 2 ? 0.5F : 0.4F);
+        later(18, () -> say(want == 2 ? "phase2" : "phase3", 90));
         FxNet.shake(l, at, 48, 1.3F, 40);
         if (want == 2) {
             // the remaining anchors are torn out, the floor cracks and the magma rises through the fissures
@@ -322,11 +329,15 @@ public class TitanEntity extends Monster {
         lastAtk = atk;
         atkTick = tickCount;
         entityData.set(ATTACK, atk);
+        String bark = switch (atk) { case ATK_SLAM -> "slam"; case ATK_RUSH -> "rush"; case ATK_LEAP -> "leap"; case ATK_BEAM -> "beam";
+            case ATK_HOOK -> "hook"; case ATK_GEYSER -> "eruption"; case ATK_TIDE -> "tide"; case ATK_LAST -> "last"; default -> null; };
+        if (bark != null && (atk == ATK_LAST || (tickCount - barkAt > 160 && random.nextFloat() < 0.55F))) say(bark, bark.length() < 6 ? 30 : 55);
+        else if (tickCount - barkAt > 500 && random.nextFloat() < 0.3F) say("laugh", 50);
         float speed = phase() == 3 && atk != ATK_LAST ? 0.75F : 1F;  // shorter telegraphs only inside the Forge Combo
         switch (atk) {
-            case ATK_SLAM -> slam(l, 0, 1F);
-            case ATK_LASH -> lash(l, 0, 1F);
-            case ATK_HOOK -> hook(l, target, 0, 1F);
+            case ATK_SLAM -> finish(slam(l, 0, 1F));
+            case ATK_LASH -> finish(lash(l, 0, 1F));
+            case ATK_HOOK -> finish(hook(l, target, 0, 1F));
             case ATK_STOMP -> stomp(l, 0);
             case ATK_GEYSER -> geysers(l, inside, 0);
             case ATK_TIDE -> tide(l, 0);
@@ -765,6 +776,7 @@ public class TitanEntity extends Monster {
         entityData.set(ATTACK, ATK_NONE);
         bar.setProgress(0);
         if (level() instanceof ServerLevel l) {
+            say("death", 90);
             Fx.sound(l, position(), SoundEvents.RAVAGER_DEATH, 3F, 0.4F);
             FxNet.shake(l, position(), 48, 1.2F, 30);
         }
@@ -793,6 +805,15 @@ public class TitanEntity extends Monster {
         }
     }
 
+    @Override
+    public boolean killedEntity(ServerLevel l, LivingEntity victim) {
+        if (victim instanceof Player p) {
+            StoneBossLedger.get(l.getServer()).addKill("titan", p.getGameProfile().getName());
+            later(10, () -> say(random.nextBoolean() ? "kill1" : "kill2", 60));
+        }
+        return super.killedEntity(l, victim);
+    }
+
     /** Each player who dealt at least 5% of the damage gets their own loot. */
     private void dropRewards(ServerLevel l) {
         float total = 0;
@@ -804,6 +825,7 @@ public class TitanEntity extends Monster {
             give(p, new ItemStack(com.infinitystones.tensura.registry.ModEntities.TITAN_CORE.get()));
             give(p, new ItemStack(com.infinitystones.tensura.registry.ModEntities.MOLTEN_CHAIN_LINK.get(), 3 + random.nextInt(4)));
         }
+        BossDiary.drop(l, "titan", position().add(0, 1, 0));
     }
 
     private static void give(Player p, ItemStack s) {

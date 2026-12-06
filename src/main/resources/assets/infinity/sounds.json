@@ -928,5 +928,117 @@
                 "attenuation_distance": 72
             }
         ]
+    },
+    "titan.voice.beam": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/beam"
+            }
+        ]
+    },
+    "titan.voice.death": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/death"
+            }
+        ]
+    },
+    "titan.voice.eruption": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/eruption"
+            }
+        ]
+    },
+    "titan.voice.hook": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/hook"
+            }
+        ]
+    },
+    "titan.voice.intro1": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/intro1"
+            }
+        ]
+    },
+    "titan.voice.intro2": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/intro2"
+            }
+        ]
+    },
+    "titan.voice.kill1": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/kill1"
+            }
+        ]
+    },
+    "titan.voice.kill2": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/kill2"
+            }
+        ]
+    },
+    "titan.voice.last": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/last"
+            }
+        ]
+    },
+    "titan.voice.laugh": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/laugh"
+            }
+        ]
+    },
+    "titan.voice.leap": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/leap"
+            }
+        ]
+    },
+    "titan.voice.phase2": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/phase2"
+            }
+        ]
+    },
+    "titan.voice.phase3": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/phase3"
+            }
+        ]
+    },
+    "titan.voice.rush": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/rush"
+            }
+        ]
+    },
+    "titan.voice.slam": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/slam"
+            }
+        ]
+    },
+    "titan.voice.tide": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/tide"
+            }
+        ]
     }
 }

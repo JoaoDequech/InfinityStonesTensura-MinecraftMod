@@ -53,9 +53,27 @@ public final class StoneBossLedger extends SavedData {
 
     public void fillSeat(Seat s) { s.filled[0] = true; setDirty(); }
 
+    // names of the players each guardian has killed in this world (its diary lists them)
+    private final CompoundTag kills = new CompoundTag();
+
+    public void addKill(String boss, String name) {
+        net.minecraft.nbt.ListTag l = kills.getList(boss, Tag.TAG_STRING);
+        l.add(net.minecraft.nbt.StringTag.valueOf(name));
+        while (l.size() > 60) l.remove(0);
+        kills.put(boss, l);
+        setDirty();
+    }
+
+    public List<String> kills(String boss) {
+        List<String> out = new java.util.ArrayList<>();
+        for (Tag t : kills.getList(boss, Tag.TAG_STRING)) out.add(t.getAsString());
+        return out;
+    }
+
     private static StoneBossLedger load(CompoundTag tag, HolderLookup.Provider registries) {
         StoneBossLedger l = new StoneBossLedger();
         l.dropped.merge(tag.getCompound("dropped"));
+        l.kills.merge(tag.getCompound("kills"));
         for (Tag t : tag.getList("seats", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) t;
             l.seats.add(new Seat(c.getString("stone"), c.getString("dim"), c.getUUID("holder"), c.getString("slot"),
@@ -67,6 +85,7 @@ public final class StoneBossLedger extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.put("dropped", dropped.copy());
+        tag.put("kills", kills.copy());
         ListTag list = new ListTag();
         for (Seat s : seats) {
             CompoundTag c = new CompoundTag();

@@ -45,6 +45,7 @@ public final class LabBridge {
                 GLFW.glfwSetWindowPos(w, Integer.getInteger("infinity.lab.x", 1960), Integer.getInteger("infinity.lab.y", 40));
             }
             if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();   // never trap the cursor
+            mc.getToasts().clear();   // screenshot toasts would stack into the next shots
         }
         Path dir = mc.gameDirectory.toPath().resolve("labctl");
         if (++poll % 10 == 0) {
@@ -66,6 +67,13 @@ public final class LabBridge {
             try {
                 switch (verb) {
                     case "cmd" -> { if (mc.player != null) mc.player.connection.sendCommand(arg.startsWith("/") ? arg.substring(1) : arg); else ok = false; }
+                    case "probe" -> {   // synced data of the nearest non-player entity, to see a boss's live state
+                        net.minecraft.world.entity.Entity best = null; double bd = 1e9;
+                        if (mc.level != null && mc.player != null) for (var en : mc.level.entitiesForRendering())
+                            if (en != mc.player && !(en instanceof net.minecraft.world.entity.item.ItemEntity) && en.distanceToSqr(mc.player) < bd) { bd = en.distanceToSqr(mc.player); best = en; }
+                        if (best != null) { var vals = best.getEntityData().getNonDefaultValues(); line = line + " " + best.getType() + " " + (vals == null ? "[]" : vals.stream().map(v -> v.id() + "=" + v.value()).toList()); }
+                    }
+                    case "gui" -> mc.options.hideGui = arg.trim().equals("off");
                     case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> {});
                     case "wait" -> waitTicks = Integer.parseInt(arg.trim());
                     case "close" -> mc.setScreen(null);

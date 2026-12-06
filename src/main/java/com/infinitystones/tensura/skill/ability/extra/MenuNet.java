@@ -5,6 +5,7 @@ import com.infinitystones.tensura.skill.Stone;
 import com.infinitystones.tensura.skill.StoneProgress;
 import com.infinitystones.tensura.skill.StoneTree;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -31,11 +32,13 @@ public final class MenuNet {
                 ByteBufCodecs.STRING_UTF8, Option::icon, ByteBufCodecs.BOOL, Option::selected, Option::new);
     }
 
-    public record Open(int stone, String node, String title, List<Option> options) implements CustomPacketPayload {
+    /** models: optional 3D model per option (see {@link Ability#menuModels}); empty list for plain icon menus. */
+    public record Open(int stone, String node, String title, List<Option> options, List<CompoundTag> models) implements CustomPacketPayload {
+        public Open(int stone, String node, String title, List<Option> options) { this(stone, node, title, options, List.of()); }
         public static final Type<Open> TYPE = new Type<>(InfinityStones.id("extra_menu_open"));
         public static final StreamCodec<ByteBuf, Open> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Open::stone, ByteBufCodecs.STRING_UTF8, Open::node, ByteBufCodecs.STRING_UTF8, Open::title,
-                Option.CODEC.apply(ByteBufCodecs.list(32)), Open::options, Open::new);
+                Option.CODEC.apply(ByteBufCodecs.list(32)), Open::options, ByteBufCodecs.COMPOUND_TAG.apply(ByteBufCodecs.list(32)), Open::models, Open::new);
         @Override public Type<Open> type() { return TYPE; }
     }
 
@@ -60,7 +63,8 @@ public final class MenuNet {
     public static boolean open(ServerPlayer p, Stone stone, String nodeId, Ability a) {
         List<Option> opts = a.menu(p);
         if (opts == null || opts.isEmpty()) return false;
-        PacketDistributor.sendToPlayer(p, new Open(stone.ordinal(), nodeId, title(stone, nodeId), opts));
+        List<CompoundTag> models = a.menuModels(p);
+        PacketDistributor.sendToPlayer(p, new Open(stone.ordinal(), nodeId, title(stone, nodeId), opts, models.size() == opts.size() ? models : List.of()));
         return true;
     }
 
