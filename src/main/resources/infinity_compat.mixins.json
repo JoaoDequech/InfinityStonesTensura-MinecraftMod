@@ -4,7 +4,8 @@
   "package": "com.infinitystones.tensura.mixin.compat",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "OpacDynamicInfoMixin"
+    "OpacDynamicInfoMixin",
+    "EjectorOnBodyMixin"
   ],
   "injectors": {
     "defaultRequire": 0
