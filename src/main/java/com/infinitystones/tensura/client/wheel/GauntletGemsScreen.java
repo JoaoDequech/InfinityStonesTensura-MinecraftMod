@@ -48,16 +48,28 @@ public final class GauntletGemsScreen extends Screen {
         sockR = Mth.clamp(ringR * 0.22F, 11F, 16F);
         cy = height / 2 - 8;
         int by = (int) (cy + ringR + sockR + 30);
-        addRenderableWidget(Button.builder(Component.translatable("infinity.gauntlet.gems.insert_all"), b -> request(GauntletGems.INSERT_ALL, 0))
-                .bounds(cx - 124, by, 118, 18).build());
-        addRenderableWidget(Button.builder(Component.translatable("infinity.gauntlet.gems.remove_all"), b -> request(GauntletGems.REMOVE_ALL, 0))
-                .bounds(cx + 6, by, 118, 18).build());
+        addRenderableWidget(new GoldButton(cx - 124, by, 118, 18, Component.translatable("infinity.gauntlet.gems.insert_all"), b -> request(GauntletGems.INSERT_ALL, 0)));
+        addRenderableWidget(new GoldButton(cx + 6, by, 118, 18, Component.translatable("infinity.gauntlet.gems.remove_all"), b -> request(GauntletGems.REMOVE_ALL, 0)));
         if (seen == null && minecraft != null && minecraft.player != null) { // best guess until the server answers
             int mask = GauntletStones.carriedMask(minecraft.player);
             GauntletGems.client = new GauntletGems.State(mask >= 0, Math.max(0, mask), 0, 0);
             seen = GauntletGems.client;
         }
         request(GauntletGems.REFRESH, 0);
+    }
+
+    /** Dark glass with a gold rim, matching the ring (the stock grey button looked out of place). */
+    private static final class GoldButton extends Button {
+        GoldButton(int x, int y, int w, int h, Component msg, OnPress press) { super(x, y, w, h, msg, press, DEFAULT_NARRATION); }
+
+        @Override protected void renderWidget(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float pt) {
+            boolean hot = isHoveredOrFocused();
+            int x = getX(), y = getY();
+            g.fill(x, y, x + width, y + height, hot ? 0xE0382A10 : 0xC0120E08);
+            g.fill(x + 1, y + 1, x + width - 1, y + 2, hot ? 0x60FFE08A : 0x30E9C25A); // top sheen
+            g.renderOutline(x, y, width, height, hot ? 0xFFFFE08A : 0xFF9C7A32);
+            g.drawCenteredString(net.minecraft.client.Minecraft.getInstance().font, getMessage(), x + width / 2, y + (height - 8) / 2, hot ? 0xFFFFFFFF : 0xFFE9C25A);
+        }
     }
 
     private void request(int action, int socket) {
@@ -110,7 +122,7 @@ public final class GauntletGemsScreen extends Screen {
         }
         for (int i = 0; i < 6; i++) { // each set stone lights its stretch of the ring
             if (!bit(st.sockets(), ORDER[i])) continue;
-            float a = angle(i);
+            float a = angle(i) + Mth.HALF_PI; // ring() counts from the top, angle() from the x axis
             WheelScreen.ring(g, cx, cy, ringR - 1.4F, ringR + 1.4F, a - 0.5F, a + 0.5F, alpha(ORDER[i].color(), 210 * open));
         }
 
