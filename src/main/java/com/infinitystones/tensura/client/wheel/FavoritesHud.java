@@ -44,7 +44,7 @@ public final class FavoritesHud {
         int w = g.guiWidth(), h = g.guiHeight();
         float r = 11;
         for (int i = 0; i < 4; i++) {
-            float x = w - 16 - (3 - i) * 26, y = h - 16;
+            float x = w - 16 - (3 - i) * 26, y = h - 42; // above the bottom text line other mods use (FPS counters)
             WheelPayloads.Entry en = e[i];
             if (en == null) { // empty pin: faint socket
                 WheelScreen.disc(g, x, y, r, 0x55000000);

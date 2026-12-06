@@ -448,8 +448,10 @@ public final class WheelScreen extends Screen {
             }
         }
         int h = lines.size() * 10 + gaps.size() * 4 + 10;
-        float k = Math.min(1F, (height - 16F) / h); // shrink to fit very long text instead of running off screen
         int pw = W + 14;
+        float room = width - 8 - (cx + wheelR - 6 * scale); // space right of the wheel's outer ring
+        // shrink to fit beside the wheel and within the screen height instead of covering things
+        float k = Math.min(1F, Math.min((height - 16F) / h, Math.max(0.6F, room / pw)));
         int x = width - 6 - (int) (pw * k);
         int y = Mth.clamp(cy - (int) (h * k) / 2, 6, Math.max(6, height - (int) (h * k) - 6));
         float slide = (1 - open) * 30;
