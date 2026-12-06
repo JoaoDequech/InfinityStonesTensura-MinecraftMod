@@ -53,6 +53,17 @@ public final class TreeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("dev grant: " + n + " stones"), false);
                     return 1;
                 }));
+        if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_boss").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("attack", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 40)).executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    int atk = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "attack");
+                    int n = 0;
+                    for (var t : p.serverLevel().getEntitiesOfClass(com.infinitystones.tensura.entity.boss.TitanEntity.class, p.getBoundingBox().inflate(64)))
+                        if (t.devAttack(atk)) n++;
+                    final int fn = n;
+                    c.getSource().sendSuccess(() -> Component.literal("dev boss attack " + atk + " on " + fn), false);
+                    return n;
+                })));
         if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_use").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("stone", StringArgumentType.word()).then(Commands.argument("node", StringArgumentType.word())
                         .then(Commands.argument("phase", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2)).executes(c -> {

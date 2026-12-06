@@ -374,6 +374,18 @@ public class TitanEntity extends Monster {
         }
     }
 
+    /** Lab test harness only (/infinity_dev_boss, -Dinfinity.dev): forces one attack right now. */
+    public boolean devAttack(int atk) {
+        if (!(level() instanceof ServerLevel l) || !started || frozen() > 0) return false;
+        pending.clear();                                   // interrupt whatever it was doing, the lab wants this one now
+        entityData.set(ATTACK, ATK_NONE);
+        List<ServerPlayer> inside = arenaPlayers(l);
+        LivingEntity target = nearest(inside);
+        if (target == null) return false;
+        startAttack(l, atk, target, inside);
+        return true;
+    }
+
     private void finish(int at) {
         later(at, () -> { entityData.set(ATTACK, ATK_NONE); setPause(); });
     }
