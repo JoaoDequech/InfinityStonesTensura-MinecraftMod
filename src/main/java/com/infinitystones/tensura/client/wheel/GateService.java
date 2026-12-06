@@ -93,7 +93,7 @@ public final class GateService {
                 (int) Math.round(look.x * PORTAL_OFFSET_BLOCKS),
                 0,
                 (int) Math.round(look.z * PORTAL_OFFSET_BLOCKS)
-        ).above();
+        );
 
         // Fix #7: validate fromPos has 2 air blocks with ground, like findSafeLanding
         BlockPos fromPos = findSafeLanding(p.serverLevel(), rawFromPos.getX(), rawFromPos.getY(), rawFromPos.getZ());
@@ -302,17 +302,9 @@ public final class GateService {
         BlockPos pos = new BlockPos(bx, by, bz);
         if (!level.isLoaded(pos)) return null;
 
-        // Search up then down for 2 air blocks with solid ground below
-        for (int dy = 0; dy < 8; dy++) {
-            BlockPos candidate = pos.above(dy);
-            if (level.getBlockState(candidate).isAir()
-                    && level.getBlockState(candidate.above()).isAir()
-                    && !level.getBlockState(candidate.below()).isAir()) {
-                return candidate;
-            }
-        }
-        for (int dy = 1; dy < 8; dy++) {
-            BlockPos candidate = pos.below(dy);
+        // Nearest floor first (0, -1, +1, -2, ...): searching upward first found air pockets above a room's ceiling
+        for (int i = 0; i < 15; i++) {
+            BlockPos candidate = pos.above((i & 1) == 0 ? i / 2 : -(i + 1) / 2);
             if (level.getBlockState(candidate).isAir()
                     && level.getBlockState(candidate.above()).isAir()
                     && !level.getBlockState(candidate.below()).isAir()) {
