@@ -55,10 +55,14 @@ public final class GateRift {
             int seed = g.id().hashCode();
             String key = g.id().toString();
             boolean winFrom = (key + ":from").equals(GateWindow.shown), winTo = (key + ":to").equals(GateWindow.shown);
+            ghostEnd = (key + ":from").equals(GateWindow.ghost) ? 1 : (key + ":to").equals(GateWindow.ghost) ? 2 : 0;
             // the far end seen straight through the live window is already in the picture: don't paint it on top
             boolean hideTo = winFrom && behind(cp, g.from(), g.to()), hideFrom = winTo && behind(cp, g.to(), g.from());
+            ghostHere = ghostEnd == 1;
             if (dim.equals(g.dimFrom()) && !hideFrom) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp, winFrom, -1);
+            ghostHere = ghostEnd == 2;
             if (dim.equals(g.dimTo()) && !hideTo) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp, winTo, -1);
+            ghostHere = false;
         }
         for (GateClientState.Closing c : closing) {
             GatePayloads.GateSync g = c.gate();
@@ -68,6 +72,8 @@ public final class GateRift {
             if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), 999, now, seed * 31 + 7, cp, false, k);
         }
         buf.endBatch(CORE);
+        for (Runnable r : OVERLAYS) r.run(); // far-side players, over the tunnel and under the rim glow
+        OVERLAYS.clear();
         buf.endBatch(GLOW);
         ps.popPose();
     }
@@ -113,6 +119,7 @@ public final class GateRift {
             wr[i] = edge(v, 1, t, seed) * open;
         }
         window &= open > 0.3F && GateWindow.target() != null;
+        if (ghostHere && open > 0.3F && GateGhosts.target() != null) OVERLAYS.add(() -> ghosts(p, wl, wr, vs));
         if (window) window(p, wl, wr, vs, open);
         for (int i = 0; i < n; i++) {
             float v0 = vs[i], v1 = vs[i + 1];
@@ -158,6 +165,7 @@ public final class GateRift {
         if (flash > 0) p.quad(glow, -0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF), 0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF),
                 0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF), -0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF));
         if (closeK > 0.85F) shock(p, glow, (closeK - 0.85F) / 0.15F);
+        if (closeK < 0 && age > 3 && age < 17) { shock(p, glow, (age - 3) / 14F); if (age > 7) shock(p, glow, (age - 7) / 10F); } // the tear snapping open throws two rings
         arcs(p, glow, t, seed, open, wl, wr, vs);
         shards(p, glow, t, seed, open);
     }
@@ -185,6 +193,38 @@ public final class GateRift {
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         com.mojang.blaze3d.systems.RenderSystem.depthMask(true); // the window hides whatever is behind it (e.g. the exit end)
         com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(mesh);
+        com.mojang.blaze3d.systems.RenderSystem.enableCull();
+    }
+
+    private static int ghostEnd;
+    private static boolean ghostHere;
+    private static final java.util.List<Runnable> OVERLAYS = new java.util.ArrayList<>();
+
+    /** The players standing on the far side (GateGhosts image, clear background) laid over the tunnel, slightly spectral. */
+    private static void ghosts(Plane p, float[] wl, float[] wr, float[] vs) {
+        var tes = com.mojang.blaze3d.vertex.Tesselator.getInstance();
+        var bb = tes.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        int edge = argb(0.2F, 0x7A5BFF), clear = argb(1F, 0xFFFFFF);
+        for (int i = 0; i < vs.length - 1; i++) {
+            float v0 = vs[i], v1 = vs[i + 1];
+            for (int s = -1; s <= 1; s += 2) {
+                float a0 = s < 0 ? -wl[i] : wr[i], a1 = s < 0 ? -wl[i + 1] : wr[i + 1];
+                p.quad(bb, a0, v0, edge, a0 * 0.75F, v0, clear, a1 * 0.75F, v1, clear, a1, v1, edge);
+                p.quad(bb, a0 * 0.75F, v0, clear, 0, v0, clear, 0, v1, clear, a1 * 0.75F, v1, clear);
+            }
+        }
+        var mesh = bb.build();
+        if (mesh == null) return;
+        com.mojang.blaze3d.systems.RenderSystem.setShader(() -> GateGhosts.shader);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, GateGhosts.target().getColorTextureId());
+        com.mojang.blaze3d.systems.RenderSystem.disableCull();
+        com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
+        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(mesh);
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
         com.mojang.blaze3d.systems.RenderSystem.enableCull();
     }
 

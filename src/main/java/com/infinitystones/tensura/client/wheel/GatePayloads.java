@@ -110,6 +110,41 @@ public final class GatePayloads {
         @Override public Type<GateRemove> type() { return TYPE; }
     }
 
+    /** One player standing near a portal end: offset from that end's block, body/head/pitch, walk speed, crouch. */
+    public record Peer(UUID id, String name, float dx, float dy, float dz, float body, float head, float pitch, float walk, boolean crouch) {}
+
+    /**
+     * Server → players near the other end: who stands around one end of a gate (aroundFrom = around the "from" end),
+     * so they can be drawn inside the portal when the far side can't be rendered live (other dimension, too far).
+     */
+    public record GatePeers(UUID gate, boolean aroundFrom, List<Peer> peers) implements CustomPacketPayload {
+        public static final Type<GatePeers> TYPE = new Type<>(InfinityStones.id("gate_peers"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, GatePeers> CODEC = StreamCodec.of(
+                (buf, m) -> {
+                    buf.writeUUID(m.gate);
+                    buf.writeBoolean(m.aroundFrom);
+                    buf.writeVarInt(m.peers.size());
+                    for (Peer p : m.peers) {
+                        buf.writeUUID(p.id); buf.writeUtf(p.name, 16);
+                        buf.writeFloat(p.dx); buf.writeFloat(p.dy); buf.writeFloat(p.dz);
+                        buf.writeFloat(p.body); buf.writeFloat(p.head); buf.writeFloat(p.pitch); buf.writeFloat(p.walk);
+                        buf.writeBoolean(p.crouch);
+                    }
+                },
+                buf -> {
+                    UUID gate = buf.readUUID();
+                    boolean from = buf.readBoolean();
+                    int n = buf.readVarInt();
+                    if (n > 32) throw new IllegalArgumentException("too many gate peers: " + n);
+                    var list = new ArrayList<Peer>(n);
+                    for (int i = 0; i < n; i++)
+                        list.add(new Peer(buf.readUUID(), buf.readUtf(16), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                                buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readBoolean()));
+                    return new GatePeers(gate, from, list);
+                });
+        @Override public Type<GatePeers> type() { return TYPE; }
+    }
+
     /** Server → the entity that just crossed a portal: screen effect. */
     public record Traversed() implements CustomPacketPayload {
         public static final Type<Traversed> TYPE = new Type<>(InfinityStones.id("gate_traversed"));
@@ -131,6 +166,7 @@ public final class GatePayloads {
         r.playToClient(GateList.TYPE, GateList.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.gateList = m.entries()));
         r.playToClient(GateSync.TYPE, GateSync.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.syncGate(m)));
         r.playToClient(Traversed.TYPE, Traversed.CODEC, (m, ctx) -> ctx.enqueueWork(GateFx::traversed));
+        r.playToClient(GatePeers.TYPE, GatePeers.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateGhosts.receive(m)));
         r.playToClient(GateRemove.TYPE, GateRemove.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.removeGate(m.id())));
     }
 }

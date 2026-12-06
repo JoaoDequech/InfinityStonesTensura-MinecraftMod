@@ -45,6 +45,8 @@ public final class GateWindow {
     private static boolean broken, rendering;
     /** Which gate end was rendered this frame ("<uuid>:from" / ":to"), or null. */
     static String shown;
+    /** Which gate end got the far-side players image this frame (see {@link GateGhosts}), or null. */
+    static String ghost;
     private static Field mainTarget;
     private static Method getFov;
 
@@ -60,6 +62,7 @@ public final class GateWindow {
     @SubscribeEvent
     public static void frame(RenderFrameEvent.Pre e) {
         shown = null;
+        ghost = null;
         Minecraft mc = Minecraft.getInstance();
         if (broken || shader == null || mc.level == null || mc.player == null || mc.isPaused() && !mc.isSingleplayer() || shaderPack()) return;
         var gates = GateClientState.gates();
@@ -68,24 +71,43 @@ public final class GateWindow {
         float pt = e.getPartialTick().getGameTimeDeltaPartialTick(true);
         Vec3 camPos = eye.getEyePosition(pt);
         String dim = mc.level.dimension().location().toString();
-        // nearest end in this dimension that leads somewhere in this dimension (cross-dimension view: later)
+        // nearest end in this dimension (its other end may be anywhere)
         GatePayloads.GateSync best = null; boolean bestFrom = true; double bestD = RANGE * RANGE;
         for (GatePayloads.GateSync g : gates) {
-            if (!g.dimFrom().equals(g.dimTo()) || !g.dimFrom().equals(dim)) continue;
-            double df = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.from()).add(0, 1.7, 0));
-            double dt = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.to()).add(0, 1.7, 0));
-            if (df < bestD) { bestD = df; best = g; bestFrom = true; }
-            if (dt < bestD) { bestD = dt; best = g; bestFrom = false; }
+            if (g.dimFrom().equals(dim)) {
+                double df = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.from()).add(0, 1.7, 0));
+                if (df < bestD) { bestD = df; best = g; bestFrom = true; }
+            }
+            if (g.dimTo().equals(dim)) {
+                double dt = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.to()).add(0, 1.7, 0));
+                if (dt < bestD) { bestD = dt; best = g; bestFrom = false; }
+            }
         }
         if (best == null) return;
-        // the client only has the chunks within its render distance: farther exits show the tunnel instead
-        double reach = (mc.options.getEffectiveRenderDistance() - 1) * 16.0;
-        if (Vec3.atLowerCornerOf(best.from()).distanceToSqr(Vec3.atLowerCornerOf(best.to())) > reach * reach) return;
         BlockPos here = bestFrom ? best.from() : best.to(), there = bestFrom ? best.to() : best.from();
-        float fnx = bestFrom ? best.tnx() : best.fnx(), fnz = bestFrom ? best.tnz() : best.fnz();
+        String key = best.id() + (bestFrom ? ":from" : ":to");
+        // live view only when the far side is in this world and within the chunks the client has
+        double reach = (mc.options.getEffectiveRenderDistance() - 1) * 16.0;
+        boolean live = best.dimFrom().equals(best.dimTo()) && Vec3.atLowerCornerOf(here).distanceToSqr(Vec3.atLowerCornerOf(there)) <= reach * reach;
         try {
-            render(mc, eye, pt, here, there, fnx, fnz);
-            shown = best.id() + (bestFrom ? ":from" : ":to");
+            if (live) {
+                float fnx = bestFrom ? best.tnx() : best.fnx(), fnz = bestFrom ? best.tnz() : best.fnz();
+                render(mc, eye, pt, here, there, fnx, fnz);
+                shown = key;
+            } else {
+                // other dimension / too far: draw the players standing over there, inside the tunnel
+                var peers = GateGhosts.around(best.id() + (bestFrom ? ":to" : ":from"));
+                if (peers == null || GateGhosts.shader == null) return;
+                Camera main = mc.gameRenderer.getMainCamera();
+                if (getFov == null) getFov = ObfuscationReflectionHelper.findMethod(net.minecraft.client.renderer.GameRenderer.class, "getFov", Camera.class, float.class, boolean.class);
+                double fov = (double) getFov.invoke(mc.gameRenderer, main, pt, true);
+                Matrix4f proj = mc.gameRenderer.getProjectionMatrix(fov);
+                Matrix4f view = new Matrix4f().rotation(main.rotation().conjugate(new Quaternionf()));
+                float hnx = bestFrom ? best.fnx() : best.tnx(), hnz = bestFrom ? best.fnz() : best.tnz();
+                oblique(proj, view, main.getPosition(), here, hnx, hnz);
+                GateGhosts.render(mc, peers, here, main.getPosition(), view, proj, pt);
+                ghost = key;
+            }
         } catch (Throwable t) {
             broken = true;
             LOG.warn("Portal live view disabled for this session (falls back to the rift look)", t);
@@ -125,6 +147,7 @@ public final class GateWindow {
             target.clear(Minecraft.ON_OSX);
             target.bindWrite(true);
             RenderSystem.setProjectionMatrix(proj, VertexSorting.DISTANCE_TO_ORIGIN);
+            uncull(mc, there);
             mc.levelRenderer.prepareCullFrustum(pos, view, mc.gameRenderer.getProjectionMatrix(Math.max(fov, mc.options.fov().get())));
             mc.levelRenderer.renderLevel(mc.getTimer(), false, cam, mc.gameRenderer, mc.gameRenderer.lightTexture(), view, proj);
         } finally {
@@ -153,6 +176,24 @@ public final class GateWindow {
                 (1F + proj.m22()) / proj.m32());
         c.mul(2F / c.dot(q));
         proj.m02(c.x).m12(c.y).m22(c.z + 1F).m32(c.w);
+    }
+
+    private static Method setTimeout;
+    private static boolean noCullMod;
+
+    /**
+     * The Entity Culling mod hides entities that the player's own camera can't see (behind walls): seen through the
+     * portal they would be missing. Mark everything around the exit as "forced visible" for a moment (its own API).
+     */
+    private static void uncull(Minecraft mc, BlockPos there) {
+        if (noCullMod) return;
+        try {
+            if (setTimeout == null) setTimeout = Class.forName("dev.tr7zw.entityculling.access.Cullable").getMethod("setTimeout");
+            for (Entity en : mc.level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(there).inflate(RANGE), x -> true))
+                if (setTimeout.getDeclaringClass().isInstance(en)) setTimeout.invoke(en);
+        } catch (Throwable t) {
+            noCullMod = true; // mod absent (or its API changed): nothing to undo
+        }
     }
 
     /** Iris shader pack in use (looked up by reflection; Iris is not a dependency). */

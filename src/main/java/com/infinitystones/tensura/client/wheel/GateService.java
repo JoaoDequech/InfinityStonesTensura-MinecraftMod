@@ -166,6 +166,11 @@ public final class GateService {
             long age = gameTime - gate.openedAt();
             if (age % 100 == 0) broadcastSync(gate);
             if (age % 80 == 40) { hum(gate.fromLevel(), gate.fromPos()); hum(gate.toLevel(), gate.toPos()); }
+            // players around each end, for viewers at the other end who can't render that side live
+            if (age % 3 == 0 && (gate.fromLevel() != gate.toLevel() || !gate.fromPos().closerThan(gate.toPos(), 64))) {
+                sendPeers(gate, true);
+                sendPeers(gate, false);
+            }
 
             // Directional traversal detection with cooldown
             checkTraversal(gate, gate.fromLevel(), gate.fromPos(), gate.toLevel(), gate.toPos(), gate.fromNormal(), gameTime);
@@ -176,6 +181,26 @@ public final class GateService {
     }
 
     private static final Set<UUID> SEEN = new java.util.HashSet<>();
+    private static final double PEER_RANGE = 24, VIEWER_RANGE = 64;
+
+    /** Who stands near one end (aroundFrom), sent to the players near the other end. */
+    private static void sendPeers(OpenGate gate, boolean aroundFrom) {
+        ServerLevel src = aroundFrom ? gate.fromLevel() : gate.toLevel(), dst = aroundFrom ? gate.toLevel() : gate.fromLevel();
+        BlockPos at = aroundFrom ? gate.fromPos() : gate.toPos(), far = aroundFrom ? gate.toPos() : gate.fromPos();
+        List<ServerPlayer> viewers = new ArrayList<>();
+        for (ServerPlayer v : dst.players()) if (v.blockPosition().closerThan(far, VIEWER_RANGE)) viewers.add(v);
+        if (viewers.isEmpty()) return;
+        List<GatePayloads.Peer> peers = new ArrayList<>();
+        for (ServerPlayer p : src.players()) {
+            if (p.isSpectator() || p.isInvisible() || !p.blockPosition().closerThan(at, PEER_RANGE) || peers.size() >= 32) continue;
+            peers.add(new GatePayloads.Peer(p.getUUID(), p.getGameProfile().getName(),
+                    (float) (p.getX() - at.getX()), (float) (p.getY() - at.getY()), (float) (p.getZ() - at.getZ()),
+                    p.yBodyRot, p.yHeadRot, p.getXRot(), p.walkAnimation.speed(), p.isCrouching()));
+        }
+        if (peers.isEmpty()) return; // the client drops ghosts it hasn't heard about for a second
+        var msg = new GatePayloads.GatePeers(gate.id(), aroundFrom, peers);
+        for (ServerPlayer v : viewers) PacketDistributor.sendToPlayer(v, msg);
+    }
 
     private static void checkTraversal(OpenGate gate, ServerLevel fromLevel, BlockPos fromPos,
                                         ServerLevel toLevel, BlockPos toPos, Vec3 normal, long currentTick) {
