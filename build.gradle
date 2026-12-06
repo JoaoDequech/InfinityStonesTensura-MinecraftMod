@@ -22,11 +22,15 @@ neoForge {
 
 repositories {
     flatDir { dirs 'libs' }
+    // Create is an optional integration: compiled against, never bundled
+    maven { url = 'https://maven.createmod.net' }
 }
 
 dependencies {
     // Runtime is provided by the modpack (Tensura, ManasCore, Architectury). Compile against the exact jars it ships.
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+    compileOnly('com.simibubi.create:create-1.21.1:6.0.10-226:slim') { transitive = false }
+    compileOnly('net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1') { transitive = false }
 }
 
 tasks.withType(JavaCompile).configureEach {
