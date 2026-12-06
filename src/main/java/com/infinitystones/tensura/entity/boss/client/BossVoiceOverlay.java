@@ -46,12 +46,13 @@ public final class BossVoiceOverlay {
         int shown = Math.min(text.length(), (int) (age * cps));
         float fade = Mth.clamp((line.life() - age) / 15F, 0, 1) * Mth.clamp(age / 4F, 0, 1);
         if (fade <= 0.02F) return;
-        final float S = 1.4F;   // subtitles read at a glance, larger than chat
+        // subtitles read at a glance, larger than chat, but a long line shrinks to stay on screen
+        final float S = Math.min(1.4F, mc.getWindow().getGuiScaledWidth() * 0.9F / Math.max(1, font.width(text) + 20));
         g.pose().pushPose();
         g.pose().scale(S, S, 1);
         int sw = (int) (mc.getWindow().getGuiScaledWidth() / S), sh = (int) (mc.getWindow().getGuiScaledHeight() / S);
         int tw = font.width(text);
-        int x0 = sw / 2 - tw / 2, y = (int) (sh * 0.70F);
+        int x0 = sw / 2 - tw / 2, y = (int) (sh * 0.60F);
         int a = (int) (fade * 255);
         int col = line.color();
 

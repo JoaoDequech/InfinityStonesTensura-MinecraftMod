@@ -106,6 +106,7 @@ public final class StoneSeats {
             else { ItemFrame f = (ItemFrame) p.holder; taken = f.getItem(); f.setItem(ItemStack.EMPTY, false); }
             p.holder.addTag(TAG_SEAT);
             StoneBossLedger led = StoneBossLedger.get(l.getServer());
+            if (led.isClaimed(p.stone.key)) return true;   // one stone per world: it is already out there, this copy just vanishes
             Vec3 at = holoPos(p.holder, p.slot);
             led.addSeat(p.stone.key, l.dimension().location().toString(), p.holder.getUUID(), p.slot, at, taken.save(l.registryAccess()));
             spawnHologram(l, p.stone, at);
@@ -118,7 +119,7 @@ public final class StoneSeats {
         return holder.position().add(0, slot.equals("head") ? 1.85 : slot.equals("chest") ? 1.35 : 0.9, 0);
     }
 
-    private static void spawnHologram(ServerLevel l, Stone st, Vec3 at) {
+    static void spawnHologram(ServerLevel l, Stone st, Vec3 at) {
         Entity d = EntityType.ITEM_DISPLAY.create(l);
         if (d == null) return;
         CompoundTag t = new CompoundTag();
@@ -228,6 +229,7 @@ public final class StoneSeats {
         for (Entity d : l.getEntities((Entity) null, new net.minecraft.world.phys.AABB(at, at).inflate(2), d -> d.getTags().contains(TAG_HOLO + "_" + f.stone.key)))
             d.discard();
         StoneBossLedger.get(l.getServer()).fillSeat(f.seat);
+        if (f.stone == POWER) PowerForge.unlock(l, at);
         FxNet.flare(l, at, 5F, f.stone.color, 20);
         FxNet.flare(l, at, 2F, 0xFFFFFF, 10);
         FxNet.shockwave(l, at, 8, f.stone.color, 24);

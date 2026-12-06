@@ -205,6 +205,65 @@ public class TitanModel extends EntityModel<TitanEntity> {
                 legL.zRot -= k * 0.2F; legR.zRot += k * 0.2F;
                 if (age > w) { float q = Mth.sin(age * 2.1F) * 0.02F * k; torso.zRot += q; head.zRot -= q; }   // shaking with the recoil
             }
+            case TitanEntity.ATK_ORBS -> {
+                // cradles the stone with both hands, then flings the orbs out one by one with alternating arms
+                float k = ramp(age, 0, w * 0.8F) * (1 - ramp(age, w + 40, w + 60));
+                armL.xRot -= k * 1.2F; armR.xRot -= k * 1.2F; armL.yRot += k * 0.6F; armR.yRot -= k * 0.6F;
+                foreL.xRot -= k * 0.7F; foreR.xRot -= k * 0.7F; torso.xRot -= k * 0.2F; head.xRot += k * 0.25F;
+                if (age > w) {
+                    float f = (age - w) / 6F, ph = f - (int) f;
+                    float thr = hit(ph * 6, 0, 2) * (1 - ramp(ph * 6, 3, 6)) * k;
+                    if (((int) f & 1) == 0) { armR.xRot -= thr * 1.3F; armR.yRot -= thr * 0.8F; torso.yRot -= thr * 0.25F; }
+                    else { armL.xRot -= thr * 1.3F; armL.yRot += thr * 0.8F; torso.yRot += thr * 0.25F; }
+                }
+            }
+            case TitanEntity.ATK_GRIP -> {
+                // reaches out with the right hand open, closes it into a fist, lifts it, then drags it down hard
+                float reach = ramp(age, 0, w * 0.8F);
+                float lift = ramp(age, w, w + 8) * (1 - ramp(age, w + TitanEntity.GRIP_HOLD, w + TitanEntity.GRIP_HOLD + 3));
+                float crush = age < w + TitanEntity.GRIP_HOLD ? 0 : hit(age, w + TitanEntity.GRIP_HOLD, w + TitanEntity.GRIP_HOLD + 3) * (1 - ramp(age, w + TitanEntity.GRIP_HOLD + 6, w + TitanEntity.GRIP_HOLD + 18));
+                float out = reach * (1 - ramp(age, w + TitanEntity.GRIP_HOLD + 4, w + TitanEntity.GRIP_HOLD + 18));
+                armR.xRot -= out * 1.5F + lift * 0.9F - crush * 1.4F; foreR.xRot -= out * 0.3F;
+                fistR.xRot += ramp(age, w - 6, w) * out * 0.9F;
+                torso.yRot -= out * 0.25F; torso.xRot -= lift * 0.2F - crush * 0.45F; head.xRot -= lift * 0.3F;
+                armL.zRot -= out * 0.5F; pelvis.y += crush * 2F;
+                if (lift > 0) { float q = Mth.sin(age * 2.3F) * 0.03F * lift; armR.zRot += q; torso.zRot += q * 0.5F; }   // straining to hold them
+            }
+            case TitanEntity.ATK_NOVA -> {
+                // knees bent, fists pulled to the chest, then thrown open with each pulse
+                float k = ramp(age, 0, w * 0.7F) * (1 - ramp(age, w + 50, w + 66));
+                pelvis.y += k * 1.6F; legL.zRot -= k * 0.25F; legR.zRot += k * 0.25F; shinL.xRot += k * 0.4F; shinR.xRot += k * 0.4F;
+                armL.xRot -= k * 0.9F; armR.xRot -= k * 0.9F; foreL.xRot -= k * 1.2F; foreR.xRot -= k * 1.2F;
+                if (age > w) {
+                    float ph = ((age - w) % 14) / 14F;
+                    float open = hit(ph * 14, 0, 2) * (1 - ramp(ph * 14, 4, 13)) * k;
+                    armL.zRot -= open * 1.4F; armR.zRot += open * 1.4F; foreL.xRot += open * 1.0F; foreR.xRot += open * 1.0F;
+                    torso.xRot -= open * 0.35F; head.xRot -= open * 0.4F; jaw.xRot += open * 0.5F;
+                }
+            }
+            case TitanEntity.ATK_FIST -> {
+                // pulls the right fist far back, then a straight punch into the air
+                float[] b = beats(age, w, 4, 12);
+                armR.xRot -= b[0] * 0.4F; armR.yRot += b[0] * 0.9F; torso.yRot += b[0] * 0.55F; legR.xRot += b[0] * 0.3F;
+                armR.xRot -= b[1] * 1.55F; armR.yRot -= b[1] * 1.1F; foreR.xRot += b[1] * 0.2F; torso.yRot -= b[1] * 0.85F; torso.xRot += b[1] * 0.2F;
+                legL.xRot -= b[1] * 0.4F; pelvis.y += b[1] * 0.8F;
+            }
+            case TitanEntity.ATK_OVERLOAD -> {
+                // arched back, arms flung wide and up, shaking harder and harder while the sky rains force
+                float k = ramp(age, 0, w) * (1 - ramp(age, w + TitanEntity.OVERLOAD_VOLLEYS * 12 + 4, w + TitanEntity.OVERLOAD_VOLLEYS * 12 + 20));
+                torso.xRot -= k * 0.65F; head.xRot -= k * 0.8F; jaw.xRot += k * 0.75F;
+                armL.zRot -= k * 2.0F; armR.zRot += k * 2.0F; armL.xRot -= k * 0.6F; armR.xRot -= k * 0.6F;
+                pelvis.y -= k * 1.0F;
+                float q = Mth.sin(age * 2.7F) * 0.045F * k * (0.4F + Math.min(1, age / (w + 30F)));
+                torso.zRot += q; head.zRot -= q * 1.5F; armL.xRot += q * 2; armR.xRot -= q * 2;
+            }
+            case TitanEntity.ATK_RIFT -> {
+                // lifts the right foot high, then stamps with the whole weight, arms down to balance
+                float[] b = beats(age, w, 4, 14);
+                legR.xRot -= b[0] * 1.3F; shinR.xRot += b[0] * 1.0F; torso.xRot -= b[0] * 0.2F; armL.zRot -= b[0] * 0.6F; armR.zRot += b[0] * 0.6F;
+                legR.xRot += b[1] * 0.2F; pelvis.y += b[1] * 2.4F; torso.xRot += b[1] * 0.5F; head.xRot += b[1] * 0.2F;
+                armL.xRot += b[1] * 0.5F; armR.xRot += b[1] * 0.5F;
+            }
             case TitanEntity.ATK_INTRO -> intro(age);
             case TitanEntity.ATK_BREAK -> {
                 float k = ramp(age, 0, 20) * (1 - ramp(age, 50, 68));

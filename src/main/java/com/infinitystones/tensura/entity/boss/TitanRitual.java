@@ -85,6 +85,7 @@ public final class TitanRitual {
             l.addFreshEntity(h);
             held.add(h);
         }
+        PowerForge.restore(l, item.position());   // the forge is whole again for every fight while the stone is unclaimed
         RITES.add(new Rite(l, item.blockPosition().immutable(), new int[]{0}, held, spawnSpot(l, item.blockPosition())));
     }
 

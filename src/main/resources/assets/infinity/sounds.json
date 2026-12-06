@@ -1040,5 +1040,75 @@
                 "name": "infinity:titan/voice/tide"
             }
         ]
+    },
+    "titan.voice.orbs": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/orbs"
+            }
+        ]
+    },
+    "titan.voice.grip": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/grip"
+            }
+        ]
+    },
+    "titan.voice.nova": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/nova"
+            }
+        ]
+    },
+    "titan.voice.fist": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/fist"
+            }
+        ]
+    },
+    "titan.voice.overload": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/overload"
+            }
+        ]
+    },
+    "titan.voice.rift": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/rift"
+            }
+        ]
+    },
+    "titan.voice.taunt1": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/taunt1"
+            }
+        ]
+    },
+    "titan.voice.taunt2": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/taunt2"
+            }
+        ]
+    },
+    "titan.voice.taunt3": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/taunt3"
+            }
+        ]
+    },
+    "titan.voice.taunt4": {
+        "sounds": [
+            {
+                "name": "infinity:titan/voice/taunt4"
+            }
+        ]
     }
 }

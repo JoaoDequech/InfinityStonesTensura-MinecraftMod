@@ -1846,7 +1846,7 @@
     "entity.infinity.hollow_warden": "Hollow Warden",
     "entity.infinity.titan": "Titan of Unbound Force",
     "item.infinity.titan_core": "Titan Core",
-    "infinity.titan.hint": "The empty pedestal is warm. Iron and fire, offered together, would wake what sleeps below.",
+    "infinity.titan.hint": "The pillar hums. Iron and fire, offered together at its feet, would wake what sleeps in the Forge.",
     "item.infinity.molten_chain_link": "Unbound Chain Link",
     "item.infinity.titan_spawn_egg": "Titan of Unbound Force Spawn Egg",
     "structure.infinity.hollow_sanctum": "Hollow Sanctum",
@@ -1964,5 +1964,17 @@
     "diary.infinity.titan.page7": "I do NOT want to put it down.\n\nSometimes someone climbs down to the temple and asks for it. They are so small. So soft. I hold the stone tighter and they stop asking.\n\n§4MORE. MORE. MORE.§0",
     "diary.infinity.titan.page8": "§8Last page.§0\n\nIf you are reading this, you made it go quiet.\n\nThank you.\n\n§8It will sing to you next. Don't listen. §kDon't listen. Don't listen.§0",
     "diary.infinity.titan.tally": "§lTHE SMALL ONES§r\n§8(they asked for it)§0\n",
-    "diary.infinity.titan.tally_none": "No one yet.\nThey will come."
+    "diary.infinity.titan.tally_none": "No one yet.\nThey will come.",
+    "infinity.titan_forge.locked": "The Forge will not yield while its guardian lives.",
+    "infinity.titan_forge.yields": "The chains are gone. The Forge yields: take what you have earned.",
+    "voice.infinity.titan.orbs": "Catch! Catch them all!",
+    "voice.infinity.titan.grip": "You're not leaving. Nobody leaves.",
+    "voice.infinity.titan.nova": "Feel what it feels! All of it!",
+    "voice.infinity.titan.fist": "I don't need to reach you.",
+    "voice.infinity.titan.overload": "It's singing... it wants out... LET IT OUT!",
+    "voice.infinity.titan.rift": "Break! Everything breaks!",
+    "voice.infinity.titan.taunt1": "Is that all? My own heartbeat hits harder.",
+    "voice.infinity.titan.taunt2": "The Stone whispers your name. It's laughing too.",
+    "voice.infinity.titan.taunt3": "Stay. Stay forever. The Forge needs more iron.",
+    "voice.infinity.titan.taunt4": "I was a man once. Do you know what that's like? I forgot."
 }
