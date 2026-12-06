@@ -19,12 +19,19 @@ import net.minecraft.world.entity.Marker;
 public final class GlowView {
     private static final double R2 = SoulGlow.RANGE * SoulGlow.RANGE;
 
-    public static boolean outlined(Entity e) {
-        if (VisualSync.CLIENT.isEmpty()) return false;
+    /** The local player is channelling Soul Glow. */
+    public static boolean active() {
         LocalPlayer me = Minecraft.getInstance().player;
-        if (me == null || e == me || e.isSpectator()) return false;
+        return me != null && (VisualSync.CLIENT.getOrDefault(me.getId(), 0) & VisualSync.GLOW) != 0;
+    }
+
+    public static double range() { return SoulGlow.RANGE; }
+
+    public static boolean outlined(Entity e) {
+        if (!active()) return false;
+        LocalPlayer me = Minecraft.getInstance().player;
+        if (e == me || e.isSpectator()) return false;
         if (e instanceof Marker || e instanceof Display || e instanceof Interaction || e instanceof AreaEffectCloud) return false;
-        if ((VisualSync.CLIENT.getOrDefault(me.getId(), 0) & VisualSync.GLOW) == 0) return false;
         return e.distanceToSqr(me) <= R2;
     }
 
