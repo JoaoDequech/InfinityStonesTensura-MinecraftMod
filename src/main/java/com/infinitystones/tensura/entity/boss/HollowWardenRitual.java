@@ -50,7 +50,7 @@ public final class HollowWardenRitual {
     private static Vec3[] pillars(ServerLevel l, BlockPos altar) {
         Vec3[] out = new Vec3[6];
         double[] best = new double[6];
-        for (BlockPos p : BlockPos.betweenClosed(altar.offset(-12, -5, -12), altar.offset(12, 1, 12))) {
+        for (BlockPos p : BlockPos.betweenClosed(altar.offset(-12, -5, -12), altar.offset(12, 11, 12))) {
             var st = l.getBlockState(p);
             for (int g = 0; g < 6; g++) {
                 if (!st.is(PEDESTAL_GLASS[g])) continue;
