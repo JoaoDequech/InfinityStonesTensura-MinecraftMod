@@ -259,7 +259,25 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
 
         // ---------------------------------------------------------- attacks
         animT = t;
-        if (cur != HollowWardenEntity.ATK_NONE && (wa > 0F || ws > 0F)) attack(cur, wa, ws);
+        if (cur != HollowWardenEntity.ATK_NONE && (wa > 0F || ws > 0F)) {
+            float a = wa;
+            if (cur == HollowWardenEntity.ATK_SHATTER_LAMENT && st != HollowWardenEntity.ATK_NONE) {
+                float q = wa * 10F;                                    // Time winds up like a clock hand: snap, hold, snap
+                a = ((float) Math.floor(q) + Math.min(1F, (q % 1F) * 6F)) / 10F;
+            }
+            attack(cur, a, ws);
+            signature(e, cur, a, ws, t);
+            if (st == HollowWardenEntity.ATK_NONE && ws > 0F) {        // follow-through: forearms and fingers whip, cape snaps
+                float s2 = t - tr.strikeStart;
+                float whip = (float) Math.exp(-s2 / 3F) * Mth.sin(s2 * 1.8F);
+                lowerArmL.xRot += whip * 0.35F;
+                lowerArmR.xRot += whip * 0.35F;
+                fingersL.xRot += whip * 0.4F;
+                fingersR.xRot += whip * 0.4F;
+                cape.xRot += Math.abs(whip) * 0.5F;
+                if (s2 < 3F) pelvis.y += 1.2F * (1F - s2 / 3F);       // the whole mass squashes into the blow
+            }
+        }
         if (settle != 0F) {                                       // follow-through: body and head lag behind the blow
             chest.xRot += settle * 0.08F;
             spine.xRot -= settle * 0.05F;
@@ -630,6 +648,60 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
                 thighR.xRot += 0.2F * wa - 0.4F * ws;                     // ...and comes down with the fists
                 pelvis.y += -5F * wa + 4F * ws;
             }
+            default -> { }
+        }
+    }
+
+    /** Each stone moves the body its own way on top of the attack pose. */
+    private void signature(HollowWardenEntity e, int atk, float wa, float ws, float t) {
+        float k = Math.min(1F, wa + ws);
+        switch (HollowWardenDomains.stoneOf(atk)) {
+            case REALITY -> {                                          // reality skips: the body jumps between frames
+                int slot = (int) (t / 3F);
+                if (hash(slot * 13 + e.getId()) > 0.55F) {
+                    chest.x += (hash(slot) - 0.5F) * 2.4F * k;
+                    head.x += (hash(slot + 7) - 0.5F) * 2F * k;
+                    head.zRot += (hash(slot + 3) - 0.5F) * 0.5F * k;
+                    upperArmL.yRot += (hash(slot + 5) - 0.5F) * 0.6F * k;
+                }
+            }
+            case MIND -> {                                             // something else is moving its head
+                int slot = (int) (t / 4F);
+                float j = hash(slot * 7 + e.getId()) - 0.5F;
+                head.zRot += j * 0.7F * wa;
+                head.yRot += (hash(slot * 11) - 0.5F) * 0.5F * wa;
+                neck.xRot += Math.abs(j) * 0.3F * wa;
+            }
+            case POWER -> {
+                if (atk == HollowWardenEntity.ATK_GRASP) {             // the fist charges: shaking harder, body sinking to spring
+                    float c = wa * wa;
+                    float sh = Mth.sin(t * 4.3F) * 0.07F * c;
+                    upperArmR.zRot += sh;
+                    lowerArmR.xRot += sh;
+                    pelvis.y += 1.5F * c * (1F - ws);
+                    thighL.xRot -= 0.3F * c;
+                    thighR.xRot += 0.25F * c;
+                }
+            }
+            case SPACE -> {                                            // both hands tear the air open before it steps through
+                float tear = clamp01((wa - 0.6F) / 0.4F) * (1F - ws);
+                upperArmL.zRot += 1.2F * tear;
+                upperArmR.zRot -= 1.2F * tear;
+                upperArmL.xRot -= 1.1F * tear;
+                upperArmR.xRot -= 1.1F * tear;
+                fingersL.xRot -= 0.8F * tear;
+                fingersR.xRot -= 0.8F * tear;
+                chest.xRot -= 0.2F * tear;
+            }
+            case SOUL -> {                                             // feeding: the whole body convulses, lifted off its heels
+                float sh = Mth.sin(t * 5.1F) * 0.09F * ws;
+                chest.zRot += sh;
+                head.zRot -= sh * 1.4F;
+                upperArmL.zRot += sh * 2F;
+                upperArmR.zRot -= sh * 2F;
+                pelvis.y -= 2F * ws;
+            }
+            case TIME -> head.zRot += 0.25F * ws;                      // frozen at the stop, head cocked
             default -> { }
         }
     }

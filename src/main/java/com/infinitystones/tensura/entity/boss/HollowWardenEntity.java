@@ -971,6 +971,8 @@ public class HollowWardenEntity extends Monster {
                     executeAttack(currentAttack, target);
                     warden.setAttackState(ATK_NONE);
                     warden.attackCooldown = warden.getPhase() == PHASE_2 ? 34 + warden.random.nextInt(16) : 55 + warden.random.nextInt(25);
+                    // combos: sometimes it chains straight into another stone (more often once it is wounded)
+                    if (warden.random.nextFloat() < (warden.getPhase() == PHASE_2 ? 0.35F : 0.15F)) warden.attackCooldown = 12;
                 }
             }
         }
