@@ -273,10 +273,34 @@ public final class Constructs {
             if (be == null) continue;
             CompoundTag data = c.getCompound("e").copy();
             data.putInt("x", pos.getX()); data.putInt("y", pos.getY()); data.putInt("z", pos.getZ());
+            relocate(be, data);
             be.loadWithComponents(data, registries);
             be.setChanged();
         }
         return placed;
+    }
+
+    private static final Class<?> KINETIC = createClass("com.simibubi.create.content.kinetics.base.KineticBlockEntity");
+    private static final Class<?> MULTI = createClass("com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer");
+
+    private static Class<?> createClass(String name) {
+        try { return Class.forName(name); } catch (Throwable t) { return null; } // Create not installed
+    }
+
+    /**
+     * Saved machine data holds absolute positions (rotation source, network, multi-block controller) of where it was
+     * built. Same steps as Create's own schematic placement (BlockHelper.placeSchematicBlock): kinetic parts (Create's
+     * and every addon's, they share the base class) drop the old network and re-link on their first tick, and
+     * multi-block parts keep pointing at their new controller. Reflection keeps Create optional.
+     */
+    private static void relocate(BlockEntity be, CompoundTag data) {
+        try {
+            if (KINETIC != null && KINETIC.isInstance(be)) KINETIC.getMethod("warnOfMovement").invoke(be);
+            if (MULTI != null && MULTI.isInstance(be) && !(boolean) MULTI.getMethod("isController").invoke(be))
+                data.put("Controller", NbtUtils.writeBlockPos((BlockPos) MULTI.getMethod("getController").invoke(be)));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // API changed: place the block as saved
+        }
     }
 
     private static void summon(ServerPlayer p, ConstructStore.Blueprint bp) {
