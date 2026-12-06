@@ -980,6 +980,17 @@ public class HollowWardenEntity extends Monster {
             HollowWardenEntity w = warden;
             if (a == ATK_GRASP || a == ATK_PILLAR_SMASH || a == ATK_RENDING_GRASP || a == ATK_COLLAPSE_STEP || a == ATK_LAMENT)
                 w.later(Math.max(0, windupTicks(a) - 7), () -> w.sfx(HollowWardenSounds.SWING_HEAVY.get(), 4.0F, 0.85F + w.random.nextFloat() * 0.2F));
+            // the domain stinger: the arena turns into that stone's scenery (HollowWardenDomains draws it)
+            var domain = switch (a) {
+                case ATK_GRASP, ATK_PILLAR_SMASH -> HollowWardenSounds.DOMAIN_POWER;
+                case ATK_LAMENT -> HollowWardenSounds.DOMAIN_MIND;
+                case ATK_ECHO_STEP, ATK_COLLAPSE_STEP -> HollowWardenSounds.DOMAIN_SPACE;
+                case ATK_GAZE, ATK_UNMAKING_GAZE -> HollowWardenSounds.DOMAIN_REALITY;
+                case ATK_RENDING_GRASP -> HollowWardenSounds.DOMAIN_SOUL;
+                case ATK_SHATTER_LAMENT -> HollowWardenSounds.DOMAIN_TIME;
+                default -> null;
+            };
+            if (domain != null) w.sfx(domain.get(), 5.0F, 1.0F);
             switch (a) {
                 case ATK_GRASP, ATK_PILLAR_SMASH -> { w.sfx(HollowWardenSounds.CHARGE_POWER.get(), 4.0F, a == ATK_GRASP ? 1.15F : 0.9F); w.sfx(SoundEvents.WARDEN_SONIC_CHARGE, 2.0F, 0.4F); }
                 case ATK_LAMENT -> { w.sfx(HollowWardenSounds.MIND_LAMENT.get(), 4.0F, 1.0F); w.sfx(SoundEvents.WARDEN_TENDRIL_CLICKS, 3.0F, 0.5F); }
@@ -1019,6 +1030,7 @@ public class HollowWardenEntity extends Monster {
             Vec3 to = w.safeSpot(target.position().subtract(dir.scale(2.5)), from);
             w.sfx(HollowWardenSounds.SWING_HEAVY.get(), 5.0F, 0.7F);
             w.sfx(SoundEvents.BREEZE_JUMP, 4.0F, 0.5F);
+            w.sfx(HollowWardenSounds.DASH_WHOOSH.get(), 5.0F, 0.9F + w.random.nextFloat() * 0.15F);
             final int steps = 5;
             for (int i = 1; i <= steps; i++) {
                 double u = i / (double) steps;

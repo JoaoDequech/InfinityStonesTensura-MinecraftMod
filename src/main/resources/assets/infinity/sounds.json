@@ -757,5 +757,68 @@
                 "attenuation_distance": 64
             }
         ]
+    },
+    "entity.hollow_warden.domain_reality": {
+        "subtitle": "subtitles.entity.hollow_warden.domain_reality",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/domain_reality",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.domain_time": {
+        "subtitle": "subtitles.entity.hollow_warden.domain_time",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/domain_time",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.domain_space": {
+        "subtitle": "subtitles.entity.hollow_warden.domain_space",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/domain_space",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.domain_mind": {
+        "subtitle": "subtitles.entity.hollow_warden.domain_mind",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/domain_mind",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.domain_power": {
+        "subtitle": "subtitles.entity.hollow_warden.domain_power",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/domain_power",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.domain_soul": {
+        "subtitle": "subtitles.entity.hollow_warden.domain_soul",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/domain_soul",
+                "attenuation_distance": 64
+            }
+        ]
+    },
+    "entity.hollow_warden.dash_whoosh": {
+        "subtitle": "subtitles.entity.hollow_warden.dash_whoosh",
+        "sounds": [
+            {
+                "name": "infinity:boss/warden/dash_whoosh",
+                "attenuation_distance": 64
+            }
+        ]
     }
 }

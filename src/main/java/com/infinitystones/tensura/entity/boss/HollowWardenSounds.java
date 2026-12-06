@@ -78,6 +78,21 @@ public final class HollowWardenSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> RITUAL =
             register("entity.hollow_warden.ritual");
 
+    // --- Domain stingers, one per stone (round 4) ---
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOMAIN_REALITY =
+            register("entity.hollow_warden.domain_reality");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOMAIN_TIME =
+            register("entity.hollow_warden.domain_time");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOMAIN_SPACE =
+            register("entity.hollow_warden.domain_space");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOMAIN_MIND =
+            register("entity.hollow_warden.domain_mind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOMAIN_POWER =
+            register("entity.hollow_warden.domain_power");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOMAIN_SOUL =
+            register("entity.hollow_warden.domain_soul");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DASH_WHOOSH =
+            register("entity.hollow_warden.dash_whoosh");
     // --- Arena ambience ---
     public static final DeferredHolder<SoundEvent, SoundEvent> ARENA_DRONE =
             register("ambient.hollow_sanctum.drone");
