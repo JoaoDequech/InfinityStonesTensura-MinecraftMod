@@ -13,6 +13,10 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 
 /** Titan of Magma and Chains: basalt body ×2 scale (about 4 blocks) with an emissive magma layer that pulses, flares on the open core and cools down on death. */
 public class TitanRenderer extends MobRenderer<TitanEntity, TitanModel> {
@@ -32,6 +36,33 @@ public class TitanRenderer extends MobRenderer<TitanEntity, TitanModel> {
                 int c = (int) (Mth.clamp(k, 0, 1) * 255);
                 getParentModel().renderToBuffer(ps, bs.getBuffer(RenderType.eyes(GLOW)), LightTexture.FULL_BRIGHT,
                         OverlayTexture.NO_OVERLAY, 0xFF000000 | c << 16 | c << 8 | c);
+            }
+        });
+        // the Power Stone held in the chest: hidden behind the plates, revealed when they swing open in phase 3;
+        // while closed its light leaks through the seam between them
+        addLayer(new RenderLayer<>(this) {
+            private final ItemStack stone = new ItemStack(com.infinitystones.tensura.registry.ModItems.POWER_STONE.get());
+            @Override
+            public void render(PoseStack ps, MultiBufferSource bs, int light, TitanEntity e, float limb, float limbAmt,
+                               float pt, float age, float headYaw, float headPitch) {
+                if (!e.carriesStone() || e.isDeadOrDying()) return;
+                float open = getParentModel().openness(e.getId());
+                if (open > 0.15F) {
+                    ps.pushPose();
+                    getParentModel().toCore(ps);
+                    ps.mulPose(Axis.ZP.rotationDegrees(180));
+                    ps.mulPose(Axis.YP.rotationDegrees(age * 3));
+                    float s = 0.45F * Math.min(1, open * 1.3F);
+                    ps.scale(s, s, s);
+                    Minecraft.getInstance().getItemRenderer().renderStatic(stone, ItemDisplayContext.FIXED, LightTexture.FULL_BRIGHT,
+                            OverlayTexture.NO_OVERLAY, ps, bs, e.level(), e.getId());
+                    ps.popPose();
+                }
+                if (open < 0.5F && e.tickCount % 3 == 0 && !Minecraft.getInstance().isPaused()) {
+                    var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, e.yBodyRot);
+                    e.level().addParticle(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.65F, 0.25F, 1F), 1.1F),
+                            e.getX() + fwd.x * 1.15, e.getY() + 2.9 + e.getRandom().nextFloat() * 0.9, e.getZ() + fwd.z * 1.15, 0, 0.02, 0);
+                }
             }
         });
     }

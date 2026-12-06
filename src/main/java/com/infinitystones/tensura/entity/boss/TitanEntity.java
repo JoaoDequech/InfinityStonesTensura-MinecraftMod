@@ -46,23 +46,28 @@ public class TitanEntity extends Monster {
     private static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(TitanEntity.class, EntityDataSerializers.INT);
     /** Remaining frozen ticks (intro / phase change); the client plays the matching cinematic pose. */
     private static final EntityDataAccessor<Integer> FROZEN = SynchedEntityData.defineId(TitanEntity.class, EntityDataSerializers.INT);
+    /** True while it still holds the Power Stone in its chest (only when summoned by the rite and the stone is unclaimed). */
+    private static final EntityDataAccessor<Boolean> CARRIES = SynchedEntityData.defineId(TitanEntity.class, EntityDataSerializers.BOOLEAN);
 
     public static final int ATK_NONE = 0, ATK_SLAM = 1, ATK_LASH = 2, ATK_HOOK = 3, ATK_STOMP = 4, ATK_GEYSER = 5,
-            ATK_TIDE = 6, ATK_EMBERS = 7, ATK_COMBO = 8, ATK_LAST = 9, ATK_INTRO = 10, ATK_BREAK = 11;
+            ATK_TIDE = 6, ATK_EMBERS = 7, ATK_COMBO = 8, ATK_LAST = 9, ATK_INTRO = 10, ATK_BREAK = 11,
+            ATK_RUSH = 12, ATK_LEAP = 13, ATK_BEAM = 14;
     /** Wind-up (telegraph) length per attack, in ticks: the client times its anticipation pose to it. */
     public static int windup(int atk) {
         return switch (atk) {
             case ATK_SLAM -> 24; case ATK_LASH -> 18; case ATK_HOOK -> 16; case ATK_STOMP -> 12; case ATK_GEYSER -> 20;
             case ATK_TIDE -> 30; case ATK_EMBERS -> 25; case ATK_COMBO -> 12; case ATK_LAST -> 50;
+            case ATK_RUSH -> 22; case ATK_LEAP -> 20; case ATK_BEAM -> 30;
             default -> 20;
         };
     }
 
     public static final int INTRO_TICKS = 90, BREAK_TICKS = 70, DEATH_TICKS = 120;
     public static final double ARENA_RADIUS = 24;
-    private static final int MAGMA = 0xFF6A14, EMBER = 0xFFB040, WHITE_HOT = 0xFFF0C8, WARN = 0xFF3A10;
+    private static final int MAGMA = 0x8A3CFF, EMBER = 0xC890FF, WHITE_HOT = 0xF4E8FF, WARN = 0xFF3A6A, POWER = 0xA040FF, POWER_HOT = 0xF0D8FF;
+    public static final int RUSH_TICKS = 12, LEAP_AIR = 16, BEAM_SWEEP = 40;
 
-    private final ServerBossEvent bar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
+    private final ServerBossEvent bar = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
     @Nullable private BlockPos center;
     private boolean started, lastStrikeUsed;
     private int cooldown = 40, emptyTicks, lastAtk, atkTick;
@@ -94,12 +99,15 @@ public class TitanEntity extends Monster {
         b.define(PHASE, 1);
         b.define(ATTACK, ATK_NONE);
         b.define(FROZEN, 0);
+        b.define(CARRIES, false);
     }
 
     public int phase() { return entityData.get(PHASE); }
     public int attack() { return entityData.get(ATTACK); }
     public int frozen() { return entityData.get(FROZEN); }
     public boolean coreOpen() { return phase() >= 3; }
+    public boolean carriesStone() { return entityData.get(CARRIES); }
+    public void setCarriesStone(boolean v) { entityData.set(CARRIES, v); }
 
     // ------------------------------------------------------------------ persistence
 
@@ -110,6 +118,7 @@ public class TitanEntity extends Monster {
         tag.putBoolean("TitanStarted", started);
         tag.putBoolean("TitanLast", lastStrikeUsed);
         tag.putFloat("TitanMax", scaledMax);
+        tag.putBoolean("TitanStone", carriesStone());
         if (center != null) tag.putLong("TitanCenter", center.asLong());
     }
 
@@ -120,6 +129,7 @@ public class TitanEntity extends Monster {
         started = tag.getBoolean("TitanStarted");
         lastStrikeUsed = tag.getBoolean("TitanLast");
         if (tag.contains("TitanMax")) scaledMax = tag.getFloat("TitanMax");
+        setCarriesStone(tag.getBoolean("TitanStone"));
         if (tag.contains("TitanCenter")) center = BlockPos.of(tag.getLong("TitanCenter"));
         bar.setName(getDisplayName());
     }
@@ -194,6 +204,9 @@ public class TitanEntity extends Monster {
         opts.add(ATK_LASH);
         if (d < 4.5 && phase() < 3) { opts.add(ATK_STOMP); opts.add(ATK_STOMP); }
         if (d > 10 && phase() != 2) { opts.add(ATK_HOOK); opts.add(ATK_HOOK); }
+        if (d > 6) opts.add(ATK_RUSH);
+        if (phase() >= 2 && d > 5) { opts.add(ATK_LEAP); opts.add(ATK_LEAP); }
+        if (phase() == 3) opts.add(ATK_BEAM);
         if (phase() == 2) { opts.add(ATK_GEYSER); opts.add(ATK_TIDE); }
         if (phase() == 3) { opts.add(ATK_COMBO); opts.add(ATK_EMBERS); opts.add(ATK_GEYSER); }
         if (inside.size() > 1 && phase() >= 2) opts.add(ATK_GEYSER);
@@ -226,7 +239,7 @@ public class TitanEntity extends Monster {
                 FxNet.beam(l, at.add(0, 2.2, 0), anchor, EMBER, 0.12F, 14);
                 FxNet.flare(l, anchor.add(0, 0.6, 0), 1.6F, EMBER, 12);
                 Fx.sound(l, anchor, SoundEvents.CHAIN_BREAK, 1.6F, 0.6F + kk * 0.08F);
-                Fx.at(l, ParticleTypes.LAVA, anchor, 10, 0.4, 0.1);
+                Fx.at(l, ParticleTypes.WITCH, anchor, 10, 0.4, 0.1);
             });
         }
         later(50, () -> {
@@ -236,7 +249,7 @@ public class TitanEntity extends Monster {
             FxNet.shake(l, at, 48, 1.1F, 30);
             Fx.sound(l, at, SoundEvents.RAVAGER_ROAR, 3.0F, 0.45F);
             Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 1.5F, 0.5F);
-            Fx.at(l, ParticleTypes.LAVA, at.add(0, 1, 0), 40, 2.5, 0.2);
+            Fx.at(l, ParticleTypes.WITCH, at.add(0, 1, 0), 40, 2.5, 0.2);
             Fx.at(l, ParticleTypes.LARGE_SMOKE, at.add(0, 1, 0), 60, 3.0, 0.05);
         });
         later(INTRO_TICKS, this::setPause);
@@ -294,8 +307,8 @@ public class TitanEntity extends Monster {
         } else {
             // the chest opens: white-hot core
             later(30, () -> {
-                FxNet.flare(l, at.add(0, 2.6, 0), 4F, WHITE_HOT, 30);
-                FxNet.shockwave(l, at.add(0, 2.4, 0), 12, WHITE_HOT, 24);
+                FxNet.flare(l, at.add(0, 3.4, 0), 4F, carriesStone() ? POWER : WHITE_HOT, 30);
+                FxNet.shockwave(l, at.add(0, 3.2, 0), 12, carriesStone() ? POWER : WHITE_HOT, 24);
                 Fx.sound(l, at, SoundEvents.BLAZE_SHOOT, 2F, 0.5F);
                 Fx.sound(l, at, SoundEvents.ANVIL_LAND, 2F, 0.4F);
             });
@@ -326,6 +339,9 @@ public class TitanEntity extends Monster {
                 return;
             }
             case ATK_LAST -> lastStrike(l);
+            case ATK_RUSH -> rush(l, target);
+            case ATK_LEAP -> leap(l, target);
+            case ATK_BEAM -> stoneBeam(l, target);
             default -> { }
         }
     }
@@ -353,7 +369,7 @@ public class TitanEntity extends Monster {
             FxNet.shake(l, at, 32, 1.0F, 16);
             Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 2F, 0.45F);
             Fx.sound(l, at, SoundEvents.ANVIL_LAND, 1.4F, 0.35F);
-            Fx.at(l, ParticleTypes.LAVA, at, 24, 2, 0.2);
+            Fx.at(l, ParticleTypes.WITCH, at, 24, 2, 0.2);
         });
         // the ring travels ~0.9 block/tick: hit whoever is on the ground when it passes
         for (int s = 0; s < 14; s++) {
@@ -464,9 +480,10 @@ public class TitanEntity extends Monster {
             Vec3 spot = new Vec3(p.getX(), p.getY(), p.getZ());
             later(t0, () -> FxNet.runes(l, FxNet.newId(), spot.add(0, 0.05, 0), 1.6F, WARN, w, 3F));
             later(t0 + w, () -> {
-                FxNet.pillar(l, FxNet.newId(), spot, 1.2F, 7F, MAGMA, 18);
-                FxNet.flare(l, spot.add(0, 1, 0), 2.2F, EMBER, 10);
-                Fx.at(l, ParticleTypes.LAVA, spot, 20, 0.6, 0.3);
+                FxNet.pillar(l, FxNet.newId(), spot, 1.2F, 7F, POWER, 18);
+                FxNet.pillar(l, FxNet.newId(), spot, 0.5F, 9F, POWER_HOT, 14);
+                FxNet.flare(l, spot.add(0, 1, 0), 2.2F, POWER, 10);
+                Fx.at(l, ParticleTypes.WITCH, spot, 20, 0.6, 0.3);
                 Fx.sound(l, spot, SoundEvents.BLAZE_SHOOT, 1.6F, 0.5F);
                 for (ServerPlayer q : arenaPlayers(l))
                     if (horiz(q.position(), spot) < 1.8 && q.getY() - spot.y < 4) { hurtPlayer(q, 5, 0.09F); q.push(0, 1.1, 0); q.hurtMarked = true; q.igniteForSeconds(3); }
@@ -494,7 +511,7 @@ public class TitanEntity extends Monster {
                 later(t0 + w + s * 20, () -> {
                     for (int r = 3; r <= 21; r += 4) {
                         double a = a0 + Math.PI / 8;
-                        Fx.at(l, ParticleTypes.LAVA, c.add(Math.cos(a) * r, 0.2, Math.sin(a) * r), 3, r * 0.25, 0.05);
+                        Fx.at(l, ParticleTypes.WITCH, c.add(Math.cos(a) * r, 0.2, Math.sin(a) * r), 3, r * 0.25, 0.05);
                     }
                     for (ServerPlayer p : arenaPlayers(l)) {
                         Vec3 d = p.position().subtract(c);
@@ -520,7 +537,7 @@ public class TitanEntity extends Monster {
             later(delay + w, () -> {
                 FxNet.beam(l, spot.add(0, 12, 0), spot.add(0, 0.2, 0), EMBER, 0.25F, 5);
                 FxNet.shockwave(l, spot.add(0, 0.1, 0), 2.2F, MAGMA, 10);
-                Fx.at(l, ParticleTypes.LAVA, spot, 6, 0.5, 0.2);
+                Fx.at(l, ParticleTypes.WITCH, spot, 6, 0.5, 0.2);
                 Fx.sound(l, spot, SoundEvents.FIRECHARGE_USE, 1F, 0.5F);
                 for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), spot) < 1.6) { hurtPlayer(p, 4, 0.06F); p.igniteForSeconds(2); }
             });
@@ -532,17 +549,181 @@ public class TitanEntity extends Monster {
     private void lastStrike(ServerLevel l) {
         int w = windup(ATK_LAST);
         Vec3 at = position();
-        for (int i = 0; i < 5; i++) later(i * 10, () -> { FxNet.flare(l, at.add(0, 2.6, 0), 3F, WHITE_HOT, 8); Fx.sound(l, at, SoundEvents.BEACON_POWER_SELECT, 2F, 0.5F + 0.1F * (tickCount % 5)); });
+        for (int i = 0; i < 5; i++) later(i * 10, () -> { FxNet.flare(l, at.add(0, 3.4, 0), 3F, POWER, 8); Fx.sound(l, at, SoundEvents.BEACON_POWER_SELECT, 2F, 0.5F + 0.1F * (tickCount % 5)); });
         later(0, () -> FxNet.runes(l, FxNet.newId(), Vec3.atBottomCenterOf(center).add(0, 0.05, 0), (float) ARENA_RADIUS, WARN, w, 1F));
         later(w, () -> {
-            FxNet.shockwave(l, at.add(0, 0.1, 0), (float) ARENA_RADIUS, WHITE_HOT, 30);
-            FxNet.shockwave(l, at.add(0, 0.2, 0), (float) ARENA_RADIUS * 0.7F, MAGMA, 24);
+            FxNet.shockwave(l, at.add(0, 0.1, 0), (float) ARENA_RADIUS, POWER_HOT, 30);
+            FxNet.shockwave(l, at.add(0, 0.2, 0), (float) ARENA_RADIUS * 0.7F, POWER, 24);
+            FxNet.flare(l, at.add(0, 3, 0), 8F, POWER, 20);
             FxNet.shake(l, at, 64, 2.0F, 40);
             Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 3F, 0.35F);
             Fx.sound(l, at, SoundEvents.RAVAGER_ROAR, 3F, 0.35F);
             for (ServerPlayer p : arenaPlayers(l)) if (p.onGround()) hurtPlayer(p, 12, 0.35F);
         });
         finish(w + 20);
+    }
+
+    /** Bull Rush: drops its shoulder, a line burns on the floor towards the target, then it charges straight through.
+     *  Hitting a wall stuns it for 1.5 s (the opening to punish it). */
+    private void rush(ServerLevel l, LivingEntity target) {
+        int w = windup(ATK_RUSH);
+        Vec3 from = position();
+        Vec3 dir = target.position().subtract(from).multiply(1, 0, 1).normalize();
+        Vec3 c = Vec3.atBottomCenterOf(center);
+        double len = 18;
+        for (double s = 2; s <= 18; s += 1) if (from.add(dir.scale(s)).distanceTo(c) > ARENA_RADIUS - 1) { len = s; break; }
+        Vec3 end = from.add(dir.scale(len));
+        setYRot((float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90); yBodyRot = getYRot(); yHeadRot = getYRot();
+        Vec3 side = new Vec3(-dir.z, 0, dir.x).scale(1.4);
+        FxNet.beam(l, from.add(side).add(0, 0.06, 0), end.add(side).add(0, 0.06, 0), WARN, 0.1F, w);
+        FxNet.beam(l, from.subtract(side).add(0, 0.06, 0), end.subtract(side).add(0, 0.06, 0), WARN, 0.1F, w);
+        FxNet.beam(l, from.add(0, 0.07, 0), end.add(0, 0.07, 0), POWER, 0.05F, w);
+        Fx.sound(l, from, SoundEvents.RAVAGER_STEP, 2.5F, 0.4F);
+        Fx.sound(l, from, SoundEvents.HOGLIN_ANGRY, 2F, 0.4F);
+        java.util.Set<UUID> hit = new java.util.HashSet<>();
+        double step = len / RUSH_TICKS;
+        boolean[] stopped = {false};
+        for (int i = 0; i < RUSH_TICKS; i++) {
+            final int ii = i;
+            later(w + i, () -> {
+                if (stopped[0]) return;
+                Vec3 before = position();
+                setYRot((float) Math.toDegrees(Math.atan2(dir.z, dir.x)) - 90); yBodyRot = getYRot();
+                move(net.minecraft.world.entity.MoverType.SELF, dir.scale(step));
+                if (position().distanceTo(before) < step * 0.4) {     // slammed into something solid
+                    stopped[0] = true;
+                    FxNet.shake(l, position(), 32, 1.2F, 16);
+                    FxNet.flare(l, position().add(dir.scale(1.5)).add(0, 2, 0), 3F, EMBER, 10);
+                    Fx.sound(l, position(), SoundEvents.ANVIL_LAND, 2.5F, 0.3F);
+                    Fx.sound(l, position(), SoundEvents.GENERIC_EXPLODE.value(), 1.5F, 0.6F);
+                    pending.removeIf(p -> p.at > tickCount);
+                    entityData.set(ATTACK, ATK_BREAK);
+                    entityData.set(FROZEN, 30);                          // dazed: ATTACK is cleared when FROZEN runs out
+                    later(30, this::setPause);
+                    return;
+                }
+                if (ii % 2 == 0) { Fx.sound(l, position(), SoundEvents.RAVAGER_STEP, 2F, 0.5F); FxNet.shake(l, position(), 16, 0.5F, 4); }
+                Fx.at(l, ParticleTypes.CAMPFIRE_COSY_SMOKE, position(), 6, 1.0, 0.02);
+                Fx.at(l, ParticleTypes.WITCH, position(), 2, 0.8, 0.1);
+                for (ServerPlayer p : arenaPlayers(l)) {
+                    if (hit.contains(p.getUUID()) || p.distanceTo(this) > 2.6) continue;
+                    hit.add(p.getUUID());
+                    hurtPlayer(p, 9, 0.15F);
+                    Vec3 away = p.position().subtract(position()).multiply(1, 0, 1).normalize();
+                    p.push(dir.x * 1.6 + away.x * 0.8, 0.7, dir.z * 1.6 + away.z * 0.8);
+                    p.hurtMarked = true;
+                    Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2F, 0.5F);
+                }
+            });
+        }
+        later(w + RUSH_TICKS, () -> { if (!stopped[0]) { FxNet.shockwave(l, position().add(0, 0.1, 0), 4, MAGMA, 10); Fx.sound(l, position(), SoundEvents.RAVAGER_STUNNED, 1.5F, 0.4F); } });
+        finish(w + RUSH_TICKS + 14);
+    }
+
+    /** Titan Leap: crouches, a ring locks on where the target stood, then it vaults and crashes down there. */
+    private void leap(ServerLevel l, LivingEntity target) {
+        int w = windup(ATK_LEAP);
+        Vec3 from = position();
+        Vec3 c = Vec3.atBottomCenterOf(center);
+        Vec3 land = new Vec3(target.getX(), from.y, target.getZ());
+        if (land.distanceTo(c) > ARENA_RADIUS - 3) land = c.add(land.subtract(c).normalize().scale(ARENA_RADIUS - 3));
+        final Vec3 to = land;
+        FxNet.runes(l, FxNet.newId(), to.add(0, 0.05, 0), 3.5F, WARN, w + LEAP_AIR, 3F);
+        FxNet.shockwave(l, to.add(0, 0.05, 0), 6, WARN, w + LEAP_AIR);
+        Fx.sound(l, from, SoundEvents.IRON_GOLEM_ATTACK, 2F, 0.4F);
+        later(w, () -> {
+            setNoGravity(true);
+            FxNet.shockwave(l, from.add(0, 0.1, 0), 5, MAGMA, 12);
+            Fx.sound(l, from, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 0.7F);
+            Fx.at(l, ParticleTypes.LARGE_SMOKE, from, 20, 1.5, 0.05);
+        });
+        for (int i = 1; i <= LEAP_AIR; i++) {
+            final float k = i / (float) LEAP_AIR;
+            later(w + i, () -> {
+                Vec3 p = from.lerp(to, k);
+                double h = 4 * 9 * k * (1 - k);                      // 9-block apex
+                setPos(p.x, p.y + h, p.z);
+                setDeltaMovement(Vec3.ZERO);
+                Fx.at(l, ParticleTypes.WITCH, position(), 1, 0.5, 0);
+            });
+        }
+        later(w + LEAP_AIR, () -> {
+            setNoGravity(false);
+            setPos(to.x, to.y, to.z);
+            FxNet.shockwave(l, to.add(0, 0.1, 0), 9, POWER, 22);
+            FxNet.shockwave(l, to.add(0, 0.2, 0), 5, WHITE_HOT, 14);
+            FxNet.flare(l, to.add(0, 0.5, 0), 4F, POWER, 12);
+            FxNet.shake(l, to, 40, 1.4F, 20);
+            Fx.sound(l, to, SoundEvents.GENERIC_EXPLODE.value(), 2.5F, 0.4F);
+            Fx.sound(l, to, SoundEvents.ANVIL_LAND, 2F, 0.3F);
+            Fx.at(l, ParticleTypes.EXPLOSION, to, 6, 2, 0);
+            Fx.at(l, ParticleTypes.WITCH, to, 30, 2.5, 0.3);
+            for (ServerPlayer p : arenaPlayers(l)) {
+                double d = horiz(p.position(), to);
+                if (d > 6 || Math.abs(p.getY() - to.y) > 3) continue;
+                hurtPlayer(p, d < 3.2 ? 14 : 6, d < 3.2 ? 0.22F : 0.08F);
+                Vec3 away = p.position().subtract(to).multiply(1, 0, 1).normalize();
+                p.push(away.x * 1.3, 0.8, away.z * 1.3);
+                p.hurtMarked = true;
+            }
+        });
+        finish(w + LEAP_AIR + 22);
+    }
+
+    /** Stone Beam (phase 3): the Power Stone in its open chest charges, then a violet beam sweeps 120° across the
+     *  arena. Pillars and walls block it; get behind cover or out of the arc. */
+    private void stoneBeam(ServerLevel l, LivingEntity target) {
+        int w = windup(ATK_BEAM);
+        Vec3 dir0 = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+        float yaw0 = (float) Math.toDegrees(Math.atan2(dir0.z, dir0.x));
+        boolean cw = random.nextBoolean();
+        for (int i = 0; i < 6; i++) later(i * 5, () -> {
+            FxNet.flare(l, chest(), 1F + tickCount % 6 * 0.4F, POWER, 6);
+            Fx.sound(l, chest(), SoundEvents.BEACON_AMBIENT, 2.5F, 0.6F + (tickCount % 30) / 30F);
+        });
+        // the arc it will sweep, burned on the floor
+        for (int i = -3; i <= 3; i++) {
+            double a = Math.toRadians(yaw0 + i * 20);
+            FxNet.beam(l, position().add(0, 0.06, 0), position().add(Math.cos(a) * 20, 0.06, Math.sin(a) * 20), WARN, 0.06F, w);
+        }
+        Fx.sound(l, position(), SoundEvents.WARDEN_SONIC_CHARGE, 3F, 0.7F);
+        java.util.Map<UUID, Integer> lastHit = new HashMap<>();
+        for (int i = 0; i <= BEAM_SWEEP; i++) {
+            final float k = i / (float) BEAM_SWEEP;
+            later(w + i, () -> {
+                float yaw = yaw0 + (cw ? 1 : -1) * (-60 + 120 * k);
+                setYRot(yaw - 90); yBodyRot = getYRot(); yHeadRot = getYRot();
+                Vec3 o = chest();
+                Vec3 d = new Vec3(Math.cos(Math.toRadians(yaw)), -0.12, Math.sin(Math.toRadians(yaw))).normalize();
+                Vec3 far = o.add(d.scale(24));
+                var hitRes = l.clip(new net.minecraft.world.level.ClipContext(o, far, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, this));
+                Vec3 end = hitRes.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? far : hitRes.getLocation();
+                FxNet.beam(l, o, end, POWER, 0.55F, 3);
+                FxNet.beam(l, o, end, POWER_HOT, 0.2F, 3);
+                if (tickCount % 3 == 0) { FxNet.flare(l, end, 1.6F, POWER, 4); Fx.at(l, ParticleTypes.WITCH, end, 2, 0.3, 0.1); }
+                if (tickCount % 6 == 0) Fx.sound(l, o, SoundEvents.BEACON_POWER_SELECT, 2F, 1.6F);
+                Vec3 seg = end.subtract(o);
+                double segLen = seg.length();
+                for (ServerPlayer p : arenaPlayers(l)) {
+                    Vec3 pc = p.position().add(0, p.getBbHeight() * 0.5, 0);
+                    double t = Mth.clamp(pc.subtract(o).dot(seg) / (segLen * segLen), 0, 1);
+                    if (pc.distanceTo(o.add(seg.scale(t))) > 1.3) continue;
+                    int last = lastHit.getOrDefault(p.getUUID(), -99);
+                    if (tickCount - last < 5) continue;
+                    lastHit.put(p.getUUID(), tickCount);
+                    hurtPlayer(p, 3, 0.05F);
+                    p.igniteForSeconds(2);
+                }
+            });
+        }
+        later(w + BEAM_SWEEP, () -> { FxNet.flare(l, chest(), 3F, POWER_HOT, 10); Fx.sound(l, chest(), SoundEvents.BEACON_DEACTIVATE, 2.5F, 0.6F); });
+        finish(w + BEAM_SWEEP + 14);
+    }
+
+    /** World position of the core in its chest (renderer scale 2). */
+    private Vec3 chest() {
+        Vec3 fwd = Vec3.directionFromRotation(0, yBodyRot);
+        return position().add(fwd.x * 1.1, 3.3, fwd.z * 1.1);
     }
 
     // ------------------------------------------------------------------ damage
@@ -570,7 +751,7 @@ public class TitanEntity extends Monster {
         float dealt = Math.min(amount * mult, cap);
         boolean ok = super.hurt(src, dealt);
         if (ok && src.getEntity() instanceof ServerPlayer p) damageBy.merge(p.getUUID(), dealt, Float::sum);
-        if (ok && mult > 1 && level() instanceof ServerLevel l) FxNet.flare(l, position().add(0, 2.6, 0), 1.4F, WHITE_HOT, 6);
+        if (ok && mult > 1 && level() instanceof ServerLevel l) FxNet.flare(l, position().add(0, 3.4, 0), 1.4F, carriesStone() ? POWER : WHITE_HOT, 6);
         if (ok) checkPhase();
         return ok;
     }
@@ -605,6 +786,7 @@ public class TitanEntity extends Monster {
             }
             if (deathTime >= DEATH_TICKS) {
                 dropRewards(l);
+                if (carriesStone()) StoneSeats.release(l, StoneSeats.POWER, at.add(0, 2.4, 0));
                 remove(RemovalReason.KILLED);
                 bar.removeAllPlayers();
             }

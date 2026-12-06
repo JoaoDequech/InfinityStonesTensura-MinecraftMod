@@ -1,0 +1,263 @@
+package com.infinitystones.tensura.entity.boss;
+
+import com.infinitystones.tensura.InfinityStones;
+import com.infinitystones.tensura.skill.ability.extra.Fx;
+import com.infinitystones.tensura.skill.ability.extra.fx.FxNet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import org.joml.Vector3f;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * The seat of each Infinity Stone in its original structure (the armor stand or item frame that held it in the base
+ * mod). While its guardian lives, the seat is empty and only a hologram of the stone hangs there: no item, nothing to
+ * take. When the guardian dies for the first time in the world, the stone tears out of its body, flies as a comet of its
+ * own colour to the seat and becomes the real item again, in the holder, exactly as the base mod placed it.
+ */
+@EventBusSubscriber(modid = InfinityStones.MOD_ID)
+public final class StoneSeats {
+    private StoneSeats() {}
+
+    /** One stone: its key, the item the structure holds, the structure, its colour. */
+    public record Stone(String key, ResourceLocation item, ResourceLocation structure, int color) {
+        Item asItem() { return BuiltInRegistries.ITEM.get(item); }
+    }
+
+    public static final Stone POWER = new Stone("power", InfinityStones.id("orb"), InfinityStones.id("morag_temple"), 0xA040FF);
+    public static final Stone TIME = new Stone("time", InfinityStones.id("eye_of_agamotto"), InfinityStones.id("sanctum"), 0x40FF70);
+    public static final Stone SPACE = new Stone("space", InfinityStones.id("tesseract"), InfinityStones.id("norse_village"), 0x3C8CFF);
+    public static final Stone REALITY = new Stone("reality", InfinityStones.id("aether"), InfinityStones.id("aether"), 0xFF2E2E);
+    public static final Stone MIND = new Stone("mind", InfinityStones.id("scepter"), InfinityStones.id("sanctuary"), 0xFFD040);
+    public static final Stone[] ALL = {POWER, TIME, SPACE, REALITY, MIND};
+
+    private static final String TAG_SEAT = "infinity_seat", TAG_HOLO = "infinity_holo";
+
+    @Nullable
+    private static Stone stoneOf(ItemStack s) {
+        if (s.isEmpty()) return null;
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(s.getItem());
+        for (Stone st : ALL) if (st.item.equals(id)) return st;
+        return null;
+    }
+
+    private static boolean inStructure(ServerLevel l, BlockPos p, ResourceLocation id) {
+        Structure s = l.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, id));
+        return s != null && l.structureManager().getStructureWithPieceAt(p, s).isValid();
+    }
+
+    // ------------------------------------------------------------------ sealing the original holder
+
+    private record Pending(ServerLevel level, Entity holder, Stone stone, String slot) {}
+    private static final List<Pending> TO_SEAL = new ArrayList<>();
+
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent e) {
+        if (!(e.getLevel() instanceof ServerLevel l)) return;
+        Entity en = e.getEntity();
+        if (en.getTags().contains(TAG_SEAT)) return;
+        if (en instanceof ArmorStand as) {
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.MAINHAND}) {
+                Stone st = stoneOf(as.getItemBySlot(slot));
+                if (st != null) { TO_SEAL.add(new Pending(l, en, st, slot.getName())); return; }
+            }
+        } else if (en instanceof ItemFrame f) {
+            Stone st = stoneOf(f.getItem());
+            if (st != null) TO_SEAL.add(new Pending(l, en, st, "frame"));
+        }
+    }
+
+    /** Sealing happens one tick later: structure checks and new entities are not safe inside the join event. */
+    private static void sealPending(ServerLevel l) {
+        TO_SEAL.removeIf(p -> {
+            if (p.level != l) return false;
+            if (!p.holder.isAlive() || p.holder.getTags().contains(TAG_SEAT)) return true;
+            if (!p.holder.isInvisible() && !(p.holder instanceof ItemFrame) && !(p.stone == TIME)) return true;  // a player's own stand
+            if (!inStructure(l, p.holder.blockPosition(), p.stone.structure)) return true;
+            ItemStack taken;
+            if (p.holder instanceof ArmorStand as) { EquipmentSlot s = EquipmentSlot.byName(p.slot); taken = as.getItemBySlot(s); as.setItemSlot(s, ItemStack.EMPTY); }
+            else { ItemFrame f = (ItemFrame) p.holder; taken = f.getItem(); f.setItem(ItemStack.EMPTY, false); }
+            p.holder.addTag(TAG_SEAT);
+            StoneBossLedger led = StoneBossLedger.get(l.getServer());
+            Vec3 at = holoPos(p.holder, p.slot);
+            led.addSeat(p.stone.key, l.dimension().location().toString(), p.holder.getUUID(), p.slot, at, taken.save(l.registryAccess()));
+            spawnHologram(l, p.stone, at);
+            return true;
+        });
+    }
+
+    private static Vec3 holoPos(Entity holder, String slot) {
+        if (holder instanceof ItemFrame f) return Vec3.atCenterOf(f.getPos()).add(Vec3.atLowerCornerOf(f.getDirection().getNormal()).scale(0.25));
+        return holder.position().add(0, slot.equals("head") ? 1.85 : slot.equals("chest") ? 1.35 : 0.9, 0);
+    }
+
+    private static void spawnHologram(ServerLevel l, Stone st, Vec3 at) {
+        Entity d = EntityType.ITEM_DISPLAY.create(l);
+        if (d == null) return;
+        CompoundTag t = new CompoundTag();
+        CompoundTag item = new CompoundTag();
+        item.putString("id", st.item.toString());
+        item.putInt("count", 1);
+        t.put("item", item);
+        t.putString("billboard", "vertical");
+        t.putInt("glow_color_override", st.color);
+        CompoundTag br = new CompoundTag(); br.putInt("sky", 15); br.putInt("block", 15);
+        t.put("brightness", br);
+        CompoundTag tr = new CompoundTag();
+        tr.put("scale", floats(0.7F, 0.7F, 0.7F));
+        tr.put("translation", floats(0, 0, 0));
+        tr.put("left_rotation", floats(0, 0, 0, 1));
+        tr.put("right_rotation", floats(0, 0, 0, 1));
+        t.put("transformation", tr);
+        d.load(merge(d.saveWithoutId(new CompoundTag()), t));
+        d.setPos(at.x, at.y, at.z);
+        d.setGlowingTag(true);
+        d.addTag(TAG_HOLO);
+        d.addTag(TAG_HOLO + "_" + st.key);
+        l.addFreshEntity(d);
+    }
+
+    private static ListTag floats(float... v) { ListTag l = new ListTag(); for (float f : v) l.add(net.minecraft.nbt.FloatTag.valueOf(f)); return l; }
+    private static CompoundTag merge(CompoundTag a, CompoundTag b) { a.merge(b); return a; }
+
+    // ------------------------------------------------------------------ queries used by the rites
+
+    /** The unfilled seat of this stone closest to pos in the same level, within r blocks; null if none. */
+    @Nullable
+    public static StoneBossLedger.Seat seatNear(ServerLevel l, Stone st, Vec3 pos, double r) {
+        StoneBossLedger.Seat best = null;
+        double bd = r * r;
+        for (StoneBossLedger.Seat s : StoneBossLedger.get(l.getServer()).seats(st.key)) {
+            if (!s.dim().equals(l.dimension().location().toString())) continue;
+            double d = s.pos().distanceToSqr(pos);
+            if (d <= bd) { bd = d; best = s; }
+        }
+        return best;
+    }
+
+    // ------------------------------------------------------------------ the stone returns
+
+    private record Flight(ServerLevel level, Stone stone, Vec3 from, StoneBossLedger.Seat seat, int[] age, int dur) {}
+    private static final List<Flight> FLIGHTS = new ArrayList<>();
+
+    /**
+     * Called when a guardian dies. The first time per world: the stone bursts out of the body and flies to its seat
+     * (falls back to a ceremonial drop at the body when the world has no seat for it, e.g. a temple looted before
+     * this version). Later kills: nothing, the stone is already out in the world.
+     */
+    public static void release(ServerLevel l, Stone st, Vec3 from) {
+        StoneBossLedger led = StoneBossLedger.get(l.getServer());
+        if (!led.claim(st.key)) return;
+        StoneBossLedger.Seat seat = seatNear(l, st, from, 512);
+        if (seat == null) { StoneDrop.ceremony(l, from, new ItemStack(st.asItem()), st.color); return; }
+        int dur = (int) Math.max(50, Math.min(140, seat.pos().distanceTo(from) * 2.2));
+        FLIGHTS.add(new Flight(l, st, from, seat, new int[]{0}, dur));
+        FxNet.flare(l, from, 6F, st.color, 22);
+        FxNet.shockwave(l, from, 14, st.color, 30);
+        FxNet.shake(l, from, 48, 1.2F, 24);
+        Fx.sound(l, from, SoundEvents.BEACON_ACTIVATE, 3F, 0.5F);
+        Fx.sound(l, from, SoundEvents.GENERIC_EXPLODE.value(), 2F, 0.7F);
+        Fx.sound(l, from, SoundEvents.AMETHYST_BLOCK_RESONATE, 3F, 0.5F);
+    }
+
+    private static void tickFlights(ServerLevel l) {
+        FLIGHTS.removeIf(f -> {
+            if (f.level != l) return false;
+            int t = ++f.age[0];
+            Vec3 to = f.seat.pos();
+            int hold = 30;                                    // hangs over the body, gathering light, before it leaves
+            Vec3 lift = f.from.add(0, 3, 0);
+            Vec3 at;
+            if (t <= hold) at = f.from.lerp(lift, ease(t / (float) hold));
+            else {
+                float k = ease((t - hold) / (float) f.dur);
+                double arc = Math.min(12, lift.distanceTo(to) * 0.25) * Math.sin(Math.PI * k);
+                at = lift.lerp(to, k).add(0, arc, 0);
+            }
+            var dust = new DustParticleOptions(rgb(f.stone.color), 2.2F);
+            l.sendParticles(dust, at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0);
+            l.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 2, 0.1, 0.1, 0.1, 0.02);
+            if (t % 2 == 0) FxNet.flare(l, at, t <= hold ? 1.2F + t * 0.06F : 1.6F, f.stone.color, 4);
+            if (t > hold && t % 4 == 0) Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 0.6F + (t % 20) / 20F);
+            if (t == hold) { Fx.sound(l, at, SoundEvents.FIREWORK_ROCKET_LAUNCH, 2.5F, 0.5F); FxNet.flare(l, at, 4F, 0xFFFFFF, 8); }
+            if (t >= hold + f.dur) { fill(l, f); return true; }
+            return false;
+        });
+    }
+
+    private static void fill(ServerLevel l, Flight f) {
+        Vec3 at = f.seat.pos();
+        ItemStack stack = f.seat.item() instanceof CompoundTag ct ? ItemStack.parseOptional(l.registryAccess(), ct) : ItemStack.EMPTY;
+        if (stack.isEmpty()) stack = new ItemStack(f.stone.asItem());
+        Entity holder = l.getEntity(f.seat.holder());
+        boolean placed = false;
+        if (holder instanceof ArmorStand as) { as.setItemSlot(EquipmentSlot.byName(f.seat.slot()), stack); placed = true; }
+        else if (holder instanceof ItemFrame fr) { fr.setItem(stack, false); placed = true; }
+        if (!placed) {
+            ItemEntity it = new ItemEntity(l, at.x, at.y, at.z, stack);
+            it.setUnlimitedLifetime(); it.setInvulnerable(true); it.setGlowingTag(true); it.setDeltaMovement(Vec3.ZERO); it.setNoGravity(true);
+            l.addFreshEntity(it);
+        }
+        for (Entity d : l.getEntities((Entity) null, new net.minecraft.world.phys.AABB(at, at).inflate(2), d -> d.getTags().contains(TAG_HOLO + "_" + f.stone.key)))
+            d.discard();
+        StoneBossLedger.get(l.getServer()).fillSeat(f.seat);
+        FxNet.flare(l, at, 5F, f.stone.color, 20);
+        FxNet.flare(l, at, 2F, 0xFFFFFF, 10);
+        FxNet.shockwave(l, at, 8, f.stone.color, 24);
+        FxNet.pillar(l, FxNet.newId(), at.add(0, -2, 0), 0.8F, 24F, f.stone.color, 40);
+        Fx.sound(l, at, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, 3F, 0.6F);
+        Fx.sound(l, at, SoundEvents.BEACON_POWER_SELECT, 3F, 0.5F);
+        Fx.sound(l, at, SoundEvents.AMETHYST_CLUSTER_PLACE, 2F, 0.5F);
+    }
+
+    // ------------------------------------------------------------------ ambient: the hologram breathes
+
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post e) {
+        if (!(e.getLevel() instanceof ServerLevel l)) return;
+        if (!TO_SEAL.isEmpty()) sealPending(l);
+        if (!FLIGHTS.isEmpty()) tickFlights(l);
+        if (l.getGameTime() % 10 != 0 || l.players().isEmpty()) return;
+        String dim = l.dimension().location().toString();
+        for (Stone st : ALL) for (StoneBossLedger.Seat s : StoneBossLedger.get(l.getServer()).seats(st.key)) {
+            if (!s.dim().equals(dim) || l.getNearestPlayer(s.pos().x, s.pos().y, s.pos().z, 32, false) == null) continue;
+            Vec3 p = s.pos();
+            double a = l.getGameTime() * 0.15;
+            for (int i = 0; i < 3; i++) {
+                double aa = a + i * Math.PI * 2 / 3;
+                l.sendParticles(new DustParticleOptions(rgb(st.color), 0.9F), p.x + Math.cos(aa) * 0.6, p.y + Math.sin(a * 0.7 + i) * 0.3, p.z + Math.sin(aa) * 0.6, 1, 0, 0, 0, 0);
+            }
+            if (l.getGameTime() % 80 == 0) FxNet.runes(l, FxNet.newId(), p.add(0, -0.9, 0), 1.2F, st.color, 70, 1F);
+        }
+    }
+
+    private static Vector3f rgb(int c) { return new Vector3f((c >> 16 & 255) / 255F, (c >> 8 & 255) / 255F, (c & 255) / 255F); }
+    private static float ease(float x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+}

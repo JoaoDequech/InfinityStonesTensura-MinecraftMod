@@ -165,6 +165,46 @@ public class TitanModel extends EntityModel<TitanEntity> {
                 float s = age < w ? 0 : hit(age, w, w + 3) * (1 - ramp(age, w + 10, w + 24));
                 armL.xRot += s * 3.4F; armR.xRot += s * 3.4F; torso.xRot += s * 0.9F; pelvis.y += s * 2.5F;
             }
+            case TitanEntity.ATK_RUSH -> {
+                // shoulder drops, then a heavy sprint: long strides, arms pumping, torso low
+                float k = ramp(age, 0, w * 0.8F) * (1 - ramp(age, w + TitanEntity.RUSH_TICKS, w + TitanEntity.RUSH_TICKS + 10));
+                torso.xRot += k * 0.55F; head.xRot -= k * 0.35F; pelvis.y += k * 1.5F;
+                armL.xRot += k * 0.6F; armR.xRot += k * 0.6F; armL.zRot -= k * 0.25F; armR.zRot += k * 0.25F;
+                if (age > w && age < w + TitanEntity.RUSH_TICKS) {
+                    float run = Mth.sin((age - w) * 1.4F);
+                    legL.xRot += run * 0.9F; legR.xRot -= run * 0.9F;
+                    shinL.xRot += Math.max(0, -run) * 0.9F; shinR.xRot += Math.max(0, run) * 0.9F;
+                    armL.xRot -= run * 0.5F; armR.xRot += run * 0.5F;
+                    pelvis.y += Math.abs(run) * 1.2F;
+                } else if (age <= w) {
+                    legR.xRot += k * 0.5F; legL.xRot -= k * 0.3F; shinR.xRot += k * 0.5F;   // pawing the ground
+                }
+            }
+            case TitanEntity.ATK_LEAP -> {
+                float crouch = ramp(age, 0, w) * (1 - ramp(age, w, w + 3));
+                pelvis.y += crouch * 4F; legL.xRot -= crouch * 0.8F; legR.xRot -= crouch * 0.8F;
+                shinL.xRot += crouch * 1.4F; shinR.xRot += crouch * 1.4F; torso.xRot += crouch * 0.4F;
+                armL.xRot += crouch * 0.7F; armR.xRot += crouch * 0.7F;
+                float air = age >= w && age < w + TitanEntity.LEAP_AIR ? (age - w) / TitanEntity.LEAP_AIR : 0;
+                if (air > 0) {
+                    float up = Mth.sin(air * Mth.PI);
+                    legL.xRot -= up * 0.7F; legR.xRot -= up * 0.4F; shinL.xRot += up * 1.1F; shinR.xRot += up * 0.9F;
+                    armL.xRot -= (1 - air) * 2.6F + air * 0.4F; armR.xRot -= (1 - air) * 2.6F + air * 0.4F;
+                    torso.xRot -= (1 - air) * 0.3F - air * 0.5F;
+                }
+                float land = age >= w + TitanEntity.LEAP_AIR ? hit(age, w + TitanEntity.LEAP_AIR, w + TitanEntity.LEAP_AIR + 3)
+                        * (1 - ramp(age, w + TitanEntity.LEAP_AIR + 6, w + TitanEntity.LEAP_AIR + 22)) : 0;
+                pelvis.y += land * 5F; legL.xRot -= land * 0.9F; legR.xRot -= land * 0.9F; shinL.xRot += land * 1.6F; shinR.xRot += land * 1.6F;
+                torso.xRot += land * 0.8F; armL.xRot += land * 0.4F; armR.xRot += land * 0.4F; armL.zRot -= land * 0.6F; armR.zRot += land * 0.6F;
+            }
+            case TitanEntity.ATK_BEAM -> {
+                // braces wide, arms thrown back, chest pushed out so the stone faces the arena
+                float k = ramp(age, 0, w * 0.7F) * (1 - ramp(age, w + TitanEntity.BEAM_SWEEP, w + TitanEntity.BEAM_SWEEP + 12));
+                torso.xRot -= k * 0.5F; head.xRot -= k * 0.5F; jaw.xRot += k * 0.5F;
+                armL.yRot -= k * 0.9F; armR.yRot += k * 0.9F; armL.zRot -= k * 0.9F; armR.zRot += k * 0.9F; armL.xRot += k * 0.5F; armR.xRot += k * 0.5F;
+                legL.zRot -= k * 0.2F; legR.zRot += k * 0.2F;
+                if (age > w) { float q = Mth.sin(age * 2.1F) * 0.02F * k; torso.zRot += q; head.zRot -= q; }   // shaking with the recoil
+            }
             case TitanEntity.ATK_INTRO -> intro(age);
             case TitanEntity.ATK_BREAK -> {
                 float k = ramp(age, 0, 20) * (1 - ramp(age, 50, 68));
@@ -238,4 +278,15 @@ public class TitanModel extends EntityModel<TitanEntity> {
     }
 
     static void forget(int id) { TRACKS.remove(id); }
+
+    /** Moves the pose stack to the front of the core, for the Power Stone held in the chest. */
+    void toCore(PoseStack ps) {
+        root.translateAndRotate(ps);
+        pelvis.translateAndRotate(ps);
+        torso.translateAndRotate(ps);
+        core.translateAndRotate(ps);
+        ps.translate(0, 0, -0.6F / 16F);
+    }
+
+    float openness(int id) { Track t = TRACKS.get(id); return t == null ? 0 : t.open; }
 }

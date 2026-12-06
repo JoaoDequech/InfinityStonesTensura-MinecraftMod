@@ -43,7 +43,7 @@ public final class ModEntities {
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> MOLTEN_CHAIN_LINK = BOSS_ITEMS.register("molten_chain_link",
             () -> new net.minecraft.world.item.Item(new net.minecraft.world.item.Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.Item> TITAN_SPAWN_EGG = BOSS_ITEMS.register("titan_spawn_egg",
-            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(TITAN, 0x2A2426, 0xFF6A14, new net.minecraft.world.item.Item.Properties()));
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(TITAN, 0x2A2430, 0xA040FF, new net.minecraft.world.item.Item.Properties()));
 
     /** Called once from the mod constructor. */
     public static void init(IEventBus bus) {

@@ -1,0 +1,86 @@
+package com.infinitystones.tensura.client;
+
+import com.infinitystones.tensura.InfinityStones;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.lwjgl.glfw.GLFW;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.List;
+
+/**
+ * Dev-only lab driver (only with -Dinfinity.dev=true): lets automated tests drive the game without keyboard or mouse,
+ * so the window can stay off-screen while the person uses the computer. Reads {gameDir}/labctl/in.txt, one action per
+ * line, then deletes it: {@code cmd <command>} · {@code shot <name>} (screenshots/<name>.png) · {@code wait <ticks>} ·
+ * {@code close} (closes any open screen) · {@code look <yaw> <pitch>} · {@code hide} / {@code show} (moves the window
+ * off-screen / back). Every executed line is appended to labctl/out.txt.
+ */
+@EventBusSubscriber(modid = InfinityStones.MOD_ID, value = Dist.CLIENT)
+public final class LabBridge {
+    private LabBridge() {}
+
+    private static final boolean ON = Boolean.getBoolean("infinity.dev");
+    /** Passive lab: the window is parked on another monitor and never keeps the mouse (see launch-ofa-test.ps1 -Passive). */
+    private static final boolean PASSIVE = Boolean.getBoolean("infinity.lab.passive");
+    private static final ArrayDeque<String> QUEUE = new ArrayDeque<>();
+    private static int waitTicks, poll;
+    private static boolean placed;
+
+    @SubscribeEvent
+    public static void onTick(ClientTickEvent.Post e) {
+        if (!ON) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (PASSIVE) {
+            long w = mc.getWindow().getWindow();
+            if (!placed) {
+                placed = true;
+                GLFW.glfwSetWindowAttrib(w, GLFW.GLFW_FOCUS_ON_SHOW, GLFW.GLFW_FALSE);
+                GLFW.glfwSetWindowPos(w, Integer.getInteger("infinity.lab.x", 1960), Integer.getInteger("infinity.lab.y", 40));
+            }
+            if (mc.mouseHandler.isMouseGrabbed()) mc.mouseHandler.releaseMouse();   // never trap the cursor
+        }
+        Path dir = mc.gameDirectory.toPath().resolve("labctl");
+        if (++poll % 10 == 0) {
+            Path in = dir.resolve("in.txt");
+            try {
+                if (Files.exists(in)) {
+                    List<String> lines = Files.readAllLines(in, StandardCharsets.UTF_8);
+                    Files.delete(in);
+                    for (String s : lines) if (!s.isBlank()) QUEUE.add(s.strip());
+                }
+            } catch (Exception ex) { InfinityStones.LOGGER.warn("labctl read failed: {}", ex.toString()); }
+        }
+        while (!QUEUE.isEmpty()) {
+            if (waitTicks > 0) { waitTicks--; return; }
+            String line = QUEUE.poll();
+            String verb = line.contains(" ") ? line.substring(0, line.indexOf(' ')) : line;
+            String arg = line.contains(" ") ? line.substring(line.indexOf(' ') + 1) : "";
+            boolean ok = true;
+            try {
+                switch (verb) {
+                    case "cmd" -> { if (mc.player != null) mc.player.connection.sendCommand(arg.startsWith("/") ? arg.substring(1) : arg); else ok = false; }
+                    case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> {});
+                    case "wait" -> waitTicks = Integer.parseInt(arg.trim());
+                    case "close" -> mc.setScreen(null);
+                    case "look" -> { if (mc.player != null) { String[] p = arg.split(" "); mc.player.setYRot(Float.parseFloat(p[0])); mc.player.setXRot(Float.parseFloat(p[1])); } }
+                    case "hide" -> GLFW.glfwSetWindowPos(mc.getWindow().getWindow(), -5000, 60);
+                    case "show" -> GLFW.glfwSetWindowPos(mc.getWindow().getWindow(), Integer.getInteger("infinity.lab.x", 1960), Integer.getInteger("infinity.lab.y", 40));
+                    default -> ok = false;
+                }
+            } catch (Exception ex) { ok = false; InfinityStones.LOGGER.warn("labctl '{}' failed: {}", line, ex.toString()); }
+            try {
+                Files.createDirectories(dir);
+                Files.writeString(dir.resolve("out.txt"), (ok ? "ok " : "fail ") + line + System.lineSeparator(), StandardCharsets.UTF_8,
+                        java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+            } catch (Exception ignored) { }
+            if (verb.equals("wait") || verb.equals("shot")) return;   // one screenshot per frame
+        }
+    }
+}
