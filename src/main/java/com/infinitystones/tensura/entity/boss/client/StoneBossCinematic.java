@@ -2,6 +2,7 @@ package com.infinitystones.tensura.entity.boss.client;
 
 import com.infinitystones.tensura.InfinityStones;
 import com.infinitystones.tensura.entity.boss.ClockmakerEntity;
+import com.infinitystones.tensura.entity.boss.RiftWardenEntity;
 import com.infinitystones.tensura.entity.boss.TitanEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -35,7 +36,7 @@ public final class StoneBossCinematic {
 
     private static Scene scene;
     private static int bossId = -1, sceneTick, sceneLen;
-    private static boolean clock;                    // which boss: Clockmaker or Titan
+    private static boolean clock, rift;              // which boss: Clockmaker, Rift Warden or (neither) Titan
     private static ArmorStand cam;
     private static float bars, shake, clip = 1F, yawOff, lift;
     private static boolean hudWasHidden;
@@ -94,6 +95,10 @@ public final class StoneBossCinematic {
                     if (c.isDeadOrDying() && lastDeath != c.getId()) { start(c, true, Scene.DEATH, ClockmakerEntity.DEATH_TICKS, c.deathTime); break; }
                     if (c.attack() == ClockmakerEntity.ATK_BREAK && c.frozen() > 35 && lastPhase != c.getId()) { start(c, true, Scene.PHASE, ClockmakerEntity.BREAK_TICKS, ClockmakerEntity.BREAK_TICKS - c.frozen()); break; }
                     if (c.attack() == ClockmakerEntity.ATK_INTRO && c.frozen() > 8 && lastIntro != c.getId()) { start(c, true, Scene.INTRO, ClockmakerEntity.INTRO_TICKS, ClockmakerEntity.INTRO_TICKS - c.frozen()); break; }
+                } else if (en instanceof RiftWardenEntity r) {
+                    if (r.isDeadOrDying() && lastDeath != r.getId()) { start(r, 2, Scene.DEATH, RiftWardenEntity.DEATH_TICKS, r.deathTime); break; }
+                    if (r.attack() == RiftWardenEntity.ATK_BREAK && r.frozen() > 35 && lastPhase != r.getId()) { start(r, 2, Scene.PHASE, RiftWardenEntity.BREAK_TICKS, RiftWardenEntity.BREAK_TICKS - r.frozen()); break; }
+                    if (r.attack() == RiftWardenEntity.ATK_INTRO && r.frozen() > 8 && lastIntro != r.getId()) { start(r, 2, Scene.INTRO, RiftWardenEntity.INTRO_TICKS, RiftWardenEntity.INTRO_TICKS - r.frozen()); break; }
                 }
             }
             return;
@@ -110,16 +115,21 @@ public final class StoneBossCinematic {
         if (boss == null && scene == Scene.DEATH && sceneTick > sceneLen - 15 && sceneTick < sceneLen + 10 && mc.screen instanceof Film) return;   // body gone: wait for the release film
         if (boss == null || sceneTick >= sceneLen + 10 || !(mc.screen instanceof Film)) { stop(); return; }
         if (sceneTick >= sceneLen) return;
-        if (!clock && scene == Scene.INTRO && sceneTick == 50) shake = 1.2F;          // the chains snap
-        if (!clock && scene == Scene.PHASE && sceneTick == 30) shake = 1F;
-        if (!clock && scene == Scene.DEATH && sceneTick == TitanEntity.DEATH_TICKS - 10) shake = 1.4F;
+        if (rift && scene == Scene.PHASE && sceneTick == 40) shake = 0.9F;
+        if (rift && scene == Scene.DEATH && sceneTick == RiftWardenEntity.DEATH_TICKS - 10) shake = 0.8F;
+        if (!clock && !rift && scene == Scene.INTRO && sceneTick == 50) shake = 1.2F;          // the chains snap
+        if (!clock && !rift && scene == Scene.PHASE && sceneTick == 30) shake = 1F;
+        if (!clock && !rift && scene == Scene.DEATH && sceneTick == TitanEntity.DEATH_TICKS - 10) shake = 1.4F;
         if (clock && scene == Scene.DEATH && sceneTick == ClockmakerEntity.DEATH_TICKS - 10) shake = 0.8F;
         place(boss, mc.player.position());
     }
 
-    private static void start(LivingEntity b, boolean isClock, Scene s, int total, int at) {
+    private static void start(LivingEntity b, boolean isClock, Scene s, int total, int at) { start(b, isClock ? 1 : 0, s, total, at); }
+
+    /** kind: 0 Titan, 1 Clockmaker, 2 Rift Warden. */
+    private static void start(LivingEntity b, int kind, Scene s, int total, int at) {
         var mc = Minecraft.getInstance();
-        scene = s; clock = isClock; bossId = b.getId();
+        scene = s; clock = kind == 1; rift = kind == 2; bossId = b.getId();
         sceneLen = total; sceneTick = Math.max(0, at);
         switch (s) {
             case INTRO -> { lastIntro = b.getId(); introAt = mc.level.getGameTime(); }
@@ -160,7 +170,40 @@ public final class StoneBossCinematic {
         Vec3 me = player.add(0, 1.62, 0);
         float t = sceneTick, k = t / sceneLen;
         Vec3 eye, look;
-        if (!clock) {                                // the Titan: low angles, weight, the open chest
+        if (rift) {                                  // the Rift Warden: level with her, floating; space turns around her
+            switch (scene) {
+                case INTRO -> {
+                    if (t < 50) {                    // face-on as she comes out of the rift, pushing in slowly
+                        float q = t / 50F;
+                        eye = b.add(side.scale(14 - 6 * q)).add(right.scale(1.5)).add(0, 2.6, 0);
+                        look = b.add(0, 2.8, 0);
+                    } else if (t < 80) {             // a quarter arc round to her back: the tesseract unfolding
+                        float q = ease((t - 50) / 30F), a = q * Mth.PI * 0.7F;
+                        Vec3 dir = side.scale(Mth.cos(a)).add(right.scale(Mth.sin(a)));
+                        eye = b.add(dir.scale(8)).add(0, 2.6 + 2.4 * q, 0);
+                        look = b.add(0, 3.2, 0);
+                    } else {
+                        float q = (t - 80) / 20F;
+                        Vec3 dir = side.scale(Mth.cos(Mth.PI * 0.7F)).add(right.scale(Mth.sin(Mth.PI * 0.7F)));
+                        eye = b.add(dir.scale(8)).add(0, 5, 0).lerp(me, ease(q));
+                        look = b.add(0, 3, 0);
+                    }
+                }
+                case PHASE -> {                      // a full turn around her, close, the camera rising and falling
+                    float a = k * Mth.TWO_PI;
+                    Vec3 dir = side.scale(Mth.cos(a)).add(right.scale(Mth.sin(a)));
+                    eye = b.add(dir.scale(7 + 2 * Mth.sin(k * Mth.PI))).add(0, 2.5 + 2.5 * Mth.sin(a), 0);
+                    look = b.add(0, 2.8, 0);
+                    if (k > 0.86F) eye = eye.lerp(me, (k - 0.86F) / 0.14F);
+                }
+                default -> {                         // DEATH: she drifts up and comes apart; the camera falls away below
+                    float q = ease(k);
+                    eye = b.add(side.scale(7 + 5 * q)).add(right.scale(-2 - 2 * q)).add(0, 1.5 - q, 0);
+                    look = b.add(0, 3 + q * 2, 0);
+                    if (k > 0.9F) eye = eye.lerp(me, (k - 0.9F) / 0.1F);
+                }
+            }
+        } else if (!clock) {                         // the Titan: low angles, weight, the open chest
             switch (scene) {
                 case INTRO -> {
                     if (t < 50) {                    // worm's-eye, pushing in as the chains strain
@@ -357,18 +400,19 @@ public final class StoneBossCinematic {
         g.fill(0, 0, w, bh, 0xFF000000);
         g.fill(0, h - bh, w, h, 0xFF000000);
         if (scene == null) return;
-        String id = clock ? "clockmaker" : "titan";
+        String id = rift ? "rift_warden" : clock ? "clockmaker" : "titan";
         String key = scene == Scene.RELEASE ? (sceneTick > relHold + relDur ? "boss.infinity.release.free" : "boss.infinity.release.flight")
                 : "boss.infinity." + id + "." + scene.name().toLowerCase();
         String cap = sceneTick > 16 && sceneTick < sceneLen - 6 ? Component.translatableWithFallback(key, "").getString() : "";
         if (!cap.isEmpty()) {
             int a = (int) (255 * Mth.clamp((sceneTick - 16) / 20F, 0F, 1F) * bars);
-            g.drawString(mc.font, cap, w / 2 - mc.font.width(cap) / 2, h - bh / 2 - 4, (a << 24) | (scene == Scene.RELEASE ? lighten(relColor) : clock ? 0xC8FFD6 : 0xE0B8FF), false);
+            g.drawString(mc.font, cap, w / 2 - mc.font.width(cap) / 2, h - bh / 2 - 4, (a << 24) | (scene == Scene.RELEASE ? lighten(relColor) : rift ? 0xBFE0FF : clock ? 0xC8FFD6 : 0xE0B8FF), false);
         }
         if (scene == Scene.INTRO && sceneTick >= 20) {
             Font f = mc.font;
             float age = (sceneTick - 20 + pt) * 1.4F;
-            if (clock) ClockmakerBossBar.titleCard(g, f, w, h, age);
+            if (rift) RiftWardenBossBar.titleCard(g, f, w, h, age);
+            else if (clock) ClockmakerBossBar.titleCard(g, f, w, h, age);
             else TitanBossBar.titleCard(g, f, w, h, age);
         }
         if (scene == Scene.RELEASE && sceneTick > relHold - 6 && sceneTick < relHold + 8) {   // the burst as it leaves
@@ -377,7 +421,7 @@ public final class StoneBossCinematic {
         }
         if (scene == Scene.DEATH && sceneTick > sceneLen - 12) {                     // white-out of the release
             float q = (sceneTick - (sceneLen - 12)) / 12F;
-            g.fill(0, 0, w, h, ((int) (200 * Mth.sin(q * Mth.PI)) << 24) | (clock ? 0xE8FFF0 : 0xF0E0FF));
+            g.fill(0, 0, w, h, ((int) (200 * Mth.sin(q * Mth.PI)) << 24) | (rift ? 0xE0ECFF : clock ? 0xE8FFF0 : 0xF0E0FF));
         }
     }
 }

@@ -1294,5 +1294,197 @@
             }
         ],
         "subtitle": "voice.infinity.clockmaker.death"
+    },
+    "rift_warden.voice.intro1": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/intro1"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.intro1"
+    },
+    "rift_warden.voice.intro2": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/intro2"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.intro2"
+    },
+    "rift_warden.voice.phase2": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/phase2"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.phase2"
+    },
+    "rift_warden.voice.phase3": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/phase3"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.phase3"
+    },
+    "rift_warden.voice.cut": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/cut"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.cut"
+    },
+    "rift_warden.voice.blink": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/blink"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.blink"
+    },
+    "rift_warden.voice.barrage": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/barrage"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.barrage"
+    },
+    "rift_warden.voice.summon": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/summon"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.summon"
+    },
+    "rift_warden.voice.gravity": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/gravity"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.gravity"
+    },
+    "rift_warden.voice.swap": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/swap"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.swap"
+    },
+    "rift_warden.voice.fold": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/fold"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.fold"
+    },
+    "rift_warden.voice.star": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/star"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.star"
+    },
+    "rift_warden.voice.cage": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/cage"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.cage"
+    },
+    "rift_warden.voice.void": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/void"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.void"
+    },
+    "rift_warden.voice.collapse": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/collapse"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.collapse"
+    },
+    "rift_warden.voice.last": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/last"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.last"
+    },
+    "rift_warden.voice.broken": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/broken"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.broken"
+    },
+    "rift_warden.voice.kill1": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/kill1"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.kill1"
+    },
+    "rift_warden.voice.kill2": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/kill2"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.kill2"
+    },
+    "rift_warden.voice.taunt1": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/taunt1"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.taunt1"
+    },
+    "rift_warden.voice.taunt2": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/taunt2"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.taunt2"
+    },
+    "rift_warden.voice.taunt3": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/taunt3"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.taunt3"
+    },
+    "rift_warden.voice.taunt4": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/taunt4"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.taunt4"
+    },
+    "rift_warden.voice.death": {
+        "sounds": [
+            {
+                "name": "infinity:rift_warden/voice/death"
+            }
+        ],
+        "subtitle": "voice.infinity.rift_warden.death"
     }
 }
