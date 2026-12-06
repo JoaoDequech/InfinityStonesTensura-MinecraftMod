@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
+import net.minecraft.util.Mth;
 import javax.annotation.Nullable;
 import java.util.UUID;
 
@@ -30,17 +31,25 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
         boolean dormant = ctx == ItemDisplayContext.GROUND || ctx == ItemDisplayContext.FIXED || ctx == ItemDisplayContext.HEAD;
         pose.pushPose();
         if (ctx.firstPerson()) { // a small "kick" when a power fires (GauntletFx.pulse)
-            float k = GauntletFx.strongest();
-            if (k > 0) {
+            float t = GauntletFx.elapsed();
+            if (t >= 0) { // anticipation (pull back), thrust with overshoot, then settle
+                float f = t < 0.1F ? -0.35F * (t / 0.1F)
+                        : t < 0.28F ? Mth.lerp(easeOutBack((t - 0.1F) / 0.18F), -0.35F, 1F)
+                        : (1F - (t - 0.28F) / 0.72F) * (1F - (t - 0.28F) / 0.72F);
+                float k = GauntletFx.strongest();
                 pose.translate(0.5F, 0.4F, 0.5F);
-                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-9F * k));
-                pose.scale(1 + 0.07F * k, 1 + 0.07F * k, 1 + 0.07F * k);
+                pose.translate(0F, 0.04F * f, 0.16F * f);
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-12F * f));
+                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(3F * Mth.sin(t * 50F) * k));
+                pose.scale(1 + 0.08F * k, 1 + 0.08F * k, 1 + 0.08F * k);
                 pose.translate(-0.5F, -0.4F, -0.5F);
             }
         }
         render(pose, buf, light, overlay, dormant ? null : Minecraft.getInstance().player, ctx);
         pose.popPose();
     }
+
+    private static float easeOutBack(float x) { float c1 = 1.70158F, c3 = c1 + 1; return 1 + c3 * (float) Math.pow(x - 1, 3) + c1 * (float) Math.pow(x - 1, 2); }
 
     /** Draws the gauntlet in model space (0..1 block, fingers +Y, back of the hand +Z). */
     public static void render(PoseStack pose, MultiBufferSource buf, int light, int overlay, @Nullable Player holder, ItemDisplayContext ctx) {
@@ -54,9 +63,15 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
         for (Stone s : Stone.values()) {
             float boost = live ? GauntletFx.strength(s.ordinal()) : 0F;
             boolean lit = (mask & (1 << s.ordinal())) != 0 || boost > 0;
-            if (lit) GlowFx.renderModel(GlowFx.baked("item/gauntlet/gem_" + s.key), pose, vc, GlowFx.FULL, overlay, 1F, 1F, 1F, 1F);
-            else GlowFx.renderModel(GlowFx.baked("item/gauntlet/gem_" + s.key), pose, vc, light, overlay, 0.24F, 0.22F, 0.26F, 1F);
             float[] c = VisualLayout.GAUNTLET_SOCKETS.get(s.key);
+            if (c != null) { // faceted stone set in its socket, crown facing out of the hand
+                pose.pushPose();
+                pose.translate(c[0], c[1], c[2] - 0.012F);
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(90F));
+                if (s == Stone.MIND) pose.scale(1.25F, 0.8F, 1.25F); else pose.scale(1F, 0.75F, 1F);
+                GemMesh.draw(pose, buf, s, s == Stone.MIND ? 0.07F : 0.05F, lit ? 1F : 0F, boost);
+                pose.popPose();
+            }
             if (lit && c != null) {
                 float p = GlowFx.pulse(2.6F, s.ordinal() * 1.1F);
                 float size = s == Stone.MIND ? 0.13F : 0.085F;

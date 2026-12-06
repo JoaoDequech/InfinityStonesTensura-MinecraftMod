@@ -270,8 +270,13 @@ public final class WheelScreen extends Screen {
             boolean hot = s.stone() == focusedStone;
             float grow = hot ? 5 + Mth.sin(time / 180F) * 1.2F : 0;
             float a0 = i * seg + 0.035F + shift, a1 = (i + 1) * seg - 0.035F + shift;
-            ring(g, 0, 0, INNER_IN, INNER_OUT + grow, a0, a1, withAlpha(darken(color(s.stone()), hot ? 0.95F : 0.45F), (int) (225 * open)));
-            ring(g, 0, 0, INNER_OUT + grow, INNER_OUT + grow + 2, a0, a1, withAlpha(color(s.stone()), (int) (255 * open)));
+            float rv = stagger(i, 0, 28);
+            grow -= (1 - rv) * (INNER_OUT - INNER_IN) * 0.8F;
+            int sc = color(s.stone());
+            ringGrad(g, 0, 0, INNER_IN, INNER_OUT + grow, a0, a1, withAlpha(darken(sc, hot ? 0.45F : 0.18F), (int) (235 * open * rv)),
+                    withAlpha(darken(sc, hot ? 1F : 0.55F), (int) (235 * open * rv)));
+            ring(g, 0, 0, INNER_IN, INNER_IN + 1, a0, a1, withAlpha(lighten(sc, 0.3F), (int) (120 * open * rv)));
+            ring(g, 0, 0, INNER_OUT + grow, INNER_OUT + grow + 2, a0, a1, withAlpha(hot ? lighten(sc, 0.35F) : sc, (int) (255 * open * rv)));
             if (hot) {
                 additive(true);
                 ring(g, 0, 0, INNER_OUT + grow + 2, INNER_OUT + grow + 7, a0, a1, withAlpha(color(s.stone()), (int) (60 * open)));
@@ -297,8 +302,18 @@ public final class WheelScreen extends Screen {
         drawWaves(g, time);
         stepAndDrawParticles(g, dt, open);
 
-        // centre hub
-        disc(g, 0, 0, INNER_IN - 4, withAlpha(0xFF0B0B12, (int) (230 * open)));
+        // centre hub: dark glass with a faint glow of the stone, a slowly turning sigil and the stone itself
+        ringGrad(g, 0, 0, 0, INNER_IN - 4, 0, Mth.TWO_PI, withAlpha(darken(col, 0.32F), (int) (235 * open)), withAlpha(0xFF07070C, (int) (240 * open)));
+        additive(true);
+        float sg = -(time % 16000) / 16000F * Mth.TWO_PI;
+        for (int k = 0; k < 6; k++) {
+            float a = sg + k * Mth.TWO_PI / 6, b = a + Mth.TWO_PI / 3;
+            float r0 = INNER_IN - 9;
+            float x0 = Mth.cos(a) * r0, y0 = Mth.sin(a) * r0, x1 = Mth.cos(b) * r0, y1 = Mth.sin(b) * r0;
+            bar(g, (x0 + x1) / 2, (y0 + y1) / 2, Mth.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) / 2, 0.6F, (float) Math.atan2(y1 - y0, x1 - x0), withAlpha(col, (int) (60 * open)));
+        }
+        ring(g, 0, 0, INNER_IN - 11, INNER_IN - 10, 0, Mth.TWO_PI, withAlpha(col, (int) (50 * open)));
+        additive(false);
         ring(g, 0, 0, INNER_IN - 5, INNER_IN - 3, 0, Mth.TWO_PI, withAlpha(col, (int) ((170 + 70 * Mth.sin(time / 260F)) * open)));
         if (hubFlash >= 0 && time - hubFlash < 380) {
             float t = (time - hubFlash) / 380F, k = 1 - t * t;
@@ -307,6 +322,7 @@ public final class WheelScreen extends Screen {
             additive(false);
         }
         g.pose().popPose();
+        drawHubGem(g, cx, cy, focus, scale, open, time);
 
         if (closingAt < 0) {
             drawCentre(g, cx, cy, focus);
@@ -328,9 +344,12 @@ public final class WheelScreen extends Screen {
             float shake = denyShake(time, stone, pg, i);         // small wobble when the power is unavailable
             float grow = (hot ? 8 : 0) + punch * 10;
             float a0 = i * oseg + 0.02F + shake, a1 = (i + 1) * oseg - 0.02F + shake;
+            float rv = stagger(i, 70, 22);
+            grow -= (1 - rv) * (OUTER_OUT - OUTER_IN) * 0.7F;
             int base = e.unlocked() ? darken(col, hot ? 0.85F : 0.4F) : 0xFF2A2A30;
             if (punch > 0) base = mix(base, lighten(col, 0.75F), punch);
-            ring(g, 0, 0, OUTER_IN, OUTER_OUT + grow, a0, a1, withAlpha(base, (int) (215 * open)));
+            ringGrad(g, 0, 0, OUTER_IN, OUTER_OUT + grow, a0, a1, withAlpha(darken(base, 0.35F), (int) (225 * open * rv)), withAlpha(base, (int) (225 * open * rv)));
+            if (e.unlocked()) ring(g, 0, 0, OUTER_IN, OUTER_IN + 1, a0, a1, withAlpha(lighten(col, 0.2F), (int) (90 * open * rv)));
             if (e.cooldownLeft() > 0) {
                 float frac = Mth.clamp(e.cooldownLeft() / (float) e.cooldownTotal(), 0, 1);
                 ring(g, 0, 0, OUTER_IN, OUTER_OUT + grow, a0, a0 + (a1 - a0) * frac, withAlpha(0xFF000000, (int) (150 * open)));
@@ -353,6 +372,20 @@ public final class WheelScreen extends Screen {
             if (isDual(e)) dualMarker(g, mid, OUTER_OUT + grow - 7, e.unlocked() ? lighten(col, 0.5F) : 0xFF6A6A70, open);
             StoneTree.Node sn = node(e);
             if (sn != null && sn.isPassiveToggle()) switchMarker(g, mid, OUTER_IN + 7, e.toggled(), col, open);
+            // glass sheen: a soft highlight sweeps round the ring every few seconds
+            float sweep = ((time + 1400) % 3200) / 900F;
+            if (sweep < 1F && e.unlocked()) {
+                float sa = sweep * Mth.TWO_PI, sw = 0.45F;
+                float lo = Math.max(a0, sa - sw), hi = Math.min(a1, sa);
+                if (hi > lo) {
+                    additive(true);
+                    for (int k = 0; k < 4; k++) {
+                        float l2 = Math.max(lo, sa - sw * (k + 1) / 4F);
+                        ring(g, 0, 0, OUTER_IN + 2, OUTER_OUT + grow - 1, l2, hi, withAlpha(lighten(col, 0.6F), (int) (14 * open)));
+                    }
+                    additive(false);
+                }
+            }
             int fav = e.stone() < 0 || e.stone() >= GAUNT ? -1 : WheelActions.favoriteSlot(e.stone(), e.node());
             if (fav >= 0) {
                 float fx = Mth.cos(mid) * (OUTER_OUT + grow - 9), fy = Mth.sin(mid) * (OUTER_OUT + grow - 9);
@@ -370,78 +403,75 @@ public final class WheelScreen extends Screen {
         if (hoveredEntry < 0 || hoveredEntry >= focus.entries().size()) return;
         WheelPayloads.Entry e = focus.entries().get(hoveredEntry);
         StoneTree.Node n = node(e);
-        if (n == null && isShardMenu(e)) {
-            List<Component> tip = new ArrayList<>();
-            tip.add(Component.translatable("infinity.shard.power").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
-            tip.add(Component.translatable("infinity.shard.power.desc").withStyle(ChatFormatting.GRAY));
-            tip.add(Component.translatable("infinity.shard.power.hint").withStyle(ChatFormatting.YELLOW));
-            g.renderComponentTooltip(font, tip, mouseX, mouseY);
-            return;
-        }
-        if (n == null) return;
-        int col = color(focus.stone());
-        final int W = 190;
+        // fixed column on the right edge of the screen: as wide as the room beside the wheel allows, never at the cursor
+        float wheelR = (OUTER_OUT + 34) * scale;
+        final int W = Mth.clamp((int) (width - 8 - (cx + wheelR + 6)) - 12, 150, 210);
+        int col = n == null ? 0xFF9FE8FF : color(focus.stone());
         List<FormattedCharSequence> lines = new ArrayList<>();
         List<Integer> gaps = new ArrayList<>(); // line indexes that get a little space above
-        lines.addAll(font.split(n.displayName().copy().withStyle(s -> s.withColor(col & 0xFFFFFF).withBold(true)), W));
-        lines.addAll(font.split(kind(e), W));
-        Component desc = n.displayDescription();
-        if (!desc.getString().isBlank()) {
+        int headerLines;
+        if (n == null) {
+            if (!isShardMenu(e)) return;
+            lines.addAll(font.split(Component.translatable("infinity.shard.power").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), W));
+            headerLines = lines.size();
             gaps.add(lines.size());
-            lines.addAll(font.split(desc.copy().withStyle(ChatFormatting.GRAY), W));
-        }
-        if (!e.unlocked()) {
+            lines.addAll(font.split(Component.translatable("infinity.shard.power.desc").withStyle(ChatFormatting.GRAY), W));
             gaps.add(lines.size());
-            lines.addAll(font.split(Component.translatable("infinity.wheel.state.locked").withStyle(ChatFormatting.DARK_GRAY), W));
+            lines.addAll(font.split(Component.translatable("infinity.shard.power.hint").withStyle(ChatFormatting.YELLOW), W));
         } else {
-            gaps.add(lines.size());
-            for (Component h : WheelActions.hints(n)) lines.addAll(font.split(h, W));
-            if (focus.stone() > GAUNT) {
-                lines.addAll(font.split(Component.translatable("infinity.shard.wheel_cost", com.infinitystones.tensura.shard.ShardRules.cooldownSeconds(n.modeId()),
-                        String.format("%.1f", com.infinitystones.tensura.shard.ShardRules.magiculeCost(n.modeId()))).withStyle(ChatFormatting.DARK_AQUA), W));
-                if (e.cooldownLeft() > 0) lines.addAll(font.split(Component.translatable("infinity.shard.cooldown", (e.cooldownLeft() + 19) / 20).withStyle(ChatFormatting.RED), W));
+            lines.addAll(font.split(n.displayName().copy().withStyle(s -> s.withColor(col & 0xFFFFFF).withBold(true)), W));
+            headerLines = lines.size();
+            lines.addAll(font.split(kind(e), W));
+            Component desc = n.displayDescription();
+            if (!desc.getString().isBlank()) {
+                gaps.add(lines.size());
+                lines.addAll(font.split(desc.copy().withStyle(ChatFormatting.GRAY), W));
             }
-            if (statsOf(n) != null) lines.addAll(font.split(Component.translatableWithFallback("infinity.wheel.hint.stats", "[Shift] stats")
-                    .withStyle(ChatFormatting.DARK_GRAY), W));
+            if (!e.unlocked()) {
+                gaps.add(lines.size());
+                lines.addAll(font.split(Component.translatable("infinity.wheel.state.locked").withStyle(ChatFormatting.DARK_GRAY), W));
+            } else {
+                gaps.add(lines.size());
+                for (Component h : WheelActions.hints(n)) lines.addAll(font.split(h, W));
+                if (focus.stone() > GAUNT) {
+                    lines.addAll(font.split(Component.translatable("infinity.shard.wheel_cost", com.infinitystones.tensura.shard.ShardRules.cooldownSeconds(n.modeId()),
+                            String.format("%.1f", com.infinitystones.tensura.shard.ShardRules.magiculeCost(n.modeId()))).withStyle(ChatFormatting.DARK_AQUA), W));
+                    if (e.cooldownLeft() > 0) lines.addAll(font.split(Component.translatable("infinity.shard.cooldown", (e.cooldownLeft() + 19) / 20).withStyle(ChatFormatting.RED), W));
+                }
+                if (statsOf(n) != null && !hasShiftDown()) lines.addAll(font.split(Component.translatableWithFallback("infinity.wheel.hint.stats", "[Shift] stats")
+                        .withStyle(ChatFormatting.DARK_GRAY), W));
+            }
+            if (hasShiftDown() && statsOf(n) != null) { // Shift: stats join the same panel under a divider
+                gaps.add(lines.size());
+                gaps.add(lines.size());
+                lines.addAll(statLines(n, W));
+            }
         }
-        List<FormattedCharSequence> stats = hasShiftDown() && statsOf(n) != null ? statLines(n, W) : List.of();
-        int h = lines.size() * 10 + gaps.size() * 4 + 8;
-        float wheelR = (OUTER_OUT + 34) * scale;
-        int x;
-        if (cx + wheelR + 10 + W + 12 <= width) x = (int) (cx + wheelR + 10);
-        else if (cx - wheelR - 10 - W - 12 >= 0) x = (int) (cx - wheelR - 10 - W - 12);
-        else {
-            List<FormattedCharSequence> all = new ArrayList<>(lines);
-            all.addAll(stats);
-            g.renderTooltip(font, all, mouseX, mouseY);
-            return;
-        }
-        int y = Mth.clamp(cy - h / 2, 4, Math.max(4, height - h - 4));
-        int a = (int) (230 * open);
-        g.fill(x, y, x + W + 12, y + h, withAlpha(0xFF0A0A12, a));
-        g.fill(x, y, x + 2, y + h, withAlpha(col, a));
-        g.fill(x, y, x + W + 12, y + 1, withAlpha(col, a / 2));
-        g.fill(x, y + h - 1, x + W + 12, y + h, withAlpha(col, a / 2));
-        int ly = y + 5;
+        int h = lines.size() * 10 + gaps.size() * 4 + 10;
+        float k = Math.min(1F, (height - 16F) / h); // shrink to fit very long text instead of running off screen
+        int pw = W + 14;
+        int x = width - 6 - (int) (pw * k);
+        int y = Mth.clamp(cy - (int) (h * k) / 2, 6, Math.max(6, height - (int) (h * k) - 6));
+        float slide = (1 - open) * 30;
+        int a = (int) (235 * open);
+        g.pose().pushPose();
+        g.pose().translate(x + slide, y, 400);
+        g.pose().scale(k, k, 1);
+        int headH = headerLines * 10 + 7;
+        g.fillGradient(0, 0, pw, h, withAlpha(0xFF0C0C14, a), withAlpha(0xFF06060A, a));
+        g.fillGradient(0, 0, pw, headH, withAlpha(darken(col, 0.42F), a), withAlpha(darken(col, 0.12F), a));
+        g.fill(0, 0, 2, h, withAlpha(col, a));
+        g.fill(0, 0, pw, 1, withAlpha(lighten(col, 0.3F), a));
+        g.fill(0, h - 1, pw, h, withAlpha(col, a / 2));
+        g.fill(2, headH, pw, headH + 1, withAlpha(col, a / 2));
+        int ly = 5;
         for (int i = 0; i < lines.size(); i++) {
             if (gaps.contains(i)) ly += 4;
-            g.drawString(font, lines.get(i), x + 7, ly, 0xFFFFFFFF, true);
+            if (i > 0 && gaps.lastIndexOf(i) != gaps.indexOf(i)) g.fill(8, ly - 5, pw - 8, ly - 4, withAlpha(col, a / 3)); // stats divider
+            g.drawString(font, lines.get(i), 8, ly, 0xFFFFFFFF, true);
             ly += 10;
         }
-        if (!stats.isEmpty()) {
-            // Shift: stats panel in the same style, stacked under the info panel (above it when the screen ends)
-            int sh = stats.size() * 10 + 8;
-            int sy = y + h + 4 + sh <= height - 4 ? y + h + 4 : Math.max(4, y - sh - 4);
-            g.fill(x, sy, x + W + 12, sy + sh, withAlpha(0xFF0A0A12, a));
-            g.fill(x, sy, x + 2, sy + sh, withAlpha(col, a));
-            g.fill(x, sy, x + W + 12, sy + 1, withAlpha(col, a / 2));
-            g.fill(x, sy + sh - 1, x + W + 12, sy + sh, withAlpha(col, a / 2));
-            int ty = sy + 5;
-            for (FormattedCharSequence l : stats) {
-                g.drawString(font, l, x + 7, ty, 0xFFFFFFFF, true);
-                ty += 10;
-            }
-        }
+        g.pose().popPose();
     }
 
     /** Stats of a public power (tier-2 nodes never carry any). */
@@ -495,7 +525,7 @@ public final class WheelScreen extends Screen {
                     : Component.translatable("infinity.wheel.state.pick").withStyle(ChatFormatting.GRAY);
         }
         List<FormattedCharSequence> lines = font.split(title, 70);
-        int y = cy - 6 - (lines.size() - 1) * 5;
+        int y = cy - 1 - (lines.size() - 1) * 5;
         for (FormattedCharSequence l : lines) { g.drawCenteredString(font, l, cx, y, 0xFFFFFFFF); y += 10; }
         List<FormattedCharSequence> sub = font.split(line2, 100);
         g.pose().pushPose();
@@ -504,6 +534,28 @@ public final class WheelScreen extends Screen {
         int sy = 0;
         for (FormattedCharSequence l : sub) { g.drawCenteredString(font, l, 0, sy, 0xFFFFFFFF); sy += 10; }
         g.pose().popPose();
+    }
+
+    /** The focused stone as a real faceted 3D gem floating in the top of the hub (stones only). */
+    private void drawHubGem(GuiGraphics g, int cx, int cy, Slice focus, float scale, float open, long time) {
+        if (focus.stone() < 0 || focus.stone() >= GAUNT) return;
+        Stone st = Stone.values()[focus.stone()];
+        float flash = hubFlash >= 0 && time - hubFlash < 380 ? 1 - (time - hubFlash) / 380F : 0F;
+        float r = 12.5F * scale * (0.7F + 0.3F * open) * (1 + 0.25F * flash);
+        var pose = g.pose();
+        pose.pushPose();
+        float gy = cy - 23 * scale + Mth.sin(time / 420F) * 1.2F * scale;
+        additive(true); // glow behind the stone
+        disc(g, cx, gy, r * 1.9F, withAlpha(color(focus.stone()), (int) (34 * open)));
+        disc(g, cx, gy, r * 1.15F, withAlpha(color(focus.stone()), (int) (46 * open)));
+        additive(false);
+        pose.translate(cx, gy, 250);
+        pose.scale(1, -1, 1);
+        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-18F));
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((time % 7200) / 20F));
+        com.infinitystones.tensura.client.render.GemMesh.draw(pose, g.bufferSource(), st, r, open, flash);
+        pose.popPose();
+        g.flush();
     }
 
     /** "1 • 2" under the hub: the number of the page on show glows in the stone's colour (follows the slide). */
@@ -998,7 +1050,7 @@ public final class WheelScreen extends Screen {
         return n == null ? Component.literal(e.node()) : n.displayName();
     }
 
-    private void icon(GuiGraphics g, WheelPayloads.Entry e, float x, float y, boolean lit) {
+    static void icon(GuiGraphics g, WheelPayloads.Entry e, float x, float y, boolean lit) {
         if (isShardMenu(e)) {
             ItemStack gem = new ItemStack(com.infinitystones.tensura.shard.ShardRegistries.MINI_JOIA.get());
             gem.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(1 + (int) ((System.currentTimeMillis() / 700) % 6)));
@@ -1141,4 +1193,30 @@ public final class WheelScreen extends Screen {
     }
 
     public static void disc(GuiGraphics g, float cx, float cy, float r, int argb) { ring(g, cx, cy, 0, r, 0, Mth.TWO_PI, argb); }
+
+    /** Annulus sector with a radial colour ramp (inner edge argbIn, outer edge argbOut): gives the rings depth. */
+    public static void ringGrad(GuiGraphics g, float cx, float cy, float rIn, float rOut, float a0, float a1, int argbIn, int argbOut) {
+        if (((argbIn | argbOut) >>> 24) == 0 || a1 <= a0 || rOut <= rIn) return;
+        Matrix4f m = g.pose().last().pose();
+        int steps = Math.max(2, (int) Math.ceil((a1 - a0) / 0.06F));
+        BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < steps; i++) {
+            float t0 = a0 + (a1 - a0) * i / steps - Mth.HALF_PI, t1 = a0 + (a1 - a0) * (i + 1) / steps - Mth.HALF_PI;
+            float c0 = Mth.cos(t0), s0 = Mth.sin(t0), c1 = Mth.cos(t1), s1 = Mth.sin(t1);
+            bb.addVertex(m, cx + c0 * rIn, cy + s0 * rIn, 0).setColor(argbIn);
+            bb.addVertex(m, cx + c0 * rOut, cy + s0 * rOut, 0).setColor(argbOut);
+            bb.addVertex(m, cx + c1 * rOut, cy + s1 * rOut, 0).setColor(argbOut);
+            bb.addVertex(m, cx + c0 * rIn, cy + s0 * rIn, 0).setColor(argbIn);
+            bb.addVertex(m, cx + c1 * rOut, cy + s1 * rOut, 0).setColor(argbOut);
+            bb.addVertex(m, cx + c1 * rIn, cy + s1 * rIn, 0).setColor(argbIn);
+        }
+        draw(bb);
+    }
+
+    /** Staggered reveal 0..1 for item i: each segment unfolds a little after the previous one. */
+    private float stagger(int i, long delayMs, long stepMs) {
+        if (closingAt >= 0) return openProgress();
+        float t = Mth.clamp((System.currentTimeMillis() - openedAt - delayMs - i * stepMs) / 200F, 0F, 1F);
+        return t >= 1F ? 1F : easeOutBack(t);
+    }
 }

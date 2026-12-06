@@ -12,12 +12,12 @@ public final class VisualLayout {
     public static final Map<String, float[]> CARRIERS = new HashMap<>();
 
     static {
-        GAUNTLET_SOCKETS.put("mind", new float[]{0.5000F, 0.4531F, 0.7906F});
-        GAUNTLET_SOCKETS.put("soul", new float[]{0.3125F, 0.6563F, 0.7375F});
-        GAUNTLET_SOCKETS.put("reality", new float[]{0.4375F, 0.6563F, 0.7375F});
-        GAUNTLET_SOCKETS.put("space", new float[]{0.5625F, 0.6563F, 0.7375F});
-        GAUNTLET_SOCKETS.put("power", new float[]{0.6875F, 0.6563F, 0.7375F});
-        GAUNTLET_SOCKETS.put("time", new float[]{0.8556F, 0.3728F, 0.6750F});
+        GAUNTLET_SOCKETS.put("mind", new float[]{0.5000F, 0.4531F, 0.7250F});
+        GAUNTLET_SOCKETS.put("soul", new float[]{0.3125F, 0.6719F, 0.7219F});
+        GAUNTLET_SOCKETS.put("reality", new float[]{0.4375F, 0.6719F, 0.7219F});
+        GAUNTLET_SOCKETS.put("space", new float[]{0.5625F, 0.6719F, 0.7219F});
+        GAUNTLET_SOCKETS.put("power", new float[]{0.6875F, 0.6719F, 0.7219F});
+        GAUNTLET_SOCKETS.put("time", new float[]{0.8556F, 0.3728F, 0.6531F});
         CARRIERS.put("orb", new float[]{0.5000F, 0.4688F, 0.5000F, 0.2813F});
         CARRIERS.put("tesseract", new float[]{0.5000F, 0.5000F, 0.5000F, 0.2813F});
         CARRIERS.put("aether", new float[]{0.5000F, 0.4375F, 0.5000F, 0.2813F});

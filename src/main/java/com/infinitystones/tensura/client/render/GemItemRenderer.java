@@ -44,11 +44,23 @@ public final class GemItemRenderer extends BlockEntityWithoutLevelRenderer {
 
         pose.pushPose();
         pose.translate(0.5F, 0.5F, 0.5F);
-        if (ctx == ItemDisplayContext.GUI) pose.mulPose(Axis.YP.rotationDegrees(10F * (float) Math.sin(time * 0.9F + phase)));
-        else if (ctx == ItemDisplayContext.FIXED || ctx == ItemDisplayContext.HEAD) pose.mulPose(Axis.YP.rotationDegrees(time * 25F));
-        pose.translate(-0.5F, -0.5F, -0.5F);
-        GlowFx.renderModel(GlowFx.baked("item/gem/" + key), pose, buf.getBuffer(Sheets.translucentItemSheet()), GlowFx.FULL, overlay, 1F, 1F, 1F, 1F);
+        if (s != null) {
+            float bob = world ? 0.03F * (float) Math.sin(time * 1.6F + phase) : 0F;
+            pose.translate(0F, bob, 0F);
+            if (ctx == ItemDisplayContext.GUI) {
+                pose.mulPose(Axis.YP.rotationDegrees(time * 30F + phase * 40F));
+                pose.mulPose(Axis.XP.rotationDegrees(8F * (float) Math.sin(time * 0.7F + phase)));
+            } else pose.mulPose(Axis.YP.rotationDegrees(time * (ctx.firstPerson() ? 22F : 40F) + phase * 40F));
+            GemMesh.draw(pose, buf, s, ctx.firstPerson() ? 0.17F : 0.28F, 1F, 0F);
+        }
         pose.popPose();
+        // orbiting glints
+        if (s != null) for (int i = 0; i < 3; i++) {
+            float a = time * (1.1F + 0.25F * i) + i * 2.094F + phase;
+            float tw = (float) Math.pow(Math.max(0F, Math.sin(time * 2.1F + i * 1.9F + phase)), 3);
+            GlowFx.billboard(pose, buf, GlowFx.FLARE, world, 0.5F + 0.36F * (float) Math.cos(a), 0.5F + 0.12F * (float) Math.sin(a * 1.7F),
+                    0.5F + 0.36F * (float) Math.sin(a), 0.07F + 0.05F * tw, color, 0.9F * tw, a);
+        }
 
         // glow: inner halo (tight, bright) + outer halo (wide, faint) + rotating flare
         float base = ctx == ItemDisplayContext.GUI ? 0.75F : 1F;

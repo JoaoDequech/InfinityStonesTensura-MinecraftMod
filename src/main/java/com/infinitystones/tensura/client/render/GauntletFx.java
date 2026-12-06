@@ -28,6 +28,7 @@ public final class GauntletFx {
         if (stoneOrdinal < 0 || stoneOrdinal >= PULSED_AT.length) return;
         PULSED_AT[stoneOrdinal] = Util.getMillis();
         burst(Stone.values()[stoneOrdinal]);
+        CastFx.cast(Stone.values()[stoneOrdinal]);
     }
 
     /** 1 right after a pulse, easing to 0 over {@link #DURATION_MS}. */
@@ -45,6 +46,15 @@ public final class GauntletFx {
         float m = 0;
         for (int i = 0; i < PULSED_AT.length; i++) m = Math.max(m, strength(i));
         return m;
+    }
+
+    /** 0..1 progress of the most recent pulse, or -1 when none is running (drives the third-person cast gesture). */
+    public static float elapsed() {
+        long last = 0;
+        for (long at : PULSED_AT) last = Math.max(last, at);
+        if (last == 0) return -1;
+        float t = (Util.getMillis() - last) / (float) DURATION_MS;
+        return t < 0 || t >= 1 ? -1 : t;
     }
 
     private static void burst(Stone stone) {
