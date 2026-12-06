@@ -113,6 +113,11 @@ public final class GateService {
             deny(p, "infinity.gate.no_safe_spot"); return;
         }
 
+        // an exit on top of its own entrance would loop whoever steps in
+        if (toLevel == p.serverLevel() && fromPos.distSqr(toPos) < 6 * 6) {
+            deny(p, "infinity.gate.too_close"); return;
+        }
+
         Set<UUID> playerGates = PLAYER_GATES.computeIfAbsent(p.getUUID(), k -> ConcurrentHashMap.newKeySet());
         if (playerGates.size() >= MAX_GATES_PER_PLAYER) {
             deny(p, "infinity.gate.limit_reached"); return;

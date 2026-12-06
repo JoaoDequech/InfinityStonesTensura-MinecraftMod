@@ -1866,6 +1866,7 @@
     "infinity.gate.invalid_node": "This power does not open gates",
     "infinity.gate.limit_reached": "You already have the maximum number of open gates",
     "infinity.gate.list_title": "My open portals",
+    "infinity.gate.too_close": "The destination is too close to open a gate",
     "infinity.gate.no_safe_spot": "No safe spot to open a gate here",
     "infinity.gate.not_owner": "This gate is not yours",
     "infinity.gate.open_btn": "Open Portal",

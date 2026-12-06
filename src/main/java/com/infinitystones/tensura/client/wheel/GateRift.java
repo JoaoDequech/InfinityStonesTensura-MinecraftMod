@@ -104,6 +104,10 @@ public final class GateRift {
         // the tunnel always sinks away from the viewer, so it reads as a hole from both sides
         float side = (float) ((cp.x - cx) * nx + (cp.z - cz) * nz) >= 0 ? -1F : 1F;
         Plane p = new Plane(m, cx, cy, cz, rx, rz, nx * side, nz * side);
+        // seen from the side, a deep tunnel pokes out past the rim: keep its far end inside the opening (shift = depth * tan)
+        double vx = cx - cp.x, vy = cy - cp.y, vz = cz - cp.z, vl = Math.sqrt(vx * vx + vy * vy + vz * vz);
+        float cos = vl < 1e-4 ? 1F : (float) Math.abs((vx * nx + vz * nz) / vl), sin = Mth.sqrt(Math.max(0F, 1F - cos * cos));
+        tunnel = Math.min(TUNNEL, 0.5F * cos / Math.max(sin, 1e-3F));
         suck(cx, cy, cz, rx, rz, open, seed, now);
 
         VertexConsumer core = buf.getBuffer(CORE);
@@ -126,7 +130,7 @@ public final class GateRift {
             if (!window) {
             // dark core: rim colour -> black centre -> rim colour
             int mid = argb(0.99F, 0x030008);
-            float D = TUNNEL * open;
+            float D = tunnel * open;
             p.quadDepth(core, -wl[i] * 0.35F, v0 * 0.45F, D, mid, 0, v0 * 0.45F, D, mid, 0, v1 * 0.45F, D, mid, -wl[i + 1] * 0.35F, v1 * 0.45F, D, mid);
             p.quadDepth(core, 0, v0 * 0.45F, D, mid, wr[i] * 0.35F, v0 * 0.45F, D, mid, wr[i + 1] * 0.35F, v1 * 0.45F, D, mid, 0, v1 * 0.45F, D, mid);
             }
@@ -146,12 +150,12 @@ public final class GateRift {
                 float a0 = s < 0 ? -wl[i] : wr[i], a1 = s < 0 ? -wl[i + 1] : wr[i + 1];
                 p.depth = 0; float x00 = a0, x01 = a1;
                 p.quadDepth(core, x00, v0, 0F, argb(0.95F, 0x3A1470), x01, v1, 0F, argb(0.95F, 0x3A1470),
-                        x01 * 0.35F, v1 * 0.45F, TUNNEL * open, argb(0.99F, 0x020006), x00 * 0.35F, v0 * 0.45F, TUNNEL * open, argb(0.99F, 0x020006));
+                        x01 * 0.35F, v1 * 0.45F, tunnel * open, argb(0.99F, 0x020006), x00 * 0.35F, v0 * 0.45F, tunnel * open, argb(0.99F, 0x020006));
             }
             // contours sliding down the tunnel: the feeling of depth
             for (int k = 0; k < 5; k++) {
                 float ph = (t * 0.35F + k / 5F) % 1F;
-                float sc = 1F - ph * 0.65F, d = ph * TUNNEL * open;
+                float sc = 1F - ph * 0.65F, d = ph * tunnel * open;
                 float al = 0.55F * Mth.sin(ph * Mth.PI) * open;
                 int col = k % 2 == 0 ? 0x7A3BFF : 0x2F7BFF;
                 for (int s = -1; s <= 1; s += 2) {
@@ -196,6 +200,7 @@ public final class GateRift {
         com.mojang.blaze3d.systems.RenderSystem.enableCull();
     }
 
+    private static float tunnel = TUNNEL;
     private static int ghostEnd;
     private static boolean ghostHere;
     private static final java.util.List<Runnable> OVERLAYS = new java.util.ArrayList<>();

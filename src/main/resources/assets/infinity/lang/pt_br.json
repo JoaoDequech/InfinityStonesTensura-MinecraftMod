@@ -356,6 +356,7 @@
     "infinity.gate.too_far": "O destino está longe demais",
     "infinity.gate.limit_reached": "Você já tem o máximo de portais abertos",
     "infinity.gate.not_owner": "Este portal não é seu",
+    "infinity.gate.too_close": "O destino está perto demais para abrir um portal",
     "infinity.gate.no_safe_spot": "Não há espaço para abrir um portal aqui",
     "infinity.gate.protected_area": "Esta área é protegida",
     "infinity.gate.spawn_protected": "Portais não abrem dentro da proteção do spawn",

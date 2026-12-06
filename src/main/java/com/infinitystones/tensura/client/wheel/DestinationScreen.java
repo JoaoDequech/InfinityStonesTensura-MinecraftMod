@@ -50,7 +50,7 @@ public final class DestinationScreen extends Screen {
     private long confirmFlash = -1;
     private long lastFrame = -1;
     private final List<float[]> motes = new ArrayList<>(); // x, y, vx, vy, life, max
-    private int gateScroll;
+    private int gateScroll, lastRows = -1;
 
     public DestinationScreen(int stone, String node, boolean movesTarget, int color) {
         super(Component.translatable("infinity.dest.title"));
@@ -111,7 +111,11 @@ public final class DestinationScreen extends Screen {
         return id.getNamespace().equals("infinity") ? 3 : 4;
     }
 
-    private int visibleRows() { return (204 - 50) / ROW; }
+    private int visibleRows() { return (204 - 50) / ROW - (gatesShown() ? GATE_ROWS : 0); }
+
+    /** Rows of the dimension list given to the open-portals list (title + 3 portals) while any is open. */
+    private static final int GATE_ROWS = 4, GW_NAME = 55, GW_CLOSE = 28;
+    private boolean gatesShown() { return !backView && !GateClientState.gateList.isEmpty(); }
 
     // ------------------------------------------------------------ render
 
@@ -120,6 +124,11 @@ public final class DestinationScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        // the list shrinks while portals are open: keep the selected dimension in view
+        if (visibleRows() != lastRows) {
+            lastRows = visibleRows();
+            scroll = Mth.clamp(Math.max(scroll, selected - lastRows + 1), 0, Math.max(0, Math.min(selected, dims.size() - lastRows)));
+        }
         long time = System.currentTimeMillis();
         float dt = lastFrame < 0 ? 0 : Math.min(0.05F, (time - lastFrame) / 1000F);
         lastFrame = time;
@@ -214,8 +223,8 @@ public final class DestinationScreen extends Screen {
         // gate list (above bottom buttons)
         List<GatePayloads.GateEntry> gates = GateClientState.gateList;
         if (!gates.isEmpty()) {
-            int glx = x0 + 8, gly = y0 + H - 90;
-            int glW = W - 16, glH = 56;
+            int glx = x0 + 8, gly = y0 + 32 + visibleRows() * ROW + 4;
+            int glW = LIST_W, glH = GATE_ROWS * ROW - 4;
             glowFrame(g, glx, gly, glW, glH, col, open, pulse * 0.3F);
             g.fill(glx, gly, glx + glW, gly + glH, a(0xFF, 0x0A0A12, open));
             g.drawString(font, Component.translatable("infinity.gate.list_title").withStyle(ChatFormatting.BOLD), glx + 6, gly + 4, lighten(col, 0.3F) & 0xFFFFFF, false);
@@ -225,19 +234,19 @@ public final class DestinationScreen extends Screen {
                 int ry = gly + 16 + i * rowH;
                 boolean hov = inside(mouseX, mouseY, glx + 4, ry, glW - 8, rowH);
                 if (hov) g.fill(glx + 4, ry, glx + glW - 4, ry + rowH, a(0x40, col, open));
-                String dimLabel = font.plainSubstrByWidth(dimName(ResourceLocation.parse(ge.dimension())), 80);
-                g.drawString(font, dimLabel, glx + 8, ry + 3, 0xFFC8CCD8, false);
+                String dimLabel = font.plainSubstrByWidth(dimName(ResourceLocation.parse(ge.dimension())), GW_NAME);
+                g.drawString(font, dimLabel, glx + 6, ry + 3, 0xFFC8CCD8, false);
                 String coords = ge.x() + " " + ge.y() + " " + ge.z();
                 g.pose().pushPose();
-                g.pose().translate(glx + 96, ry + 3, 0);
-                g.pose().scale(0.7F, 0.7F, 1);
+                g.pose().translate(glx + 7 + GW_NAME, ry + 4, 0);
+                g.pose().scale(0.55F, 0.55F, 1);
                 g.drawString(font, coords, 0, 0, 0xFF8A90A0, false);
                 g.pose().popPose();
                 // close button
-                int cbw = 36, cbx2 = glx + glW - cbw - 6;
+                int cbw = GW_CLOSE, cbx2 = glx + glW - cbw - 4;
                 boolean hcb = inside(mouseX, mouseY, cbx2, ry + 1, cbw, rowH - 2);
                 g.fill(cbx2, ry + 1, cbx2 + cbw, ry + rowH - 1, a(0xFF, hcb ? darken(col, 0.4F) : 0x1C1C26, open));
-                g.drawString(font, Component.translatable("infinity.gate.close_button"), cbx2 + 4, ry + 3, hcb ? 0xFFFFFFFF : 0xFF9AA0B0, false);
+                g.drawCenteredString(font, Component.translatable("infinity.gate.close_button"), cbx2 + cbw / 2, ry + 3, hcb ? 0xFFFFFFFF : 0xFF9AA0B0);
             }
             if (gates.size() > maxRows) {
                 int track = maxRows * rowH, thumb = Math.max(8, track * maxRows / gates.size());
@@ -389,10 +398,10 @@ public final class DestinationScreen extends Screen {
         // gate list close buttons
         List<GatePayloads.GateEntry> gates = GateClientState.gateList;
         if (!gates.isEmpty()) {
-            int glx = x0 + 8, gly = y0 + H - 90, glW = W - 16, rowH = 14, maxRows = 3;
+            int glx = x0 + 8, gly = y0 + 32 + visibleRows() * ROW + 4, glW = LIST_W, rowH = 14, maxRows = 3;
             for (int i = 0; i < Math.min(maxRows, gates.size()); i++) {
                 int ry = gly + 16 + i * rowH;
-                int cbw = 36, cbx2 = glx + glW - cbw - 6;
+                int cbw = GW_CLOSE, cbx2 = glx + glW - cbw - 4;
                 if (inside(mouseX, mouseY, cbx2, ry + 1, cbw, rowH - 2)) {
                     PacketDistributor.sendToServer(new GatePayloads.CloseRequest(gates.get(i + gateScroll).id()));
                     click(1.2F);

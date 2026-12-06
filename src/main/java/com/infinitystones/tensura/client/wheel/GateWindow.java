@@ -52,6 +52,13 @@ public final class GateWindow {
 
     static boolean rendering() { return rendering; }
 
+    /**
+     * Sodium/Embeddium keep one chunk visibility set per frame: a second world render from the portal camera leaves the
+     * player's own view culled for that camera (black screen) and breaks particles. With them, portals show the
+     * far-side players instead of the full live view.
+     */
+    private static final boolean SODIUM = net.neoforged.fml.ModList.get().isLoaded("sodium") || net.neoforged.fml.ModList.get().isLoaded("embeddium");
+
     static RenderTarget target() { return target; }
 
     @SubscribeEvent
@@ -88,7 +95,7 @@ public final class GateWindow {
         String key = best.id() + (bestFrom ? ":from" : ":to");
         // live view only when the far side is in this world and within the chunks the client has
         double reach = (mc.options.getEffectiveRenderDistance() - 1) * 16.0;
-        boolean live = best.dimFrom().equals(best.dimTo()) && Vec3.atLowerCornerOf(here).distanceToSqr(Vec3.atLowerCornerOf(there)) <= reach * reach;
+        boolean live = !SODIUM && best.dimFrom().equals(best.dimTo()) && Vec3.atLowerCornerOf(here).distanceToSqr(Vec3.atLowerCornerOf(there)) <= reach * reach;
         try {
             if (live) {
                 float fnx = bestFrom ? best.tnx() : best.fnx(), fnz = bestFrom ? best.tnz() : best.fnz();
