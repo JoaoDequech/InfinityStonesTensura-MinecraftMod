@@ -15,7 +15,7 @@ import static com.infinitystones.tensura.skill.ability.extra.fear.client.FearGfx
 /** Immediate-mode widgets for the control room and the portable panel: buttons, sliders, dials, ripples, toasts, scan-lines. */
 abstract class FearUi extends Screen {
     static final class Btn {
-        int x, y, w, h; Component label; Runnable act; boolean on, danger, slider, dial; int min, max, value; IntConsumer set; float hover, animV;
+        int x, y, w, h; Component label; Runnable act; boolean on, danger, slider, dial, hidden; int min, max, value; IntConsumer set; float hover, animV;
         Btn(int x, int y, int w, int h, Component label) { this.x = x; this.y = y; this.w = w; this.h = h; this.label = label; }
         boolean in(double mx, double my) { return mx >= x && my >= y && mx < x + w && my < y + h; }
     }
@@ -68,7 +68,7 @@ abstract class FearUi extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         for (int i = btns.size() - 1; i >= 0; i--) {
             Btn b = btns.get(i);
-            if (!b.in(mx, my)) continue;
+            if (b.hidden || !b.in(mx, my)) continue;
             if (b.dial) { drag = b; dialDrag(b, mx, my); return true; }
             if (b.slider) { drag = b; slide(b, mx); return true; }
             click(b, mx, my);
@@ -101,6 +101,7 @@ abstract class FearUi extends Screen {
 
     protected void drawBtns(GuiGraphics g, int mx, int my, float pt) {
         for (Btn b : btns) {
+            if (b.hidden) continue;
             boolean hov = b.in(mx, my);
             b.hover += ((hov ? 1F : 0F) - b.hover) * 0.35F;
             int base = b.danger ? 0xC02828 : accent;

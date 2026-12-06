@@ -143,6 +143,8 @@ public final class FearWorld {
             ps.translate(x0 + 0.3F, y1 - 0.55F, z - 0.02F);
             ps.scale(0.05F, -0.05F, 0.05F);
             font.drawInBatch(line1, 0, 0, v == null ? 0xFF608070 : 0xFFE8D8C8, false, ps.last().pose(), buf, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            font.drawInBatch("CAM 0" + (i + 1), 0, 78, 0xFF7A8A80, false, ps.last().pose(), buf, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            if (v != null && (tk / 10) % 2 == 0) font.drawInBatch("● REC", 66, 0, 0xFFE02828, false, ps.last().pose(), buf, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
             if (v != null) {
                 font.drawInBatch(Component.translatable("infinity.fear.scene." + v.scene()), 0, 11, 0xFF9A8878, false, ps.last().pose(), buf, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
                 font.drawInBatch(Component.literal("♥ " + (int) v.health() + "  ☠ " + v.fear() + "%  ☼ " + v.battery() + "%"), 0, 22, 0xFFC8A070, false, ps.last().pose(), buf, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
