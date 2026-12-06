@@ -99,11 +99,15 @@ public final class FxClient {
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         Matrix4f m = ps.last().pose();
         float time = (mc.level.getGameTime() % 100000L + pt) / 20F;
-        VertexConsumer vc = buf.getBuffer(RenderType.lightning());
+        Draw core = new Draw(buf.getBuffer(FxRT.CORE), m, cp, 0.45F);
+        for (Inst i : ONE_SHOT) shape(core, i, pt, time, ps, buf, false);
+        for (Inst i : KEYED.values()) shape(core, i, pt, time, ps, buf, false);
+        buf.endBatch(FxRT.CORE);
+        VertexConsumer vc = buf.getBuffer(FxRT.GLOW);
         Draw d = new Draw(vc, m, cp);
         for (Inst i : ONE_SHOT) shape(d, i, pt, time, ps, buf, false);
         for (Inst i : KEYED.values()) shape(d, i, pt, time, ps, buf, false);
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(FxRT.GLOW);
         // textured passes (rune circles, flares, halos)
         for (Inst i : ONE_SHOT) shape(d, i, pt, time, ps, buf, true);
         for (Inst i : KEYED.values()) shape(d, i, pt, time, ps, buf, true);

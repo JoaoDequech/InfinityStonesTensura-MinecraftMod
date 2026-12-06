@@ -73,7 +73,7 @@ public final class ConstructClient {
         ps.translate(-cp.x, -cp.y, -cp.z);
         Matrix4f m = ps.last().pose();
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
-        VertexConsumer vc = buf.getBuffer(RenderType.lightning());
+        VertexConsumer vc = buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         float t = (now + pt) / 20F;
         seals(vc, m, now + pt, t);
         for (var en : BODY_BLOCKS.entrySet()) {
@@ -104,7 +104,7 @@ public final class ConstructClient {
                 if (!set.contains(b.east())) quad(vc, m, c[1], c[5], c[7], c[3], fill);
             }
         }
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         ps.popPose();
     }
 
@@ -203,7 +203,7 @@ public final class ConstructClient {
         ps.translate(-cp.x, -cp.y, -cp.z);
         Matrix4f m = ps.last().pose();
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
-        VertexConsumer vc = buf.getBuffer(RenderType.lightning());
+        VertexConsumer vc = buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         float t = (mc.level.getGameTime() + e.getPartialTick().getGameTimeDeltaPartialTick(true)) / 20F;
         Set<BlockPos> set = new HashSet<>(blocks);
         for (BlockPos b : blocks) {
@@ -220,7 +220,7 @@ public final class ConstructClient {
             if (!set.contains(b.east())) face(vc, m, x1, y0, z0, x1, y0, z1, x1, y1, z1, x1, y1, z0, fill);
             edges(vc, m, b, set, cp, 0.35F + 0.35F * wave);
         }
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         ps.popPose();
     }
 

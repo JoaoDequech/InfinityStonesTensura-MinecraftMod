@@ -69,7 +69,7 @@ public final class KineticReservoir implements Ported {
         PortFx.sound(level, p.position(), SoundEvents.BEACON_ACTIVATE, 0.55F, 0.72F);
         renderPulse(level, p, r, 0.9D, 20);
         // guard reads from afar: an orb pulsing at the chest for the guard window, a ground ring and a flash
-        FxNet.orb(level, r.orbId, p.position(), 0.42F, r.color, 110, p.getId(), new Vec3(0, 1.1, 0));
+        FxNet.orb(level, r.orbId, p.position(), 0.6F, r.color, 110, p.getId(), new Vec3(0, 1.1, 0));
         FxNet.shockwave(level, p.position().add(0, 0.1, 0), 2.4F, r.color, 12);
         FxNet.flare(level, p.getEyePosition(), 1.3F, light(r.color, 40), 8);
     }
@@ -98,7 +98,7 @@ public final class KineticReservoir implements Ported {
         renderPulse(level, p, r, 1.35D, 32);
         // charged: the orb stays for the reserve lifetime, larger and whiter the more it holds
         float ratio = r.energy / r.maxReserve;
-        FxNet.orb(level, r.orbId, p.position(), 0.35F + 0.35F * ratio, light(r.color, (int) (60 * ratio)), r.lifetime, p.getId(), new Vec3(0, 1.1, 0));
+        FxNet.orb(level, r.orbId, p.position(), 0.5F + 0.4F * ratio, light(r.color, (int) (60 * ratio)), r.lifetime, p.getId(), new Vec3(0, 1.1, 0));
         PortFx.sound(level, p.position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.6F, 0.86F + 0.24F * r.energy / r.maxReserve);
     }
 

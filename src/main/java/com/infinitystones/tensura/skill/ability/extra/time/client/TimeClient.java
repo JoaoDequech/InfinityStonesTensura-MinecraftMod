@@ -433,10 +433,10 @@ public final class TimeClient {
         buf.endBatch(RenderType.debugQuads());
 
         // 2) additive glow
-        TDraw d = new TDraw(buf.getBuffer(RenderType.lightning()), m, cp, true);
+        TDraw d = new TDraw(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), m, cp, true);
         for (Inst i : KEYED.values()) shape(d, mc.level, i, pt, time, ps, buf, false);
         for (Inst i : ONE_SHOT) shape(d, mc.level, i, pt, time, ps, buf, false);
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
 
         // 3) textured glow
         for (Inst i : KEYED.values()) shape(d, mc.level, i, pt, time, ps, buf, true);

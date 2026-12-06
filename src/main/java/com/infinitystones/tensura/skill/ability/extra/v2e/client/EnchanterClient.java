@@ -416,10 +416,10 @@ public final class EnchanterClient {
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         for (Inst i : RUN.values()) solids(mc, i, Math.min(TOTAL, i.age + pt), pt, ps, buf);
         buf.endBatch();
-        EnchGlow gl = new EnchGlow(buf.getBuffer(RenderType.lightning()), ps.last().pose(), cp);
+        EnchGlow gl = new EnchGlow(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), ps.last().pose(), cp);
         float time = (mc.level.getGameTime() % 100000L + pt) / 20F;
         for (Inst i : RUN.values()) glow(mc, gl, i, Math.min(TOTAL, i.age + pt), pt, time);
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         ps.popPose();
     }
 

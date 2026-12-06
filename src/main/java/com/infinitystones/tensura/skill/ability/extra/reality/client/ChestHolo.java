@@ -174,7 +174,7 @@ public final class ChestHolo {
 
         // additive glow: edges, faint faces, light column, rune circle
         Frame f = new Frame(h.pos.add(0, bob, 0), h.yaw, sxz, sy);
-        HoloGlow gl = new HoloGlow(buf.getBuffer(RenderType.lightning()), ps.last().pose(), cp).color(HOT);
+        HoloGlow gl = new HoloGlow(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), ps.last().pose(), cp).color(HOT);
         float t = now / 20F;
         float lidAng = -open * Mth.HALF_PI;
         double[] bLo = {1 / 16D, 0, 1 / 16D}, bHi = {15 / 16D, 10 / 16D, 15 / 16D};
@@ -204,7 +204,7 @@ public final class ChestHolo {
             }
         }
         runeCircle(gl, h.pos.add(0, -0.52, 0), (float) Math.max(0.01, appear * (1 - ease(fold))), alpha, t);
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
 
         // falling items
         boolean any = false;
@@ -218,7 +218,7 @@ public final class ChestHolo {
         int n = Math.min(6, Math.max(1, stacks));
         float dur = d.dur * 0.78F;
         boolean drew = false;
-        HoloGlow gl = new HoloGlow(buf.getBuffer(RenderType.lightning()), ps.last().pose(), cp).color(HOT);
+        HoloGlow gl = new HoloGlow(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), ps.last().pose(), cp).color(HOT);
         for (int i = 0; i < n; i++) {
             float delay = n > 1 ? (d.dur - dur) * i / (n - 1) : 0;
             float u = (now - d.t0 - delay) / dur;
@@ -245,7 +245,7 @@ public final class ChestHolo {
             ps.popPose();
             drew = true;
         }
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         return drew;
     }
 

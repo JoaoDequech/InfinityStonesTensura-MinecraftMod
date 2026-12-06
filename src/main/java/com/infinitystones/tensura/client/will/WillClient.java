@@ -147,7 +147,7 @@ public final class WillClient {
         ps.pushPose();
         ps.translate(-cp.x, -cp.y, -cp.z);
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
-        VertexConsumer vc = buf.getBuffer(RenderType.lightning());
+        VertexConsumer vc = buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         Matrix4f m = ps.last().pose();
         float time = (mc.level.getGameTime() + pt) / 20F;
         for (WheelPayloads.Beam b : WheelPayloads.willBeams) {
@@ -182,7 +182,7 @@ public final class WillClient {
             HardLightFx.seal(vc, m, end.subtract(dir.normalize().scale(size * 0.2)), dir, size * 1.05, time, 0.55F, 1);
             if (box != null) cage(vc, m, box, cp, time);
         }
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         ps.popPose();
     }
 

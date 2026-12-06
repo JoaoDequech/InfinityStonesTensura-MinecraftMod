@@ -63,10 +63,10 @@ public final class V2dClient {
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         float time = (mc.level.getGameTime() % 100000L + pt) / 20F;
         float quality = mc.options.particles().get() == ParticleStatus.MINIMAL ? 0.6F : 1F;
-        V2dDraw d = new V2dDraw(buf.getBuffer(RenderType.lightning()), ps.last().pose(), cp);
+        V2dDraw d = new V2dDraw(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), ps.last().pose(), cp);
         for (Inst i : ONE_SHOT) shape(d, i, pt, time, quality);
         for (Inst i : KEYED.values()) shape(d, i, pt, time, quality);
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         ps.popPose();
     }
 

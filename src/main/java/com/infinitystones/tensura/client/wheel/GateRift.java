@@ -358,7 +358,6 @@ public final class GateRift {
                         .setTransparencyState(LIGHTNING_TRANSPARENCY)
                         .setWriteMaskState(COLOR_WRITE)
                         .setCullState(NO_CULL)
-                        .setOutputState(WEATHER_TARGET)
                         .createCompositeState(false));
         static final RenderType CORE = create("infinity_gate_core", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 65536,
                 false, true, CompositeState.builder()

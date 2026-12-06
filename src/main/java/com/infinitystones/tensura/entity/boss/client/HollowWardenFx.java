@@ -77,7 +77,7 @@ public final class HollowWardenFx {
         HollowWardenModel.Track tr = HollowWardenModel.track(e.getId());
         if (tr == null) return;
         float t = e.tickCount + partial;
-        VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer vc = buffers.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         Matrix4f m = pose.last().pose();
 
         if (tr.atk != HollowWardenEntity.ATK_NONE) {

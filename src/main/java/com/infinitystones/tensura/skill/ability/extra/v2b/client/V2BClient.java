@@ -211,13 +211,13 @@ public final class V2BClient {
         Matrix4f m = ps.last().pose();
         float time = (mc.level.getGameTime() % 100000L + pt) / 20F;
 
-        V2BDraw d = new V2BDraw(buf.getBuffer(RenderType.lightning()), m, cp);
+        V2BDraw d = new V2BDraw(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), m, cp);
         for (StarSet s : STARS.values()) stars(d, s, pt, time, cp);
         for (Ride r : RIDES.values()) ride(d, r, pt, mc);
         for (Ping g : PINGS.values()) ping(d, g, pt, time, 1F);
         for (Scale s : SCALES.values()) scale(d, s, pt, time);
         for (Sel s : SELS.values()) select(d, s, pt, time);
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
 
         if (!PINGS.isEmpty()) {
             V2BDraw see = new V2BDraw(buf.getBuffer(RenderType.guiOverlay()), m, cp);

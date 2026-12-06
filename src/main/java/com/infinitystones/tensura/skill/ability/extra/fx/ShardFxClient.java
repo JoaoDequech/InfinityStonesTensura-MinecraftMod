@@ -211,11 +211,11 @@ public final class ShardFxClient {
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         Matrix4f m = ps.last().pose();
         float time = (mc.level.getGameTime() % 100000L + pt) / 20F;
-        VertexConsumer vc = buf.getBuffer(RenderType.lightning());
+        VertexConsumer vc = buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         Draw d = new Draw(vc, m, cp);
         for (Anim a : ANIMS) draw(d, a, mc, pt, time, ps, buf, false);
         for (Burst b : BURSTS) drawBurst(d, b, pt, ps, buf, false);
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         for (Anim a : ANIMS) draw(d, a, mc, pt, time, ps, buf, true);
         for (Burst b : BURSTS) drawBurst(d, b, pt, ps, buf, true);
         buf.endBatch();

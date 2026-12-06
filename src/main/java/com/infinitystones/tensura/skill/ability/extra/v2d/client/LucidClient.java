@@ -116,7 +116,7 @@ public final class LucidClient {
         ps.translate(-cp.x, -cp.y, -cp.z);
         MultiBufferSource.BufferSource buf = mc.renderBuffers().bufferSource();
         float time = (mc.level.getGameTime() % 100000L + pt) / 20F;
-        V2dDraw d = new V2dDraw(buf.getBuffer(RenderType.lightning()), ps.last().pose(), cp);
+        V2dDraw d = new V2dDraw(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), ps.last().pose(), cp);
         boolean edges = shown.size() <= 160;
         int i = 0;
         for (BlockPos c : shown) {
@@ -137,7 +137,7 @@ public final class LucidClient {
             d.spark(ac, 0.22F, 0.7F);
             if (brush == 1) { d.color(GOLD); d.line(ac, tc, 0.03F, 0.5F); }
         }
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         ps.popPose();
     }
 

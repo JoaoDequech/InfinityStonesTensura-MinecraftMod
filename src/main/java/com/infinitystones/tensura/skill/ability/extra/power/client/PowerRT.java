@@ -12,7 +12,6 @@ final class PowerRT extends RenderType {
                     .setWriteMaskState(COLOR_WRITE)
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)
                     .setCullState(NO_CULL)
-                    .setOutputState(WEATHER_TARGET)
                     .createCompositeState(false));
 
     private PowerRT(String n, VertexFormat f, VertexFormat.Mode m, int s, boolean a, boolean b, Runnable r1, Runnable r2) {

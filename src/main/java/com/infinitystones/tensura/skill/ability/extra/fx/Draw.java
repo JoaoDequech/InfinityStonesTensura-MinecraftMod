@@ -16,8 +16,10 @@ final class Draw {
     private final Vec3 cam;
     private float r, g, b;
     private int rgb;
+    private final float ak; // alpha scale: 1 for the glow pass, lower for the translucent core pass
 
-    Draw(VertexConsumer vc, Matrix4f m, Vec3 cam) { this.vc = vc; this.m = m; this.cam = cam; }
+    Draw(VertexConsumer vc, Matrix4f m, Vec3 cam) { this(vc, m, cam, 1F); }
+    Draw(VertexConsumer vc, Matrix4f m, Vec3 cam, float ak) { this.vc = vc; this.m = m; this.cam = cam; this.ak = ak; }
 
     void color(int c) { rgb = c; r = ((c >> 16) & 255) / 255F; g = ((c >> 8) & 255) / 255F; b = (c & 255) / 255F; }
 
@@ -25,7 +27,7 @@ final class Draw {
 
     private void v(Vec3 p, float al, boolean white) {
         float k = white ? 0.55F : 0;
-        vc.addVertex(m, (float) p.x, (float) p.y, (float) p.z).setColor(r + (1 - r) * k, g + (1 - g) * k, b + (1 - b) * k, Mth.clamp(al, 0, 1));
+        vc.addVertex(m, (float) p.x, (float) p.y, (float) p.z).setColor(r + (1 - r) * k, g + (1 - g) * k, b + (1 - b) * k, Mth.clamp(al * ak, 0, 1));
     }
 
     void quad(Vec3 a, Vec3 b2, Vec3 c, Vec3 d, float al) { quad(a, b2, c, d, al, false); }

@@ -436,8 +436,8 @@ public final class HeistClient {
         boolean done = a != null && b != null;
         BlockPos p1 = a != null ? a : aim, p2 = b != null ? b : aim;
         Matrix4f m = ps.last().pose();
-        Glow g = new Glow(buf.getBuffer(RenderType.lightning()), m, cp).color(col);
-        if (p1 == null) { buf.endBatch(RenderType.lightning()); return; }
+        Glow g = new Glow(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), m, cp).color(col);
+        if (p1 == null) { buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW); return; }
         if (p2 == null) p2 = p1;
         Vec3 lo = new Vec3(Math.min(p1.getX(), p2.getX()), Math.min(p1.getY(), p2.getY()), Math.min(p1.getZ(), p2.getZ())).subtract(0.01, 0.01, 0.01);
         Vec3 hi = new Vec3(Math.max(p1.getX(), p2.getX()) + 1, Math.max(p1.getY(), p2.getY()) + 1, Math.max(p1.getZ(), p2.getZ()) + 1).add(0.01, 0.01, 0.01);
@@ -460,7 +460,7 @@ public final class HeistClient {
         if (a != null) g.corner(Vec3.atCenterOf(a), cs, 1F);
         if (b != null) g.corner(Vec3.atCenterOf(b), cs, 1F);
         else if (aim != null) g.corner(Vec3.atCenterOf(aim), cs * 0.8F, 0.6F);
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         label(mc, ps, buf, new Vec3((lo.x + hi.x) / 2, hi.y + 0.6, (lo.z + hi.z) / 2),
                 Component.literal(dx + " × " + dy + " × " + dz), tooBig ? 0xFFFF5060 : 0xFF000000 | lighten(col));
     }
@@ -511,7 +511,7 @@ public final class HeistClient {
             ps.popPose();
         }
         buf.endBatch(RenderType.translucent());
-        Glow gl = new Glow(buf.getBuffer(RenderType.lightning()), ps.last().pose(), cp).color(col);
+        Glow gl = new Glow(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), ps.last().pose(), cp).color(col);
         // hologram silhouette of every exposed face (always visible, even when shader packs drop the textured layer)
         float holo = 0.10F + 0.05F * Mth.sin(time * 4);
         double holoRange2 = big ? 90 * 90 : Double.MAX_VALUE;
@@ -559,7 +559,7 @@ public final class HeistClient {
             gl.box(Vec3.atLowerCornerOf(w).add(0.05, 0.05, 0.05), Vec3.atLowerCornerOf(w).add(0.95, 0.95, 0.95), 0.02F, 0.8F, time);
             shown++;
         }
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         boolean anyBlocked = false;
         for (boolean f : blockedFlags) if (f) { anyBlocked = true; break; }
         Component text = Component.translatable(K + "ghost_label", gw, gh, gd, rot * 90, mirror ? "⇆" : "", count);

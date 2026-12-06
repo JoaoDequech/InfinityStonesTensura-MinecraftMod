@@ -245,7 +245,7 @@ public final class CosmicArsenal implements Ported {
             Vec3 pt = fragmentPosition(caster, i, a.elapsed, fragments);
             level.sendParticles(i % 2 == 0 ? magenta : violet, pt.x, pt.y, pt.z, 2, 0.045D, 0.045D, 0.045D, 0.01D);
             level.sendParticles(core, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
-            level.sendParticles(PortFx.dust(color, 1.6F), pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
+            level.sendParticles(PortFx.dust(color, 1.0F), pt.x, pt.y, pt.z, 1, 0, 0, 0, 0); // larger hid the view in first person
             if ((a.elapsed + i) % 3 == 0) level.sendParticles(ParticleTypes.END_ROD, pt.x, pt.y, pt.z, 1, 0.02D, 0.02D, 0.02D, 0.005D);
         }
         if (remaining > 0 && a.elapsed % 10 == 0) {

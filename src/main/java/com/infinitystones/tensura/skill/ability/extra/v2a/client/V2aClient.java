@@ -100,7 +100,7 @@ public final class V2aClient {
         }
         buf.endBatch();
 
-        Glow gl = new Glow(buf.getBuffer(RenderType.lightning()), ps.last().pose(), cp);
+        Glow gl = new Glow(buf.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW), ps.last().pose(), cp);
         for (Inst i : ALL.values()) {
             switch (i.m.kind()) {
                 case V2aNet.ARM -> arm(ps, buf, i, pt, 2, gl);
@@ -111,7 +111,7 @@ public final class V2aClient {
                 default -> { }
             }
         }
-        buf.endBatch(RenderType.lightning());
+        buf.endBatch(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         buf.endBatch();
         ps.popPose();
     }

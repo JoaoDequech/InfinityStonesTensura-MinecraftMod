@@ -12,7 +12,6 @@ final class BeamRenderType extends RenderType {
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)
                     .setWriteMaskState(COLOR_WRITE)
                     .setCullState(NO_CULL)
-                    .setOutputState(WEATHER_TARGET)
                     .createCompositeState(false));
 
     private BeamRenderType(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort, Runnable setup, Runnable clear) {

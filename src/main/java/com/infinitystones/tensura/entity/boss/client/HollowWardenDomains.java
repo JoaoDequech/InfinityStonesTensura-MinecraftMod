@@ -222,7 +222,7 @@ public final class HollowWardenDomains {
         // the void inside (opaque-ish dark disc, alpha blended)
         VertexConsumer dark = buffers.getBuffer(RenderType.debugQuads());
         disc(m, dark, cen, side, R * 0.92F, 0x05030C, 235);
-        VertexConsumer add = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer add = buffers.getBuffer(com.infinitystones.tensura.skill.ability.extra.fx.FxRT.GLOW);
         // stars falling into it, spiralling
         for (int i = 0; i < 70; i++) {
             float ang = rand(i * 5) * Mth.TWO_PI + t * (0.02F + 0.05F * rand(i * 5 + 1));
