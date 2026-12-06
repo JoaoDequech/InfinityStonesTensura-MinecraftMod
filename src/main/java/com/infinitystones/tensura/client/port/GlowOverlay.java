@@ -39,7 +39,8 @@ public final class GlowOverlay {
     public static void render(RenderLevelStageEvent e) {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null || !GlowView.active()) return;
+        if (mc.level == null || mc.player == null) return;
+        boolean glow = GlowView.active();
         float pt = e.getPartialTick().getGameTimeDeltaPartialTick(true);
         Vec3 cam = e.getCamera().getPosition();
         PoseStack ps = e.getPoseStack();
@@ -51,20 +52,27 @@ public final class GlowOverlay {
         float t = (mc.level.getGameTime() + pt) / 20F;
         int drawn = 0;
         for (Entity en : mc.level.entitiesForRendering()) {
-            if (!GlowView.outlined(en)) continue;
+            boolean sight = sight(en);
+            if (!sight && !(glow && GlowView.outlined(en))) continue;
             if (++drawn > 400) break; // a mob farm must not cost the frame
             Vec3 lerp = en.getPosition(pt).subtract(en.position());
             AABB b = en.getBoundingBox().move(lerp).inflate(0.04);
             double d = Math.sqrt(b.getCenter().distanceToSqr(cam));
-            float fade = Mth.clamp(1.15F - (float) (d / GlowView.range()), 0.35F, 1F);
+            float fade = Mth.clamp(1.15F - (float) (d / (glow ? GlowView.range() : 64)), 0.35F, 1F);
             float pulse = 0.5F + 0.5F * Mth.sin(t * 4F + en.getId() * 0.37F);
-            int c = color(en);
+            int c = sight && !glow ? 0xFF8A1E : color(en);
             float r = (c >> 16 & 255) / 255F, g = (c >> 8 & 255) / 255F, bl = (c & 255) / 255F;
             box(vc, m, b, r, g, bl, (0.07F + 0.06F * pulse) * fade);
             edges(vc, m, b, cam, r, g, bl, (0.55F + 0.35F * pulse) * fade, 0.025 + d * 0.0015);
         }
         buf.endBatch(XRAY);
         ps.popPose();
+    }
+
+    /** Soul Sight marks the souls it reveals with a private client team. */
+    static boolean sight(Entity e) {
+        var team = e.getTeam();
+        return team != null && "inf_soul_sight".equals(team.getName());
     }
 
     private static int color(Entity e) {

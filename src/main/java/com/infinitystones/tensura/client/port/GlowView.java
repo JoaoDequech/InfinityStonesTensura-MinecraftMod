@@ -41,8 +41,7 @@ public final class GlowView {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         for (Entity en : mc.level.entitiesForRendering()) {
-            var team = en.getTeam();
-            if (outlined(en) || team != null && "inf_soul_sight".equals(team.getName())) CullBypass.keep(en);
+            if (outlined(en) || GlowOverlay.sight(en)) CullBypass.keep(en);
         }
     }
 
