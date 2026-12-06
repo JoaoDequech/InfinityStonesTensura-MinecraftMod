@@ -1,8 +1,11 @@
 package com.infinitystones.tensura.client.wheel;
 
+import com.infinitystones.tensura.client.render.GemMesh;
 import com.infinitystones.tensura.gauntlet.GauntletGems;
 import com.infinitystones.tensura.skill.GauntletStones;
 import com.infinitystones.tensura.skill.Stone;
+import com.mojang.math.Axis;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -13,36 +16,42 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * "Joias": the gauntlet drawn big with its six sockets. Click a lit socket to take that stone out, click an empty socket
- * (or a stone of the list below) to set it in; two buttons do all six at once. Procedural art, no texture. Everything is
- * decided by the server ({@link GauntletGems}); this screen only shows the state it sends back.
+ * "Joias": the gauntlet in the middle of a ring of six sockets, no blur over the world. A lit socket holds its stone
+ * (click to take it out); a dashed socket means you carry that stone loose (click to set it); a dim socket means the
+ * stone is not with you. The line under the ring says what a click will do. Everything is decided by the server
+ * ({@link GauntletGems}); this screen only shows the state it sends back.
  */
 public final class GauntletGemsScreen extends Screen {
-    /** Socket order on screen: four knuckles, palm, thumb. */
-    private static final Stone[] ORDER = {Stone.SPACE, Stone.REALITY, Stone.POWER, Stone.MIND, Stone.TIME, Stone.SOUL};
-    private static final int[][] POS = {{50, 30}, {78, 22}, {106, 22}, {134, 30}, {92, 64}, {40, 78}};
-    private static final float S = 1.5F;
-    private static final int W = 270, H = 236, OX = 24, OY = 22;
-    private static final int GOLD = 0xFFE9C25A, GOLD_DARK = 0xFFB8862A, EDGE = 0xFF6B4A12;
+    /** Clockwise from the top, so the colours run as a rainbow around the ring. */
+    private static final Stone[] ORDER = {Stone.MIND, Stone.TIME, Stone.SPACE, Stone.SOUL, Stone.REALITY, Stone.POWER};
+    private static final int GOLD = 0xE9C25A, GOLD_DIM = 0x9C7A32;
 
     private final long openedAt = System.currentTimeMillis();
     private GauntletGems.State seen;
-    private long changedAt = -1;
-    private int changeBits;
-    private int left, top;
+    private final long[] changedAt = new long[Stone.values().length];
+    private ItemStack shown = ItemStack.EMPTY;
+    private int shownMask = -1;
+    private int cx, cy;
+    private float ringR, sockR;
 
     public GauntletGemsScreen() { super(Component.translatable("infinity.gauntlet.title")); }
 
     @Override public boolean isPauseScreen() { return false; }
 
     @Override protected void init() {
-        left = (width - W) / 2;
-        top = (height - H) / 2;
+        cx = width / 2;
+        ringR = Mth.clamp((height - 128) / 2F, 38F, 74F);
+        sockR = Mth.clamp(ringR * 0.22F, 11F, 16F);
+        cy = height / 2 - 8;
+        int by = (int) (cy + ringR + sockR + 30);
         addRenderableWidget(Button.builder(Component.translatable("infinity.gauntlet.gems.insert_all"), b -> request(GauntletGems.INSERT_ALL, 0))
-                .bounds(left + 14, top + H - 28, 118, 18).build());
+                .bounds(cx - 124, by, 118, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("infinity.gauntlet.gems.remove_all"), b -> request(GauntletGems.REMOVE_ALL, 0))
-                .bounds(left + W - 14 - 118, top + H - 28, 118, 18).build());
+                .bounds(cx + 6, by, 118, 18).build());
         if (seen == null && minecraft != null && minecraft.player != null) { // best guess until the server answers
             int mask = GauntletStones.carriedMask(minecraft.player);
             GauntletGems.client = new GauntletGems.State(mask >= 0, Math.max(0, mask), 0, 0);
@@ -54,153 +63,167 @@ public final class GauntletGemsScreen extends Screen {
     private void request(int action, int socket) {
         PacketDistributor.sendToServer(new GauntletGems.Request(action, socket));
         if (action != GauntletGems.REFRESH && minecraft != null)
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.4F, 0.4F));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 0.9F));
     }
 
-    private int sx(int i) { return left + OX + (int) (POS[i][0] * S); }
-    private int sy(int i) { return top + OY + (int) (POS[i][1] * S); }
-    private static final int SOCKET = (int) (18 * S);
+    private float sx(int i) { return cx + Mth.cos(angle(i)) * ringR; }
+    private float sy(int i) { return cy + Mth.sin(angle(i)) * ringR; }
+    private static float angle(int i) { return -Mth.HALF_PI + i * Mth.TWO_PI / 6; }
+    private float open() { float t = Mth.clamp((System.currentTimeMillis() - openedAt) / 220F, 0F, 1F); return 1 - (1 - t) * (1 - t) * (1 - t); }
+    private static boolean bit(int mask, Stone s) { return (mask >> s.ordinal() & 1) != 0; }
+
+    private int hovered(double mx, double my) {
+        for (int i = 0; i < 6; i++) {
+            float dx = (float) mx - sx(i), dy = (float) my - sy(i);
+            if (dx * dx + dy * dy <= (sockR + 3) * (sockR + 3)) return i;
+        }
+        return -1;
+    }
+
+    /** Soft vignette instead of the vanilla blur, so the world stays visible behind the gauntlet. */
+    @Override public void renderBackground(GuiGraphics g, int mx, int my, float pt) {
+        float a = open(), diag = Mth.sqrt(width * width + height * height) / 2F;
+        WheelScreen.ringGrad(g, cx, cy, 0, diag, 0, Mth.TWO_PI, alpha(0, 60 * a), alpha(0, 150 * a));
+    }
 
     @Override public void render(GuiGraphics g, int mx, int my, float pt) {
         long now = System.currentTimeMillis();
         GauntletGems.State st = GauntletGems.client;
         if (st != seen) {
-            if (seen != null && st.change() != 0) { changedAt = now; changeBits = st.change(); }
+            if (seen != null) for (Stone s : Stone.values()) if (bit(st.change(), s)) changedAt[s.ordinal()] = now;
             seen = st;
         }
-        float open = Mth.clamp((now - openedAt) / 160F, 0F, 1F);
-        float ease = 1 - (1 - open) * (1 - open) * (1 - open);
-        g.fill(0, 0, width, height, (int) (120 * ease) << 24);
-        g.pose().pushPose();
-        g.pose().translate(width / 2F, height / 2F, 0);
-        float sc = 0.92F + 0.08F * ease;
-        g.pose().scale(sc, sc, 1);
-        g.pose().translate(-width / 2F, -height / 2F, 0);
-
-        g.fill(left - 2, top - 2, left + W + 2, top + H + 2, EDGE);
-        g.fill(left - 1, top - 1, left + W + 1, top + H + 1, 0xFFE0B040);
-        g.fillGradient(left, top, left + W, top + H, 0xFF1B1408, 0xFF0B0805);
-
-        drawGauntlet(g);
+        renderBackground(g, mx, my, pt);
+        float open = open();
         int count = Integer.bitCount(st.sockets());
-        g.drawString(font, title, left + 12, top + 7, GOLD, true);
-        String n = count + "/6";
-        g.drawString(font, n, left + W - 12 - font.width(n), top + 7, count == 6 ? 0xFFFFFFFF : GOLD_DARK, true);
+        int hover = st.gauntlet() ? hovered(mx, my) : -1;
 
-        int hoverSocket = -1;
-        for (int i = 0; i < 6; i++) {
-            Stone stone = ORDER[i];
-            int x = sx(i), y = sy(i);
-            boolean filled = (st.sockets() >> stone.ordinal() & 1) != 0;
-            boolean hot = mx >= x && mx < x + SOCKET && my >= y && my < y + SOCKET;
-            if (hot) hoverSocket = i;
-            drawSocket(g, stone, x, y, filled, hot, now, i);
+        // dais: dark glass disc, gold rim with slow ticks, the socket ring
+        float dais = ringR + sockR + 12;
+        WheelScreen.ringGrad(g, cx, cy, 0, dais * (0.85F + 0.15F * open), 0, Mth.TWO_PI, alpha(0x0C0A08, 235 * open), alpha(0x1A140A, 215 * open));
+        WheelScreen.ring(g, cx, cy, dais - 1.2F, dais, 0, Mth.TWO_PI, alpha(GOLD_DIM, 200 * open));
+        WheelScreen.ring(g, cx, cy, ringR - 0.6F, ringR + 0.6F, 0, Mth.TWO_PI, alpha(GOLD_DIM, 110 * open));
+        float spin = (now % 60000) / 60000F * Mth.TWO_PI;
+        for (int k = 0; k < 24; k++) {
+            float a0 = spin + k * Mth.TWO_PI / 24;
+            WheelScreen.ring(g, cx, cy, dais - 5, dais - 2.5F, a0, a0 + 0.06F, alpha(GOLD, 90 * open));
         }
-
-        // loose stones carried (click to set)
-        int ly = top + 160;
-        g.drawString(font, Component.translatable("infinity.gauntlet.gems.loose"), left + 14, ly - 11, GOLD_DARK, true);
-        int hoverLoose = -1;
-        for (int i = 0; i < 6; i++) {
-            Stone stone = ORDER[i];
-            int x = left + 14 + i * 42, y = ly;
-            boolean have = (st.loose() >> stone.ordinal() & 1) != 0;
-            boolean free = (st.sockets() >> stone.ordinal() & 1) == 0;
-            boolean hot = mx >= x && mx < x + 34 && my >= y && my < y + 26;
-            if (hot) hoverLoose = i;
-            int c = stone.color() & 0xFFFFFF;
-            g.fill(x - 1, y - 1, x + 35, y + 27, have && free ? (hot ? 0xFFFFE9A0 : 0xFF000000 | c) : 0xFF3A2A0C);
-            g.fill(x, y, x + 34, y + 26, 0xFF120D05);
-            if (have && free) g.fill(x, y, x + 34, y + 26, (hot ? 0x50 : 0x28) << 24 | c);
-            g.pose().pushPose();
-            g.pose().translate(x + 9, y + 5, 0);
-            g.renderFakeItem(new ItemStack(GauntletStones.gem(stone)), 0, 0);
-            g.pose().popPose();
-            if (!(have && free)) g.fill(x, y, x + 34, y + 26, 0xB0120D05);
+        for (int i = 0; i < 6; i++) { // each set stone lights its stretch of the ring
+            if (!bit(st.sockets(), ORDER[i])) continue;
+            float a = angle(i);
+            WheelScreen.ring(g, cx, cy, ringR - 1.4F, ringR + 1.4F, a - 0.5F, a + 0.5F, alpha(ORDER[i].color(), 210 * open));
         }
 
-        if (st.gauntlet() && count == 0) {
-            float pulse = 0.6F + 0.4F * Mth.sin(now / 260F);
-            g.drawCenteredString(font, Component.translatable("infinity.gauntlet.gems.insert_hint"), left + W / 2, top + OY + 4,
-                    ((int) (255 * pulse) << 24) | 0xFFE9C25A & 0xFFFFFF);
-        }
-        if (!st.gauntlet()) {
-            g.fill(left + 10, top + 70, left + W - 10, top + 100, 0xE0000000);
-            g.drawCenteredString(font, Component.translatable("infinity.gauntlet.gems.none"), left + W / 2, top + 81, 0xFFFF8080);
-        }
+        drawCentre(g, st, count, now, open);
+        for (int i = 0; i < 6; i++) drawSocket(g, st, i, i == hover, now, open);
+
+        // title, count and the status line that explains the click
+        int ty = (int) (cy - dais - 16);
+        g.drawCenteredString(font, title.copy().withStyle(ChatFormatting.BOLD), cx, ty, alpha(GOLD, 255 * open));
+        Component line;
+        int lineCol = 0xFFB8B8C0;
+        if (!st.gauntlet()) { line = Component.translatable("infinity.gauntlet.gems.none"); lineCol = 0xFFFF8080; }
+        else if (hover >= 0) {
+            Stone s = ORDER[hover];
+            boolean set = bit(st.sockets(), s), have = bit(st.loose(), s);
+            line = Component.translatable("infinity.gauntlet.socket." + s.key).withStyle(x -> x.withColor(s.color() & 0xFFFFFF))
+                    .append(Component.literal("  •  ").withStyle(ChatFormatting.DARK_GRAY))
+                    .append(Component.translatable(set ? "infinity.gauntlet.gems.click_remove" : have ? "infinity.gauntlet.gems.click_insert" : "infinity.gauntlet.gems.not_carried")
+                            .withStyle(ChatFormatting.GRAY));
+        } else if (count == 0 && st.loose() != 0) {
+            line = Component.translatable("infinity.gauntlet.gems.insert_hint");
+            lineCol = alpha(GOLD, 160 + 95 * (0.5F + 0.5F * Mth.sin(now / 260F)));
+        } else line = Component.literal(count + " / 6");
+        g.drawCenteredString(font, line, cx, (int) (cy + dais + 6), lineCol);
+
         super.render(g, mx, my, pt);
-        if (hoverSocket >= 0) {
-            Stone stone = ORDER[hoverSocket];
-            boolean filled = (st.sockets() >> stone.ordinal() & 1) != 0;
-            g.renderTooltip(font, Component.translatable("infinity.gauntlet.socket." + stone.key).withStyle(s -> s.withColor(stone.color() & 0xFFFFFF))
-                    .append(Component.literal("  ")).append(Component.translatable(filled ? "infinity.gauntlet.gems.click_remove" : "infinity.gauntlet.gems.click_insert")
-                            .withStyle(net.minecraft.ChatFormatting.GRAY)), mx, my);
-        } else if (hoverLoose >= 0) {
-            g.renderTooltip(font, Component.translatable("infinity.gauntlet.socket." + ORDER[hoverLoose].key), mx, my);
+    }
+
+    /** The gauntlet itself, big, carrying the stones that are really set, with a halo in their mixed colour. */
+    private void drawCentre(GuiGraphics g, GauntletGems.State st, int count, long now, float open) {
+        int glow = GOLD;
+        if (count > 0) {
+            int r = 0, gg = 0, b = 0;
+            for (Stone s : Stone.values()) if (bit(st.sockets(), s)) { int c = s.color(); r += c >> 16 & 255; gg += c >> 8 & 255; b += c & 255; }
+            glow = (r / count) << 16 | (gg / count) << 8 | b / count;
         }
+        float pulse = 0.5F + 0.5F * Mth.sin(now / 520F);
+        float core = ringR - sockR - 6;
+        WheelScreen.ringGrad(g, cx, cy, 0, core, 0, Mth.TWO_PI, alpha(glow, (40 + 30 * count / 6F + 18 * pulse) * open), alpha(glow, 0));
+        if (!st.gauntlet()) return;
+        if (shownMask != st.sockets()) { // rebuild the display stack only when the sockets change
+            shownMask = st.sockets();
+            shown = new ItemStack(GauntletStones.gauntletItem());
+            List<ItemStack> six = new ArrayList<>();
+            for (Stone s : Stone.values()) six.add(bit(shownMask, s) ? new ItemStack(GauntletStones.gem(s)) : ItemStack.EMPTY);
+            GauntletStones.setSockets(shown, six);
+        }
+        float k = core / 12F * (0.8F + 0.2F * open);
+        g.pose().pushPose();
+        g.pose().translate(cx, cy - 2 + Mth.sin(now / 700F) * 1.2F, 120);
+        g.pose().scale(k, k, k);
+        g.renderItem(shown, -8, -8);
         g.pose().popPose();
     }
 
-    private void drawGauntlet(GuiGraphics g) {
-        int gold = GOLD_DARK, hi = 0xFFE9C25A, dark = 0xFF5A3E10;
-        int[][] fingers = {{44, 14, 20, 40}, {72, 6, 20, 46}, {100, 6, 20, 46}, {128, 14, 20, 40}};
-        g.pose().pushPose();
-        g.pose().translate(left + OX, top + OY, 0);
-        g.pose().scale(S, S, 1);
-        for (int[] f : fingers) {
-            g.fill(f[0], f[1], f[0] + f[2], f[1] + f[3], dark);
-            g.fill(f[0] + 1, f[1] + 1, f[0] + f[2] - 1, f[1] + f[3], gold);
-            g.fill(f[0] + 2, f[1] + 2, f[0] + 5, f[1] + f[3] - 2, hi);
-            g.fill(f[0] + 1, f[1] + f[3] / 2, f[0] + f[2] - 1, f[1] + f[3] / 2 + 1, dark);
+    private void drawSocket(GuiGraphics g, GauntletGems.State st, int i, boolean hot, long now, float open) {
+        Stone s = ORDER[i];
+        int c = s.color() & 0xFFFFFF;
+        boolean set = bit(st.sockets(), s), have = bit(st.loose(), s);
+        float rv = Mth.clamp((now - openedAt - 40L * i) / 220F, 0F, 1F); // staggered reveal
+        rv = 1 - (1 - rv) * (1 - rv);
+        float x = sx(i), y = sy(i), r = sockR * (0.6F + 0.4F * rv) * (hot ? 1.12F : 1F);
+        long ch = changedAt[s.ordinal()];
+        float flash = ch == 0 ? 0 : Mth.clamp(1 - (now - ch) / 650F, 0F, 1F);
+        float pulse = 0.5F + 0.5F * Mth.sin(now / 300F + i);
+
+        if (set) WheelScreen.ringGrad(g, x, y, r * 0.6F, r * (1.9F + 0.15F * pulse), 0, Mth.TWO_PI, alpha(c, (70 + 30 * pulse) * rv), alpha(c, 0));
+        WheelScreen.ringGrad(g, x, y, 0, r, 0, Mth.TWO_PI, alpha(0x07070C, 240 * rv), alpha(set ? c : 0x1C1C24, (set ? 120 : 230) * rv));
+        int rim = set ? alpha(c, (200 + 55 * pulse) * rv) : have ? alpha(c, 230 * rv) : alpha(0x45454F, 220 * rv);
+        if (set || !have) WheelScreen.ring(g, x, y, r - 1.6F, r, 0, Mth.TWO_PI, rim);
+        else { // carried but not set: a turning dashed rim invites the click
+            float t = (now % 4000) / 4000F * Mth.TWO_PI;
+            for (int k = 0; k < 8; k++) WheelScreen.ring(g, x, y, r - 1.6F, r, t + k * Mth.TWO_PI / 8, t + k * Mth.TWO_PI / 8 + 0.45F, rim);
         }
-        g.fill(42, 52, 150, 96, dark);
-        g.fill(43, 53, 149, 96, gold);
-        g.fill(45, 55, 50, 94, hi);
-        g.fill(24, 66, 46, 96, dark);
-        g.fill(25, 67, 45, 96, gold);
+        if (hot) WheelScreen.ring(g, x, y, r + 2, r + 3.2F, 0, Mth.TWO_PI, alpha(0xFFF2C8, 230 * rv));
+        if (flash > 0) WheelScreen.ring(g, x, y, r + 10 * (1 - flash), r + 10 * (1 - flash) + 2, 0, Mth.TWO_PI, alpha(c, 255 * flash));
+
+        // the stone: bright and spinning when set, a ghost of dark glass otherwise
+        float lit = set ? 1F : have ? 0.35F : 0F;
+        float size = r * (set ? 0.62F : 0.5F) * (1 + 0.3F * flash);
+        var pose = g.pose();
+        pose.pushPose();
+        pose.translate(x, y + (set ? Mth.sin(now / 420F + i) * 0.8F : 0), 200);
+        pose.scale(1, -1, 1);
+        pose.mulPose(Axis.XP.rotationDegrees(-18F));
+        pose.mulPose(Axis.YP.rotationDegrees(set || hot ? (now % 7200) / 20F + i * 60 : 25 + i * 60));
+        GemMesh.draw(pose, g.bufferSource(), s, size, lit * rv, flash);
+        pose.popPose();
+        g.flush();
+
+        // name outside the ring, small, anchored away from the centre
+        float a = angle(i), lr = ringR + r + 9;
+        int lx = (int) (cx + Mth.cos(a) * lr), ly = (int) (cy + Mth.sin(a) * lr) - 3;
+        Component name = Component.translatable("infinity.gauntlet.socket." + s.key);
+        int w = font.width(name);
+        int tx = Mth.cos(a) > 0.3F ? 0 : Mth.cos(a) < -0.3F ? -w : -w / 2;
+        g.pose().pushPose();
+        g.pose().translate(lx, ly, 0);
+        g.pose().scale(0.75F, 0.75F, 1);
+        g.drawString(font, name, tx, 0, set ? alpha(c, 255 * rv) : have ? alpha(0xC8C8D0, 255 * rv) : alpha(0x6A6A72, 255 * rv), true);
         g.pose().popPose();
     }
 
-    private void drawSocket(GuiGraphics g, Stone stone, int x, int y, boolean filled, boolean hot, long now, int i) {
-        int c = stone.color() & 0xFFFFFF;
-        float pulse = 0.5F + 0.5F * Mth.sin(now / 250F + i);
-        float flash = 0;
-        if (changedAt >= 0 && (changeBits >> stone.ordinal() & 1) != 0) flash = Mth.clamp(1 - (now - changedAt) / 600F, 0F, 1F);
-        int haloA = (int) ((filled ? 90 + 80 * pulse : 36) + 120 * flash + (hot ? 40 : 0));
-        int reach = 7 + (int) (6 * flash);
-        for (int r = reach; r >= 1; r--) {
-            int a = Mth.clamp(haloA * (reach + 1 - r) / (reach * 2 + 2), 0, 255);
-            g.fill(x - r, y - r, x + SOCKET + r, y + SOCKET + r, (a << 24) | c);
-        }
-        g.fill(x - 1, y - 1, x + SOCKET + 1, y + SOCKET + 1, hot ? 0xFFFFE9A0 : 0xFF2A1E08);
-        g.fill(x, y, x + SOCKET, y + SOCKET, filled ? 0xFF000000 | ((c >> 18 & 0x3F) << 16 | (c >> 10 & 0x3F) << 8 | (c >> 2 & 0x3F)) : 0xFF120D05);
-        float bob = filled ? Mth.sin(now / 400F + i) * 0.8F : 0;
-        g.pose().pushPose();
-        g.pose().translate(x + (SOCKET - 16 * 1.2F) / 2F, y + (SOCKET - 16 * 1.2F) / 2F + bob, 0);
-        g.pose().scale(1.2F, 1.2F, 1);
-        g.renderFakeItem(new ItemStack(GauntletStones.gem(stone)), 0, 0);
-        g.pose().popPose();
-        if (!filled) g.fill(x, y, x + SOCKET, y + SOCKET, 0xB0120D05);
-    }
+    private static int alpha(int rgb, float a) { return (Mth.clamp((int) a, 0, 255) << 24) | (rgb & 0xFFFFFF); }
 
     @Override public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
         if (button != 0) return false;
         GauntletGems.State st = GauntletGems.client;
-        for (int i = 0; i < 6; i++) {
-            Stone stone = ORDER[i];
-            int x = sx(i), y = sy(i);
-            if (mx >= x && mx < x + SOCKET && my >= y && my < y + SOCKET) {
-                boolean filled = (st.sockets() >> stone.ordinal() & 1) != 0;
-                request(filled ? GauntletGems.REMOVE : GauntletGems.INSERT, stone.ordinal());
-                return true;
-            }
-            int lx = left + 14 + i * 42, ly = top + 160;
-            if (mx >= lx && mx < lx + 34 && my >= ly && my < ly + 26) {
-                request(GauntletGems.INSERT, stone.ordinal());
-                return true;
-            }
-        }
-        return false;
+        int i = st.gauntlet() ? hovered(mx, my) : -1;
+        if (i < 0) return false;
+        Stone stone = ORDER[i];
+        request(bit(st.sockets(), stone) ? GauntletGems.REMOVE : GauntletGems.INSERT, stone.ordinal());
+        return true;
     }
 }

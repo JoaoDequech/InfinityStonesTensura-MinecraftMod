@@ -1334,6 +1334,7 @@
     "infinity.gauntlet.eye.line": "%s · %s · %s · health %s",
     "infinity.gauntlet.gems.click_insert": "click: insert",
     "infinity.gauntlet.gems.click_remove": "click: remove",
+    "infinity.gauntlet.gems.not_carried": "not with you",
     "infinity.gauntlet.gems.insert_all": "Insert all",
     "infinity.gauntlet.gems.insert_hint": "Insert stones",
     "infinity.gauntlet.gems.loose": "Stones you carry",

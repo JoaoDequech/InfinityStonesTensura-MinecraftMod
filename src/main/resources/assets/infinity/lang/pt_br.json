@@ -1483,6 +1483,7 @@
     "infinity.gauntlet.gems.insert_hint": "Inserir joias",
     "infinity.gauntlet.gems.none": "Você não carrega uma Manopla",
     "infinity.gauntlet.gems.click_remove": "clique: remover",
+    "infinity.gauntlet.gems.not_carried": "não está com você",
     "infinity.gauntlet.gems.click_insert": "clique: inserir",
     "infinity.gauntlet.nothing_to_remove": "Nenhuma joia encaixada",
     "infinity.dest.map": "Mapa",
