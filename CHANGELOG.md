@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+A small stability update.
+
+### Fixes
+- The space dimension no longer depends on a block from another mod, so worlds load cleanly in modpacks without it.
+
 ## 1.1.0
 A big spooky and epic update! Step into the Fear Dimension, share your power with Mini Gems, and face the first boss of the mod: the Hollow Warden. 👻💎⚔️
 

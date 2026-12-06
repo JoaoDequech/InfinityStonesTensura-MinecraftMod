@@ -8,7 +8,7 @@
       "features": false,
       "layers": [
         {
-          "block": "cosmos:height_limiter",
+          "block": "minecraft:barrier",
           "height": 1
         }
       ],
