@@ -72,6 +72,15 @@ public final class HollowWardenBossBar {
         int cx = e.getX() + 91;
         int x = cx - W / 2, y = e.getY() + 32;
         float since = now - st.hitAt + e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float hp0 = st.shown;
+        float per0 = Mth.lerp(1F - hp0, 28F, 10F), tb0 = (t % per0) / per0;
+        float beat0 = (float) Math.exp(-Math.pow((tb0 - 0.15F) * 12F, 2)) + 0.4F * (float) Math.exp(-Math.pow((tb0 - 0.45F) * 8F, 2));
+        if (st.deadAt < 0) dread(g, mc.getWindow().getGuiScaledWidth(), beat0, hp0, phase2);
+        if (hp0 < 0.3F && st.deadAt < 0) {                                  // near death it can't keep still
+            float k = (0.3F - hp0) / 0.3F;
+            x += Math.round((hash((int) (t * 1.7F)) - 0.5F) * 2F * k);
+            y += Math.round((hash((int) (t * 1.3F) + 77) - 0.5F) * 2F * k);
+        }
         if (since < 8) {
             float k = 1F - since / 8F;
             x += (int) (Mth.sin(t * 9.1F) * 3F * k);
@@ -96,8 +105,11 @@ public final class HollowWardenBossBar {
         String name = ev.getName().getString();
         int nw = font.width(name);
         int amber = phase2 ? 0xFFB8D4FF : 0xFFE0B070;
-        g.drawString(font, name, cx - nw / 2 + 1, y - 31 + 1, 0xFF120806, false);
-        g.drawString(font, name, cx - nw / 2, y - 31, amber, false);
+        String shownName = corrupt(name, t, 1F - hp0 + (since < 10 ? 0.5F : 0F));
+        g.drawString(font, shownName, cx - nw / 2 + 1, y - 31 + 1, 0xFF120806, false);
+        if (hash((int) (t / 3F) + 5) > 0.7F)
+            g.drawString(font, shownName, cx - nw / 2 - 1, y - 31, 0x90FF1020, false);   // chromatic tear
+        g.drawString(font, shownName, cx - nw / 2, y - 31, amber, false);
         if (phase2) g.drawString(font, "II", cx + nw / 2 + 5, y - 31, 0xFFFF5050, false);
         g.fill(x - 1, y - 1, x + W + 1, y + H + 1, 0xFF050304);
 
@@ -114,6 +126,8 @@ public final class HollowWardenBossBar {
             g.fillGradient(x, y, x + lifeW, y + H, top, bottom);
             g.fill(x, y, x + lifeW, y + 1, 0x60FFFFFF);                      // wet highlight
             g.fill(x + lifeW - 1, y, x + lifeW, y + H, 0xFFFFE0C0);           // hot edge
+            veins(g, x, y, lifeW, beat, phase2);
+            drips(g, x, y, lifeW, t, phase2);
         }
 
         // --- cracks spread as it weakens (fixed pattern, revealed by missing health)
@@ -145,7 +159,7 @@ public final class HollowWardenBossBar {
                 g.fill(sx - 1, y + H + 1, sx + 2, sy - 6, (al << 24) | GEMS[k]);
             }
         }
-        skull(g, cx, y, t, phase2, flare, active >= 0 ? GEMS[active] : -1);
+        skull(g, cx, y, t, phase2, flare, active >= 0 ? GEMS[active] : -1, since);
     }
 
     /** The stone the nearest Hollow Warden is winding up (0..5 in GEMS order), or -1. */
@@ -161,6 +175,68 @@ public final class HollowWardenBossBar {
     }
 
     private static void px(GuiGraphics g, int x, int y, int w, int h, int c) { g.fill(x, y, x + w, y + h, c); }
+
+    /** A dark tide hanging from the top of the screen that swells with its heartbeat, heavier as it nears death. */
+    private static void dread(GuiGraphics g, int sw, float beat, float hp, boolean phase2) {
+        float k = 0.35F + 0.65F * (1F - hp);
+        int tint = phase2 ? 0x02060E : 0x0A0102;
+        for (int i = 0; i < 24; i++) {
+            float u = 1F - i / 24F;
+            int a = (int) (u * u * (60 + 70 * beat) * k);
+            g.fill(0, i * 3, sw, i * 3 + 3, (Math.min(a, 220) << 24) | tint);
+        }
+    }
+
+    /** Black veins under the skin of the bar; they swell on each beat. */
+    private static void veins(GuiGraphics g, int x, int y, int lifeW, float beat, boolean phase2) {
+        int col = ((int) (90 + 120 * beat) << 24) | (phase2 ? 0x0A1430 : 0x1A0204);
+        for (int v = 0; v < 9; v++) {
+            int vx = (int) (hash(v * 5 + 2) * 180) + 6, len = 10 + (int) (hash(v * 9 + 4) * 16);
+            float yy = y + 2 + hash(v * 3 + 1) * (H - 4);
+            for (int i = 0; i < len && vx + i < lifeW; i++) {
+                yy += (hash(v * 41 + i) - 0.5F) * 1.4F;
+                int py = Mth.clamp((int) yy, y + 1, y + H - 2);
+                g.fill(x + vx + i, py, x + vx + i + 1, py + 1, col);
+                if (i % 6 == 3 && beat > 0.5F) g.fill(x + vx + i, py - 1, x + vx + i + 1, py, col);
+            }
+        }
+    }
+
+    /** It bleeds: drops gather under the bar, stretch, and fall. */
+    private static void drips(GuiGraphics g, int x, int y, int lifeW, float t, boolean phase2) {
+        int col = phase2 ? 0x2A4A8A : 0x8A0A08, hi = phase2 ? 0x8AB0FF : 0xE03020;
+        for (int d = 0; d < 11; d++) {
+            int dx = 4 + (int) (hash(d * 23 + 9) * (W - 8));
+            if (dx >= lifeW) continue;
+            float cyc = 50F + hash(d * 7 + 3) * 60F, ph = (t + hash(d) * cyc) % cyc;
+            int by = y + H + 3;
+            if (ph < cyc * 0.6F) {                                          // swelling bead
+                int len = (int) (ph / (cyc * 0.6F) * 4F);
+                g.fill(x + dx, by, x + dx + 1, by + len, 0xE0000000 | col);
+                if (len > 2) g.fill(x + dx - 1, by + len - 1, x + dx + 2, by + len + 1, 0xE0000000 | col);
+            } else {                                                        // the drop lets go and falls
+                float f = (ph - cyc * 0.6F) / (cyc * 0.4F);
+                int fy = by + 4 + (int) (f * f * 28F);
+                int a = (int) (230 * (1F - f));
+                g.fill(x + dx, fy, x + dx + 1, fy + 2, (a << 24) | col);
+                g.fill(x + dx, fy, x + dx + 1, fy + 1, (a << 24) | hi);
+            }
+        }
+    }
+
+    private static final String GLYPHS = "\u2620#%&?!\u2591\u2592\u2593\u00d8\u0416\u046a";
+
+    /** Its name rots: letters flicker into broken glyphs, more often the weaker (or angrier) it is. */
+    private static String corrupt(String name, float t, float amount) {
+        int slot = (int) (t / 2F);
+        StringBuilder b = new StringBuilder(name.length());
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            boolean rot = c != ' ' && hash(slot * 31 + i * 7) < amount * 0.18F;
+            b.append(rot ? GLYPHS.charAt((int) (hash(slot + i * 13) * GLYPHS.length())) : c);
+        }
+        return b.toString();
+    }
 
     /** A tapering line of square pixels from (x0,y0) to (x1,y1), thick w0 at the start and w1 at the end. */
     private static void taper(GuiGraphics g, float x0, float y0, float x1, float y1, float w0, float w1, int col) {
@@ -229,7 +305,7 @@ public final class HollowWardenBossBar {
     }
 
     /** The Warden's face over the centre of the bar: hood, bone skull, burning sockets, broken gold crown, horns. */
-    private static void skull(GuiGraphics g, int cx, int y, float t, boolean phase2, float flare, int stone) {
+    private static void skull(GuiGraphics g, int cx, int y, float t, boolean phase2, float flare, int stone, float since) {
         int hood = 0xFF0C0A0E, boneC = 0xFFD6CCB0, boneS = 0xFF8E8470, gold = 0xFFB08A3A, goldHi = 0xFFE8C46A;
         int top = y - 12;
         for (int side = -1; side <= 1; side += 2) {                         // horns behind the hood
@@ -243,8 +319,10 @@ public final class HollowWardenBossBar {
         px(g, cx - 10, top + 3, 20, 15, hood);
         px(g, cx - 6, top + 4, 12, 11, boneC);                               // skull
         px(g, cx - 6, top + 4, 12, 2, boneS);                                // brow shadow
-        px(g, cx - 4, top + 15, 8, 3, boneC);                                // jaw
-        for (int k = -3; k <= 3; k += 2) px(g, cx + k, top + 15, 1, 3, 0xFF2A2420);   // teeth gaps
+        int gape = since < 14 ? Math.round(3F * (1F - since / 14F)) : 0;     // the jaw drops in a silent scream when hit
+        if (gape > 0) px(g, cx - 4, top + 15, 8, gape, 0xFF050304);
+        px(g, cx - 4, top + 15 + gape, 8, 3, boneC);                         // jaw
+        for (int k = -3; k <= 3; k += 2) px(g, cx + k, top + 15 + gape, 1, 3, 0xFF2A2420);   // teeth gaps
         px(g, cx - 1, top + 11, 2, 2, 0xFF2A2420);                           // nose
         int eye = stone >= 0 ? (0xFF000000 | stone) : (phase2 ? 0xFF7FC8FF : 0xFFFF9A3C);
         float burn = 0.6F + 0.4F * Mth.sin(t * 0.2F) + flare;
@@ -254,6 +332,8 @@ public final class HollowWardenBossBar {
             px(g, ex + 1, top + 8, 1, 1, eye);                               // the pupil of light
             int ha = (int) (Mth.clamp(burn, 0F, 1.6F) * 70);
             px(g, ex - 1, top + 6, 5, 5, (ha << 24) | (eye & 0xFFFFFF));
+            int tear = (int) ((t * 0.4F + side * 3F) % 9F);                 // light leaks down the cheekbones
+            px(g, ex + 1, top + 10, 1, tear, (int) (140 * (1F - tear / 9F)) << 24 | (eye & 0xFFFFFF));
         }
         // broken crown: five uneven spikes, one snapped, an empty socket in the band
         px(g, cx - 7, top - 1, 14, 2, gold);

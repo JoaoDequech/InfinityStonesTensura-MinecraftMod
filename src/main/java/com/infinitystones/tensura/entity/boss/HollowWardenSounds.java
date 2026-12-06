@@ -93,6 +93,31 @@ public final class HollowWardenSounds {
             register("entity.hollow_warden.domain_soul");
     public static final DeferredHolder<SoundEvent, SoundEvent> DASH_WHOOSH =
             register("entity.hollow_warden.dash_whoosh");
+    // --- Second and third forms of each stone (HollowWardenArsenal) ---
+    public static final DeferredHolder<SoundEvent, SoundEvent> METEOR_LAUNCH =
+            register("entity.hollow_warden.meteor_launch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> METEOR_CRASH =
+            register("entity.hollow_warden.meteor_crash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUPPET_STRINGS =
+            register("entity.hollow_warden.puppet_strings");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PSYCHIC_LANCE =
+            register("entity.hollow_warden.psychic_lance");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRAVITY_WELL =
+            register("entity.hollow_warden.gravity_well");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GRAVITY_COLLAPSE =
+            register("entity.hollow_warden.gravity_collapse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIRROR_SPLIT =
+            register("entity.hollow_warden.mirror_split");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MIRROR_SHATTER =
+            register("entity.hollow_warden.mirror_shatter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SOUL_LEGION =
+            register("entity.hollow_warden.soul_legion");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REAPER_CHAINS =
+            register("entity.hollow_warden.reaper_chains");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TEMPEST =
+            register("entity.hollow_warden.tempest");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REWIND =
+            register("entity.hollow_warden.rewind");
     // --- Arena ambience ---
     public static final DeferredHolder<SoundEvent, SoundEvent> ARENA_DRONE =
             register("ambient.hollow_sanctum.drone");

@@ -37,6 +37,7 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         boolean wasTrans;
         float crackR;
         float foot;          // sign of the last stride, a flip is a footfall
+        float storm;         // game time the Tempest's storm ends
     }
     private static final Map<Integer, Track> tracks = new HashMap<>();
 
@@ -220,30 +221,34 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         upperArmL.zRot += 0.12F;
         lowerArmL.xRot += -0.25F;
 
-        // ---------------------------------------------------------- locomotion: a heavy walk that breaks into a run
+        // ---------------------------------------------------------- locomotion: slow, heavy strides that break into a lumbering run
+        // One phase rate for both gaits (a rate change made the legs jump); 0.18 per limbSwing unit matches the ~4.4-block
+        // step of 3.5x-scale legs, so the planted foot does not slide.
         float amt = Math.min(1F, limbSwingAmount * 1.4F);
         if (amt > 0.02F) {
-            float run = clamp01((limbSwingAmount - 0.45F) / 0.4F);   // fast enough and the gait changes
-            float ph = limbSwing * Mth.lerp(run, 0.36F, 0.5F);
+            float run = clamp01((limbSwingAmount - 0.85F) / 0.15F);
+            float ph = limbSwing * 0.18F;
             float sw = Mth.sin(ph), cs = Mth.cos(ph);
-            float stride = Mth.lerp(run, 0.55F, 0.95F) * amt;
+            float lag = Mth.sin(ph - 0.55F);                          // the upper body arrives late: weight
+            float plant = (float) Math.pow(Math.abs(Mth.sin(ph - 0.35F)), 3);   // sharp drop right after each heel lands
+            float stride = Mth.lerp(run, 0.5F, 0.75F) * amt;
             thighL.xRot += sw * stride;
             thighR.xRot -= sw * stride;
-            shinL.xRot += Math.max(0F, -cs) * Mth.lerp(run, 0.7F, 1.3F) * amt;    // knee folds as the leg swings through
-            shinR.xRot += Math.max(0F, cs) * Mth.lerp(run, 0.7F, 1.3F) * amt;
-            pelvis.y += (1F - Math.abs(sw)) * -1.2F * amt + Math.abs(sw) * Mth.lerp(run, 1.4F, 2.2F) * amt;   // drops onto each heel
-            pelvis.zRot += sw * 0.05F * amt;
-            spine.yRot -= sw * 0.12F * amt;                        // torso counter-twists the hips
-            chest.yRot -= sw * 0.08F * amt;
-            chest.xRot += Mth.lerp(run, 0.12F, 0.42F) * amt;       // leans into the run
-            head.xRot -= Mth.lerp(run, 0.08F, 0.3F) * amt;         // but the eyes stay on you
-            upperArmL.xRot -= sw * Mth.lerp(run, 0.45F, 0.9F) * amt;   // bare arm swings wide
-            lowerArmL.xRot -= Math.max(0F, sw) * 0.5F * amt;
-            upperArmR.xRot += sw * Mth.lerp(run, 0.2F, 0.5F) * amt - 0.35F * run;    // the gauntlet hangs heavy, pulled back
-            upperArmR.zRot -= 0.15F * run;
-            fingersR.xRot += 0.3F * run;
-            cape.xRot += Mth.lerp(run, 0.15F, 0.7F) * amt + Math.abs(cs) * 0.08F;   // cape streams behind
-            // footfall: the leg that just planted shakes the ground for whoever is near
+            shinL.xRot += Math.max(0F, -cs) * Mth.lerp(run, 0.55F, 0.95F) * amt;   // knee folds only on the swing
+            shinR.xRot += Math.max(0F, cs) * Mth.lerp(run, 0.55F, 0.95F) * amt;
+            pelvis.y += plant * Mth.lerp(run, 1.6F, 2.4F) * amt - 0.5F * amt;
+            pelvis.zRot += lag * 0.06F * amt;                          // hips roll onto the planted side
+            spine.yRot -= lag * 0.1F * amt;
+            chest.yRot -= lag * 0.07F * amt;
+            chest.xRot += (Mth.lerp(run, 0.14F, 0.3F) + plant * 0.06F) * amt;   // hunched, jolted by each step
+            neck.xRot -= plant * 0.05F * amt;
+            head.xRot -= Mth.lerp(run, 0.1F, 0.22F) * amt;             // eyes stay on you
+            upperArmL.xRot -= lag * Mth.lerp(run, 0.3F, 0.55F) * amt;  // bare arm swings, late
+            lowerArmL.xRot -= Math.max(0F, lag) * 0.35F * amt;
+            upperArmR.xRot += lag * 0.12F * amt - 0.25F * amt;         // the gauntlet barely swings: it is heavy
+            upperArmR.zRot -= 0.08F * amt;
+            fingersR.xRot += 0.2F * amt;
+            cape.xRot += Mth.lerp(run, 0.12F, 0.4F) * amt + plant * 0.06F;
             float sign = Math.signum(sw);
             Track ft = tracks.get(e.getId());
             if (ft != null && sign != 0F && sign != ft.foot && Math.abs(sw) > 0.2F) {
@@ -261,7 +266,7 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         animT = t;
         if (cur != HollowWardenEntity.ATK_NONE && (wa > 0F || ws > 0F)) {
             float a = wa;
-            if (cur == HollowWardenEntity.ATK_SHATTER_LAMENT && st != HollowWardenEntity.ATK_NONE) {
+            if ((cur == HollowWardenEntity.ATK_SHATTER_LAMENT || cur == HollowWardenEntity.ATK_REWIND) && st != HollowWardenEntity.ATK_NONE) {
                 float q = wa * 10F;                                    // Time winds up like a clock hand: snap, hold, snap
                 a = ((float) Math.floor(q) + Math.min(1F, (q % 1F) * 6F)) / 10F;
             }
@@ -474,6 +479,60 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
     /** Additive attack poses, one per power: wa = anticipation weight, ws = strike weight. */
     private void attack(int atk, float wa, float ws) {
         float t = animT;
+        // the new forms borrow the closest base pose and add their own beat on top
+        switch (atk) {
+            case HollowWardenEntity.ATK_METEOR_LEAP -> {                  // sinks deep into its legs, then launches, fists overhead
+                attack(HollowWardenEntity.ATK_PILLAR_SMASH, wa, ws);
+                thighL.xRot += -0.9F * wa;
+                thighR.xRot += -0.9F * wa;
+                shinL.xRot += 1.3F * wa;
+                shinR.xRot += 1.3F * wa;
+                pelvis.y += 5F * wa - 3F * ws;
+                return;
+            }
+            case HollowWardenEntity.ATK_PUPPET_STRINGS -> {               // a puppeteer: both hands up, every finger working the strings
+                attack(HollowWardenEntity.ATK_RENDING_GRASP, wa, ws);
+                fingersL.xRot += Mth.sin(t * 1.9F) * 0.5F * (wa + ws);
+                fingersR.xRot += Mth.sin(t * 2.3F + 1F) * 0.5F * (wa + ws);
+                lowerArmL.xRot += Mth.sin(t * 0.9F) * 0.25F * wa;
+                lowerArmR.xRot += Mth.sin(t * 0.9F + 2F) * 0.25F * wa;
+                return;
+            }
+            case HollowWardenEntity.ATK_PSYCHIC_LANCES, HollowWardenEntity.ATK_SOUL_LEGION -> { attack(HollowWardenEntity.ATK_LAMENT, wa, ws); return; }
+            case HollowWardenEntity.ATK_GRAVITY_WELL -> {                 // folds over the core, then flings its arms open
+                attack(HollowWardenEntity.ATK_COLLAPSE_STEP, wa, ws);
+                upperArmL.zRot -= 1.0F * ws;
+                upperArmR.zRot += 1.0F * ws;
+                return;
+            }
+            case HollowWardenEntity.ATK_MIRROR_LEGION -> { attack(HollowWardenEntity.ATK_UNMAKING_GAZE, wa, ws); return; }
+            case HollowWardenEntity.ATK_REAPER_CHAINS -> {                 // flings both claws out, then hauls back hand over hand
+                attack(HollowWardenEntity.ATK_RENDING_GRASP, wa, ws);
+                upperArmL.xRot += Mth.sin(t * 0.8F) * 0.4F * ws;
+                upperArmR.xRot -= Mth.sin(t * 0.8F) * 0.4F * ws;
+                chest.xRot -= 0.25F * ws;
+                return;
+            }
+            case HollowWardenEntity.ATK_TEMPEST -> {                       // both arms to the sky, dragging the storm down
+                float k = Math.min(1F, wa + ws);
+                upperArmL.xRot += -3.0F * k;
+                upperArmR.xRot += -3.0F * k;
+                upperArmL.zRot -= 0.35F * k;
+                upperArmR.zRot += 0.35F * k;
+                fingersL.xRot -= 0.9F * k;
+                fingersR.xRot -= 0.9F * k;
+                chest.xRot -= 0.35F * k;
+                neck.xRot -= 0.3F * k;
+                head.xRot -= 0.45F * k;
+                jaw.xRot += 0.8F * ws;
+                arm2L.zRot -= 0.6F * k;
+                arm2R.zRot += 0.6F * k;
+                pelvis.y -= 1.5F * ws;
+                return;
+            }
+            case HollowWardenEntity.ATK_REWIND -> { attack(HollowWardenEntity.ATK_SHATTER_LAMENT, wa, ws); return; }
+            default -> { }
+        }
         switch (atk) {
             case HollowWardenEntity.ATK_GRASP -> {
                 // Power, dash punch: coils like a spring (fist cocked at the hip, off hand aiming at the target,

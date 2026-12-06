@@ -66,6 +66,12 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
     // Ambient sound instance (started once on first render)
     private boolean ambientSoundStarted = false;
 
+    /** Its domains, storm and rings fill the arena: keep drawing them while it is behind the camera. */
+    @Override
+    public boolean shouldRender(HollowWardenEntity e, net.minecraft.client.renderer.culling.Frustum f, double camX, double camY, double camZ) {
+        return e.distanceToSqr(camX, camY, camZ) < 96 * 96 || super.shouldRender(e, f, camX, camY, camZ);
+    }
+
     @Override
     public void render(HollowWardenEntity entity, float yaw, float partial, PoseStack pose,
                        MultiBufferSource buffers, int light) {
@@ -95,6 +101,10 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
         if (scale < 0.01F) scale = 0.01F;
         pose.scale(scale, scale, scale);
 
+        // Mirror Legion tell: a false copy skips a frame now and then, and its residue burns colder
+        if (entity.isDecoy() && ((entity.tickCount + entity.getId() * 7) % 41) < 2)
+            pose.translate((Math.random() - 0.5) * 0.25, 0, (Math.random() - 0.5) * 0.25);
+
         // === EMISSIVE TINT (drawn by the layer inside super.render) ===
         float cap = Shaders.glowCap();
         int phase = entity.getPhase();
@@ -118,6 +128,7 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
             er = eg = eb = 255;
         }
 
+        if (entity.isDecoy()) { er = 170; eg = 200; eb = 255; }
         glowColor = FastColor.ARGB32.color(a, er, eg, eb);
         super.render(entity, yaw, partial, pose, buffers, light);
 

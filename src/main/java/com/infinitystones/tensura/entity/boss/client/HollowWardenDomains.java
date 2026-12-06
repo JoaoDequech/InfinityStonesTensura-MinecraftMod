@@ -35,15 +35,7 @@ public final class HollowWardenDomains {
     enum Stone { NONE, POWER, MIND, SPACE, REALITY, SOUL, TIME }
 
     static Stone stoneOf(int atk) {
-        return switch (atk) {
-            case HollowWardenEntity.ATK_GRASP, HollowWardenEntity.ATK_PILLAR_SMASH -> Stone.POWER;
-            case HollowWardenEntity.ATK_LAMENT -> Stone.MIND;
-            case HollowWardenEntity.ATK_ECHO_STEP, HollowWardenEntity.ATK_COLLAPSE_STEP -> Stone.SPACE;
-            case HollowWardenEntity.ATK_GAZE, HollowWardenEntity.ATK_UNMAKING_GAZE -> Stone.REALITY;
-            case HollowWardenEntity.ATK_RENDING_GRASP -> Stone.SOUL;
-            case HollowWardenEntity.ATK_SHATTER_LAMENT -> Stone.TIME;
-            default -> Stone.NONE;
-        };
+        return Stone.values()[HollowWardenEntity.stone(atk)];
     }
 
     /** How long a domain lingers after the blow, in ticks. */
@@ -63,6 +55,10 @@ public final class HollowWardenDomains {
 
     /** Called from HollowWardenFx.render (pose at the boss's feet, world axes). */
     static void render(HollowWardenEntity e, HollowWardenModel.Track tr, float t, Matrix4f m, VertexConsumer vc, MultiBufferSource buffers) {
+        // the Tempest outlives the usual domain: the stolen storm keeps raging for ~5 s after the cast
+        if (tr.atk == HollowWardenEntity.ATK_NONE && tr.last == HollowWardenEntity.ATK_TEMPEST && tr.storm < tr.strikeStart + 90F) tr.storm = tr.strikeStart + 95F;   // the wind-up keeps storm ~t+2, so compare past it
+        if (tr.atk == HollowWardenEntity.ATK_TEMPEST) tr.storm = Math.max(tr.storm, t + 2F);
+        if (t < tr.storm) storm(e, t, Math.min(1F, (tr.storm - t) / 15F), m, vc);
         Stone st;
         float k, w = 0F, s = -1F;
         if (tr.atk != HollowWardenEntity.ATK_NONE) {
@@ -98,6 +94,40 @@ public final class HollowWardenDomains {
             case POWER -> power(e, t, k, s, c, m, vc);
             case SOUL -> soul(e, t, k, s, c, m, vc);
             default -> { }
+        }
+    }
+
+    // ------------------------------------------------------------------ TEMPEST: rain lashing sideways, a churning cloud ceiling
+    static float stormK;
+    static long stormAt;
+
+    private static void storm(HollowWardenEntity e, float t, float k, Matrix4f m, VertexConsumer vc) {
+        var mc = Minecraft.getInstance();
+        if (mc.level != null && mc.player != null && mc.player.distanceTo(e) < 64F) { stormK = k; stormAt = mc.level.getGameTime(); }
+        float wind = 0.35F + 0.15F * Mth.sin(t * 0.05F);
+        // the rain falls around the viewer, wherever they are looking (coordinates are relative to the boss's feet)
+        var cam = mc.gameRenderer.getMainCamera().getPosition().subtract(e.position());
+        float ox = (float) cam.x, oy = (float) cam.y - 8F, oz = (float) cam.z;
+        for (int i = 0; i < 520; i++) {                                   // rain streaks, falling 1.8 blocks a tick
+            float rx = ox + (rand(i * 3 + 1) - 0.5F) * 40F, rz = oz + (rand(i * 3 + 2) - 0.5F) * 40F;
+            float y = oy + 26F - ((t * 1.8F + rand(i * 3 + 3) * 26F) % 26F);
+            float x = rx + (oy + 26F - y) * wind * 0.25F;
+            float len = 2.2F, wd = 0.07F, sl = len * wind * 0.25F;
+            float dx = x - ox, dz = rz - oz, dl = Mth.sqrt(dx * dx + dz * dz) + 1e-4F;
+            float px = -dz / dl * wd, pz = dx / dl * wd;                     // widen across the line of sight, so it never goes edge-on
+            HollowWardenFx.quad(m, vc, new float[]{x - px, y, rz - pz}, new float[]{x + px, y, rz + pz},
+                    new float[]{x + px + sl, y - len, rz + pz}, new float[]{x - px + sl, y - len, rz - pz},
+                    0xB4CCF4, (int) (150 * k), (int) (30 * k));
+        }
+        for (int i = 0; i < 26; i++) {                                    // churning cloud bands overhead, lit from within
+            float a0 = i * Mth.TWO_PI / 26F + t * 0.004F;
+            float r0 = 6F + 22F * rand(i + 77), r1 = r0 + 6F + 6F * rand(i + 91);
+            float y = 26F + 2F * rand(i + 13) + Mth.sin(t * 0.03F + i) * 0.8F;
+            float a1 = a0 + 0.3F;
+            int glow = rand(i + (int) (t / 3F) * 31) > 0.93F ? 0xC8E0FF : 0x2A3448;   // flickers of lightning inside
+            HollowWardenFx.quad(m, vc, new float[]{Mth.cos(a0) * r0, y, Mth.sin(a0) * r0}, new float[]{Mth.cos(a1) * r0, y, Mth.sin(a1) * r0},
+                    new float[]{Mth.cos(a1) * r1, y + 1F, Mth.sin(a1) * r1}, new float[]{Mth.cos(a0) * r1, y + 1F, Mth.sin(a0) * r1},
+                    glow, (int) (120 * k), (int) (40 * k));
         }
     }
 
@@ -335,10 +365,18 @@ public final class HollowWardenDomains {
     @SubscribeEvent
     public static void screen(RenderGuiEvent.Post e) {
         var mc = Minecraft.getInstance();
-        if (mc.level == null || screenStone == Stone.NONE || mc.level.getGameTime() - screenAt > 2) { screenStone = Stone.NONE; screenK = 0F; return; }
+        if (mc.level == null) return;
         GuiGraphics g = e.getGuiGraphics();
         int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
-        float k = screenK, t = mc.level.getGameTime() + e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        float t = mc.level.getGameTime() + e.getPartialTick().getGameTimeDeltaPartialTick(false);
+        if (mc.level.getGameTime() - stormAt <= 2 && stormK > 0.01F) {     // the storm: dark, cold, torn by flashes
+            g.fill(0, 0, w, h, ((int) (95 * stormK) << 24) | 0x0A1020);
+            vignette(g, w, h, 0x050810, stormK * 0.8F);
+            int slot = (int) (t / 2F);
+            if (rand(slot * 13) > 0.94F) g.fill(0, 0, w, h, ((int) (150 * stormK * rand(slot)) << 24) | 0xDCE8FF);
+        }
+        if (screenStone == Stone.NONE || mc.level.getGameTime() - screenAt > 2) { screenStone = Stone.NONE; screenK = 0F; return; }
+        float k = screenK;
         switch (screenStone) {
             case REALITY -> {
                 vignette(g, w, h, 0xFF1010, k * 0.75F);
