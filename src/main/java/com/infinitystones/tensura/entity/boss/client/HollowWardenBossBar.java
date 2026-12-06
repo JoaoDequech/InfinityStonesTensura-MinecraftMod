@@ -48,7 +48,7 @@ public final class HollowWardenBossBar {
         LerpingBossEvent ev = e.getBossEvent();
         if (!isWarden(ev)) return;
         e.setCanceled(true);
-        e.setIncrement(56);
+        e.setIncrement(66);
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         GuiGraphics g = e.getGuiGraphics();
@@ -70,7 +70,7 @@ public final class HollowWardenBossBar {
         if (st.trail < st.shown) st.trail = st.shown;
 
         int cx = e.getX() + 91;
-        int x = cx - W / 2, y = e.getY() + 22;
+        int x = cx - W / 2, y = e.getY() + 32;
         float since = now - st.hitAt + e.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (since < 8) {
             float k = 1F - since / 8F;
@@ -96,9 +96,9 @@ public final class HollowWardenBossBar {
         String name = ev.getName().getString();
         int nw = font.width(name);
         int amber = phase2 ? 0xFFB8D4FF : 0xFFE0B070;
-        g.drawString(font, name, cx - nw / 2 + 1, y - 21 + 1, 0xFF120806, false);
-        g.drawString(font, name, cx - nw / 2, y - 21, amber, false);
-        if (phase2) g.drawString(font, "II", cx + nw / 2 + 5, y - 21, 0xFFFF5050, false);
+        g.drawString(font, name, cx - nw / 2 + 1, y - 31 + 1, 0xFF120806, false);
+        g.drawString(font, name, cx - nw / 2, y - 31, amber, false);
+        if (phase2) g.drawString(font, "II", cx + nw / 2 + 5, y - 31, 0xFFFF5050, false);
         g.fill(x - 1, y - 1, x + W + 1, y + H + 1, 0xFF050304);
 
         // --- damage trail (white, drains after a pause), then the life bar
