@@ -98,6 +98,32 @@ public final class HollowWardenRitual {
 
     private static final int[] GEMS = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
 
+    /** Last hint per player (game time): the empty sanctum whispers what it wants, at most once a minute. */
+    private static final java.util.Map<java.util.UUID, Long> HINTED = new java.util.HashMap<>();
+
+    @SubscribeEvent
+    public static void onHintTick(LevelTickEvent.Post e) {
+        if (!(e.getLevel() instanceof ServerLevel l) || l.getGameTime() % 40 != 0 || l.players().isEmpty()) return;
+        Structure sanctum = l.registryAccess().registryOrThrow(Registries.STRUCTURE).get(SANCTUM);
+        if (sanctum == null) return;
+        for (var p : l.players()) {
+            if (p.isSpectator()) continue;
+            Long last = HINTED.get(p.getUUID());
+            if (last != null && l.getGameTime() - last < 1200) continue;
+            if (!l.structureManager().getStructureWithPieceAt(p.blockPosition(), sanctum).isValid()) continue;
+            if (!RITES.isEmpty() || !l.getEntitiesOfClass(HollowWardenEntity.class, p.getBoundingBox().inflate(64), w -> w.isAlive()).isEmpty()) continue;
+            HINTED.put(p.getUUID(), l.getGameTime());
+            // a subtitle, not the action bar: some packs clear the action bar every tick
+            if (p instanceof net.minecraft.server.level.ServerPlayer sp) {
+                sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(15, 70, 25));
+                sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(net.minecraft.network.chat.Component.translatable("infinity.hollow_sanctum.hint").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.ITALIC)));
+                sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(net.minecraft.network.chat.Component.empty()));
+                sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("infinity.hollow_sanctum.hint.detail").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.ITALIC));
+            }
+            l.playSound(null, p.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.AMBIENT, 1F, 0.5F);
+        }
+    }
+
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post e) {
         if (!(e.getLevel() instanceof ServerLevel l) || RITES.isEmpty()) return;
@@ -196,7 +222,8 @@ public final class HollowWardenRitual {
 
     /** Loot that just fell out of the dying Warden: hovers in its heart, then sinks to the ground under a beam. */
     static void markRelics(ServerLevel l, Vec3 heart, double r) {
-        for (ItemEntity it : l.getEntitiesOfClass(ItemEntity.class, new AABB(heart, heart).inflate(r))) {
+        // loot spawns at the feet, ~6.5 blocks under the heart: reach down that far too
+        for (ItemEntity it : l.getEntitiesOfClass(ItemEntity.class, new AABB(heart, heart).inflate(r, r + 8, r))) {
             it.setUnlimitedLifetime();
             it.setInvulnerable(true);
             it.setGlowingTag(true);
@@ -226,9 +253,17 @@ public final class HollowWardenRitual {
             } else if (!it.onGround()) {
                 it.setDeltaMovement(it.getDeltaMovement().multiply(0.6, 0.35, 0.6));   // sinks slowly
             }
-            if (t % 3 == 0) {                                // a pillar of light marks it
-                for (int y = 0; y < 24; y += 2)
-                    l.sendParticles(new DustParticleOptions(new Vector3f(1F, 0.85F, 0.55F), 1.2F), p.x, p.y + y, p.z, 1, 0.05, 0.4, 0.05, 0);
+            if (t % 2 == 0) {                                // a pillar of light marks it (not the glow outline: some packs don't draw it)
+                float fade = t < 600 ? 1F : 1F - (t - 600) / 600F;
+                for (int y = 0; y < 32; y += 2)
+                    l.sendParticles(new DustParticleOptions(new Vector3f(1F, 0.85F, 0.55F), 2.4F * fade + 0.4F), p.x, p.y + 0.3 + y, p.z, 1, 0.08, 0.5, 0.08, 0);
+                l.sendParticles(ParticleTypes.END_ROD, p.x, p.y + 0.4, p.z, 2, 0.15, 0.1, 0.15, 0.06);
+            }
+            if (t % 20 == 0 && it.onGround()) {              // a slow pulse on the ground around it
+                for (int i = 0; i < 24; i++) {
+                    double a = i * Math.PI / 12;
+                    l.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, p.x + Math.cos(a) * 1.2, p.y + 0.1, p.z + Math.sin(a) * 1.2, 0, Math.cos(a) * 0.05, 0.02, Math.sin(a) * 0.05, 1);
+                }
             }
             return t > 1200;
         });

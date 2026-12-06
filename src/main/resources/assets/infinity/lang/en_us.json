@@ -1926,5 +1926,7 @@
     "subtitles.entity.hollow_warden.ritual": "Netherite burns into the altar",
     "boss.infinity.hollow_warden.intro": "The scar left by the six stones awakens.",
     "boss.infinity.hollow_warden.phase": "The residue of the stones answers its call.",
-    "boss.infinity.hollow_warden.death": "What the stones left behind returns to nothing."
+    "boss.infinity.hollow_warden.death": "What the stones left behind returns to nothing.",
+  "infinity.hollow_sanctum.hint": "The empty altar hungers...",
+  "infinity.hollow_sanctum.hint.detail": "The altar at the heart of the sanctum waits for a block of netherite."
 }

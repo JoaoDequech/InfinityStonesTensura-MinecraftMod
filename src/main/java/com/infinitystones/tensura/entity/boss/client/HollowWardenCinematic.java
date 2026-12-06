@@ -37,6 +37,7 @@ public final class HollowWardenCinematic {
     private static ArmorStand cam;
     private static float bars;                       // letterbox 0..1
     private static float shake;
+    private static float clip = 1F;                   // occlusion pull-in 0..1
     private static boolean hudWasHidden;
     /** Range at which a player is pulled into the film (the arena is large and the boss roams it). */
     private static final float RANGE = 128F;
@@ -84,6 +85,7 @@ public final class HollowWardenCinematic {
             case PHASE -> lastPhaseBoss = w.getId();
             case DEATH -> lastDeathBoss = w.getId();
         }
+        clip = 1F;
         cam = new ArmorStand(EntityType.ARMOR_STAND, mc.level);
         cam.setInvisible(true);
         place(w, mc.player.position());
@@ -163,6 +165,16 @@ public final class HollowWardenCinematic {
                 }
             }
         }
+        // keep the shot clear of the temple's statues and walls: pull in front of whatever blocks the view (eased),
+        // fading out while the camera hands back to the player's own eyes
+        var hit = w.level().clip(new net.minecraft.world.level.ClipContext(look, eye, net.minecraft.world.level.ClipContext.Block.VISUAL,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, cam));
+        double len = Math.max(0.01, eye.distanceTo(look));
+        double want = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 1 : Mth.clamp((hit.getLocation().distanceTo(look) - 0.6) / len, 0.15, 1);
+        double near = eye.distanceTo(player.add(0, 1.62, 0));
+        if (near < 4) want = Mth.lerp(1 - near / 4, want, 1);
+        clip += (float) ((want - clip) * (want < clip ? 0.5 : 0.12));
+        eye = look.add(eye.subtract(look).scale(clip));
         if (shake > 0.02F) {
             eye = eye.add((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
         }
