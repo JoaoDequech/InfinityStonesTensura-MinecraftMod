@@ -38,9 +38,9 @@ public final class HollowWardenRitual {
     private HollowWardenRitual() {}
 
     private static final ResourceKey<Structure> SANCTUM = ResourceKey.create(Registries.STRUCTURE, InfinityStones.id("hollow_sanctum"));
-    private static final int RITUAL_TICKS = 70;
+    private static final int RITUAL_TICKS = 120;
 
-    private record Rite(ServerLevel level, BlockPos altar, int[] age) {}
+    private record Rite(ServerLevel level, BlockPos altar, int[] age, ItemEntity offering) {}
     private static final List<Rite> RITES = new ArrayList<>();
 
     /** The altar: polished blackstone on top of two polished basalt. */
@@ -62,8 +62,19 @@ public final class HollowWardenRitual {
         if (!l.getEntitiesOfClass(HollowWardenEntity.class, new AABB(top).inflate(64), w -> w.isAlive()).isEmpty()) return;
         item.getItem().shrink(1);
         if (item.getItem().isEmpty()) item.discard();
-        RITES.add(new Rite(l, top.immutable(), new int[]{0}));
+        // the offering: one block lifted off the altar, held in the air for the whole rite, then consumed
+        ItemEntity off = new ItemEntity(l, top.getX() + 0.5, top.getY() + 1.2, top.getZ() + 0.5, new net.minecraft.world.item.ItemStack(Items.NETHERITE_BLOCK));
+        off.setNoGravity(true);
+        off.setNeverPickUp();
+        off.setUnlimitedLifetime();
+        off.setInvulnerable(true);
+        off.setGlowingTag(true);
+        off.setDeltaMovement(Vec3.ZERO);
+        l.addFreshEntity(off);
+        RITES.add(new Rite(l, top.immutable(), new int[]{0}, off));
     }
+
+    private static final int[] GEMS = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post e) {
@@ -71,28 +82,86 @@ public final class HollowWardenRitual {
         RITES.removeIf(r -> {
             if (r.level != l) return false;
             int t = ++r.age[0];
-            Vec3 c = Vec3.atCenterOf(r.altar).add(0, 0.6, 0);
+            Vec3 base = Vec3.atCenterOf(r.altar).add(0, 0.6, 0);
             float k = t / (float) RITUAL_TICKS;
-            // the netherite floats, spins, and burns into the altar; six coloured threads coil around it
-            int[] gems = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
-            for (int g = 0; g < 6; g++) {
-                double a = t * 0.25 + g * Math.PI / 3;
-                double rr = 3.5 * (1 - k) + 0.4;
-                Vec3 p = c.add(Math.cos(a) * rr, 0.5 + k * 2.5, Math.sin(a) * rr);
-                l.sendParticles(new DustParticleOptions(rgb(gems[g]), 1.6F), p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0);
+            // the offering rises to 4 blocks over the altar and hangs there, shaking harder and harder
+            double lift = Math.min(1.0, t / 30.0);
+            double shake = t > 60 ? (t - 60) / 60.0 * 0.12 : 0;
+            Vec3 c = base.add((l.random.nextDouble() - 0.5) * shake, 0.6 + lift * 3.4, (l.random.nextDouble() - 0.5) * shake);
+            if (r.offering != null && r.offering.isAlive()) {
+                r.offering.setPos(c.x, c.y - 0.25, c.z);
+                r.offering.setDeltaMovement(Vec3.ZERO);
             }
-            l.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, c.x, c.y + k * 2, c.z, 4, 0.25, 0.25, 0.25, 0.02);
-            if (t % 8 == 0) l.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y, c.z, 10, 1.5, 0.2, 1.5, 0.02);
+            // ACT 1 (0-40): six pillars of gem light ignite one by one around the altar and lance into the offering
+            for (int g = 0; g < 6; g++) {
+                int lit = 6 + g * 6;
+                if (t < lit) continue;
+                double a = g * Math.PI / 3 + t * 0.01;
+                Vec3 pil = base.add(Math.cos(a) * 9, -0.5, Math.sin(a) * 9);
+                if (t == lit) {
+                    l.playSound(null, BlockPos.containing(pil), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 2.5F, 0.6F + g * 0.08F);
+                    l.playSound(null, BlockPos.containing(pil), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 3F, 0.5F + g * 0.1F);
+                    l.sendParticles(ParticleTypes.FLASH, pil.x, pil.y + 1, pil.z, 1, 0, 0, 0, 0);
+                }
+                var dust = new DustParticleOptions(rgb(GEMS[g]), 2.2F);
+                for (int y = 0; y < 14; y += 2)                                      // the pillar
+                    l.sendParticles(dust, pil.x, pil.y + y + l.random.nextDouble() * 2, pil.z, 1, 0.15, 0.3, 0.15, 0);
+                l.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, pil.x, pil.y + 0.5, pil.z, 2, 0.3, 0.1, 0.3, 0.01);
+                if (t % 2 == 0) {                                                     // the lance into the offering
+                    Vec3 top = pil.add(0, 12, 0);
+                    for (int i = 0; i < 12; i++) {
+                        Vec3 p = top.lerp(c, i / 12.0);
+                        l.sendParticles(new DustParticleOptions(rgb(GEMS[g]), 1.3F), p.x, p.y, p.z, 1, 0.04, 0.04, 0.04, 0);
+                    }
+                }
+            }
+            // ACT 2 (40-90): a vortex of soul fire and ash, the offering cracking, the heart of the temple beating faster
+            if (t > 40) {
+                double sp = 0.25 + k * 0.6;
+                for (int i = 0; i < 6; i++) {
+                    double a = t * sp + i * Math.PI / 3;
+                    double rr = 7 * (1 - k) + 1;
+                    double y = (t * 0.15 + i) % 6;
+                    l.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, base.x + Math.cos(a) * rr, base.y + y, base.z + Math.sin(a) * rr, 1, 0, 0, 0, 0);
+                    l.sendParticles(ParticleTypes.ASH, base.x + Math.cos(a) * rr * 1.4, base.y + y + 1, base.z + Math.sin(a) * rr * 1.4, 3, 0.2, 0.2, 0.2, 0);
+                }
+                if (t % 3 == 0) l.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 14, 0.35, 0.35, 0.35, 0.3);
+                if (t % 6 == 0) l.sendParticles(ParticleTypes.LARGE_SMOKE, base.x, base.y, base.z, 20, 4, 0.3, 4, 0.02);
+            }
+            int beatEvery = t < 60 ? 20 : (t < 90 ? 12 : 6);
+            if (t > 20 && t % beatEvery == 0) l.playSound(null, r.altar, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 5F, 0.4F + k * 0.3F);
             if (t == 1) {
                 l.playSound(null, r.altar, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 3F, 0.5F);
-                l.playSound(null, r.altar, HollowWardenSounds.RITUAL.get(), SoundSource.HOSTILE, 5F, 1.0F);
+                l.playSound(null, r.altar, HollowWardenSounds.RITUAL.get(), SoundSource.HOSTILE, 6F, 0.9F);
             }
-            if (t == 30) l.playSound(null, r.altar, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 4F, 0.5F);
-            if (t == 50) l.playSound(null, r.altar, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 4F, 0.45F);
+            if (t == 45) l.playSound(null, r.altar, HollowWardenSounds.PHASE_CHOIR.get(), SoundSource.HOSTILE, 5F, 0.7F);
+            if (t == 95) l.playSound(null, r.altar, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 5F, 0.5F);
+            // ACT 3 (95-120): everything is sucked into the offering, then a column of light tears up into the sky
+            if (t > 95 && t < RITUAL_TICKS) {
+                for (int i = 0; i < 24; i++) {
+                    double a = l.random.nextDouble() * Math.PI * 2, rr = 6 + l.random.nextDouble() * 6;
+                    Vec3 p = c.add(Math.cos(a) * rr, (l.random.nextDouble() - 0.5) * 6, Math.sin(a) * rr);
+                    Vec3 v = c.subtract(p).scale(0.12);
+                    l.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 0, v.x, v.y, v.z, 1);
+                }
+            }
             if (t >= RITUAL_TICKS) {
-                l.sendParticles(ParticleTypes.SONIC_BOOM, c.x, c.y + 2, c.z, 1, 0, 0, 0, 0);
-                l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 1, c.z, 1, 0, 0, 0, 0);
-                l.playSound(null, r.altar, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.HOSTILE, 4F, 0.5F);
+                if (r.offering != null) r.offering.discard();
+                for (int y = 0; y < 40; y++)
+                    l.sendParticles(ParticleTypes.END_ROD, c.x, c.y + y, c.z, 6, 0.5, 0.4, 0.5, 0.05);
+                for (int g = 0; g < 6; g++)
+                    for (int y = 0; y < 40; y += 2)
+                        l.sendParticles(new DustParticleOptions(rgb(GEMS[g]), 3F), c.x, c.y + y, c.z, 2, 1.2, 0.5, 1.2, 0);
+                for (int i = 0; i < 64; i++) {
+                    double a = i * Math.PI * 2 / 64;
+                    l.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, base.x + Math.cos(a) * 3, base.y, base.z + Math.sin(a) * 3, 0, Math.cos(a), 0.05, Math.sin(a), 0.9);
+                }
+                l.sendParticles(ParticleTypes.SONIC_BOOM, c.x, c.y, c.z, 1, 0, 0, 0, 0);
+                l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 2, 1, 1, 1, 0);
+                l.sendParticles(ParticleTypes.FLASH, c.x, c.y, c.z, 3, 1, 1, 1, 0);
+                l.playSound(null, r.altar, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.HOSTILE, 5F, 0.5F);
+                l.playSound(null, r.altar, HollowWardenSounds.GEM_SHATTER.get(), SoundSource.HOSTILE, 6F, 0.8F);
+                l.playSound(null, r.altar, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4F, 0.5F);
                 summon(l, r.altar);
                 return true;
             }
