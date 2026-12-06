@@ -238,12 +238,13 @@ public class HollowWardenEntity extends Monster {
             }
 
             // Set arena center on first tick if not set
-            if (arenaCenter == null) {
-                arenaCenter = blockPosition();
-            }
+            // the arena centre is where it first stands, never a point in the air (a /summon in mid-air used to make
+            // the rift-back below bounce it forever); a centre saved in the air is dropped onto the ground under it
+            if (arenaCenter == null && onGround()) arenaCenter = blockPosition();
+            if (arenaCenter != null && tickCount % 20 == 0) arenaCenter = groundUnder(arenaCenter);
             tickFrozen();
             // never lost: fell out of the arena or got pushed far away -> rifts back to the centre
-            if (tickCount % 10 == 0 && !isDeadOrDying()) {
+            if (arenaCenter != null && tickCount % 10 == 0 && !isDeadOrDying()) {
                 Vec3 c = Vec3.atBottomCenterOf(arenaCenter);
                 double hd = Math.hypot(getX() - c.x, getZ() - c.z);
                 if (getY() < c.y - 8 || getY() < level().getMinBuildHeight() + 2 || hd > ARENA_RADIUS * 2.5) {
@@ -275,6 +276,31 @@ public class HollowWardenEntity extends Monster {
                 attackCooldown--;
             }
         }
+    }
+
+    // heavy footfalls: one every ~2.4 blocks walked, a deep thud and a burst of the block it stands on
+    @Override
+    protected float nextStep() {
+        return this.moveDist + 2.4F;
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        playSound(SoundEvents.WARDEN_STEP, 3.0F, 0.5F + random.nextFloat() * 0.1F);
+        playSound(SoundEvents.RAVAGER_STEP, 1.6F, 0.55F);
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl && !state.isAir())
+            sl.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, state),
+                    getX(), getY() + 0.1, getZ(), 16, 1.0, 0.05, 1.0, 0.12);
+    }
+
+    /** The first standable spot at or below pos (up to 48 blocks down); pos itself if nothing solid is found. */
+    private BlockPos groundUnder(BlockPos pos) {
+        BlockPos.MutableBlockPos m = pos.mutable();
+        for (int i = 0; i < 48 && m.getY() > level().getMinBuildHeight(); i++, m.move(0, -1, 0)) {
+            if (!level().getBlockState(m.below()).getCollisionShape(level(), m.below()).isEmpty()
+                    && level().getBlockState(m).getCollisionShape(level(), m).isEmpty()) return m.immutable();
+        }
+        return pos;
     }
 
     @Override
@@ -866,7 +892,7 @@ public class HollowWardenEntity extends Monster {
     }
 
     // ---------------------------------------------------------------- pursuit
-    /** Drifts toward the target (it hovers): keeps a mid distance so every attack has room to read. */
+    /** Stalks toward the target on foot: keeps a mid distance so every attack has room to read. */
     static class PursueGoal extends Goal {
         private final HollowWardenEntity w;
         PursueGoal(HollowWardenEntity w) { this.w = w; setFlags(EnumSet.of(Flag.MOVE)); }
@@ -876,13 +902,15 @@ public class HollowWardenEntity extends Monster {
                     && w.getAttackState() == ATK_NONE && w.introLeft() <= 0 && w.distanceTo(t) > 9;
         }
         @Override public boolean canContinueToUse() { return canUse() && !w.getNavigation().isDone(); }
+        /** Walks in when close, breaks into a run when the target keeps its distance. */
+        private double pace(LivingEntity t) { return w.distanceTo(t) > 16 ? 1.75 : 1.1; }
         @Override public void start() {
             LivingEntity t = w.getTarget();
-            if (t != null) w.getNavigation().moveTo(t, 1.1);
+            if (t != null) w.getNavigation().moveTo(t, pace(t));
         }
         @Override public void tick() {
             LivingEntity t = w.getTarget();
-            if (t != null && w.tickCount % 10 == 0) w.getNavigation().moveTo(t, 1.1);
+            if (t != null && w.tickCount % 10 == 0) w.getNavigation().moveTo(t, pace(t));
         }
         @Override public void stop() { w.getNavigation().stop(); }
     }

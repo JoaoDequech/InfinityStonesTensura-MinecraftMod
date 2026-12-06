@@ -43,7 +43,20 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
 
     public HollowWardenRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new HollowWardenModel(ctx.bakeLayer(LAYER)), SHADOW_SIZE);
+        // the emissive pass is a layer so it gets the body's own pose (flip, yaw, offset); drawn outside it, the
+        // glowing parts (stone residue, eyes, core) floated upside down under the boss
+        addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<>(this) {
+            @Override
+            public void render(PoseStack ps, MultiBufferSource bs, int packedLight, HollowWardenEntity e, float limb, float limbAmt,
+                               float pt, float age, float headYaw, float headPitch) {
+                getParentModel().renderToBuffer(ps, bs.getBuffer(RenderType.eyes(EMISSIVE)), LightTexture.FULL_BRIGHT,
+                        OverlayTexture.NO_OVERLAY, glowColor);
+            }
+        });
     }
+
+    /** Tint for the emissive layer, worked out in render() just before the body is drawn. */
+    private int glowColor = 0xFFFFFFFF;
 
     @Override
     public ResourceLocation getTextureLocation(HollowWardenEntity entity) {
@@ -82,10 +95,7 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
         if (scale < 0.01F) scale = 0.01F;
         pose.scale(scale, scale, scale);
 
-        // Base albedo pass
-        super.render(entity, yaw, partial, pose, buffers, light);
-
-        // === EMISSIVE PASS ===
+        // === EMISSIVE TINT (drawn by the layer inside super.render) ===
         float cap = Shaders.glowCap();
         int phase = entity.getPhase();
         boolean transitioning = entity.isTransitioning();
@@ -108,9 +118,8 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
             er = eg = eb = 255;
         }
 
-        VertexConsumer emissiveVc = buffers.getBuffer(RenderType.eyes(EMISSIVE));
-        this.model.renderToBuffer(pose, emissiveVc, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                FastColor.ARGB32.color(a, er, eg, eb));
+        glowColor = FastColor.ARGB32.color(a, er, eg, eb);
+        super.render(entity, yaw, partial, pose, buffers, light);
 
         pose.popPose();
 

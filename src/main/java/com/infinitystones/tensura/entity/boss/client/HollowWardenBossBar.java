@@ -48,7 +48,7 @@ public final class HollowWardenBossBar {
         LerpingBossEvent ev = e.getBossEvent();
         if (!isWarden(ev)) return;
         e.setCanceled(true);
-        e.setIncrement(38);
+        e.setIncrement(56);
         var mc = Minecraft.getInstance();
         if (mc.level == null) return;
         GuiGraphics g = e.getGuiGraphics();
@@ -70,7 +70,7 @@ public final class HollowWardenBossBar {
         if (st.trail < st.shown) st.trail = st.shown;
 
         int cx = e.getX() + 91;
-        int x = cx - W / 2, y = e.getY() + 12;
+        int x = cx - W / 2, y = e.getY() + 22;
         float since = now - st.hitAt + e.getPartialTick().getGameTimeDeltaPartialTick(false);
         if (since < 8) {
             float k = 1F - since / 8F;
@@ -85,26 +85,20 @@ public final class HollowWardenBossBar {
             return;
         }
 
-        // --- name: amber, with a dark halo; phase mark
+        // --- which stone it is gathering right now (the telegraph): only that socket burns
+        int active = activeStone(mc);
+
+        // --- frame: wings of bone at both ends, iron rail with gold rivets, chains, the crowned skull in the middle
+        float flare = Math.max(0F, 1F - since / 10F);
+        frame(g, x, y, t, phase2, flare);
+
+        // --- name over the skull's crown, amber with a dark halo; phase mark
         String name = ev.getName().getString();
         int nw = font.width(name);
         int amber = phase2 ? 0xFFB8D4FF : 0xFFE0B070;
-        g.drawString(font, name, cx - nw / 2 + 1, y - 11 + 1, 0xFF120806, false);
-        g.drawString(font, name, cx - nw / 2, y - 11, amber, false);
-        if (phase2) {
-            String ph = "II";
-            g.drawString(font, ph, cx + nw / 2 + 6, y - 11, 0xFFFF5050, false);
-        }
-
-        // --- plate: jagged stone, bone trim
-        g.fill(x - 6, y - 3, x + W + 6, y + H + 3, 0xF0141012);
-        g.fill(x - 4, y - 4, x + W + 4, y - 3, 0xFF8C8270);
-        g.fill(x - 4, y + H + 3, x + W + 4, y + H + 4, 0xFF5E5648);
-        for (int k = 0; k < 2; k++) {                       // horned end caps
-            int ex = k == 0 ? x - 9 : x + W + 6;
-            g.fill(ex, y - 1, ex + 3, y + H + 1, 0xFF8C8270);
-            g.fill(k == 0 ? ex - 2 : ex + 3, y + 2, k == 0 ? ex : ex + 5, y + H - 2, 0xFF6A6254);
-        }
+        g.drawString(font, name, cx - nw / 2 + 1, y - 21 + 1, 0xFF120806, false);
+        g.drawString(font, name, cx - nw / 2, y - 21, amber, false);
+        if (phase2) g.drawString(font, "II", cx + nw / 2 + 5, y - 21, 0xFFFF5050, false);
         g.fill(x - 1, y - 1, x + W + 1, y + H + 1, 0xFF050304);
 
         // --- damage trail (white, drains after a pause), then the life bar
@@ -142,11 +136,131 @@ public final class HollowWardenBossBar {
         for (int k = 0; k < 6; k++) {
             int sx = cx - 55 + k * 22, sy = y + H + 10;
             float lit;
-            if (phase2) lit = (0.65F + 0.35F * Mth.sin(t * 0.3F + k * 1.1F)) * (hash((int) (t / 3) + k) > 0.15F ? 1F : 0.5F);
-            else lit = ((int) (t / 20) % 6) == k ? 0.45F : 0.12F;
+            float base = phase2 ? 0.28F : 0.12F;
+            lit = k == active ? 0.75F + 0.25F * Mth.sin(t * 0.9F) : base;   // the stone it is about to use, nothing else
             if (dying >= 0F) lit = dying < 20F ? 1F : 0F;
             gem(g, sx, sy, GEMS[k], lit, t + k * 7);
+            if (k == active) {                                                  // a beam of its colour up into the bar
+                int al = (int) (90 + 60 * Mth.sin(t * 0.9F));
+                g.fill(sx - 1, y + H + 1, sx + 2, sy - 6, (al << 24) | GEMS[k]);
+            }
         }
+        skull(g, cx, y, t, phase2, flare, active >= 0 ? GEMS[active] : -1);
+    }
+
+    /** The stone the nearest Hollow Warden is winding up (0..5 in GEMS order), or -1. */
+    private static int activeStone(Minecraft mc) {
+        if (mc.player == null) return -1;
+        for (var en : mc.level.entitiesForRendering()) {
+            if (en instanceof com.infinitystones.tensura.entity.boss.HollowWardenEntity w && w.isAlive() && w.distanceTo(mc.player) < 160) {
+                var st = HollowWardenDomains.stoneOf(w.getAttackState());
+                return st == HollowWardenDomains.Stone.NONE ? -1 : st.ordinal() - 1;
+            }
+        }
+        return -1;
+    }
+
+    private static void px(GuiGraphics g, int x, int y, int w, int h, int c) { g.fill(x, y, x + w, y + h, c); }
+
+    /** A tapering line of square pixels from (x0,y0) to (x1,y1), thick w0 at the start and w1 at the end. */
+    private static void taper(GuiGraphics g, float x0, float y0, float x1, float y1, float w0, float w1, int col) {
+        int n = (int) Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) + 1;
+        for (int i = 0; i <= n; i++) {
+            float u = i / (float) n, w = Mth.lerp(u, w0, w1);
+            int xx = (int) Mth.lerp(u, x0, x1), yy = (int) Mth.lerp(u, y0, y1), r = Math.max(0, (int) (w / 2));
+            g.fill(xx - r, yy - r, xx + r + 1, yy + r + 1, col);
+        }
+    }
+
+    /** Iron rail with gold rivets, and at each end a broken wing of bone with torn black membrane, a ram horn and a chain. */
+    private static void frame(GuiGraphics g, int x, int y, float t, boolean phase2, float flare) {
+        int iron = 0xFF2C2A30, ironHi = 0xFF55525C, gold = 0xFFB08A3A, goldHi = 0xFFE8C46A, bone = 0xFFCFC4A8, boneSh = 0xFF7E7562;
+        int memb = phase2 ? 0xE0141C30 : 0xE0180A10;
+        px(g, x - 4, y - 4, W + 8, H + 8, 0xF0100C0E);                     // backing
+        px(g, x - 4, y - 4, W + 8, 1, ironHi);
+        px(g, x - 4, y - 3, W + 8, 2, iron);
+        px(g, x - 4, y + H + 1, W + 8, 2, iron);
+        px(g, x - 4, y + H + 3, W + 8, 1, 0xFF0A080A);
+        for (int k = 0; k <= W; k += 20) {                                  // rivets
+            px(g, x + k - 1, y - 3, 2, 2, gold); px(g, x + k - 1, y - 3, 1, 1, goldHi);
+            px(g, x + k - 1, y + H + 1, 2, 2, gold); px(g, x + k - 1, y + H + 1, 1, 1, goldHi);
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            float ex = side < 0 ? x - 5 : x + W + 5, ey = y + H / 2F;
+            float breathe = Mth.sin(t * 0.06F + (side < 0 ? 0F : 1.3F)) * 1.2F - flare * 2F;
+            // four bone fingers fanning out and back, membrane torn between them
+            float[][] tips = new float[4][];
+            for (int f = 0; f < 4; f++) {
+                float a = (-0.55F + f * 0.32F) + breathe * 0.04F;
+                float len = 30F - f * 5F;
+                tips[f] = new float[]{ex + side * Mth.cos(a) * len, ey + Mth.sin(a) * len * 0.75F - 4F + breathe};
+            }
+            for (int f = 0; f < 3; f++) {                                   // membrane: fill between two fingers, ragged lower edge
+                for (int i = 0; i <= 12; i++) {
+                    float u = i / 12F;
+                    float ax = Mth.lerp(u, ex, tips[f][0]), ay = Mth.lerp(u, ey, tips[f][1]);
+                    float bx = Mth.lerp(u, ex, tips[f + 1][0]), by = Mth.lerp(u, ey, tips[f + 1][1]);
+                    float rag = hash(f * 31 + i * 7 + (side < 0 ? 0 : 99)) * 0.35F;
+                    taper(g, ax, ay, Mth.lerp(1F - rag, ax, bx), Mth.lerp(1F - rag, ay, by), 1.5F, 1.5F, memb);
+                }
+            }
+            for (int f = 0; f < 4; f++) {
+                taper(g, ex, ey, tips[f][0], tips[f][1], 3F, 1F, boneSh);
+                taper(g, ex, ey - 1, tips[f][0], tips[f][1] - 1, 2F, 0.5F, bone);
+                px(g, (int) tips[f][0] - (side < 0 ? 1 : 0), (int) tips[f][1] - 1, 2, 2, 0xFFE8E0C8);   // claw tip
+            }
+            // ram horn curling from the rail's end
+            for (int i = 0; i < 16; i++) {
+                float a = i * 0.36F, r = 7F - i * 0.33F;
+                float hx = ex - side * 2 + side * (Mth.sin(a) * r), hy = y - 4 - (1F - Mth.cos(a)) * r * 0.9F;
+                px(g, (int) hx - 1, (int) hy - 1, 3 - i / 8, 3 - i / 8, i % 3 == 0 ? 0xFF3A322A : 0xFF5C5044);
+            }
+            // gold end cap with a socket
+            px(g, (int) ex - 3, y - 5, 6, H + 10, iron);
+            px(g, (int) ex - 2, y - 4, 4, H + 8, gold);
+            px(g, (int) ex - 1, y + H / 2 - 1, 2, 2, 0xFF0A0606);
+            // chain hanging under the end, swaying
+            float sway = Mth.sin(t * 0.08F + side) * 1.5F;
+            for (int l = 0; l < 5; l++) {
+                int lx = (int) (ex + side * -10 + sway * l / 4F), ly = y + H + 4 + l * 3;
+                px(g, lx - 1, ly, 3, 2, l % 2 == 0 ? 0xFF6A6672 : 0xFF3E3B44);
+            }
+        }
+    }
+
+    /** The Warden's face over the centre of the bar: hood, bone skull, burning sockets, broken gold crown, horns. */
+    private static void skull(GuiGraphics g, int cx, int y, float t, boolean phase2, float flare, int stone) {
+        int hood = 0xFF0C0A0E, boneC = 0xFFD6CCB0, boneS = 0xFF8E8470, gold = 0xFFB08A3A, goldHi = 0xFFE8C46A;
+        int top = y - 12;
+        for (int side = -1; side <= 1; side += 2) {                         // horns behind the hood
+            for (int i = 0; i < 14; i++) {
+                float a = i * 0.32F, r = 8F - i * 0.4F;
+                int hx = (int) (cx + side * (6 + Mth.sin(a) * r)), hy = (int) (top + 4 - (1F - Mth.cos(a)) * r);
+                px(g, hx - 1, hy - 1, 3 - i / 7, 3 - i / 7, i % 3 == 0 ? 0xFF3A322A : 0xFF5E5246);
+            }
+        }
+        px(g, cx - 9, top, 18, 20, hood);                                    // hood
+        px(g, cx - 10, top + 3, 20, 15, hood);
+        px(g, cx - 6, top + 4, 12, 11, boneC);                               // skull
+        px(g, cx - 6, top + 4, 12, 2, boneS);                                // brow shadow
+        px(g, cx - 4, top + 15, 8, 3, boneC);                                // jaw
+        for (int k = -3; k <= 3; k += 2) px(g, cx + k, top + 15, 1, 3, 0xFF2A2420);   // teeth gaps
+        px(g, cx - 1, top + 11, 2, 2, 0xFF2A2420);                           // nose
+        int eye = stone >= 0 ? (0xFF000000 | stone) : (phase2 ? 0xFF7FC8FF : 0xFFFF9A3C);
+        float burn = 0.6F + 0.4F * Mth.sin(t * 0.2F) + flare;
+        for (int side = -1; side <= 1; side += 2) {
+            int ex = cx + (side < 0 ? -5 : 2);
+            px(g, ex, top + 7, 3, 3, 0xFF050304);                            // socket
+            px(g, ex + 1, top + 8, 1, 1, eye);                               // the pupil of light
+            int ha = (int) (Mth.clamp(burn, 0F, 1.6F) * 70);
+            px(g, ex - 1, top + 6, 5, 5, (ha << 24) | (eye & 0xFFFFFF));
+        }
+        // broken crown: five uneven spikes, one snapped, an empty socket in the band
+        px(g, cx - 7, top - 1, 14, 2, gold);
+        px(g, cx - 7, top - 1, 14, 1, goldHi);
+        int[] hgt = {4, 6, 8, 2, 5};
+        for (int k = 0; k < 5; k++) px(g, cx - 6 + k * 3, top - 1 - hgt[k], 2, hgt[k], k == 3 ? 0xFF6E5A30 : gold);
+        px(g, cx - 1, top - 1, 2, 2, 0xFF0A0606);
     }
 
     /** Cinematic name card the first time the boss bar shows: letters drift in, a bone line grows, the epithet fades. */
