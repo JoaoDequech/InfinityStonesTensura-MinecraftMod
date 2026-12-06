@@ -5,6 +5,7 @@ import com.infinitystones.tensura.entity.boss.HollowWardenEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -15,13 +16,14 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Real cutscenes for the Hollow Warden: the camera leaves the player and flies its own path (letterbox, no HUD)
  * for the entrance, the phase break and the death. Purely client side; each shot is a function of the
- * scene's tick, so every player within range sees the same film. The player keeps control of their body.
+ * scene's tick, so every player within range sees the same film. While it runs the whole HUD (every mod's) is
+ * hidden and a see-through screen draws the letterbox; Esc skips the film.
  */
 @EventBusSubscriber(modid = InfinityStones.MOD_ID, value = Dist.CLIENT)
 public final class HollowWardenCinematic {
@@ -35,6 +37,9 @@ public final class HollowWardenCinematic {
     private static ArmorStand cam;
     private static float bars;                       // letterbox 0..1
     private static float shake;
+    private static boolean hudWasHidden;
+    /** Range at which a player is pulled into the film (the arena is large and the boss roams it). */
+    private static final float RANGE = 128F;
     private static int lastIntroBoss = -1, lastPhaseBoss = -1, lastDeathBoss = -1;
     /** Game time the last entrance film started (the boss bar skips its own title card after one). */
     static long introAt = -1000;
@@ -46,13 +51,13 @@ public final class HollowWardenCinematic {
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post e) {
         var mc = Minecraft.getInstance();
-        if (mc.level == null || mc.player == null) { stop(); return; }
+        if (mc.level == null || mc.player == null) { if (scene != null) stop(); return; }
         bars = Mth.approach(bars, scene != null ? 1F : 0F, 0.08F);
         shake *= 0.85F;
         if (scene == null) {
             // look for a scene to start
             for (var en : mc.level.entitiesForRendering()) {
-                if (!(en instanceof HollowWardenEntity w) || w.distanceTo(mc.player) > 64F) continue;
+                if (!(en instanceof HollowWardenEntity w) || w.distanceTo(mc.player) > RANGE) continue;
                 if (w.isDeadOrDying() && lastDeathBoss != w.getId()) { start(w, Scene.DEATH, HollowWardenEntity.DEATH_TICKS - w.deathTime, w.deathTime); break; }
                 if (w.isTransitioning() && lastPhaseBoss != w.getId()) { start(w, Scene.PHASE, HollowWardenEntity.TRANSITION_TICKS, 0); break; }
                 if (w.introLeft() > 8 && lastIntroBoss != w.getId()) { start(w, Scene.INTRO, w.introLeft(), HollowWardenEntity.INTRO_TICKS - w.introLeft()); break; }
@@ -61,7 +66,7 @@ public final class HollowWardenCinematic {
         }
         var boss = mc.level.getEntity(bossId) instanceof HollowWardenEntity w ? w : null;
         sceneTick++;
-        if (boss == null || sceneTick >= sceneLen) { stop(); return; }
+        if (boss == null || sceneTick >= sceneLen || !(mc.screen instanceof Film)) { stop(); return; }
         if (scene == Scene.INTRO && sceneTick == 66) shake = 1F;
         if (scene == Scene.PHASE && (sceneTick == 6 || sceneTick == 112)) shake = 1F;
         if (scene == Scene.DEATH && sceneTick == 172) shake = 1.4F;
@@ -84,12 +89,20 @@ public final class HollowWardenCinematic {
         place(w, mc.player.position());
         place(w, mc.player.position());            // twice: no interpolation from the origin
         mc.setCameraEntity(cam);
+        hudWasHidden = mc.options.hideGui;
+        mc.options.hideGui = true;                  // hides every mod's HUD, not only the vanilla layers
+        mc.setScreen(new Film());
+        GLFW.glfwSetInputMode(mc.getWindow().getWindow(), GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_HIDDEN);
     }
 
     private static void stop() {
         var mc = Minecraft.getInstance();
         if (scene != null && mc.player != null && mc.getCameraEntity() == cam) mc.setCameraEntity(mc.player);
-        scene = null;
+        if (scene != null) {
+            mc.options.hideGui = hudWasHidden;
+            scene = null;
+            if (mc.screen instanceof Film) mc.setScreen(null);
+        }
         cam = null;
         bossId = -1;
     }
@@ -177,9 +190,13 @@ public final class HollowWardenCinematic {
     }
 
     // ------------------------------------------------------------------ HUD: hidden, letterbox, captions
-    @SubscribeEvent
-    public static void hideHud(RenderGuiLayerEvent.Pre e) {
-        if (scene != null) e.setCanceled(true);
+    /** See-through screen that owns the film: draws the letterbox over a hidden HUD, blocks input, Esc skips. */
+    static final class Film extends Screen {
+        Film() { super(Component.empty()); }
+        @Override public boolean isPauseScreen() { return false; }
+        @Override public void renderBackground(GuiGraphics g, int mx, int my, float pt) {}
+        @Override public void render(GuiGraphics g, int mx, int my, float pt) { draw(g); }
+        @Override public void onClose() { super.onClose(); stop(); }
     }
 
     @SubscribeEvent
@@ -188,11 +205,15 @@ public final class HollowWardenCinematic {
         e.setFOV(scene == Scene.DEATH && sceneTick > 140 && sceneTick < 172 ? 50 : 62);
     }
 
+    /** After the film: the bars fade out over the returning HUD. */
     @SubscribeEvent
     public static void overlay(RenderGuiEvent.Post e) {
+        if (scene == null) draw(e.getGuiGraphics());
+    }
+
+    private static void draw(GuiGraphics g) {
         if (bars <= 0.01F) return;
         var mc = Minecraft.getInstance();
-        GuiGraphics g = e.getGuiGraphics();
         int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
         int bh = (int) (h * 0.11F * easeInOut(bars));
         g.fill(0, 0, w, bh, 0xFF000000);
