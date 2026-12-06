@@ -40,7 +40,29 @@ public final class HollowWardenRitual {
     private static final ResourceKey<Structure> SANCTUM = ResourceKey.create(Registries.STRUCTURE, InfinityStones.id("hollow_sanctum"));
     private static final int RITUAL_TICKS = 120;
 
-    private record Rite(ServerLevel level, BlockPos altar, int[] age, ItemEntity offering) {}
+    private record Rite(ServerLevel level, BlockPos altar, int[] age, ItemEntity offering, Vec3[] pillars) {}
+
+    /** Glass on the six pedestals, in GEMS order (power, mind, space, reality, soul, time). */
+    private static final net.minecraft.world.level.block.Block[] PEDESTAL_GLASS = {Blocks.PURPLE_STAINED_GLASS, Blocks.YELLOW_STAINED_GLASS,
+            Blocks.BLUE_STAINED_GLASS, Blocks.RED_STAINED_GLASS, Blocks.ORANGE_STAINED_GLASS, Blocks.LIME_STAINED_GLASS};
+
+    /** Where each gem pillar rises: on its pedestal's glass if the temple still has it, else on a hexagon around the altar. */
+    private static Vec3[] pillars(ServerLevel l, BlockPos altar) {
+        Vec3[] out = new Vec3[6];
+        double[] best = new double[6];
+        for (BlockPos p : BlockPos.betweenClosed(altar.offset(-12, -5, -12), altar.offset(12, 1, 12))) {
+            var st = l.getBlockState(p);
+            for (int g = 0; g < 6; g++) {
+                if (!st.is(PEDESTAL_GLASS[g])) continue;
+                double d = p.distSqr(altar);
+                if (out[g] == null || d < best[g]) { out[g] = Vec3.atBottomCenterOf(p).add(0, 1, 0); best[g] = d; }
+            }
+        }
+        Vec3 base = Vec3.atCenterOf(altar);
+        for (int g = 0; g < 6; g++)
+            if (out[g] == null) out[g] = base.add(Math.cos(g * Math.PI / 3) * 9, 0.1, Math.sin(g * Math.PI / 3) * 9);
+        return out;
+    }
     private static final List<Rite> RITES = new ArrayList<>();
 
     /** The altar: polished blackstone on top of two polished basalt. */
@@ -71,7 +93,7 @@ public final class HollowWardenRitual {
         off.setGlowingTag(true);
         off.setDeltaMovement(Vec3.ZERO);
         l.addFreshEntity(off);
-        RITES.add(new Rite(l, top.immutable(), new int[]{0}, off));
+        RITES.add(new Rite(l, top.immutable(), new int[]{0}, off, pillars(l, top)));
     }
 
     private static final int[] GEMS = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
@@ -96,8 +118,7 @@ public final class HollowWardenRitual {
             for (int g = 0; g < 6; g++) {
                 int lit = 6 + g * 6;
                 if (t < lit) continue;
-                double a = g * Math.PI / 3 + t * 0.01;
-                Vec3 pil = base.add(Math.cos(a) * 9, -0.5, Math.sin(a) * 9);
+                Vec3 pil = r.pillars[g];
                 if (t == lit) {
                     l.playSound(null, BlockPos.containing(pil), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 2.5F, 0.6F + g * 0.08F);
                     l.playSound(null, BlockPos.containing(pil), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 3F, 0.5F + g * 0.1F);
