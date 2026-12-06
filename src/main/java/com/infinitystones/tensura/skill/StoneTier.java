@@ -50,6 +50,7 @@ public final class StoneTier {
 
     /** Node of tier 2 that this player has not attuned for its stone. */
     public static boolean hidden(Player p, StoneTree.Node node) {
+        if (ModGate.missing(node)) return true; // its mod isn't installed: the power doesn't exist
         return node.upper() && !has(p, node.stone()) && !com.infinitystones.tensura.shard.ShardGrants.grants(p, node.stone(), node.id());
     }
 
