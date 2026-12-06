@@ -86,6 +86,8 @@ final class ControlRoomScreen extends FearUi {
 
     @Override
     protected void init() {
+        // the pack's HUD (bars, side slots, hotbar) shows through the see-through panel: hide it while open
+        if (!hidHud) { hudWas = minecraft.options.hideGui; minecraft.options.hideGui = true; hidHud = true; }
         voice = new EditBox(font, 0, 0, 150, 14, Component.empty());
         voice.setMaxLength(40);
         voice.setHint(t("voice.hint"));
@@ -211,7 +213,7 @@ final class ControlRoomScreen extends FearUi {
         g.btn(t("despawn_all"), false, () -> cmd(FearNet.DESPAWN, "", 0));
         g.title("spawn");
         for (String id : p.creatures()) {
-            int bx = g.item(idName("creature", id), 3), by = g.y - 22;
+            int bx = g.item(Component.translatableWithFallback("entity.infinity.fear_" + id, Character.toUpperCase(id.charAt(0)) + id.substring(1)), 3), by = g.y - 22;
             add(bx, by, 60, 18, t("row.scare"), false, () -> cmd(FearNet.SPAWN, id, FearApi.SCARE));
             add(bx + 64, by, 60, 18, t("row.kill"), false, () -> cmd(FearNet.SPAWN, id, FearApi.HUNT)).danger = true;
             add(bx + 128, by, 60, 18, t("row.hunt"), false, () -> cmd(FearNet.MODE, id, FearApi.HUNT));
@@ -434,6 +436,14 @@ final class ControlRoomScreen extends FearUi {
         } else if (key == GLFW.GLFW_KEY_ESCAPE) { setFocused(null); return true; }
         if (typing && key == GLFW.GLFW_KEY_ENTER && voice.isFocused()) { cmd(FearNet.VOICE, voice.getValue(), 0); voice.setValue(""); return true; }
         return super.keyPressed(key, scan, mods);
+    }
+
+    private boolean hidHud, hudWas;
+
+    @Override
+    public void removed() {
+        if (hidHud) minecraft.options.hideGui = hudWas;
+        super.removed();
     }
 
     @Override
