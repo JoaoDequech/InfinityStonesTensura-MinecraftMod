@@ -180,6 +180,7 @@ public final class StoneSeats {
         if (seat == null) { StoneDrop.ceremony(l, from, new ItemStack(st.asItem()), st.color); return; }
         int dur = (int) Math.max(50, Math.min(140, seat.pos().distanceTo(from) * 2.2));
         FLIGHTS.add(new Flight(l, st, from, seat, new int[]{0}, dur));
+        FxNet.releaseFilm(l, from, seat.pos(), 30, dur, PowerForge.templeOf(st.key) != null ? 80 : 45, st.color);
         FxNet.flare(l, from, 6F, st.color, 22);
         FxNet.shockwave(l, from, 14, st.color, 30);
         FxNet.shake(l, from, 48, 1.2F, 24);
@@ -229,7 +230,7 @@ public final class StoneSeats {
         for (Entity d : l.getEntities((Entity) null, new net.minecraft.world.phys.AABB(at, at).inflate(2), d -> d.getTags().contains(TAG_HOLO + "_" + f.stone.key)))
             d.discard();
         StoneBossLedger.get(l.getServer()).fillSeat(f.seat);
-        if (f.stone == POWER) PowerForge.unlock(l, at);
+        PowerForge.unlock(l, at, f.stone);
         FxNet.flare(l, at, 5F, f.stone.color, 20);
         FxNet.flare(l, at, 2F, 0xFFFFFF, 10);
         FxNet.shockwave(l, at, 8, f.stone.color, 24);

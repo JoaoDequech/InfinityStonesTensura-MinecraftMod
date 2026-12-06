@@ -53,12 +53,26 @@ import java.util.Set;
 public final class PowerForge {
     private PowerForge() {}
 
-    private static final String STONE = "power";
-    /** Template frame (see notes/1.2.0/arena-power/gen_forge.py): corridor centre x, the pillar's stand block. */
-    private static final BlockPos STAND = new BlockPos(26, 4, 34);
-    /** Where the forge's origin sits in the original temple's frame, and the doorway cut through its south wall. */
-    private static final BlockPos ATTACH = new BlockPos(10, 1, 34);
-    private static final int DOOR_X0 = 33, DOOR_X1 = 39, DOOR_Y0 = 3, DOOR_Y1 = 8, DOOR_Z0 = 32, DOOR_Z1 = 33;
+    /**
+     * One guardian temple attached to its stone's original structure: template, where its origin sits in the
+     * original's frame, the stand block for the stone inside it, the doorway cut through the original (x0,x1,y0,y1,
+     * z0,z1, original frame), the foundation block, and its lang keys (prefix: .locked / .yields).
+     */
+    record Temple(StoneSeats.Stone stone, String template, BlockPos attach, BlockPos stand, int[] door, BlockState foundation, String lang) {}
+
+    /** Titan Forge (notes/1.2.0/arena-power/gen_forge.py) behind the Morag temple; Horologium (notes/1.2.0/arena-time/gen_tower.py) behind the Sanctum. */
+    static final Temple[] TEMPLES = {
+            new Temple(StoneSeats.POWER, "titan_forge", new BlockPos(10, 1, 34), new BlockPos(26, 4, 34), new int[]{33, 39, 3, 8, 32, 33},
+                    Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), "infinity.titan_forge"),
+            new Temple(StoneSeats.TIME, "horologium", new BlockPos(-1, 0, 24), new BlockPos(19, 3, 28), new int[]{16, 19, 1, 4, 22, 23},
+                    Blocks.STONE_BRICKS.defaultBlockState(), "infinity.horologium")
+    };
+
+    @javax.annotation.Nullable
+    static Temple templeOf(String stone) {
+        for (Temple t : TEMPLES) if (t.stone.key().equals(stone)) return t;
+        return null;
+    }
 
     private static final Set<String> TRIED = new HashSet<>();
 
@@ -72,12 +86,12 @@ public final class PowerForge {
         if (l.getGameTime() % 40 != 0 || l.players().isEmpty()) return;
         StoneBossLedger led = StoneBossLedger.get(l.getServer());
         String dim = l.dimension().location().toString();
-        for (StoneBossLedger.Seat s : List.copyOf(led.seats(STONE))) {
+        for (Temple t : TEMPLES) for (StoneBossLedger.Seat s : List.copyOf(led.seats(t.stone.key()))) {
             if (!s.dim().equals(dim)) continue;
             BlockPos p = BlockPos.containing(s.pos());
             if (inAnyForge(led, dim, p) || !TRIED.add(s.holder().toString())) continue;
             if (l.getNearestPlayer(s.pos().x, s.pos().y, s.pos().z, 64, false) == null) { TRIED.remove(s.holder().toString()); continue; }
-            try { attach(l, led, s); } catch (Exception ex) { InfinityStones.LOGGER.warn("titan forge: attach failed at {}: {}", p, ex.toString()); }
+            try { attach(l, led, s, t); } catch (Exception ex) { InfinityStones.LOGGER.warn("{}: attach failed at {}: {}", t.template, p, ex.toString()); }
         }
     }
 
@@ -86,9 +100,9 @@ public final class PowerForge {
         return false;
     }
 
-    private static void attach(ServerLevel l, StoneBossLedger led, StoneBossLedger.Seat seat) {
+    private static void attach(ServerLevel l, StoneBossLedger led, StoneBossLedger.Seat seat, Temple t) {
         BlockPos at = BlockPos.containing(seat.pos());
-        Structure temple = l.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, StoneSeats.POWER.structure()));
+        Structure temple = l.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, t.stone.structure()));
         if (temple == null) return;
         StructureStart start = l.structureManager().getStructureWithPieceAt(at, temple);
         if (!start.isValid()) return;
@@ -98,19 +112,20 @@ public final class PowerForge {
         if (piece == null) return;
         Rotation rot = piece.getRotation();
         BlockPos base = piece.getPosition();
-        BlockPos origin = base.offset(StructureTemplate.transform(ATTACH, Mirror.NONE, rot, BlockPos.ZERO));
-        StructureTemplate tpl = l.getStructureManager().get(InfinityStones.id("titan_forge")).orElse(null);
+        BlockPos origin = base.offset(StructureTemplate.transform(t.attach, Mirror.NONE, rot, BlockPos.ZERO));
+        StructureTemplate tpl = l.getStructureManager().get(InfinityStones.id(t.template)).orElse(null);
         if (tpl == null) return;
         StructurePlaceSettings set = new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true);
         BoundingBox box = tpl.getBoundingBox(set, origin);
         tpl.placeInWorld(l, origin, origin, set, l.random, Block.UPDATE_CLIENTS);
-        foundation(l, box);
-        // the doorway from the old pedestal room into the Hall of Chains
-        for (int x = DOOR_X0; x <= DOOR_X1; x++) for (int y = DOOR_Y0; y <= DOOR_Y1; y++) for (int z = DOOR_Z0; z <= DOOR_Z1; z++)
+        foundation(l, box, t.foundation);
+        // the doorway from the original structure into the guardian's hall
+        int[] d = t.door;
+        for (int x = d[0]; x <= d[1]; x++) for (int y = d[2]; y <= d[3]; y++) for (int z = d[4]; z <= d[5]; z++)
             l.setBlock(base.offset(StructureTemplate.transform(new BlockPos(x, y, z), Mirror.NONE, rot, BlockPos.ZERO)), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
 
         // the stone's new holder: an invisible stand inside the pillar's glass case
-        BlockPos sb = origin.offset(StructureTemplate.transform(STAND, Mirror.NONE, rot, BlockPos.ZERO));
+        BlockPos sb = origin.offset(StructureTemplate.transform(t.stand, Mirror.NONE, rot, BlockPos.ZERO));
         ArmorStand stand = EntityType.ARMOR_STAND.create(l);
         if (stand == null) return;
         stand.moveTo(sb.getX() + 0.5, sb.getY(), sb.getZ() + 0.5, rot.rotate(net.minecraft.core.Direction.SOUTH).toYRot(), 0);
@@ -120,18 +135,17 @@ public final class PowerForge {
         stand.addTag("infinity_seat");
         l.addFreshEntity(stand);
         for (var holo : l.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new AABB(BlockPos.containing(seat.pos())).inflate(2),
-                d -> d.getTags().contains("infinity_holo_" + STONE))) holo.discard();
+                e -> e.getTags().contains("infinity_holo_" + t.stone.key()))) holo.discard();
         Vec3 holo = stand.position().add(0, 1.85, 0);
-        StoneSeats.spawnHologram(l, StoneSeats.POWER, holo);
+        StoneSeats.spawnHologram(l, t.stone, holo);
         led.moveSeat(seat, stand.getUUID(), "head", holo);
-        led.addForge(new StoneBossLedger.Forge(STONE, l.dimension().location().toString(),
+        led.addForge(new StoneBossLedger.Forge(t.stone.key(), l.dimension().location().toString(),
                 box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ(), origin.getX(), origin.getY(), origin.getZ(), rot.ordinal()));
-        InfinityStones.LOGGER.info("titan forge attached at {} (rotation {})", origin, rot);
+        InfinityStones.LOGGER.info("{} attached at {} (rotation {})", t.template, origin, rot);
     }
 
     /** Pillars of blackstone under the floor down to the ground, so the forge never floats over a slope. */
-    private static void foundation(ServerLevel l, BoundingBox box) {
-        BlockState fill = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+    private static void foundation(ServerLevel l, BoundingBox box, BlockState fill) {
         for (int x = box.minX(); x <= box.maxX(); x++) for (int z = box.minZ(); z <= box.maxZ(); z++) {
             if (l.getBlockState(new BlockPos(x, box.minY() + 1, z)).isAir()) continue;   // not under the floor
             for (int y = box.minY(); y > box.minY() - 40; y--) {
@@ -146,11 +160,11 @@ public final class PowerForge {
     /** Rebuilds the forge as it was (called by the rite while the stone is still unclaimed). */
     public static void restore(ServerLevel l, Vec3 near) {
         StoneBossLedger led = StoneBossLedger.get(l.getServer());
-        if (led.isClaimed(STONE)) return;
         String dim = l.dimension().location().toString();
         for (StoneBossLedger.Forge f : led.forges()) {
-            if (!f.stone().equals(STONE) || !f.contains(dim, BlockPos.containing(near))) continue;
-            StructureTemplate tpl = l.getStructureManager().get(InfinityStones.id("titan_forge")).orElse(null);
+            Temple t = templeOf(f.stone());
+            if (t == null || led.isClaimed(f.stone()) || !f.contains(dim, BlockPos.containing(near))) continue;
+            StructureTemplate tpl = l.getStructureManager().get(InfinityStones.id(t.template)).orElse(null);
             if (tpl == null) return;
             BlockPos origin = new BlockPos(f.ox(), f.oy(), f.oz());
             tpl.placeInWorld(l, origin, origin, new StructurePlaceSettings().setRotation(Rotation.values()[f.rot()]).setIgnoreEntities(true), l.random, Block.UPDATE_CLIENTS);
@@ -164,6 +178,15 @@ public final class PowerForge {
         return StoneBossLedger.get(l.getServer()).locked(l.dimension().location().toString(), p);
     }
 
+    private static String lockedKey(net.minecraft.world.level.LevelAccessor la, BlockPos p) {
+        if (la instanceof ServerLevel l) {
+            String dim = l.dimension().location().toString();
+            for (StoneBossLedger.Forge f : StoneBossLedger.get(l.getServer()).forges())
+                if (f.contains(dim, p)) { Temple t = templeOf(f.stone()); if (t != null) return t.lang + ".locked"; }
+        }
+        return "infinity.titan_forge.locked";
+    }
+
     private static boolean admin(Player p) { return p != null && p.isCreative() && p.hasPermissions(2); }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -171,7 +194,7 @@ public final class PowerForge {
         if (admin(e.getPlayer()) || !locked(e.getLevel(), e.getPos())) return;
         e.setCanceled(true);
         if (e.getPlayer() instanceof ServerPlayer sp)
-            sp.displayClientMessage(Component.translatable("infinity.titan_forge.locked").withStyle(ChatFormatting.DARK_PURPLE), true);
+            sp.displayClientMessage(Component.translatable(lockedKey(e.getLevel(), e.getPos())).withStyle(ChatFormatting.DARK_PURPLE), true);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -206,11 +229,12 @@ public final class PowerForge {
 
     // ------------------------------------------------------------------ the forge yields (called when the stone comes home)
 
-    private record Scene(ServerLevel level, Vec3 at, int[] t) {}
+    private record Scene(ServerLevel level, Vec3 at, int[] t, Temple temple) {}
     private static final List<Scene> SCENES = new ArrayList<>();
 
-    public static void unlock(ServerLevel l, Vec3 at) {
-        SCENES.add(new Scene(l, at, new int[]{0}));
+    public static void unlock(ServerLevel l, Vec3 at, StoneSeats.Stone stone) {
+        Temple t = templeOf(stone.key());
+        if (t != null) SCENES.add(new Scene(l, at, new int[]{0}, t));
     }
 
     private static void tickScenes(ServerLevel l) {
@@ -218,25 +242,35 @@ public final class PowerForge {
             if (s.level != l) return false;
             int t = ++s.t[0];
             Vec3 at = s.at;
+            boolean time = s.temple.stone() == StoneSeats.TIME;
+            int light = time ? 0xC8FFD6 : 0xF0D8FF;
+            if (time && t == 56) {                                 // the four chains over the case fall away for real
+                BlockPos c = BlockPos.containing(at);
+                for (int dx = -2; dx <= 2; dx += 4) for (int dz = -2; dz <= 2; dz += 4) for (int dy = -4; dy <= 20; dy++) {
+                    BlockPos q = c.offset(dx, dy, dz);
+                    if (l.getBlockState(q).is(Blocks.CHAIN)) { l.destroyBlock(q, false); }
+                }
+            }
             if (t == 20) {
                 // the four chains above the pillar snap one by one
                 for (int k = 0; k < 4; k++) {
                     double a = Math.PI / 2 * k;
-                    FxNet.beam(l, at.add(Math.cos(a) * 2, 1, Math.sin(a) * 2), at.add(Math.cos(a) * 2, 16, Math.sin(a) * 2), 0xC890FF, 0.18F, 30);
+                    double ra = time ? 2.83 : 2, aa = a + (time ? Math.PI / 4 : 0);
+                    FxNet.beam(l, at.add(Math.cos(aa) * ra, 1, Math.sin(aa) * ra), at.add(Math.cos(aa) * ra, 16, Math.sin(aa) * ra), light, 0.18F, 30);
                 }
                 l.playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 3F, 0.5F);
             }
             if (t == 30 || t == 38 || t == 46 || t == 54) l.playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 2.5F, 0.6F + t / 100F);
             if (t == 60) {
                 // the veins of the dome flare and go dark: the forge is just stone now
-                FxNet.shockwave(l, at.add(0, -2.5, 0), 22, 0xA040FF, 40);
-                FxNet.shockwave(l, at.add(0, 6, 0), 18, 0xF0D8FF, 30);
+                FxNet.shockwave(l, at.add(0, -2.5, 0), 22, s.temple.stone().color(), 40);
+                FxNet.shockwave(l, at.add(0, 6, 0), 18, light, 30);
                 FxNet.shake(l, at, 40, 0.8F, 24);
                 l.playSound(null, at.x, at.y, at.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.BLOCKS, 3F, 0.6F);
                 l.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 3F, 0.5F);
             }
             if (t == 70) {
-                Component msg = Component.translatable("infinity.titan_forge.yields").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC);
+                Component msg = Component.translatable(s.temple.lang() + ".yields").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC);
                 for (ServerPlayer p : l.players()) if (p.position().distanceTo(at) < 64) p.displayClientMessage(msg, false);
             }
             return t >= 80;

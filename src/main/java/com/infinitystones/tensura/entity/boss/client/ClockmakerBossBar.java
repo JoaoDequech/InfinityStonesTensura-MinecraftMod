@@ -65,7 +65,7 @@ public final class ClockmakerBossBar {
 
         int cx = e.getX() + 91, x = cx - W / 2, y = e.getY() + 24;
         if (prog <= 0.0005F && st.deadAt < 0) st.deadAt = now;
-        if (now - st.first < 120) titleCard(g, font, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), now - st.first + pt);
+        if (now - st.first < 120 && !StoneBossCinematic.active() && now - StoneBossCinematic.introAt > 300) titleCard(g, font, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), now - st.first + pt);
         float dead = st.deadAt >= 0 ? (now - st.deadAt + pt) : -1;
         if (dead > 100) return;
         int fade = dead < 0 ? 255 : (int) (255 * (1 - Mth.clamp((dead - 60) / 40F, 0, 1)));
@@ -141,7 +141,7 @@ public final class ClockmakerBossBar {
         g.fill(cx - 1, cy - 1, cx + 1, cy + 1, a(fade, 0x40FF70));
     }
 
-    private static void titleCard(GuiGraphics g, Font font, int sw, int sh, float age) {
+    static void titleCard(GuiGraphics g, Font font, int sw, int sh, float age) {
         float al = age < 24 ? age / 24 : age > 90 ? Math.max(0, 1 - (age - 90) / 30) : 1;
         if (al <= 0) return;
         int a = (int) (al * 255);

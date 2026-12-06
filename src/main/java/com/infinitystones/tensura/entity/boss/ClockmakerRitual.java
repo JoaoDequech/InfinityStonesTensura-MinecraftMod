@@ -81,6 +81,7 @@ public final class ClockmakerRitual {
         ItemEntity h = new ItemEntity(l, item.getX(), item.getY() + 0.3, item.getZ(), one);
         h.setNoGravity(true); h.setNeverPickUp(); h.setUnlimitedLifetime(); h.setInvulnerable(true); h.setGlowingTag(true);
         l.addFreshEntity(h);
+        PowerForge.restore(l, item.position());   // the hall is whole again for every fight while the stone is unclaimed
         RITES.add(new Rite(l, item.blockPosition().immutable(), h, spawnSpot(l, item.blockPosition())));
     }
 

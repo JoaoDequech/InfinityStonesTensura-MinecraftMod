@@ -286,9 +286,12 @@ public class ClockmakerModel extends EntityModel<ClockmakerEntity> {
         head.xRot -= open * 0.3F;
     }
 
+    /** Set by the renderer: no red hurt tint while he falls apart. */
+    boolean dying;
+
     @Override
     public void renderToBuffer(PoseStack ps, VertexConsumer vc, int light, int overlay, int color) {
-        root.render(ps, vc, light, overlay, color);
+        root.render(ps, vc, light, dying ? net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY : overlay, color);
     }
 
     static void forget(int id) { TRACKS.remove(id); }

@@ -73,6 +73,7 @@ public class ClockmakerRenderer extends MobRenderer<ClockmakerEntity, Clockmaker
 
     @Override
     public void render(ClockmakerEntity e, float yaw, float pt, PoseStack ps, MultiBufferSource bs, int light) {
+        getModel().dying = e.isDeadOrDying();
         super.render(e, yaw, pt, ps, bs, light);
         if (Minecraft.getInstance().isPaused() || e.isDeadOrDying()) return;
         // green motes of time drift off the crystals; denser when the stone is in him, and at Midnight

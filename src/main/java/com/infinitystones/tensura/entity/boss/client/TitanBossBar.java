@@ -71,7 +71,7 @@ public final class TitanBossBar {
         if (st.deadAt >= 0) { death(g, font, ev.getName().getString(), x, y, cx, now - st.deadAt + pt, t); return; }
 
         float intro = Mth.clamp((now - st.first + pt) / 30F, 0, 1);
-        if (now - st.first < 120) titleCard(g, font, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), now - st.first + pt);
+        if (now - st.first < 120 && !StoneBossCinematic.active() && now - StoneBossCinematic.introAt > 300) titleCard(g, font, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), now - st.first + pt);
 
         // --- slab: dark basalt with chipped edges and violet fissures
         int slab = 0xFF241F2A, edge = 0xFF0E0B12;
@@ -180,7 +180,7 @@ public final class TitanBossBar {
             int a = (int) (140 + 100 * Mth.sin(t * 0.9F)); g.fill(cx - 1, cy - 9, cx, cy - 5, a << 24 | 0xE0B0FF); }
     }
 
-    private static void titleCard(GuiGraphics g, Font font, int sw, int sh, float age) {
+    static void titleCard(GuiGraphics g, Font font, int sw, int sh, float age) {
         float a = age < 20 ? age / 20 : age > 90 ? Math.max(0, 1 - (age - 90) / 30) : 1;
         if (a <= 0) return;
         int al = (int) (a * 255);

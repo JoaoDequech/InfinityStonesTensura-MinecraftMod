@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class FxNet {
     public static final int BEAM = 0, TETHER = 1, SHOCKWAVE = 2, DOME = 3, RUNES = 4, CUBE = 5, FLARE = 6, PORTAL = 7,
             CROWN = 8, PILLAR = 9, TUNNEL = 10, PANEL = 11, CLOCK = 12, KILL = 13, SPIRAL = 14, ORB = 15, CHAIN = 16,
-            SHAKE = 20, FLASH = 21, BROKEN_TINT = 22, NIGHTMARE = 23, AVATAR_TINT = 24;
+            SHAKE = 20, FLASH = 21, BROKEN_TINT = 22, NIGHTMARE = 23, AVATAR_TINT = 24, RELEASE_FILM = 25;
 
     private static final AtomicInteger IDS = new AtomicInteger(1);
     public static int newId() { return IDS.getAndIncrement(); }
@@ -178,6 +178,14 @@ public final class FxNet {
     /** Full-screen persistent tint (kind BROKEN_TINT / NIGHTMARE / AVATAR_TINT); life 0 = off. */
     public static void screen(ServerPlayer p, int kind, int life) {
         to(p, fx(kind, -kind, 0, life, 1, 0, p.position(), Vec3.ZERO, -1, -1));
+    }
+
+    /**
+     * Camera film of a stone leaving its guardian for its altar: a = where it bursts out, b = the altar; it hangs for
+     * hold ticks, flies for dur, then the camera stays on the altar for tail ticks (the lock giving way).
+     */
+    public static void releaseFilm(ServerLevel l, Vec3 from, Vec3 to, int hold, int dur, int tail, int color) {
+        send(l, from, fx(RELEASE_FILM, 0, color, hold + dur + tail, hold, dur, from, to, -1, -1));
     }
 
     private FxNet() {}

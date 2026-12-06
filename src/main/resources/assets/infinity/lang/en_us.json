@@ -2016,5 +2016,15 @@
     "diary.infinity.clockmaker.page7": "§8The last page I remember writing.§0\n\nIf you are reading this, the clock has stopped. Good. Take the stone, and wind it gently. §oIt remembers everyone who held it.§r",
     "diary.infinity.clockmaker.tally": "§lTHE HOURS I ENDED§r\n§8(each one on time)§0\n",
     "diary.infinity.clockmaker.tally_none": "No one, yet. Everyone's hour is still to come.",
-    "infinity.clockmaker.day": "The clock will not stop while the sun is up. Come back at night."
+    "infinity.clockmaker.day": "The clock will not stop while the sun is up. Come back at night.",
+    "boss.infinity.titan.intro": "The chains that held the Power Stone in him give way.",
+    "boss.infinity.titan.phase": "His chest splits open. The stone has stopped hiding.",
+    "boss.infinity.titan.death": "The magma cools. The stone tears itself free.",
+    "boss.infinity.clockmaker.intro": "He has been waiting for this hour since before you were born.",
+    "boss.infinity.clockmaker.phase": "He winds himself back, and every clock in the room follows.",
+    "boss.infinity.clockmaker.death": "The last gear stops. Time is no longer his to keep.",
+    "boss.infinity.release.flight": "The stone tears itself out and flies home.",
+    "boss.infinity.release.free": "Its seal is broken. The stone waits for you at its altar.",
+    "infinity.horologium.locked": "The Horologium holds still. Nothing here moves until its hour has passed.",
+    "infinity.horologium.yields": "The chains fall from the case. The Horologium lets its hour go."
 }

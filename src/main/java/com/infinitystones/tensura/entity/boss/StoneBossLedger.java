@@ -39,6 +39,9 @@ public final class StoneBossLedger extends SavedData {
         return true;
     }
 
+    /** Lab only (dev command): forget that the stone was released, so new seats seal again. */
+    public void devUnclaim(String stone) { dropped.remove(stone); setDirty(); }
+
     public void addSeat(String stone, String dim, UUID holder, String slot, Vec3 pos, Tag item) {
         seats.add(new Seat(stone, dim, holder, slot, pos, item, new boolean[]{false}));
         setDirty();

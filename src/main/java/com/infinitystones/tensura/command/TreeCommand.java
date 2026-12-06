@@ -66,6 +66,24 @@ public final class TreeCommand {
                     c.getSource().sendSuccess(() -> Component.literal("dev boss attack " + atk + " on " + fn), false);
                     return n;
                 })));
+        // lab only: forget that a stone was released in this world (new seats seal again, its temple can attach)
+        if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_unclaim").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("stone", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+                    String st = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "stone");
+                    com.infinitystones.tensura.entity.boss.StoneBossLedger.get(c.getSource().getServer()).devUnclaim(st);
+                    c.getSource().sendSuccess(() -> Component.literal("unclaimed " + st), false);
+                    return 1;
+                })));
+        // lab only: plays the stone-release camera film from 10 blocks ahead of the player to 14 blocks to its side
+        if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_release").requires(s -> s.hasPermission(2))
+                .executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, p.getYRot());
+                    var from = p.position().add(fwd.scale(10)).add(0, 2.4, 0);
+                    var to = p.position().add(fwd.yRot((float) Math.PI / 2).scale(14)).add(0, 1.5, 0);
+                    com.infinitystones.tensura.skill.ability.extra.fx.FxNet.releaseFilm(p.serverLevel(), from, to, 30, 60, 80, 0xA040FF);
+                    return 1;
+                }));
         if (Boolean.getBoolean("infinity.dev")) event.getDispatcher().register(Commands.literal("infinity_dev_use").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("stone", StringArgumentType.word()).then(Commands.argument("node", StringArgumentType.word())
                         .then(Commands.argument("phase", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2)).executes(c -> {
