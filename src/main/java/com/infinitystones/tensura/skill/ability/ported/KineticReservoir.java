@@ -3,6 +3,7 @@ package com.infinitystones.tensura.skill.ability.ported;
 import com.infinitystones.tensura.InfinityStones;
 import com.infinitystones.tensura.skill.ability.extra.Rules;
 import com.infinitystones.tensura.skill.StoneTree;
+import com.infinitystones.tensura.skill.ability.extra.fx.FxNet;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
@@ -46,6 +47,7 @@ public final class KineticReservoir implements Ported {
         float energy;
         long expiresAt = Long.MAX_VALUE;
         int announcedLevel;
+        final int orbId = FxNet.newId();
         Reservoir(ResourceKey<Level> dimension, float reduction, float conversion, float maxReserve, int lifetime, int color, String sound) {
             this.dimension = dimension; this.reduction = reduction; this.conversion = conversion; this.maxReserve = maxReserve;
             this.lifetime = lifetime; this.color = color; this.sound = sound;
@@ -66,6 +68,10 @@ public final class KineticReservoir implements Ported {
         PortFx.sound(level, new Vec3(p.getX(), p.getEyeY(), p.getZ()), r.sound, 0.55F, 1.35F);
         PortFx.sound(level, p.position(), SoundEvents.BEACON_ACTIVATE, 0.55F, 0.72F);
         renderPulse(level, p, r, 0.9D, 20);
+        // guard reads from afar: an orb pulsing at the chest for the guard window, a ground ring and a flash
+        FxNet.orb(level, r.orbId, p.position(), 0.42F, r.color, 110, p.getId(), new Vec3(0, 1.1, 0));
+        FxNet.shockwave(level, p.position().add(0, 0.1, 0), 2.4F, r.color, 12);
+        FxNet.flare(level, p.getEyePosition(), 1.3F, light(r.color, 40), 8);
     }
 
     @Override
@@ -83,12 +89,16 @@ public final class KineticReservoir implements Ported {
         if (r == null) return;
         r.guarding = false;
         if (r.energy <= 0.001F || !p.isAlive()) {
+            FxNet.kill(p.serverLevel(), p.position(), r.orbId);
             RESERVOIRS.remove(p.getUUID());
             return;
         }
         ServerLevel level = p.serverLevel();
         r.expiresAt = level.getGameTime() + r.lifetime;
         renderPulse(level, p, r, 1.35D, 32);
+        // charged: the orb stays for the reserve lifetime, larger and whiter the more it holds
+        float ratio = r.energy / r.maxReserve;
+        FxNet.orb(level, r.orbId, p.position(), 0.35F + 0.35F * ratio, light(r.color, (int) (60 * ratio)), r.lifetime, p.getId(), new Vec3(0, 1.1, 0));
         PortFx.sound(level, p.position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.6F, 0.86F + 0.24F * r.energy / r.maxReserve);
     }
 
@@ -113,7 +123,10 @@ public final class KineticReservoir implements Ported {
             r.announcedLevel = charge;
             PortFx.sound(level, player.position(), SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.45F + charge * 0.08F, 0.72F + charge * 0.18F);
             renderPulse(level, player, r, 0.7D + charge * 0.3D, 12 + charge * 6);
-        } else if (r.energy > previous) {
+            FxNet.shockwave(level, player.position().add(0, 0.1, 0), 1.6F + charge * 0.8F, light(r.color, charge * 20), 10);
+        }
+        if (r.energy > previous) {
+            FxNet.flare(level, player.position().add(0, 1.1, 0), 0.7F + 0.3F * charge, light(r.color, 50), 5);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getEyeY() - 0.2D, player.getZ(),
                     4, 0.36D, 0.5D, 0.36D, 0.08D);
         }
@@ -143,6 +156,13 @@ public final class KineticReservoir implements Ported {
         target.push(direction.x * 1.15D, 0.48D, direction.z * 1.15D);
         target.hurtMarked = true;
         renderDischarge(level, attacker, target, r, discharge / r.maxReserve);
+        float ratio = Math.min(1F, discharge / r.maxReserve);
+        Vec3 hit = target.position().add(0, target.getBbHeight() * 0.5, 0);
+        FxNet.kill(level, attacker.position(), r.orbId);
+        FxNet.beam(level, attacker.getEyePosition().add(0, -0.35, 0), hit, light(r.color, 30), 0.18F + 0.22F * ratio, 10);
+        FxNet.shockwave(level, target.position().add(0, 0.1, 0), 2F + 3F * ratio, r.color, 14);
+        FxNet.flare(level, hit, 1.2F + 1.8F * ratio, light(r.color, 60), 10);
+        FxNet.shake(level, hit, 16, 0.6F + 1.2F * ratio, 10);
         Vec3 at = new Vec3(target.getX(), target.getEyeY(), target.getZ());
         PortFx.sound(level, at, r.sound, 0.7F, 0.62F);
         PortFx.sound(level, at, SoundEvents.GENERIC_EXPLODE, 0.65F, 0.68F);

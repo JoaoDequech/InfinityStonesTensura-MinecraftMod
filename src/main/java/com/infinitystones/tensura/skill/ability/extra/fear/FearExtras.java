@@ -153,7 +153,7 @@ public final class FearExtras {
         FearLive l = FearSessions.LIVE.get(inv.victim);
         ServerPlayer v = l == null ? null : who.server.getPlayerList().getPlayer(inv.victim);
         if (l == null || !l.caster.equals(inv.caster) || v == null || l.state != FearLive.ACTIVE || FearSessions.LIVE.containsKey(who.getUUID())) return;
-        FearSessions.startWatch(who, v, 3);
+        FearSessions.startWatch(who, v, FearSessions.AUDIENCE);
     }
 
     static boolean isAudience(UUID spectator, UUID caster) {

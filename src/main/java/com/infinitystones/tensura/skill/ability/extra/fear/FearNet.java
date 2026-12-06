@@ -186,8 +186,8 @@ public final class FearNet {
         r.playToClient(Replay.TYPE, Replay.CODEC, (m, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.ability.extra.fear.client.FearClient.replay(m)));
         r.playToClient(Invite.TYPE, Invite.CODEC, (m, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.ability.extra.fear.client.FearClient.invite(m)));
         r.playToClient(Watch.TYPE, Watch.CODEC, (m, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.ability.extra.fear.client.FearClient.watch(m)));
-        r.playToServer(Request.TYPE, Request.CODEC, (m, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) FearSessions.request(p, m.open()); }));
-        r.playToServer(Cmd.TYPE, Cmd.CODEC, (m, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) FearSessions.cmd(p, m); }));
+        r.playToServer(Request.TYPE, Request.CODEC, (m, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) FearPanel.request(p, m.open()); }));
+        r.playToServer(Cmd.TYPE, Cmd.CODEC, (m, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) FearPanel.cmd(p, m); }));
         r.playToClient(Presets.TYPE, Presets.CODEC, (m, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.ability.extra.fear.client.FearClient.presets(m)));
         r.playToServer(PresetSave.TYPE, PresetSave.CODEC, (m, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) FearPresets.save(p, m.tag()); }));
         r.playToServer(Flash.TYPE, Flash.CODEC, (m, ctx) -> ctx.enqueueWork(() -> { if (ctx.player() instanceof ServerPlayer p) FearSessions.flash(p, m.on()); }));

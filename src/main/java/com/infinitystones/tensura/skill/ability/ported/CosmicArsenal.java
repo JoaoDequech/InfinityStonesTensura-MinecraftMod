@@ -3,6 +3,7 @@ package com.infinitystones.tensura.skill.ability.ported;
 import com.infinitystones.tensura.InfinityStones;
 import com.infinitystones.tensura.skill.ability.extra.Rules;
 import com.infinitystones.tensura.skill.StoneTree;
+import com.infinitystones.tensura.skill.ability.extra.fx.FxNet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -79,7 +80,10 @@ public final class CosmicArsenal implements Ported {
             Vec3 pt = fragmentPosition(p, i, 0, fragments);
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, pt.x, pt.y, pt.z, 9, 0.18D, 0.18D, 0.18D, 0.035D);
             level.sendParticles(core, pt.x, pt.y, pt.z, 4, 0.08D, 0.08D, 0.08D, 0.01D);
+            FxNet.flare(level, pt, 0.6F, light(n.stone().color(), 40), 8);
         }
+        FxNet.shockwave(level, p.position().add(0, 0.1, 0), 2.2F, n.stone().color(), 12);
+        FxNet.spiral(level, p.position(), 1.1F, 2.2F, n.stone().color(), 20, p.getId());
     }
 
     @Override
@@ -171,6 +175,7 @@ public final class CosmicArsenal implements Ported {
         Vec3 velocity = aim.normalize().scale(PortFx.f(n, "velocity", 2.6F));
         SHARDS.add(new Shard(level, caster.getUUID(), origin, velocity, PortFx.f(n, "damage", 90F), n.stone().color()));
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, origin.x, origin.y, origin.z, 12, 0.2D, 0.2D, 0.2D, 0.12D);
+        FxNet.flare(level, origin, 0.9F, light(n.stone().color(), 50), 6);
         PortFx.sound(level, origin, n, "infinity:power_stone_beam1", 0.45F, 1.3F + index * 0.09F);
         PortFx.sound(level, caster.position(), SoundEvents.AMETHYST_CLUSTER_BREAK, 0.5F, 1.15F + index * 0.08F);
     }
@@ -206,11 +211,14 @@ public final class CosmicArsenal implements Ported {
             Vec3 c = hit.getBoundingBox().getCenter();
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 10, 0.25D, 0.25D, 0.25D, 0.12D);
             level.sendParticles(PortFx.dust(s.color, 0.9F), c.x, c.y, c.z, 8, 0.25D, 0.25D, 0.25D, 0.03D);
+            FxNet.flare(level, c, 1.3F, light(s.color, 55), 8);
+            FxNet.shockwave(level, new Vec3(c.x, hit.getY() + 0.1, c.z), 1.8F, s.color, 10);
             return false;
         }
         if (block.getType() != HitResult.Type.MISS) {
             level.sendParticles(PortFx.dust(s.color, 0.9F), end.x, end.y, end.z, 10, 0.15D, 0.15D, 0.15D, 0.03D);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, end.x, end.y, end.z, 6, 0.15D, 0.15D, 0.15D, 0.08D);
+            FxNet.flare(level, end, 0.8F, light(s.color, 40), 6);
             return false;
         }
         s.pos = to;
@@ -226,6 +234,7 @@ public final class CosmicArsenal implements Ported {
     private static void renderTrail(ServerLevel level, Vec3 from, Vec3 to, int color) {
         PortFx.line(level, from, to, PortFx.dust(color, 1.0F), 4D);
         PortFx.line(level, from, to, PortFx.dust(light(color, 80), 0.45F), 2D);
+        FxNet.beam(level, from, to, light(color, 30), 0.14F, 4); // the original's laser look
     }
 
     private static void renderOrbit(ServerLevel level, ServerPlayer caster, Arsenal a, int fragments, int color) {
@@ -236,6 +245,8 @@ public final class CosmicArsenal implements Ported {
             Vec3 pt = fragmentPosition(caster, i, a.elapsed, fragments);
             level.sendParticles(i % 2 == 0 ? magenta : violet, pt.x, pt.y, pt.z, 2, 0.045D, 0.045D, 0.045D, 0.01D);
             level.sendParticles(core, pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
+            level.sendParticles(PortFx.dust(color, 1.6F), pt.x, pt.y, pt.z, 1, 0, 0, 0, 0);
+            if ((a.elapsed + i) % 3 == 0) level.sendParticles(ParticleTypes.END_ROD, pt.x, pt.y, pt.z, 1, 0.02D, 0.02D, 0.02D, 0.005D);
         }
         if (remaining > 0 && a.elapsed % 10 == 0) {
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, caster.getX(), caster.getEyeY(), caster.getZ(),

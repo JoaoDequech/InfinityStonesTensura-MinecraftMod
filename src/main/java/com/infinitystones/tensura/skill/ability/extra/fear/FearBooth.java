@@ -162,7 +162,7 @@ public final class FearBooth {
         e.setCancellationResult(InteractionResult.SUCCESS);
         if (e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         FearNet.send(p, FearNet.OPEN, 0, 0);
-        FearSessions.request(p, true);
+        FearPanel.request(p, true);
     }
 
     private FearBooth() {}

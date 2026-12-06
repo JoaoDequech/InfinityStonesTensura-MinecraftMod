@@ -52,16 +52,15 @@ import java.util.UUID;
 @EventBusSubscriber(modid = InfinityStones.MOD_ID)
 public final class FearSessions {
     private static final String NODE = "nightmare";
-    static final int POV = 1, ORBIT = 2;
+    static final int POV = 1, ORBIT = 2, AUDIENCE = 3;
 
-    private static final class Watch {
+    static final class Watch {
         final UUID victim; final int mode; int age;
         Watch(UUID victim, int mode) { this.victim = victim; this.mode = mode; }
     }
 
     static final Map<UUID, FearLive> LIVE = new HashMap<>();
-    private static final Map<UUID, Watch> WATCH = new HashMap<>();
-    private static final Set<UUID> PANEL = new HashSet<>();
+    static final Map<UUID, Watch> WATCH = new HashMap<>();
     private static final List<UUID> KILLS = new ArrayList<>();
     private static MinecraftServer server;
 
@@ -94,9 +93,9 @@ public final class FearSessions {
         if (LIVE.containsKey(victim.getUUID()) && !KILLS.contains(victim.getUUID())) KILLS.add(victim.getUUID());
     }
 
-    private static ServerPlayer player(MinecraftServer s, UUID id) { return s.getPlayerList().getPlayer(id); }
+    static ServerPlayer player(MinecraftServer s, UUID id) { return s.getPlayerList().getPlayer(id); }
 
-    private static @Nullable FearLive own(ServerPlayer c, UUID victim) {
+    static @Nullable FearLive own(ServerPlayer c, UUID victim) {
         FearLive l = LIVE.get(victim);
         return l != null && l.caster.equals(c.getUUID()) ? l : null;
     }
@@ -109,143 +108,12 @@ public final class FearSessions {
         return l != null && l.self;
     }
 
-    /** The single unlocked power while inside: "Sair da Dimensão do Medo". */
+    /** The single unlocked power while inside: leaving the fear realm. */
     public static boolean selfExit(ServerPlayer p) {
         FearLive l = LIVE.get(p.getUUID());
         if (l == null || !l.self) return false;
         release(p.server, p.getUUID(), true);
         return true;
-    }
-
-    static void request(ServerPlayer p, boolean open) {
-        if (!open) { PANEL.remove(p.getUUID()); return; }
-        if (!canCast(p)) return;
-        if (selfLocked(p)) { sendPanel(p); return; }
-        PANEL.add(p.getUUID());
-        FearPresets.send(p);
-        sendPanel(p);
-    }
-
-    private static void sendPanel(ServerPlayer c) {
-        MinecraftServer s = c.server;
-        List<FearNet.VInfo> vs = new ArrayList<>();
-        Watch w = WATCH.get(c.getUUID());
-        int fog = 50, dark = 85, sky = 0, weather = 0;
-        boolean auto = true;
-        boolean first = true;
-        List<FearNet.Hl> hl = new ArrayList<>();
-        for (FearLive l : LIVE.values()) {
-            if (!l.caster.equals(c.getUUID())) continue;
-            ServerPlayer v = player(s, l.victim);
-            if (v == null) continue;
-            int flags = (l.flash ? 1 : 0) | (l.frozen ? 2 : 0) | (l.hunt ? 4 : 0) | (w != null && w.victim.equals(l.victim) ? 8 : 0);
-            vs.add(new FearNet.VInfo(l.victim, v.getGameProfile().getName(), v.getHealth(), (int) l.fear, l.scene, l.total / 20, flags, (int) l.battery, l.hud, l.slot));
-            for (int i = 0; i < l.rec.list.size(); i++) hl.add(new FearNet.Hl(l.victim, i, l.rec.list.get(i).label, Math.max(0, (l.total - l.rec.list.get(i).at) / 20)));
-            if (first || (w != null && w.victim.equals(l.victim))) { fog = l.fog; dark = l.dark; sky = l.sky; weather = l.weather; auto = l.auto; first = false; }
-        }
-        List<FearNet.Cand> cs = new ArrayList<>();
-        for (ServerPlayer o : s.getPlayerList().getPlayers())
-            if (o != c && !LIVE.containsKey(o.getUUID()) && o.level().dimension() != FearRealm.DIM) cs.add(new FearNet.Cand(o.getUUID(), o.getGameProfile().getName()));
-        FearApi.Scenes sc = FearApi.scenes();
-        FearApi.Creatures cr = FearApi.creatures();
-        List<FearNet.Cand> au = new ArrayList<>();
-        for (Map.Entry<UUID, Watch> en : WATCH.entrySet()) {
-            if (en.getValue().mode != 3 || !FearExtras.isAudience(en.getKey(), c.getUUID())) continue;
-            ServerPlayer a = player(s, en.getKey());
-            if (a != null) au.add(new FearNet.Cand(a.getUUID(), a.getGameProfile().getName()));
-        }
-        PacketDistributor.sendToPlayer(c, new FearNet.Panel(vs, cs, auto, sc == null ? List.of() : sc.ids(), cr == null ? List.of() : cr.ids(),
-                cr == null ? List.of() : cr.apparitionKinds(), fog, dark, sky, weather, hl.size() > 24 ? hl.subList(hl.size() - 24, hl.size()) : hl, au));
-    }
-
-    static void cmd(ServerPlayer c, FearNet.Cmd m) {
-        if (m.action() == FearNet.STOP_WATCH) { stopWatch(c); return; }
-        if (m.action() == FearNet.ACCEPT || m.action() == FearNet.DECLINE) { FearExtras.answer(c, m.action() == FearNet.ACCEPT); return; }
-        if (!canCast(c) || m.arg().length() > 60) return;
-        FearLive mine = LIVE.get(c.getUUID());
-        if (mine != null && mine.self) {
-            boolean ok = c.getUUID().equals(m.target()) && switch (m.action()) {
-                case FearNet.AUTO, FearNet.FX, FearNet.SCENE, FearNet.MODE, FearNet.SPAWN, FearNet.DESPAWN, FearNet.ENV, FearNet.PULL, FearNet.APPARITION, FearNet.HUD -> true;
-                default -> false;
-            };
-            if (!ok) return;
-        }
-        if (m.action() == FearNet.PRESET_DELETE) { FearPresets.delete(c, m.arg()); return; }
-        if (m.action() == FearNet.SELF_ENTER) { FearPresets.enter(c, m.arg()); return; }
-        MinecraftServer s = c.server;
-        ServerPlayer v = player(s, m.target());
-        FearLive live = own(c, m.target());
-        FearApi.Creatures cr = FearApi.creatures();
-        switch (m.action()) {
-            case FearNet.SEND -> { if (v != null) send(c, v, m.arg()); }
-            case FearNet.RELEASE_ALL -> releaseAllOf(s, c.getUUID());
-            case FearNet.BOOTH -> FearBooth.go(c);
-            case FearNet.INVITE -> {
-                if (v != null) {
-                    try { FearExtras.invite(c, v, UUID.fromString(m.arg())); } catch (IllegalArgumentException ignored) { }
-                }
-            }
-            case FearNet.KICK_AUDIENCE -> { if (v != null && FearExtras.isAudience(v.getUUID(), c.getUUID())) stopWatch(v); }
-            default -> {
-                if (live == null || v == null) break;
-                switch (m.action()) {
-                    case FearNet.SCENE -> { if (live.state == FearLive.ACTIVE) startScene(live, v, m.arg()); }
-                    case FearNet.SPAWN -> {
-                        if (cr != null && live.state == FearLive.ACTIVE) {
-                            int mode = m.num() == FearApi.HUNT ? FearApi.HUNT : FearApi.SCARE;
-                            if (mode == FearApi.HUNT) live.hunt = true;
-                            cr.spawn(v.serverLevel(), m.arg(), v, nearby(v, 12), mode);
-                            live.scare(10F);
-                        }
-                    }
-                    case FearNet.DESPAWN -> { if (cr != null) { cr.clear(v.getUUID()); live.hunt = false; } }
-                    case FearNet.MODE -> {
-                        if (cr == null) break;
-                        int mode = m.num() == FearApi.HUNT ? FearApi.HUNT : FearApi.SCARE;
-                        cr.setMode(v.getUUID(), m.arg().isEmpty() ? null : m.arg(), mode);
-                        if (mode == FearApi.HUNT) live.hunt = true; else if (m.arg().isEmpty()) live.hunt = false;
-                    }
-                    case FearNet.APPARITION -> { if (live.state == FearLive.ACTIVE) FearDirector.apparition(live, v, m.arg().isEmpty() ? null : m.arg()); }
-                    case FearNet.FX -> FearDirector.fire(live, v, m.num());
-                    case FearNet.ENV -> env(live, m.arg(), m.num());
-                    case FearNet.AUTO -> live.auto = m.num() != 0;
-                    case FearNet.POV -> { if (live.state == FearLive.ACTIVE) startWatch(c, v, POV); }
-                    case FearNet.ORBIT -> { if (live.state == FearLive.ACTIVE) startWatch(c, v, ORBIT); }
-                    case FearNet.STEAL -> { stopWatch(c); FearSteal.open(c, v); }
-                    case FearNet.KILL -> kill(s, v);
-                    case FearNet.HEAL -> { v.setHealth(v.getMaxHealth()); v.getFoodData().setFoodLevel(20); live.fear = 0F; }
-                    case FearNet.FREEZE -> {
-                        live.frozen = !live.frozen;
-                        if (!live.frozen) { v.removeEffect(MobEffects.MOVEMENT_SLOWDOWN); v.removeEffect(MobEffects.JUMP); }
-                    }
-                    case FearNet.PULL -> release(s, m.target(), true);
-                    case FearNet.VOICE -> FearExtras.voice(live, v, m.arg());
-                    case FearNet.BATTERY -> FearExtras.battery(live, v, m.num());
-                    case FearNet.HUD -> FearExtras.hud(live, v, m.arg(), m.num() != 0);
-                    case FearNet.REPLAY -> FearExtras.replay(c, live, m.num());
-                    case FearNet.SPLIT -> FearExtras.split(c, live);
-                    case FearNet.JOIN -> {
-                        try {
-                            FearLive other = own(c, UUID.fromString(m.arg()));
-                            if (other != null) FearExtras.join(c, live, other);
-                        } catch (IllegalArgumentException ignored) { }
-                    }
-                    default -> { }
-                }
-            }
-        }
-        if (PANEL.contains(c.getUUID())) sendPanel(c);
-    }
-
-    private static void env(FearLive live, String what, int v) {
-        switch (what) {
-            case "intensity" -> live.intensity = Mth.clamp(v, 0, 100);
-            case "fog" -> live.fog = Mth.clamp(v, 0, 100);
-            case "dark" -> live.dark = Mth.clamp(v, 0, 100);
-            case "sky" -> live.sky = Mth.clamp(v, 0, 3);
-            case "weather" -> live.weather = Mth.clamp(v, 0, 3);
-            default -> { }
-        }
     }
 
     static void flash(ServerPlayer v, boolean on) {
@@ -266,7 +134,7 @@ public final class FearSessions {
         FearNet.send(v, FearNet.WAKE_FLASH, 1, 0);
     }
 
-    private static BlockPos nearby(ServerPlayer v, double dist) {
+    static BlockPos nearby(ServerPlayer v, double dist) {
         double a = v.getRandom().nextDouble() * Math.PI * 2;
         double x = v.getX() + Math.cos(a) * dist, z = v.getZ() + Math.sin(a) * dist;
         return BlockPos.containing(x, FearDirector.ground(v.serverLevel(), x, z, v.getY()), z);
@@ -296,7 +164,7 @@ public final class FearSessions {
     }
 
     /** Switches an active victim to another scene with a transition. */
-    private static void startScene(FearLive live, ServerPlayer v, String scene) {
+    static void startScene(FearLive live, ServerPlayer v, String scene) {
         FearApi.Scenes sc = FearApi.scenes();
         if (sc == null || !sc.ids().contains(scene)) return;
         FearApi.Creatures cr = FearApi.creatures();
@@ -400,7 +268,7 @@ public final class FearSessions {
         if (sc != null && realm != null && !sharesSlot(l)) sc.clear(realm, l.owner);
     }
 
-    private static void releaseAllOf(MinecraftServer s, UUID caster) {
+    static void releaseAllOf(MinecraftServer s, UUID caster) {
         FearData d = FearData.get(s);
         List<UUID> ids = new ArrayList<>();
         for (Map.Entry<UUID, FearData.Victim> e : d.victims.entrySet()) if (e.getValue().caster().equals(caster)) ids.add(e.getKey());
@@ -408,7 +276,7 @@ public final class FearSessions {
         for (UUID id : ids) release(s, id, true);
     }
 
-    private static void kill(MinecraftServer s, ServerPlayer v) {
+    static void kill(MinecraftServer s, ServerPlayer v) {
         FearLive l = LIVE.get(v.getUUID());
         if (l != null) l.rec.markNow("death", l.total);
         release(s, v.getUUID(), true);
@@ -464,7 +332,7 @@ public final class FearSessions {
             if (!c.isAlive() || v == null || c.level().dimension() != FearRealm.DIM) { stopWatch(c); continue; }
             if (live.state != FearLive.ACTIVE || FearExtras.replaying(en.getKey())) continue;
             w.age++;
-            if (w.mode == POV || w.mode == 3) {
+            if (w.mode == POV || w.mode == AUDIENCE) {
                 if (w.age == 6) c.setCamera(v);
                 if (w.age == 40 && c.getCamera() == v) c.connection.send(new ClientboundSetCameraPacket(v));
                 if (w.age > 14 && c.getCamera() != v) stopWatch(c);
@@ -500,16 +368,10 @@ public final class FearSessions {
         }
         watchTick(s);
         FearExtras.tick(s);
-        if (s.getTickCount() % 10 == 0) for (ServerPlayer c : s.getPlayerList().getPlayers()) {
-            if (c.level().dimension() == FearRealm.DIM && !PANEL.contains(c.getUUID()) && FearBooth.inside(c.getX(), c.getY(), c.getZ()) && canCast(c) && !selfLocked(c)) sendPanel(c);
-        }
-        if (s.getTickCount() % 10 == 0) for (UUID id : new ArrayList<>(PANEL)) {
-            ServerPlayer c = player(s, id);
-            if (c == null || !canCast(c)) PANEL.remove(id); else sendPanel(c);
-        }
+        FearPanel.tick(s);
     }
 
-    private static FearNet.Env envOf(FearLive l) {
+    static FearNet.Env envOf(FearLive l) {
         return new FearNet.Env(l.fog, l.dark, l.sky, l.weather, (int) l.fear, l.hud | (l.frozen ? FearNet.F_FROZEN : 0), (int) l.battery, l.lit, l.candles.isEmpty() ? 0 : 5);
     }
 
@@ -620,7 +482,7 @@ public final class FearSessions {
     /** The caster left, died or lost the power: everybody goes home. */
     private static void endCaster(MinecraftServer s, UUID caster) {
         ServerPlayer c = player(s, caster);
-        PANEL.remove(caster);
+        FearPanel.forget(caster);
         if (c != null) stopWatch(c);
         FearData d = FearData.get(s);
         List<UUID> ids = new ArrayList<>();
@@ -693,7 +555,7 @@ public final class FearSessions {
     public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         MinecraftServer s = p.server;
-        PANEL.remove(p.getUUID());
+        FearPanel.forget(p.getUUID());
         boolean casting = WATCH.containsKey(p.getUUID());
         for (FearLive l : LIVE.values()) if (l.caster.equals(p.getUUID())) casting = true;
         // never teleport a player who is logging out (cross-dimension teleport here crashes chunk-loading mods
@@ -718,7 +580,7 @@ public final class FearSessions {
         }
         LIVE.clear();
         WATCH.clear();
-        PANEL.clear();
+        FearPanel.clear();
         KILLS.clear();
         FearExtras.reset();
         server = null;
