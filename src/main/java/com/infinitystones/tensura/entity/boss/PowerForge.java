@@ -112,18 +112,18 @@ public final class PowerForge {
     private static void attach(ServerLevel l, StoneBossLedger led, StoneBossLedger.Seat seat, Temple t) {
         BlockPos at = BlockPos.containing(seat.pos());
         Structure temple = l.registryAccess().registryOrThrow(Registries.STRUCTURE).get(ResourceKey.create(Registries.STRUCTURE, t.stone.structure()));
-        if (temple == null) return;
+        if (temple == null) { InfinityStones.LOGGER.warn("{}: structure {} missing", t.template, t.stone.structure()); return; }
         StructureStart start = l.structureManager().getStructureWithPieceAt(at, temple);
-        if (!start.isValid()) return;
+        if (!start.isValid()) { InfinityStones.LOGGER.warn("{}: no structure start at seat {}", t.template, at); return; }
         PoolElementStructurePiece piece = null;
         for (StructurePiece sp : start.getPieces())
             if (sp instanceof PoolElementStructurePiece pe && pe.getBoundingBox().isInside(at)) { piece = pe; break; }
-        if (piece == null) return;
+        if (piece == null) { InfinityStones.LOGGER.warn("{}: no piece holds seat {}", t.template, at); return; }
         Rotation rot = piece.getRotation();
         BlockPos base = piece.getPosition();
         BlockPos origin = base.offset(StructureTemplate.transform(t.attach, Mirror.NONE, rot, BlockPos.ZERO));
         StructureTemplate tpl = l.getStructureManager().get(InfinityStones.id(t.template)).orElse(null);
-        if (tpl == null) return;
+        if (tpl == null) { InfinityStones.LOGGER.warn("{}: template missing", t.template); return; }
         StructurePlaceSettings set = new StructurePlaceSettings().setRotation(rot).setIgnoreEntities(true);
         BoundingBox box = tpl.getBoundingBox(set, origin);
         tpl.placeInWorld(l, origin, origin, set, l.random, Block.UPDATE_CLIENTS);
