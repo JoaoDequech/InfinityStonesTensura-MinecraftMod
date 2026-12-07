@@ -243,6 +243,19 @@ public class RiftWardenEntity extends Monster {
     }
 
     /** Top of the first solid block under (x, z), looking from a little above {@code from} down 10 blocks. */
+    /** The farthest point toward angle a (inside the arena) with a floor and room to stand, walking inward. */
+    private static Vec3 safeEdge(ServerLevel l, Vec3 c, double a, double fromY) {
+        for (double d = ARENA_RADIUS - 5; d >= 4; d -= 1) {
+            double x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
+            double y = floorY(l, x, z, fromY + 3);
+            BlockPos feet = BlockPos.containing(x, y, z);
+            if (l.getBlockState(feet.below()).getCollisionShape(l, feet.below()).isEmpty()) continue;   // floorY found nothing
+            if (!l.getBlockState(feet).getCollisionShape(l, feet).isEmpty() || !l.getBlockState(feet.above()).getCollisionShape(l, feet.above()).isEmpty()) continue;
+            return new Vec3(x, y, z);
+        }
+        return null;
+    }
+
     private static double floorY(ServerLevel l, double x, double z, double from) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int dy = 1; dy > -10; dy--) {
@@ -895,9 +908,10 @@ public class RiftWardenEntity extends Monster {
             for (ServerPlayer p : arenaPlayers(l)) {
                 if (p.isCreative()) continue;
                 double a = i++ * Math.PI * 2 / Math.max(1, inside.size()) + random.nextDouble() * 0.4;
-                Vec3 edge = c.add(Math.cos(a) * (ARENA_RADIUS - 5), 0, Math.sin(a) * (ARENA_RADIUS - 5));
+                Vec3 edge = safeEdge(l, c, a, p.getY());
+                if (edge == null) continue;   // nowhere solid to stand: leave them where they are
                 FxNet.beam(l, p.position().add(0, 1, 0), edge.add(0, 1, 0), SPACE, 0.12F, 10);
-                p.teleportTo(edge.x, floorY(l, edge.x, edge.z, p.getY() + 3), edge.z);
+                p.teleportTo(edge.x, edge.y, edge.z);
                 FxNet.flash(p, VOIDC, 0.4F, 10);
             }
             channel = ATK_LAST;
