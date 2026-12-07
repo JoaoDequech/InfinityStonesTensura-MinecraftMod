@@ -77,6 +77,7 @@ public final class LabBridge {
                     case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> {});
                     case "wait" -> waitTicks = Integer.parseInt(arg.trim());
                     case "close" -> mc.setScreen(null);
+                    case "respawn" -> { if (mc.player != null) { mc.player.respawn(); mc.setScreen(null); } else ok = false; }
                     case "look" -> { if (mc.player != null) { String[] p = arg.split(" "); mc.player.setYRot(Float.parseFloat(p[0])); mc.player.setXRot(Float.parseFloat(p[1])); } }
                     case "persp" -> mc.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(arg.trim())]);
                     case "aim" -> {   // face the toughest living thing within 50 blocks (the boss, not its minions)
