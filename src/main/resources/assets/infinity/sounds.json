@@ -1486,5 +1486,197 @@
             }
         ],
         "subtitle": "voice.infinity.rift_warden.death"
+    },
+    "crimson_weaver.voice.blade": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/blade"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.blade"
+    },
+    "crimson_weaver.voice.broken": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/broken"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.broken"
+    },
+    "crimson_weaver.voice.death": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/death"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.death"
+    },
+    "crimson_weaver.voice.hammer": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/hammer"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.hammer"
+    },
+    "crimson_weaver.voice.intro1": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/intro1"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.intro1"
+    },
+    "crimson_weaver.voice.intro2": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/intro2"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.intro2"
+    },
+    "crimson_weaver.voice.kill1": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/kill1"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.kill1"
+    },
+    "crimson_weaver.voice.kill2": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/kill2"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.kill2"
+    },
+    "crimson_weaver.voice.last": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/last"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.last"
+    },
+    "crimson_weaver.voice.melt": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/melt"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.melt"
+    },
+    "crimson_weaver.voice.petrify": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/petrify"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.petrify"
+    },
+    "crimson_weaver.voice.phase2": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/phase2"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.phase2"
+    },
+    "crimson_weaver.voice.phase3": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/phase3"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.phase3"
+    },
+    "crimson_weaver.voice.rain": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/rain"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.rain"
+    },
+    "crimson_weaver.voice.sand": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/sand"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.sand"
+    },
+    "crimson_weaver.voice.spikes": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/spikes"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.spikes"
+    },
+    "crimson_weaver.voice.taunt1": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/taunt1"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.taunt1"
+    },
+    "crimson_weaver.voice.taunt2": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/taunt2"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.taunt2"
+    },
+    "crimson_weaver.voice.taunt3": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/taunt3"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.taunt3"
+    },
+    "crimson_weaver.voice.taunt4": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/taunt4"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.taunt4"
+    },
+    "crimson_weaver.voice.tear": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/tear"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.tear"
+    },
+    "crimson_weaver.voice.tendrils": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/tendrils"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.tendrils"
+    },
+    "crimson_weaver.voice.unwrite": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/unwrite"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.unwrite"
+    },
+    "crimson_weaver.voice.walls": {
+        "sounds": [
+            {
+                "name": "infinity:crimson_weaver/voice/walls"
+            }
+        ],
+        "subtitle": "voice.infinity.crimson_weaver.walls"
     }
 }

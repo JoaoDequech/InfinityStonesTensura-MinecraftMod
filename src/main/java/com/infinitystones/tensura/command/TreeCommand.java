@@ -64,6 +64,8 @@ public final class TreeCommand {
                         if (t.devAttack(atk)) n++;
                     for (var t : p.serverLevel().getEntitiesOfClass(com.infinitystones.tensura.entity.boss.RiftWardenEntity.class, p.getBoundingBox().inflate(64)))
                         if (t.devAttack(atk)) n++;
+                    for (var t : p.serverLevel().getEntitiesOfClass(com.infinitystones.tensura.entity.boss.CrimsonWeaverEntity.class, p.getBoundingBox().inflate(64)))
+                        if (t.devAttack(atk)) n++;
                     final int fn = n;
                     c.getSource().sendSuccess(() -> Component.literal("dev boss attack " + atk + " on " + fn), false);
                     return n;
