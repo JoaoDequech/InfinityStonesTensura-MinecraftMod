@@ -54,6 +54,13 @@ public final class StoneBossLedger extends SavedData {
         return out;
     }
 
+    /** Every seat of a stone, filled or not: where its rite can be performed (a guardian can always be called again). */
+    public List<Seat> altars(String stone) {
+        List<Seat> out = new ArrayList<>();
+        for (Seat s : seats) if (s.stone.equals(stone)) out.add(s);
+        return out;
+    }
+
     public void fillSeat(Seat s) { s.filled[0] = true; setDirty(); }
 
     /** Moves a seat to a new holder (the stone's pillar in its guardian's temple). */

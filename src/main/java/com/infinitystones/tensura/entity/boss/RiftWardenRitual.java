@@ -54,7 +54,7 @@ public final class RiftWardenRitual {
 
     @javax.annotation.Nullable
     private static BlockPos altarNear(ServerLevel l, Vec3 p) {
-        var seat = StoneSeats.seatNear(l, StoneSeats.SPACE, p, 6);
+        var seat = StoneSeats.altarNear(l, StoneSeats.SPACE, p, 6);
         return seat == null ? null : BlockPos.containing(seat.pos());
     }
 
@@ -190,7 +190,7 @@ public final class RiftWardenRitual {
             if (p.isSpectator()) continue;
             Long last = HINTED.get(p.getUUID());
             if (last != null && l.getGameTime() - last < 1200) continue;
-            var seat = StoneSeats.seatNear(l, StoneSeats.SPACE, p.position(), 8);
+            var seat = StoneSeats.altarNear(l, StoneSeats.SPACE, p.position(), 8);
             if (seat == null) continue;
             if (!RITES.isEmpty() || !l.getEntitiesOfClass(RiftWardenEntity.class, p.getBoundingBox().inflate(64), c -> c.isAlive()).isEmpty()) continue;
             HINTED.put(p.getUUID(), l.getGameTime());

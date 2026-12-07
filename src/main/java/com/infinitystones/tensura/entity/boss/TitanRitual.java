@@ -58,7 +58,7 @@ public final class TitanRitual {
     /** The rite is held at the Power Stone's seat (its hologram): the offering must land within 4 blocks of it. */
     @javax.annotation.Nullable
     private static BlockPos altarNear(ServerLevel l, Vec3 p) {
-        var seat = StoneSeats.seatNear(l, StoneSeats.POWER, p, 6);
+        var seat = StoneSeats.altarNear(l, StoneSeats.POWER, p, 6);
         return seat == null ? null : BlockPos.containing(seat.pos());
     }
 
@@ -195,7 +195,7 @@ public final class TitanRitual {
             Long last = HINTED.get(p.getUUID());
             if (last != null && l.getGameTime() - last < 1200) continue;
             BlockPos altar = altarNear(l, p.position().add(0, 1, 0));
-            if (altar == null) { var s8 = StoneSeats.seatNear(l, StoneSeats.POWER, p.position(), 8); if (s8 == null) continue; altar = BlockPos.containing(s8.pos()); }
+            if (altar == null) { var s8 = StoneSeats.altarNear(l, StoneSeats.POWER, p.position(), 8); if (s8 == null) continue; altar = BlockPos.containing(s8.pos()); }
             if (!RITES.isEmpty() || !l.getEntitiesOfClass(TitanEntity.class, p.getBoundingBox().inflate(64), t -> t.isAlive()).isEmpty()) continue;
             HINTED.put(p.getUUID(), l.getGameTime());
             p.sendSystemMessage(Component.translatable("infinity.titan.hint").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));

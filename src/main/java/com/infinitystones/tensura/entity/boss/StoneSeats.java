@@ -175,6 +175,19 @@ public final class StoneSeats {
         return best;
     }
 
+    /** The nearest altar of a stone within r, even after its stone came home (rites work again after every kill). */
+    @javax.annotation.Nullable
+    public static StoneBossLedger.Seat altarNear(ServerLevel l, Stone st, Vec3 pos, double r) {
+        StoneBossLedger.Seat best = null;
+        double bd = r * r;
+        for (StoneBossLedger.Seat s : StoneBossLedger.get(l.getServer()).altars(st.key)) {
+            if (!s.dim().equals(l.dimension().location().toString())) continue;
+            double d = s.pos().distanceToSqr(pos);
+            if (d <= bd) { bd = d; best = s; }
+        }
+        return best;
+    }
+
     // ------------------------------------------------------------------ the stone returns
 
     private record Flight(ServerLevel level, Stone stone, Vec3 from, StoneBossLedger.Seat seat, int[] age, int dur) {}
