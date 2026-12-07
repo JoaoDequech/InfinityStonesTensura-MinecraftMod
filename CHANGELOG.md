@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2
+A fix for creating new worlds.
+
+### Fixes
+- Fixed a crash when creating a new world ("Failed to load registries"): a leftover broken structure file was removed.
+
 ## 1.1.1
 A small stability update.
 
