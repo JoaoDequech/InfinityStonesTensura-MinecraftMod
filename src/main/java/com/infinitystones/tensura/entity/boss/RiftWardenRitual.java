@@ -54,7 +54,7 @@ public final class RiftWardenRitual {
 
     @javax.annotation.Nullable
     private static BlockPos altarNear(ServerLevel l, Vec3 p) {
-        var seat = StoneSeats.seatNear(l, StoneSeats.SPACE, p, 4);
+        var seat = StoneSeats.seatNear(l, StoneSeats.SPACE, p, 6);
         return seat == null ? null : BlockPos.containing(seat.pos());
     }
 
