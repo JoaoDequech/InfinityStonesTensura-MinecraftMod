@@ -2070,5 +2070,7 @@
     "voice.infinity.rift_warden.taunt2": "The stone is a door. Behind it is every door, and I can't close any of them.",
     "voice.infinity.rift_warden.taunt3": "My village is just over there. I could walk to it. I never do.",
     "voice.infinity.rift_warden.taunt4": "You are fighting a navigator who forgot the way home.",
-    "voice.infinity.rift_warden.death": "The doors are closing. I think... I can see it now. Home."
+    "voice.infinity.rift_warden.death": "The doors are closing. I think... I can see it now. Home.",
+    "infinity.far_shore.locked": "The Far Shore is folded shut. Nothing here can be moved while its stone is kept.",
+    "infinity.far_shore.yields": "The chains fall from the case. The doors of the Far Shore stand still at last."
 }

@@ -60,12 +60,15 @@ public final class PowerForge {
      */
     record Temple(StoneSeats.Stone stone, String template, BlockPos attach, BlockPos stand, int[] door, BlockState foundation, String lang) {}
 
-    /** Titan Forge (notes/1.2.0/arena-power/gen_forge.py) behind the Morag temple; Horologium (notes/1.2.0/arena-time/gen_tower.py) behind the Sanctum. */
+    /** Titan Forge (notes/1.2.0/arena-power/gen_forge.py) behind the Morag temple; Horologium (notes/1.2.0/arena-time/gen_tower.py) behind the Sanctum;
+     *  Hall of the Far Shore (notes/1.2.0/arena-space/gen_shore.py) behind the northern village church. */
     static final Temple[] TEMPLES = {
             new Temple(StoneSeats.POWER, "titan_forge", new BlockPos(10, 1, 34), new BlockPos(26, 4, 34), new int[]{33, 39, 3, 8, 32, 33},
                     Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), "infinity.titan_forge"),
             new Temple(StoneSeats.TIME, "horologium", new BlockPos(-1, 0, 24), new BlockPos(19, 3, 28), new int[]{16, 19, 1, 4, 22, 23},
-                    Blocks.STONE_BRICKS.defaultBlockState(), "infinity.horologium")
+                    Blocks.STONE_BRICKS.defaultBlockState(), "infinity.horologium"),
+            new Temple(StoneSeats.SPACE, "far_shore", new BlockPos(-16, 1, 22), new BlockPos(18, 3, 25), new int[]{1, 3, 2, 4, 20, 21},
+                    Blocks.STONE_BRICKS.defaultBlockState(), "infinity.far_shore")
     };
 
     @javax.annotation.Nullable
@@ -243,8 +246,8 @@ public final class PowerForge {
             if (s.level != l) return false;
             int t = ++s.t[0];
             Vec3 at = s.at;
-            boolean time = s.temple.stone() == StoneSeats.TIME;
-            int light = time ? 0xC8FFD6 : 0xF0D8FF;
+            boolean time = s.temple.stone() != StoneSeats.POWER;   // every hall but the forge hangs its case on four diagonal chains
+            int light = s.temple.stone() == StoneSeats.TIME ? 0xC8FFD6 : s.temple.stone() == StoneSeats.SPACE ? 0xBFE0FF : 0xF0D8FF;
             if (time && t == 56) {                                 // the four chains over the case fall away for real
                 BlockPos c = BlockPos.containing(at);
                 for (int dx = -2; dx <= 2; dx += 4) for (int dz = -2; dz <= 2; dz += 4) for (int dy = -4; dy <= 20; dy++) {

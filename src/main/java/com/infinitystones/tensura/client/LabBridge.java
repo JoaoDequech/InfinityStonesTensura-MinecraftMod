@@ -78,6 +78,14 @@ public final class LabBridge {
                     case "wait" -> waitTicks = Integer.parseInt(arg.trim());
                     case "close" -> mc.setScreen(null);
                     case "look" -> { if (mc.player != null) { String[] p = arg.split(" "); mc.player.setYRot(Float.parseFloat(p[0])); mc.player.setXRot(Float.parseFloat(p[1])); } }
+                    case "persp" -> mc.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(arg.trim())]);
+                    case "aim" -> {   // face the toughest living thing within 50 blocks (the boss, not its minions)
+                        net.minecraft.world.entity.LivingEntity best = null; double bd = 1e9;
+                        if (mc.level != null && mc.player != null) for (var en : mc.level.entitiesForRendering())
+                            if (en != mc.player && en instanceof net.minecraft.world.entity.LivingEntity le && !(en instanceof net.minecraft.world.entity.player.Player) && en.distanceToSqr(mc.player) < 2500 && -le.getMaxHealth() < bd) { bd = -le.getMaxHealth(); best = le; }
+                        if (best != null) mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, best.position().add(0, best.getBbHeight() * 0.5, 0));
+                        else ok = false;
+                    }
                     case "hide" -> GLFW.glfwSetWindowPos(mc.getWindow().getWindow(), -5000, 60);
                     case "show" -> GLFW.glfwSetWindowPos(mc.getWindow().getWindow(), Integer.getInteger("infinity.lab.x", 1960), Integer.getInteger("infinity.lab.y", 40));
                     default -> ok = false;
