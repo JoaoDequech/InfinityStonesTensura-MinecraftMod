@@ -71,7 +71,9 @@ public final class PowerForge {
             new Temple(StoneSeats.SPACE, "far_shore", new BlockPos(-15, 1, 22), new BlockPos(18, 3, 25), new int[]{2, 4, 2, 4, 20, 21},
                     Blocks.STONE_BRICKS.defaultBlockState(), "infinity.far_shore"),
             new Temple(StoneSeats.REALITY, "weavers_loom", new BlockPos(10, 84, -44), new BlockPos(18, 3, 18), new int[]{27, 29, 85, 87, 0, 1},
-                    Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), "infinity.weavers_loom")
+                    Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), "infinity.weavers_loom"),
+            new Temple(StoneSeats.MIND, "whispering_gallery", new BlockPos(5, 8, -39), new BlockPos(18, 13, 18), new int[]{21, 21, 19, 20, 4, 4},
+                    Blocks.AIR.defaultBlockState(), "infinity.whispering_gallery")
     };
 
     @javax.annotation.Nullable
@@ -250,7 +252,7 @@ public final class PowerForge {
             int t = ++s.t[0];
             Vec3 at = s.at;
             boolean time = s.temple.stone() != StoneSeats.POWER;   // every hall but the forge hangs its case on four diagonal chains
-            int light = s.temple.stone() == StoneSeats.TIME ? 0xC8FFD6 : s.temple.stone() == StoneSeats.SPACE ? 0xBFE0FF : s.temple.stone() == StoneSeats.REALITY ? 0xFFB8C0 : 0xF0D8FF;
+            int light = s.temple.stone() == StoneSeats.TIME ? 0xC8FFD6 : s.temple.stone() == StoneSeats.SPACE ? 0xBFE0FF : s.temple.stone() == StoneSeats.REALITY ? 0xFFB8C0 : s.temple.stone() == StoneSeats.MIND ? 0xFFF0B0 : 0xF0D8FF;
             if (time && t == 56) {                                 // the four chains over the case fall away for real
                 BlockPos c = BlockPos.containing(at);
                 for (int dx = -2; dx <= 2; dx += 4) for (int dz = -2; dz <= 2; dz += 4) for (int dy = -4; dy <= 20; dy++) {

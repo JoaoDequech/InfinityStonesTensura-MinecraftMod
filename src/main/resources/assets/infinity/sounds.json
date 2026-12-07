@@ -1678,5 +1678,197 @@
             }
         ],
         "subtitle": "voice.infinity.crimson_weaver.walls"
+    },
+    "whispering_oracle.voice.blink": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/blink"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.blink"
+    },
+    "whispering_oracle.voice.broken": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/broken"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.broken"
+    },
+    "whispering_oracle.voice.control": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/control"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.control"
+    },
+    "whispering_oracle.voice.copies": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/copies"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.copies"
+    },
+    "whispering_oracle.voice.death": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/death"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.death"
+    },
+    "whispering_oracle.voice.distort": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/distort"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.distort"
+    },
+    "whispering_oracle.voice.hurl": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/hurl"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.hurl"
+    },
+    "whispering_oracle.voice.intro1": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/intro1"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.intro1"
+    },
+    "whispering_oracle.voice.intro2": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/intro2"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.intro2"
+    },
+    "whispering_oracle.voice.kill1": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/kill1"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.kill1"
+    },
+    "whispering_oracle.voice.kill2": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/kill2"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.kill2"
+    },
+    "whispering_oracle.voice.lance": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/lance"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.lance"
+    },
+    "whispering_oracle.voice.last": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/last"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.last"
+    },
+    "whispering_oracle.voice.lies": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/lies"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.lies"
+    },
+    "whispering_oracle.voice.panic": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/panic"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.panic"
+    },
+    "whispering_oracle.voice.phase2": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/phase2"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.phase2"
+    },
+    "whispering_oracle.voice.phase3": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/phase3"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.phase3"
+    },
+    "whispering_oracle.voice.prison": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/prison"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.prison"
+    },
+    "whispering_oracle.voice.spike": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/spike"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.spike"
+    },
+    "whispering_oracle.voice.taunt1": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/taunt1"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.taunt1"
+    },
+    "whispering_oracle.voice.taunt2": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/taunt2"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.taunt2"
+    },
+    "whispering_oracle.voice.taunt3": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/taunt3"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.taunt3"
+    },
+    "whispering_oracle.voice.taunt4": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/taunt4"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.taunt4"
+    },
+    "whispering_oracle.voice.whispers": {
+        "sounds": [
+            {
+                "name": "infinity:whispering_oracle/voice/whispers"
+            }
+        ],
+        "subtitle": "voice.infinity.whispering_oracle.whispers"
     }
 }
