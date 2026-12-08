@@ -805,8 +805,7 @@ public class ClockmakerEntity extends Monster {
     // ------------------------------------------------------------------ damage
 
     private void hurtPlayer(ServerPlayer p, float base, float pct) {
-        if (p.isCreative() || p.isSpectator()) return;
-        p.hurt(damageSources().mobAttack(this), base + pct * p.getMaxHealth());
+        GuardianDamage.hit(this, p, base, pct);
     }
 
     @Override

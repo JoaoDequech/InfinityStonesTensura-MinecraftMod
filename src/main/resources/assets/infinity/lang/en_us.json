@@ -507,6 +507,8 @@
     "block.infinity.vormir_sand": "Vormir Sand",
     "block.infinity.vormir_stone": "Vormir Stone",
     "container.infinity.gauntlet": "Infinity Gauntlet",
+    "death.attack.infinity_guardian_power": "%1$s was overwhelmed by the power of %2$s",
+    "death.attack.infinity_guardian_power.item": "%1$s was overwhelmed by the power of %2$s",
     "death.attack.infinity_closed_time_loop": "%1$s was trapped in %2$s's time loop",
     "death.attack.infinity_closed_time_loop.item": "%1$s was trapped in %2$s's time loop using %3$s",
     "death.attack.infinity_temporal_echo": "%1$s was caught in %2$s's temporal echo",
