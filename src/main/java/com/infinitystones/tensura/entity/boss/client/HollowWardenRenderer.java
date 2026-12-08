@@ -58,11 +58,16 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
                 getParentModel().toRightHand(ps);
                 // anchored like on a player's arm (GauntletLayer): cuff at the wrist, fingertips at the end of its finger bones
                 ps.translate(GLOVE_X, GLOVE_Y, GLOVE_Z);
-                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180F));
-                ps.scale(GLOVE_W, GLOVE_L, GLOVE_T);
+                // our gauntlet is a left glove (players wear it on the left hand); the Warden wears it on the right, so it is
+                // mirrored into a right glove, palm to its thigh and thumb forward like its bony left hand
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-90F));
+                ps.scale(-GLOVE_W, GLOVE_L, GLOVE_T);
                 ps.translate(-0.5F, -17.3F / 16F, -8.2F / 16F);
                 int light = e.corpseState() == 1 || e.corpseState() == 2 ? Math.min(packedLight, LightTexture.pack(4, 4)) : packedLight;
-                com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, bs, light, OverlayTexture.NO_OVERLAY, null,
+                // mirroring flips the faces' winding: draw it without back-face culling or it renders inside out
+                MultiBufferSource twoSided = rt -> bs.getBuffer(rt == net.minecraft.client.renderer.Sheets.translucentItemSheet()
+                        ? RenderType.entityTranslucent(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS) : rt);
+                com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, twoSided, light, OverlayTexture.NO_OVERLAY, null,
                         net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
                 ps.popPose();
             }
