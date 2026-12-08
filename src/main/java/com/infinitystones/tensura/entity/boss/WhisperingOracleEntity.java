@@ -192,7 +192,7 @@ public class WhisperingOracleEntity extends Monster {
         List<ServerPlayer> inside = arenaPlayers(l);
         // pages drift off her and turn to motes of light
         if (tickCount % 4 == 0 && !hidden()) l.sendParticles(new DustParticleOptions(new Vector3f(1F, 0.82F, 0.25F), 0.9F), getX(), getY() + 1.5, getZ(), 2, 0.6, 1.0, 0.6, 0);
-        if (tickCount % 80 == 0) Fx.sound(l, position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6F, 0.7F);
+        if (tickCount % 80 == 0) Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMETHYST_BLOCK_RESONATE), 0.6F, 0.7F);
 
         if (!started) {
             if (!inside.isEmpty()) beginFight(l, inside);
@@ -286,12 +286,12 @@ public class WhisperingOracleEntity extends Monster {
         entityData.set(FROZEN, INTRO_TICKS);
         Vec3 at = position();
         FxNet.runes(l, FxNet.newId(), at.add(0, 0.05, 0), 9, MIND, INTRO_TICKS, 0.6F);
-        Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 2F, 0.5F);
+        Fx.sound(l, at, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMETHYST_BLOCK_RESONATE), 2F, 0.5F);
         later(12, () -> say(random.nextBoolean() ? "intro1" : "intro2", 120));
         later(70, () -> {
             FxNet.shockwave(l, at.add(0, 0.1, 0), 16, MIND, 30);
             FxNet.flare(l, at.add(0, 3.2, 0), 4F, BRIGHT, 16);
-            Fx.sound(l, at, SoundEvents.BEACON_ACTIVATE, 2.5F, 0.6F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.BEACON_ACTIVATE), 2.5F, 0.6F);
             for (ServerPlayer p : arenaPlayers(l)) whisper(l, p, 3);
         });
         later(INTRO_TICKS, this::setPause);
@@ -346,13 +346,13 @@ public class WhisperingOracleEntity extends Monster {
         // the third eye opens wider; the whispers become a chorus
         FxNet.runes(l, FxNet.newId(), at.add(0, 0.05, 0), want == 2 ? 11 : 15, want == 2 ? MIND : BRIGHT, BREAK_TICKS, want == 2 ? 1.5F : -2.5F);
         FxNet.pillar(l, FxNet.newId(), at, 1.4F, 14F, MIND, BREAK_TICKS);
-        for (int k = 0; k < 6; k++) { final float pitch = 0.6F + k * 0.1F; later(k * 6, () -> Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, pitch)); }
+        for (int k = 0; k < 6; k++) { final float pitch = 0.6F + k * 0.1F; later(k * 6, () -> Fx.sound(l, at, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMETHYST_BLOCK_CHIME), 1.6F, pitch)); }
         later(40, () -> {
             FxNet.shockwave(l, at.add(0, 0.1, 0), 18, MIND, 30);
             FxNet.flare(l, at.add(0, 3.2, 0), 5F, BRIGHT, 20);
             FxNet.shake(l, at, 40, 0.6F, 20);
             for (ServerPlayer p : arenaPlayers(l)) { whisper(l, p, 5); if (want == 3) FxNet.screen(p, FxNet.AVATAR_TINT, 40); }
-            Fx.sound(l, at, SoundEvents.BEACON_POWER_SELECT, 2F, 0.5F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.BEACON_POWER_SELECT), 2F, 0.5F);
         });
         later(BREAK_TICKS, this::setPause);
     }
@@ -416,7 +416,7 @@ public class WhisperingOracleEntity extends Monster {
             later(k * 5, () -> {
                 double a = random.nextDouble() * Math.PI * 2;
                 Vec3 from = p.position().add(Math.cos(a) * 4, 1.6, Math.sin(a) * 4);
-                SoundEvent s = kk % 3 == 0 ? SoundEvents.SOUL_ESCAPE.value() : kk % 3 == 1 ? SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD.value() : SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM;
+                SoundEvent s = kk % 3 == 0 ? BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.SOUL_ESCAPE) : kk % 3 == 1 ? BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMBIENT_SOUL_SAND_VALLEY_MOOD) : BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM);
                 p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(net.minecraft.core.Holder.direct(s), net.minecraft.sounds.SoundSource.HOSTILE,
                         from.x, from.y, from.z, 1.2F, 0.5F + random.nextFloat() * 0.4F, random.nextLong()));
             });
@@ -432,12 +432,12 @@ public class WhisperingOracleEntity extends Monster {
                 Vec3 to = floorAt(l, target.position());
                 FxNet.runes(l, FxNet.newId(), to.add(0, 0.05, 0), 1.4F, MIND, w, 4F);
                 FxNet.beam(l, eye(), to.add(0, 0.5, 0), MIND, 0.06F, w);
-                Fx.sound(l, eye(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 1.2F + kk * 0.2F);
+                Fx.sound(l, eye(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMETHYST_BLOCK_CHIME), 1.6F, 1.2F + kk * 0.2F);
                 later(w, () -> {
                     FxNet.beam(l, eye(), to.add(0, 0.3, 0), BRIGHT, 0.45F, 8);
                     FxNet.pillar(l, FxNet.newId(), to, 0.7F, 3F, MIND, 10);
                     FxNet.flare(l, to.add(0, 0.6, 0), 1.6F, BRIGHT, 8);
-                    Fx.sound(l, to, SoundEvents.AMETHYST_CLUSTER_BREAK, 2F, 0.6F);
+                    Fx.sound(l, to, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMETHYST_CLUSTER_BREAK), 2F, 0.6F);
                     for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), to) < 1.5 && Math.abs(p.getY() - to.y) < 2.5) hurtPlayer(p, 7, 0.05F);
                 });
             });
@@ -448,7 +448,7 @@ public class WhisperingOracleEntity extends Monster {
     /** False Copies: she folds into light and comes back as four; only one is her. A copy breaks with one hit and bites back. */
     private void falseCopies(ServerLevel l, LivingEntity target) {
         int w = w(ATK_COPIES);
-        Fx.sound(l, position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 2F, 0.8F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.ILLUSIONER_PREPARE_MIRROR), 2F, 0.8F);
         FxNet.runes(l, FxNet.newId(), floorAt(l, position()).add(0, 0.05, 0), 2.5F, MIND, w, 3F);
         later(w, () -> {
             Vec3 c = target.position();
@@ -456,7 +456,7 @@ public class WhisperingOracleEntity extends Monster {
             double base = random.nextDouble() * Math.PI * 2;
             for (int k = 0; k < 4; k++) spots.add(c.add(Math.cos(base + k * Math.PI / 2) * 7, 0, Math.sin(base + k * Math.PI / 2) * 7));
             int real = random.nextInt(4);
-            Fx.sound(l, position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 2F, 0.8F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.ILLUSIONER_MIRROR_MOVE), 2F, 0.8F);
             for (int k = 0; k < 4; k++) {
                 Vec3 s = floorAt(l, spots.get(k).add(0, 2, 0)).add(0, 0.6, 0);
                 FxNet.flare(l, s.add(0, 1.6, 0), 2F, BRIGHT, 8);
@@ -495,7 +495,7 @@ public class WhisperingOracleEntity extends Monster {
     private void popCopy(ServerLevel l, boolean bite) {
         FxNet.flare(l, position().add(0, 1.8, 0), 2.4F, BRIGHT, 8);
         l.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 1.8, getZ(), 40, 0.5, 1.0, 0.5, 0.6);
-        Fx.sound(l, position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.4F, 1.4F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.ILLUSIONER_MIRROR_MOVE), 1.4F, 1.4F);
         if (bite && owner != null)
             for (ServerPlayer pl : l.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(4))) {
                 owner.hurtPlayer(pl, 3, 0.02F);
@@ -530,7 +530,7 @@ public class WhisperingOracleEntity extends Monster {
                             if (at[0].distanceTo(p.position().add(0, 1.1, 0)) < 0.9) {
                                 spent[0] = true;
                                 hurtPlayer(p, 4, 0.03F);
-                                Fx.sound(l, at[0], SoundEvents.AMETHYST_BLOCK_HIT, 1.6F, 1.4F);
+                                Fx.sound(l, at[0], BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMETHYST_BLOCK_HIT), 1.6F, 1.4F);
                             }
                         });
                     }
@@ -544,11 +544,11 @@ public class WhisperingOracleEntity extends Monster {
     private void distort(ServerLevel l) {
         int w = w(ATK_DISTORT);
         FxNet.flare(l, eye(), 1.8F, BRIGHT, w);
-        Fx.sound(l, eye(), SoundEvents.BEACON_AMBIENT, 2F, 1.6F);
+        Fx.sound(l, eye(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.BEACON_AMBIENT), 2F, 1.6F);
         later(w, () -> {
             Vec3 c = floorAt(l, position());
             FxNet.shockwave(l, c.add(0, 0.2, 0), 18, MIND, 30);
-            Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 1.6F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.WARDEN_SONIC_BOOM), 1.2F, 1.6F);
             for (ServerPlayer p : arenaPlayers(l)) {
                 Vec3 look = p.getLookAngle();
                 Vec3 to = eye().subtract(p.getEyePosition()).normalize();
@@ -581,13 +581,13 @@ public class WhisperingOracleEntity extends Monster {
     private void control(ServerLevel l, List<ServerPlayer> inside) {
         int w = w(ATK_CONTROL);
         for (ServerPlayer p : inside) FxNet.chain(l, FxNet.newId(), this, p.getEyePosition(), p, MIND, w + 6);
-        Fx.sound(l, position(), SoundEvents.EVOKER_PREPARE_SUMMON, 1.6F, 1.2F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.EVOKER_PREPARE_SUMMON), 1.6F, 1.2F);
         later(w, () -> {
             for (ServerPlayer p : arenaPlayers(l)) {
                 float turn = random.nextBoolean() ? 150 : -150;
                 p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot() + turn, p.getXRot() * 0.5F);
                 FxNet.screen(p, FxNet.AVATAR_TINT, 20);
-                Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4F, 1.6F);
+                Fx.sound(l, p.position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.PLAYER_ATTACK_SWEEP), 1.4F, 1.6F);
             }
         });
         later(w + 14, () -> {
@@ -596,7 +596,7 @@ public class WhisperingOracleEntity extends Monster {
                 FxNet.beam(l, eye(), to, BRIGHT, 0.4F, 8);
                 if (distToSegment3(p.position().add(0, 1, 0), eye(), to) < 1.2) hurtPlayer(p, 6, 0.04F);
             }
-            Fx.sound(l, eye(), SoundEvents.AMETHYST_CLUSTER_BREAK, 2F, 0.8F);
+            Fx.sound(l, eye(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMETHYST_CLUSTER_BREAK), 2F, 0.8F);
         });
         finish(w + 24);
     }
@@ -604,7 +604,7 @@ public class WhisperingOracleEntity extends Monster {
     /** Lying Telegraphs: three circles light under each of you; only one strikes. The lies flicker. */
     private void lies(ServerLevel l, List<ServerPlayer> inside) {
         int w = w(ATK_LIES);
-        Fx.sound(l, position(), SoundEvents.ILLUSIONER_CAST_SPELL, 2F, 1.2F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.ILLUSIONER_CAST_SPELL), 2F, 1.2F);
         for (ServerPlayer p : inside) {
             Vec3 base = floorAt(l, p.position());
             int real = random.nextInt(3);
@@ -617,7 +617,7 @@ public class WhisperingOracleEntity extends Monster {
                     later(w, () -> {
                         FxNet.pillar(l, FxNet.newId(), at, 2.2F, 6F, BRIGHT, 12);
                         FxNet.shockwave(l, at.add(0, 0.1, 0), 3, MIND, 10);
-                        Fx.sound(l, at, SoundEvents.BEACON_DEACTIVATE, 2F, 1.4F);
+                        Fx.sound(l, at, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.BEACON_DEACTIVATE), 2F, 1.4F);
                         for (ServerPlayer q : arenaPlayers(l)) if (horiz(q.position(), at) < 2.3) hurtPlayer(q, 8, 0.06F);
                     });
                 } else {
@@ -638,7 +638,7 @@ public class WhisperingOracleEntity extends Monster {
         for (ServerPlayer p : inside) {
             p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, w + 70, 0, false, false));
             for (int k = 0; k < 8; k++) { final int kk = k; later(kk * 10, () -> p.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
-                    net.minecraft.core.Holder.direct(SoundEvents.WARDEN_HEARTBEAT), net.minecraft.sounds.SoundSource.HOSTILE, p.getX(), p.getY(), p.getZ(), 1.4F, 1F + kk * 0.06F, random.nextLong()))); }
+                    net.minecraft.core.Holder.direct(BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.WARDEN_HEARTBEAT)), net.minecraft.sounds.SoundSource.HOSTILE, p.getX(), p.getY(), p.getZ(), 1.4F, 1F + kk * 0.06F, random.nextLong()))); }
         }
         for (int hit = 0; hit < 2; hit++) {
             final int hh = hit;
@@ -652,7 +652,7 @@ public class WhisperingOracleEntity extends Monster {
                 lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, p.getEyePosition());
                 later(6, () -> {
                     FxNet.shockwave(l, p.position().add(0, 0.2, 0), 3, MIND, 8);
-                    Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_STRONG, 2F, 0.7F + hh * 0.2F);
+                    Fx.sound(l, p.position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.PLAYER_ATTACK_STRONG), 2F, 0.7F + hh * 0.2F);
                     if (p.distanceTo(this) < 4) { hurtPlayer(p, 7, 0.05F); p.push(p.getLookAngle().x * 0.8, 0.3, p.getLookAngle().z * 0.8); p.hurtMarked = true; }
                 });
             });
@@ -671,7 +671,7 @@ public class WhisperingOracleEntity extends Monster {
             l.sendParticles(gold(1.3F), p.x, p.y, p.z, 2, 0.1, 0, 0.1, 0);
         }
         FxNet.flare(l, eye(), 1.4F, BRIGHT, w);
-        Fx.sound(l, eye(), SoundEvents.BEACON_POWER_SELECT, 2F, 1.4F);
+        Fx.sound(l, eye(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.BEACON_POWER_SELECT), 2F, 1.4F);
         for (int t = 0; t <= 50; t += 2) {
             final int tt = t;
             later(w + t, () -> {
@@ -681,7 +681,7 @@ public class WhisperingOracleEntity extends Monster {
                 Vec3 to = from.add(dir.scale(22));
                 FxNet.beam(l, eye(), from.add(dir.scale(1.5)), MIND, 0.3F, 3);
                 FxNet.beam(l, from.add(dir.scale(1.5)), to, MIND, 0.35F, 3);
-                if (tt % 8 == 0) Fx.sound(l, from, SoundEvents.BEACON_AMBIENT, 1.4F, 1.8F);
+                if (tt % 8 == 0) Fx.sound(l, from, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.BEACON_AMBIENT), 1.4F, 1.8F);
                 for (ServerPlayer p : arenaPlayers(l)) {
                     Vec3 rel = p.position().subtract(from);
                     double along = rel.x * dir.x + rel.z * dir.z;
@@ -708,11 +708,11 @@ public class WhisperingOracleEntity extends Monster {
         Vec3 at = p.position().add(0, 1, 0);
         int id = FxNet.newId();
         FxNet.cube(l, id, at, 2.4F, MIND, w, -1);
-        Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 2F, 0.6F);
+        Fx.sound(l, at, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMETHYST_BLOCK_RESONATE), 2F, 0.6F);
         later(w, () -> {
             Vec3 c = p.position().add(0, 1, 0);
             FxNet.cube(l, FxNet.newId(), c, 1.2F, BRIGHT, 70, -1);
-            Fx.sound(l, c, SoundEvents.IRON_DOOR_CLOSE, 2F, 0.5F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.IRON_DOOR_CLOSE), 2F, 0.5F);
             for (int t = 0; t < 70; t += 2) {
                 final int tt = t;
                 later(t, () -> {
@@ -723,7 +723,7 @@ public class WhisperingOracleEntity extends Monster {
                     if (tt % 14 == 0) { hurtPlayer(p, 2, 0.02F); l.sendParticles(ParticleTypes.ENCHANT, c.x, c.y, c.z, 20, 0.6, 0.8, 0.6, 0.5); }
                 });
             }
-            later(70, () -> { FxNet.flare(l, c, 2F, BRIGHT, 8); Fx.sound(l, c, SoundEvents.GLASS_BREAK, 1.6F, 1.2F); });
+            later(70, () -> { FxNet.flare(l, c, 2F, BRIGHT, 8); Fx.sound(l, c, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.GLASS_BREAK), 1.6F, 1.2F); });
         });
         finish(w + 74);
     }
@@ -732,7 +732,7 @@ public class WhisperingOracleEntity extends Monster {
     private void hurl(ServerLevel l, List<ServerPlayer> inside) {
         int w = w(ATK_HURL);
         for (ServerPlayer p : inside) FxNet.runes(l, FxNet.newId(), floorAt(l, p.position()).add(0, 0.05, 0), 1.6F, MIND, w, 3F);
-        Fx.sound(l, position(), SoundEvents.EVOKER_PREPARE_ATTACK, 1.6F, 1.2F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.EVOKER_PREPARE_ATTACK), 1.6F, 1.2F);
         List<ServerPlayer> lifted = new ArrayList<>();
         later(w, () -> {
             for (ServerPlayer p : arenaPlayers(l)) {
@@ -741,7 +741,7 @@ public class WhisperingOracleEntity extends Monster {
                 p.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 22, 3, false, false));
                 hurtPlayer(p, 2, 0.01F);
             }
-            Fx.sound(l, position(), SoundEvents.ILLUSIONER_CAST_SPELL, 2F, 0.8F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.ILLUSIONER_CAST_SPELL), 2F, 0.8F);
         });
         later(w + 30, () -> {
             for (ServerPlayer p : lifted) {
@@ -756,7 +756,7 @@ public class WhisperingOracleEntity extends Monster {
                 if (!p.isAlive()) continue;
                 p.fallDistance = 0;                                                       // the slam is the damage, not the fall
                 FxNet.shockwave(l, p.position().add(0, 0.1, 0), 3, MIND, 10);
-                Fx.sound(l, p.position(), SoundEvents.GENERIC_EXPLODE.value(), 1F, 1.2F);
+                Fx.sound(l, p.position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.GENERIC_EXPLODE), 1F, 1.2F);
                 hurtPlayer(p, 7, 0.05F);
             }
         });
@@ -767,7 +767,7 @@ public class WhisperingOracleEntity extends Monster {
     private void blink(ServerLevel l, LivingEntity target) {
         int w = w(ATK_BLINK);
         FxNet.flare(l, position().add(0, 2, 0), 2.2F, BRIGHT, w);
-        Fx.sound(l, position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 2F, 1.2F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.ILLUSIONER_MIRROR_MOVE), 2F, 1.2F);
         later(w - 6, () -> setHidden(true));
         later(w, () -> {
             Vec3 back = target.position().subtract(target.getLookAngle().multiply(1, 0, 1).normalize().scale(2.4));
@@ -781,7 +781,7 @@ public class WhisperingOracleEntity extends Monster {
             Vec3 f = Vec3.directionFromRotation(0, getYRot());
             Vec3 hit = position().add(f.scale(1.8));
             FxNet.shockwave(l, hit.add(0, 0.2, 0), 3, MIND, 8);
-            Fx.sound(l, hit, SoundEvents.PLAYER_ATTACK_STRONG, 2F, 0.6F);
+            Fx.sound(l, hit, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.PLAYER_ATTACK_STRONG), 2F, 0.6F);
             for (ServerPlayer p : arenaPlayers(l)) if (p.position().distanceTo(hit) < 2.6) { hurtPlayer(p, 8, 0.06F); p.push(f.x * 1.0, 0.4, f.z * 1.0); p.hurtMarked = true; }
         });
         finish(w + 20);
@@ -801,7 +801,7 @@ public class WhisperingOracleEntity extends Monster {
             else spawnCopy(l, s, EGO + 10);
         }
         egoEnd = tickCount + EGO;
-        Fx.sound(l, c, SoundEvents.WITHER_SPAWN, 1F, 1.4F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.WITHER_SPAWN), 1F, 1.4F);
         for (ServerPlayer p : arenaPlayers(l)) { p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, EGO, 0, false, false)); FxNet.screen(p, FxNet.AVATAR_TINT, EGO); whisper(l, p, 10); }
     }
 
@@ -818,7 +818,7 @@ public class WhisperingOracleEntity extends Monster {
             FxNet.flashAround(l, c, 40, 0xFFFFFF, 0.8F, 14);
             FxNet.shockwave(l, c.add(0, 0.1, 0), 26, MIND, 24);
             FxNet.shake(l, c, 40, 1.4F, 24);
-            Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 3F, 0.7F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.GENERIC_EXPLODE), 3F, 0.7F);
             for (ServerPlayer p : arenaPlayers(l)) { FxNet.screen(p, FxNet.AVATAR_TINT, 0); hurtPlayer(p, 10, 0.4F); }
         }
     }
@@ -832,7 +832,7 @@ public class WhisperingOracleEntity extends Monster {
         cooldown = 70;
         FxNet.flare(l, position().add(0, 2, 0), 4F, PALE, 14);
         FxNet.shockwave(l, Vec3.atBottomCenterOf(center).add(0, 0.1, 0), 10, PALE, 16);
-        Fx.sound(l, position(), SoundEvents.GLASS_BREAK, 2F, 0.6F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.GLASS_BREAK), 2F, 0.6F);
         for (ServerPlayer p : arenaPlayers(l)) { p.removeEffect(MobEffects.DARKNESS); FxNet.screen(p, FxNet.AVATAR_TINT, 0); }
         say("broken", 70);
     }
@@ -878,7 +878,7 @@ public class WhisperingOracleEntity extends Monster {
             clearCopies(l);
             for (ServerPlayer p : arenaPlayers(l)) FxNet.screen(p, FxNet.AVATAR_TINT, 0);
             say("death", 120);
-            Fx.sound(l, position(), SoundEvents.BEACON_DEACTIVATE, 2F, 0.5F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.BEACON_DEACTIVATE), 2F, 0.5F);
             FxNet.runes(l, FxNet.newId(), floorAt(l, position()).add(0, 0.06, 0), 8, MIND, DEATH_TICKS, -1.5F);
         }
     }
@@ -895,11 +895,11 @@ public class WhisperingOracleEntity extends Monster {
                 l.sendParticles(gold(1.2F), at.x, at.y + 2, at.z, 6, 0.6, 1.2, 0.6, 0);
                 l.sendParticles(ParticleTypes.ENCHANT, at.x, at.y + 2.5, at.z, 10, 0.8, 1.2, 0.8, 0.5);
             }
-            if (deathTime % 20 == 0) Fx.sound(l, at, SoundEvents.BOOK_PAGE_TURN, 2F, 0.6F + deathTime / (float) DEATH_TICKS);
+            if (deathTime % 20 == 0) Fx.sound(l, at, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.BOOK_PAGE_TURN), 2F, 0.6F + deathTime / (float) DEATH_TICKS);
             if (deathTime == DEATH_TICKS - 10) {
                 FxNet.shockwave(l, floorAt(l, at).add(0, 0.1, 0), 12, MIND, 24);
                 FxNet.flare(l, at.add(0, 3, 0), 5F, BRIGHT, 16);
-                Fx.sound(l, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 2F, 0.4F);
+                Fx.sound(l, at, BossSounds.t(BossSounds.Theme.ORACLE, SoundEvents.AMETHYST_CLUSTER_BREAK), 2F, 0.4F);
             }
             if (deathTime >= DEATH_TICKS) {
                 dropRewards(l);

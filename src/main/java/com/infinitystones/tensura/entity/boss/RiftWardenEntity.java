@@ -190,7 +190,7 @@ public class RiftWardenEntity extends Monster {
         List<ServerPlayer> inside = arenaPlayers(l);
         // stars fall off her hem; the folded space hums
         if (tickCount % 3 == 0 && !hidden()) Fx.at(l, ParticleTypes.END_ROD, position().add(0, 0.6, 0), 1, 0.4, 0.01);
-        if (tickCount % 40 == 0) Fx.sound(l, position(), SoundEvents.BEACON_AMBIENT, 0.6F, 1.6F);
+        if (tickCount % 40 == 0) Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.BEACON_AMBIENT), 0.6F, 1.6F);
 
         if (!started) {
             if (!inside.isEmpty()) beginFight(l, inside);
@@ -300,13 +300,13 @@ public class RiftWardenEntity extends Monster {
         Vec3 at = position();
         FxNet.runes(l, FxNet.newId(), at.add(0, -1.1, 0), 8, SPACE, INTRO_TICKS, 1.2F);
         FxNet.portal(l, FxNet.newId(), at.add(0, 4, 0), new Vec3(0, -1, 0), 3F, CYAN, INTRO_TICKS);
-        Fx.sound(l, at, SoundEvents.PORTAL_TRIGGER, 1.6F, 1.4F);
+        Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_TRIGGER), 1.6F, 1.4F);
         later(12, () -> say(random.nextBoolean() ? "intro1" : "intro2", 120));
         later(70, () -> {
             FxNet.shockwave(l, at.add(0, -1.0, 0), 16, SPACE, 30);
             FxNet.flare(l, at.add(0, 1.6, 0), 4F, BRIGHT, 16);
-            Fx.sound(l, at, SoundEvents.BEACON_ACTIVATE, 2.5F, 0.8F);
-            Fx.sound(l, at, SoundEvents.END_PORTAL_SPAWN, 1.2F, 1.4F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.BEACON_ACTIVATE), 2.5F, 0.8F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.END_PORTAL_SPAWN), 1.2F, 1.4F);
         });
         later(INTRO_TICKS, this::setPause);
     }
@@ -361,14 +361,14 @@ public class RiftWardenEntity extends Monster {
         // the frame on her back unfolds and the stars in her chest flare; in the last phase the sky goes to night
         FxNet.runes(l, FxNet.newId(), at.add(0, -1.1, 0), want == 2 ? 10 : 14, want == 2 ? SPACE : CYAN, BREAK_TICKS, want == 2 ? 2F : -3F);
         FxNet.cube(l, FxNet.newId(), at.add(0, 1.5, 0), 2.5F, CYAN, BREAK_TICKS, getId());
-        for (int k = 0; k < 6; k++) { final float pitch = 0.6F + k * 0.1F; later(k * 6, () -> Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_CHIME, 2F, pitch)); }
+        for (int k = 0; k < 6; k++) { final float pitch = 0.6F + k * 0.1F; later(k * 6, () -> Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.AMETHYST_BLOCK_CHIME), 2F, pitch)); }
         later(40, () -> {
             FxNet.shockwave(l, at.add(0, -1.0, 0), 18, SPACE, 30);
             FxNet.flare(l, at.add(0, 1.6, 0), 5F, BRIGHT, 20);
             FxNet.shake(l, at, 40, 0.8F, 20);
             if (want == 3) FxNet.flashAround(l, at, 40, VOIDC, 0.45F, 30);
-            Fx.sound(l, at, SoundEvents.WARDEN_SONIC_BOOM, 1.6F, 1.2F);
-            Fx.sound(l, at, SoundEvents.END_PORTAL_SPAWN, 1.4F, 0.8F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.WARDEN_SONIC_BOOM), 1.6F, 1.2F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.END_PORTAL_SPAWN), 1.4F, 0.8F);
         });
         later(BREAK_TICKS, this::setPause);
     }
@@ -433,7 +433,7 @@ public class RiftWardenEntity extends Monster {
                 Vec3 base = floorAt(l, position());
                 FxNet.beam(l, base.add(0, 0.06, 0), base.add(Math.cos(a) * 5, 0.06, Math.sin(a) * 5), WARN, 0.06F, w);
             }
-            Fx.sound(l, position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4F, 1.6F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.AMETHYST_BLOCK_RESONATE), 1.4F, 1.6F);
         });
         later(w, () -> {
             Vec3 at0 = position();
@@ -442,7 +442,7 @@ public class RiftWardenEntity extends Monster {
                 double a = Math.toRadians(getYRot() + 90 + j * 27);
                 FxNet.beam(l, at0.add(0, 1.2, 0), at0.add(Math.cos(a) * 5, 0.8, Math.sin(a) * 5), SPACE, 0.18F, 5);
             }
-            Fx.sound(l, at0, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 1.3F);
+            Fx.sound(l, at0, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PLAYER_ATTACK_SWEEP), 1.6F, 1.3F);
             for (ServerPlayer p : arenaPlayers(l)) {
                 Vec3 to = p.position().subtract(at0);
                 double d = Math.sqrt(to.x * to.x + to.z * to.z);
@@ -458,7 +458,7 @@ public class RiftWardenEntity extends Monster {
             back[0] = tp.subtract(tf.x * 2.2, 0, tf.z * 2.2).add(0, 1.2, 0);
             FxNet.portal(l, FxNet.newId(), back[0], tf, 1.2F, CYAN, 16);
             FxNet.beam(l, back[0], tp.add(tf.x * 1.5, 1.2, tf.z * 1.5), WARN, 0.05F, 12);
-            Fx.sound(l, back[0], SoundEvents.PORTAL_TRIGGER, 1.0F, 2F);
+            Fx.sound(l, back[0], BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_TRIGGER), 1.0F, 2F);
         });
         later(w + 16, () -> {
             if (back[0] == null) return;
@@ -467,7 +467,7 @@ public class RiftWardenEntity extends Monster {
             Vec3 end = back[0].add(dir.scale(4));
             FxNet.beam(l, back[0], end, SPACE, 0.3F, 6);
             FxNet.beam(l, back[0], end, BRIGHT, 0.1F, 6);
-            Fx.sound(l, back[0], SoundEvents.TRIDENT_THROW.value(), 1.6F, 1.4F);
+            Fx.sound(l, back[0], BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.TRIDENT_THROW), 1.6F, 1.4F);
             for (ServerPlayer p : arenaPlayers(l)) if (distToSegment3(p.position().add(0, 1, 0), back[0], end) < 1.1) hurtPlayer(p, 6, 0.08F);
         });
         finish(w + 26);
@@ -480,12 +480,12 @@ public class RiftWardenEntity extends Monster {
         int n = phase() == 3 ? 3 : 2;
         later(0, () -> {
             FxNet.portal(l, FxNet.newId(), position().add(0, 0.2, 0), new Vec3(0, 1, 0), 1.6F, CYAN, w);
-            Fx.sound(l, position(), SoundEvents.PORTAL_TRIGGER, 1.2F, 1.8F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_TRIGGER), 1.2F, 1.8F);
         });
         later(w - 4, () -> {
             setHidden(true);
             Fx.at(l, ParticleTypes.REVERSE_PORTAL, position().add(0, 1.4, 0), 40, 0.6, 0.15);
-            Fx.sound(l, position(), SoundEvents.ENDERMAN_TELEPORT, 1.6F, 0.8F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.ENDERMAN_TELEPORT), 1.6F, 0.8F);
         });
         for (int i = 0; i < n; i++) {
             final int k = i;
@@ -498,7 +498,7 @@ public class RiftWardenEntity extends Monster {
                 spot[0] = floorAt(l, t.position().subtract(tf.x * 2.5, 0, tf.z * 2.5));
                 FxNet.runes(l, FxNet.newId(), spot[0].add(0, 0.06, 0), 3.2F, WARN, 18, 4F);
                 FxNet.portal(l, FxNet.newId(), spot[0].add(0, 1.4, 0), tf, 1.4F, CYAN, 18);
-                Fx.sound(l, spot[0], SoundEvents.PORTAL_TRIGGER, 1.0F, 2F);
+                Fx.sound(l, spot[0], BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_TRIGGER), 1.0F, 2F);
             });
             later(strike, () -> {
                 if (spot[0] == null) return;
@@ -507,8 +507,8 @@ public class RiftWardenEntity extends Monster {
                 for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), spot[0]) < 4) { lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, p.position()); break; }
                 FxNet.shockwave(l, spot[0].add(0, 0.1, 0), 3.5F, SPACE, 10);
                 FxNet.flare(l, spot[0].add(0, 1.4, 0), 2.2F, BRIGHT, 8);
-                Fx.sound(l, spot[0], SoundEvents.ENDERMAN_TELEPORT, 1.6F, 1.4F);
-                Fx.sound(l, spot[0], SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.9F);
+                Fx.sound(l, spot[0], BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.ENDERMAN_TELEPORT), 1.6F, 1.4F);
+                Fx.sound(l, spot[0], BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PLAYER_ATTACK_SWEEP), 1.6F, 0.9F);
                 for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), spot[0]) < 3.2 && Math.abs(p.getY() - spot[0].y) < 3) hurtPlayer(p, 6, 0.08F);
             });
             if (i < n - 1) later(strike + 8, () -> { setHidden(true); Fx.at(l, ParticleTypes.REVERSE_PORTAL, position().add(0, 1.4, 0), 30, 0.6, 0.15); });
@@ -522,7 +522,7 @@ public class RiftWardenEntity extends Monster {
         Vec3 c = Vec3.atBottomCenterOf(center);
         int n = phase() == 3 ? 10 : phase() == 2 ? 8 : 6;
         double base = random.nextDouble() * Math.PI * 2;
-        Fx.sound(l, c, SoundEvents.END_PORTAL_FRAME_FILL, 2F, 0.8F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.END_PORTAL_FRAME_FILL), 2F, 0.8F);
         for (int i = 0; i < n; i++) {
             double a = base + i * Math.PI * 2 / n;
             final float pitch = 1.6F + 0.04F * (i % 5);
@@ -536,7 +536,7 @@ public class RiftWardenEntity extends Monster {
                 Vec3 dir = aim[0].subtract(from).normalize();
                 FxNet.portal(l, FxNet.newId(), from, dir, 1.3F, CYAN, w + 8);
                 FxNet.beam(l, from, from.add(dir.scale(40)), WARN, 0.04F, w);
-                Fx.sound(l, from, SoundEvents.PORTAL_TRIGGER, 0.8F, pitch);
+                Fx.sound(l, from, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_TRIGGER), 0.8F, pitch);
             });
             later(fire, () -> {
                 if (aim[0] == null) return;
@@ -544,7 +544,7 @@ public class RiftWardenEntity extends Monster {
                 Vec3 end = from.add(dir.scale(40));
                 FxNet.beam(l, from, end, SPACE, 0.32F, 6);
                 FxNet.beam(l, from, end, BRIGHT, 0.1F, 6);
-                Fx.sound(l, from, SoundEvents.SHULKER_SHOOT, 1.6F, 1.2F);
+                Fx.sound(l, from, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.SHULKER_SHOOT), 1.6F, 1.2F);
                 for (ServerPlayer p : arenaPlayers(l)) if (distToSegment3(p.position().add(0, 1, 0), from, end) < 1.0) hurtPlayer(p, 4, 0.06F);
             });
         }
@@ -558,8 +558,8 @@ public class RiftWardenEntity extends Monster {
         Vec3 at = floorAt(l, side).add(0, 2.2, 0);
         FxNet.portal(l, FxNet.newId(), at, fwd(), 2.6F, SPACE, w + 40);
         FxNet.spiral(l, at, 2.4F, 0.5F, CYAN, w + 40, -1);
-        Fx.sound(l, at, SoundEvents.END_PORTAL_SPAWN, 1.4F, 1.2F);
-        for (int t = 0; t < w; t += 6) later(t, () -> Fx.sound(l, at, SoundEvents.ENDERMAN_AMBIENT, 1.2F, 0.6F));
+        Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.END_PORTAL_SPAWN), 1.4F, 1.2F);
+        for (int t = 0; t < w; t += 6) later(t, () -> Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.ENDERMAN_AMBIENT), 1.2F, 0.6F));
         later(w, () -> {
             int room = MAX_MINIONS - aliveMinions();
             List<EntityType<? extends Mob>> kinds = new ArrayList<>();
@@ -587,7 +587,7 @@ public class RiftWardenEntity extends Monster {
         l.addFreshEntity(m);
         minions.add(m.getUUID());
         FxNet.flare(l, p.add(0, 0.5, 0), 1.2F, CYAN, 8);
-        Fx.sound(l, p, SoundEvents.ENDERMAN_TELEPORT, 1F, 1.2F);
+        Fx.sound(l, p, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.ENDERMAN_TELEPORT), 1F, 1.2F);
     }
 
     private int aliveMinions() {
@@ -612,11 +612,11 @@ public class RiftWardenEntity extends Monster {
         final double R = phase() == 3 ? 5.5 : 4.5;
         FxNet.runes(l, FxNet.newId(), c.add(0, 0.06, 0), (float) R, WARN, w, 2F);
         FxNet.runes(l, FxNet.newId(), c.add(0, 0.07, 0), (float) R * 0.5F, SPACE, w, -3F);
-        for (int i = 0; i < 4; i++) later(i * (w / 4), () -> Fx.sound(l, c, SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 0.6F + 0.15F * (tickCount % 4)));
+        for (int i = 0; i < 4; i++) later(i * (w / 4), () -> Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.AMETHYST_BLOCK_CHIME), 1.6F, 0.6F + 0.15F * (tickCount % 4)));
         List<ServerPlayer> lifted = new ArrayList<>();
         later(w, () -> {
             FxNet.pillar(l, FxNet.newId(), c, (float) R, 8, SPACE, 34);
-            Fx.sound(l, c, SoundEvents.BEACON_ACTIVATE, 2F, 1.6F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.BEACON_ACTIVATE), 2F, 1.6F);
             for (ServerPlayer p : arenaPlayers(l))
                 if (horiz(p.position(), c) <= R && Math.abs(p.getY() - c.y) < 3 && !p.isCreative()) {
                     lifted.add(p);
@@ -624,7 +624,7 @@ public class RiftWardenEntity extends Monster {
                 }
         });
         later(w + 30, () -> {
-            Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 1.4F, 1.6F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.WARDEN_SONIC_BOOM), 1.4F, 1.6F);
             for (ServerPlayer p : lifted) {
                 if (!p.isAlive()) continue;
                 p.removeEffect(MobEffects.LEVITATION);
@@ -653,7 +653,7 @@ public class RiftWardenEntity extends Monster {
         FxNet.tether(l, tid, this, who, CYAN, 0.08F, w);
         Vec3 mine = floorAt(l, position());
         FxNet.runes(l, FxNet.newId(), mine.add(0, 0.06, 0), 3F, WARN, w + 14, 3F);
-        Fx.sound(l, position(), SoundEvents.CHAIN_PLACE, 1.6F, 1.6F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.CHAIN_PLACE), 1.6F, 1.6F);
         later(w, () -> {
             if (!who.isAlive()) return;
             Vec3 a = position(), b = who.position();
@@ -661,13 +661,13 @@ public class RiftWardenEntity extends Monster {
             teleportTo(b.x, b.y + 1.2, b.z);
             who.teleportTo(mine.x, mine.y, mine.z);
             if (who instanceof ServerPlayer sp) FxNet.flash(sp, SPACE, 0.3F, 8);
-            Fx.sound(l, a, SoundEvents.ENDERMAN_TELEPORT, 1.6F, 1F);
-            Fx.sound(l, b, SoundEvents.ENDERMAN_TELEPORT, 1.6F, 1.3F);
+            Fx.sound(l, a, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.ENDERMAN_TELEPORT), 1.6F, 1F);
+            Fx.sound(l, b, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.ENDERMAN_TELEPORT), 1.6F, 1.3F);
         });
         later(w + 14, () -> {
             FxNet.shockwave(l, mine.add(0, 0.1, 0), 3.5F, SPACE, 12);
             FxNet.flare(l, mine.add(0, 1, 0), 2.5F, BRIGHT, 8);
-            Fx.sound(l, mine, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 1.6F);
+            Fx.sound(l, mine, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.GENERIC_EXPLODE), 1.2F, 1.6F);
             for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), mine) < 3 && Math.abs(p.getY() - mine.y) < 3) hurtPlayer(p, 7, 0.10F);
         });
         finish(w + 22);
@@ -681,7 +681,7 @@ public class RiftWardenEntity extends Monster {
         final double R0 = ARENA_RADIUS - 2, R1 = 8;
         final int CLOSE = 60;
         FxNet.runes(l, FxNet.newId(), c.add(0, 0.06, 0), (float) R1, SPACE, w + CLOSE + 20, 0.5F);
-        Fx.sound(l, c, SoundEvents.END_PORTAL_FRAME_FILL, 2.5F, 0.5F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.END_PORTAL_FRAME_FILL), 2.5F, 0.5F);
         for (int t = 0; t <= w + CLOSE; t += 4) {
             final int tt = t;
             later(t, () -> {
@@ -692,7 +692,7 @@ public class RiftWardenEntity extends Monster {
                     Vec3 p = c.add(Math.cos(a) * r, 0, Math.sin(a) * r);
                     FxNet.beam(l, p.add(0, 0.1, 0), p.add(0, 5, 0), col, 0.12F, 5);
                 }
-                if (tt % 12 == 0) Fx.sound(l, c, SoundEvents.PORTAL_AMBIENT, 1.2F, 0.6F + tt * 0.01F);
+                if (tt % 12 == 0) Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_AMBIENT), 1.2F, 0.6F + tt * 0.01F);
                 if (tt < w) return;
                 for (ServerPlayer p : arenaPlayers(l)) {
                     double d = horiz(p.position(), c);
@@ -707,7 +707,7 @@ public class RiftWardenEntity extends Monster {
         later(w + CLOSE + 12, () -> {
             FxNet.shockwave(l, c.add(0, 0.1, 0), (float) R0, SPACE, 22);
             FxNet.shake(l, c, 30, 0.7F, 12);
-            Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 1.6F, 1.4F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.WARDEN_SONIC_BOOM), 1.6F, 1.4F);
             for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), c) < 3) hurtPlayer(p, 6, 0.08F);
         });
         finish(w + CLOSE + 20);
@@ -721,7 +721,7 @@ public class RiftWardenEntity extends Monster {
         final double R = 7;
         Vec3 sky = c.add(0, 22, 0);
         FxNet.portal(l, FxNet.newId(), sky, new Vec3(0, -1, 0), 5F, CYAN, w + 6);
-        Fx.sound(l, c, SoundEvents.END_PORTAL_SPAWN, 2F, 0.6F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.END_PORTAL_SPAWN), 2F, 0.6F);
         for (int t = 0; t < w; t += 4) {
             final int tt = t;
             later(t, () -> {
@@ -729,7 +729,7 @@ public class RiftWardenEntity extends Monster {
                 FxNet.runes(l, FxNet.newId(), c.add(0, 0.06, 0), r, WARN, 5, 2F);
                 Vec3 star = sky.add(0, -22.0 * tt / w, 0);
                 FxNet.flare(l, star, 2.4F + 1.6F * tt / w, BRIGHT, 5);
-                if (tt % 8 == 0) Fx.sound(l, star, SoundEvents.FIRECHARGE_USE, 1.6F, 0.4F + tt / (float) w);
+                if (tt % 8 == 0) Fx.sound(l, star, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.FIRECHARGE_USE), 1.6F, 0.4F + tt / (float) w);
             });
         }
         later(w, () -> {
@@ -737,8 +737,8 @@ public class RiftWardenEntity extends Monster {
             FxNet.shockwave(l, c.add(0, 0.1, 0), (float) R + 2, SPACE, 22);
             FxNet.pillar(l, FxNet.newId(), c, 2.5F, 26, CYAN, 16);
             FxNet.shake(l, c, 40, 1.1F, 18);
-            Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 3F, 0.6F);
-            Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 2F, 0.6F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.GENERIC_EXPLODE), 3F, 0.6F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.WARDEN_SONIC_BOOM), 2F, 0.6F);
             for (ServerPlayer p : arenaPlayers(l)) {
                 double d = horiz(p.position(), c);
                 if (d < R && Math.abs(p.getY() - c.y) < 4) { hurtPlayer(p, 8, 0.14F * (float) (1 - d / R) + 0.06F); Vec3 out = p.position().subtract(c).normalize(); p.push(out.x * 1.2, 0.6, out.z * 1.2); p.hurtMarked = true; }
@@ -754,7 +754,7 @@ public class RiftWardenEntity extends Monster {
             later(land, () -> {
                 FxNet.beam(l, c.add(0, 2, 0), s.add(0, 0.3, 0), BRIGHT, 0.14F, 5);
                 FxNet.shockwave(l, s.add(0, 0.1, 0), 2.4F, CYAN, 8);
-                Fx.sound(l, s, SoundEvents.AMETHYST_BLOCK_BREAK, 1.4F, 1.2F);
+                Fx.sound(l, s, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.AMETHYST_BLOCK_BREAK), 1.4F, 1.2F);
                 for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), s) < 2) hurtPlayer(p, 4, 0.06F);
             });
         }
@@ -769,7 +769,7 @@ public class RiftWardenEntity extends Monster {
         final int HOLD = 50;
         FxNet.cube(l, FxNet.newId(), c.add(0, 1.2, 0), 1.6F, WARN, w, -1);
         FxNet.runes(l, FxNet.newId(), c.add(0, 0.06, 0), 1.8F, WARN, w, 5F);
-        for (int i = 0; i < 4; i++) later(i * (w / 4), () -> Fx.sound(l, c, SoundEvents.AMETHYST_CLUSTER_PLACE, 1.6F, 1.2F + 0.1F * (tickCount % 4)));
+        for (int i = 0; i < 4; i++) later(i * (w / 4), () -> Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.AMETHYST_CLUSTER_PLACE), 1.6F, 1.2F + 0.1F * (tickCount % 4)));
         later(w, () -> {
             boolean any = false;
             for (ServerPlayer p : arenaPlayers(l)) {
@@ -778,9 +778,9 @@ public class RiftWardenEntity extends Monster {
                 FxNet.flash(p, SPACE, 0.3F, 8);
                 any = true;
             }
-            if (!any) { Fx.sound(l, c, SoundEvents.GLASS_BREAK, 1.4F, 1.4F); return; }
+            if (!any) { Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.GLASS_BREAK), 1.4F, 1.4F); return; }
             FxNet.cube(l, FxNet.newId(), c.add(0, 1.2, 0), 1.6F, SPACE, HOLD, -1);
-            Fx.sound(l, c, SoundEvents.BEACON_ACTIVATE, 2F, 1.8F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.BEACON_ACTIVATE), 2F, 1.8F);
             channel = ATK_CAGE;
             channelDamage = 0;
             channelNeed = getMaxHealth() * 0.025F;
@@ -789,8 +789,8 @@ public class RiftWardenEntity extends Monster {
             if (channel != ATK_CAGE) return;
             channel = 0;
             FxNet.flare(l, c.add(0, 1.2, 0), 2.6F, BRIGHT, 10);
-            Fx.sound(l, c, SoundEvents.GLASS_BREAK, 2F, 0.5F);
-            Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 1.8F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.GLASS_BREAK), 2F, 0.5F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.WARDEN_SONIC_BOOM), 1.2F, 1.8F);
             for (UUID id : new ArrayList<>(caged.keySet())) {
                 ServerPlayer p = l.getServer().getPlayerList().getPlayer(id);
                 if (p != null && p.isAlive()) hurtPlayer(p, 6, 0.16F);
@@ -810,7 +810,7 @@ public class RiftWardenEntity extends Monster {
         int oid = FxNet.newId();
         FxNet.orb(l, oid, c, 0.8F, VOIDC, w + PULL + 4, getId(), new Vec3(0, 1.4, 0));
         FxNet.runes(l, FxNet.newId(), floorAt(l, c).add(0, 0.06, 0), (float) R, WARN, w + PULL, -4F);
-        Fx.sound(l, c, SoundEvents.PORTAL_TRIGGER, 2F, 0.5F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_TRIGGER), 2F, 0.5F);
         for (int t = w; t < w + PULL; t += 2) {
             final int tt = t;
             later(t, () -> {
@@ -828,7 +828,7 @@ public class RiftWardenEntity extends Monster {
                     Vec3 s = h.add(Math.cos(a) * r, random.nextDouble() * 2 - 1, Math.sin(a) * r);
                     l.sendParticles(ParticleTypes.REVERSE_PORTAL, s.x, s.y, s.z, 0, (h.x - s.x) * 0.08, (h.y - s.y) * 0.08, (h.z - s.z) * 0.08, 1);
                 }
-                if (tt % 10 == 0) Fx.sound(l, h, SoundEvents.PORTAL_AMBIENT, 1.6F, 0.5F);
+                if (tt % 10 == 0) Fx.sound(l, h, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_AMBIENT), 1.6F, 0.5F);
             });
         }
         later(w + PULL, () -> {
@@ -836,7 +836,7 @@ public class RiftWardenEntity extends Monster {
             FxNet.shockwave(l, floorAt(l, h).add(0, 0.1, 0), (float) R, VOIDC, 14);
             FxNet.flare(l, h.add(0, 1.4, 0), 4F, BRIGHT, 10);
             FxNet.shake(l, h, 20, 0.8F, 10);
-            Fx.sound(l, h, SoundEvents.WARDEN_SONIC_BOOM, 2F, 0.9F);
+            Fx.sound(l, h, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.WARDEN_SONIC_BOOM), 2F, 0.9F);
             for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), h) < R) { hurtPlayer(p, 8, 0.12F); Vec3 out = p.position().subtract(h).normalize(); p.push(out.x * 1.4, 0.5, out.z * 1.4); p.hurtMarked = true; }
         });
         finish(w + PULL + 10);
@@ -862,12 +862,12 @@ public class RiftWardenEntity extends Monster {
                     double a = k * Math.PI / 2;
                     FxNet.beam(l, c.add(0, 0.08, 0), c.add(Math.cos(a) * ARENA_RADIUS, 0.08, Math.sin(a) * ARENA_RADIUS), CYAN, 0.1F, tell);
                 }
-                Fx.sound(l, c, SoundEvents.END_PORTAL_FRAME_FILL, 2F, 0.5F + 0.2F * s);
+                Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.END_PORTAL_FRAME_FILL), 2F, 0.5F + 0.2F * s);
             });
             later(start + tell, () -> {
                 FxNet.shake(l, c, 40, 1.0F, 12);
-                Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 2.5F, 0.6F);
-                Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 1.6F, 0.8F);
+                Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.GENERIC_EXPLODE), 2.5F, 0.6F);
+                Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.WARDEN_SONIC_BOOM), 1.6F, 0.8F);
                 for (int q = 0; q < 4; q++) {
                     if (q == s) continue;
                     double mid = q * Math.PI / 2 + Math.PI / 4;
@@ -901,9 +901,9 @@ public class RiftWardenEntity extends Monster {
         Vec3 top = c.add(0, 5, 0);
         later(0, () -> { teleportTo(top.x, top.y, top.z); FxNet.flashAround(l, c, 40, VOIDC, 0.35F, w + SINGULARITY); });
         FxNet.orb(l, FxNet.newId(), top.add(0, 1.4, 0), 1.2F, VOIDC, w + SINGULARITY, getId(), new Vec3(0, 1.4, 0));
-        for (int i = 0; i < 6; i++) later(i * (w / 6), () -> Fx.sound(l, c, SoundEvents.PORTAL_TRIGGER, 2F, 0.4F + 0.05F * (tickCount % 6)));
+        for (int i = 0; i < 6; i++) later(i * (w / 6), () -> Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_TRIGGER), 2F, 0.4F + 0.05F * (tickCount % 6)));
         later(w, () -> {
-            Fx.sound(l, c, SoundEvents.END_PORTAL_SPAWN, 3F, 0.4F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.END_PORTAL_SPAWN), 3F, 0.4F);
             int i = 0;
             for (ServerPlayer p : arenaPlayers(l)) {
                 if (p.isCreative()) continue;
@@ -925,7 +925,7 @@ public class RiftWardenEntity extends Monster {
                 float r = 2 + (float) (ARENA_RADIUS - 4) * tt / SINGULARITY;
                 FxNet.dome(l, FxNet.newId(), c, r, VOIDC, 6);
                 if (tt % 10 == 0) {
-                    Fx.sound(l, c, SoundEvents.PORTAL_AMBIENT, 2F, 0.4F + 0.3F * tt / SINGULARITY);
+                    Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.PORTAL_AMBIENT), 2F, 0.4F + 0.3F * tt / SINGULARITY);
                     for (ServerPlayer p : arenaPlayers(l)) if (p.position().distanceTo(c) < r) hurtPlayer(p, 2, 0.04F);
                 }
             });
@@ -936,8 +936,8 @@ public class RiftWardenEntity extends Monster {
             FxNet.flare(l, top.add(0, 1.4, 0), 8F, BRIGHT, 20);
             FxNet.shockwave(l, c.add(0, 0.1, 0), (float) ARENA_RADIUS, SPACE, 26);
             FxNet.shake(l, c, 48, 1.4F, 24);
-            Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 3F, 0.4F);
-            Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 3F, 0.5F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.GENERIC_EXPLODE), 3F, 0.4F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.WARDEN_SONIC_BOOM), 3F, 0.5F);
             for (ServerPlayer p : arenaPlayers(l)) hurtPlayer(p, 8, 0.28F);
         });
         finish(w + SINGULARITY + 10);
@@ -984,7 +984,7 @@ public class RiftWardenEntity extends Monster {
                 entityData.set(ATTACK, ATK_NONE);
                 cooldown = last ? 70 : 40;
                 FxNet.flare(l, position().add(0, 1.6, 0), 3F, WARN, 12);
-                Fx.sound(l, position(), SoundEvents.GLASS_BREAK, 2F, 0.6F);
+                Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.GLASS_BREAK), 2F, 0.6F);
                 if (last && center != null) { Vec3 c = Vec3.atBottomCenterOf(center); teleportTo(c.x, c.y + 1.2, c.z); FxNet.shockwave(l, c.add(0, 0.1, 0), 8, BRIGHT, 16); }
                 say("broken", 70);
             }
@@ -1007,7 +1007,7 @@ public class RiftWardenEntity extends Monster {
         if (level() instanceof ServerLevel l) {
             clearMinions(l);
             say("death", 120);
-            Fx.sound(l, position(), SoundEvents.END_PORTAL_SPAWN, 2F, 0.6F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.END_PORTAL_SPAWN), 2F, 0.6F);
             FxNet.runes(l, FxNet.newId(), floorAt(l, position()).add(0, 0.06, 0), 8, SPACE, DEATH_TICKS, -2F);
         }
     }
@@ -1023,11 +1023,11 @@ public class RiftWardenEntity extends Monster {
                 Fx.at(l, ParticleTypes.END_ROD, at.add(0, 1.4, 0), 6, 0.8, 0.06);
                 Fx.at(l, ParticleTypes.REVERSE_PORTAL, at.add(0, 1.4, 0), 6, 0.6, 0.05);
             }
-            if (deathTime % 20 == 0) Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4F, 1.8F - deathTime / (float) DEATH_TICKS);
+            if (deathTime % 20 == 0) Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.AMETHYST_BLOCK_CHIME), 1.4F, 1.8F - deathTime / (float) DEATH_TICKS);
             if (deathTime == DEATH_TICKS - 10) {
                 FxNet.shockwave(l, floorAt(l, at).add(0, 0.1, 0), 12, SPACE, 24);
                 FxNet.flare(l, at.add(0, 1.6, 0), 5F, BRIGHT, 16);
-                Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_BREAK, 2F, 0.5F);
+                Fx.sound(l, at, BossSounds.t(BossSounds.Theme.RIFT, SoundEvents.AMETHYST_BLOCK_BREAK), 2F, 0.5F);
             }
             if (deathTime >= DEATH_TICKS) {
                 dropRewards(l);

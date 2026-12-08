@@ -185,7 +185,7 @@ public class CrimsonWeaverEntity extends Monster {
         List<ServerPlayer> inside = arenaPlayers(l);
         // drops of Aether fall off him and hiss on the floor
         if (tickCount % 3 == 0 && !hidden()) l.sendParticles(new DustParticleOptions(new Vector3f(0.9F, 0.1F, 0.18F), 1.1F), getX(), getY() + 0.3, getZ(), 2, 0.5, 0.1, 0.5, 0);
-        if (tickCount % 50 == 0) Fx.sound(l, position(), SoundEvents.BREWING_STAND_BREW, 0.7F, 0.6F);
+        if (tickCount % 50 == 0) Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.BREWING_STAND_BREW), 0.7F, 0.6F);
 
         if (!started) {
             if (!inside.isEmpty()) beginFight(l, inside);
@@ -280,13 +280,13 @@ public class CrimsonWeaverEntity extends Monster {
         entityData.set(FROZEN, INTRO_TICKS);
         Vec3 at = position();
         FxNet.runes(l, FxNet.newId(), at.add(0, 0.05, 0), 9, REALITY, INTRO_TICKS, 1.0F);
-        Fx.sound(l, at, SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.6F, 0.6F);
+        Fx.sound(l, at, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.RESPAWN_ANCHOR_CHARGE), 1.6F, 0.6F);
         later(12, () -> say(random.nextBoolean() ? "intro1" : "intro2", 120));
         later(70, () -> {
             FxNet.shockwave(l, at.add(0, 0.1, 0), 16, REALITY, 30);
             FxNet.flare(l, at.add(0, 2.2, 0), 4F, BRIGHT, 16);
-            Fx.sound(l, at, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, 2.5F, 0.6F);
-            Fx.sound(l, at, SoundEvents.WITCH_CELEBRATE, 1.2F, 0.7F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN), 2.5F, 0.6F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.WITCH_CELEBRATE), 1.2F, 0.7F);
         });
         later(INTRO_TICKS, this::setPause);
     }
@@ -338,14 +338,14 @@ public class CrimsonWeaverEntity extends Monster {
         // the mask splits wider, the Aether in his ribs flares; in the last phase the hall goes red
         FxNet.runes(l, FxNet.newId(), at.add(0, 0.05, 0), want == 2 ? 11 : 15, want == 2 ? REALITY : BRIGHT, BREAK_TICKS, want == 2 ? 2F : -3F);
         FxNet.pillar(l, FxNet.newId(), at, 1.6F, 12F, REALITY, BREAK_TICKS);
-        for (int k = 0; k < 5; k++) { final float pitch = 0.5F + k * 0.12F; later(k * 7, () -> Fx.sound(l, at, SoundEvents.WITCH_CELEBRATE, 1.4F, pitch)); }
+        for (int k = 0; k < 5; k++) { final float pitch = 0.5F + k * 0.12F; later(k * 7, () -> Fx.sound(l, at, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.WITCH_CELEBRATE), 1.4F, pitch)); }
         later(40, () -> {
             FxNet.shockwave(l, at.add(0, 0.1, 0), 18, REALITY, 30);
             FxNet.flare(l, at.add(0, 2.2, 0), 5F, BRIGHT, 20);
             FxNet.shake(l, at, 40, 0.8F, 20);
             if (want == 3) FxNet.flashAround(l, at, 40, REALITY, 0.35F, 30);
-            Fx.sound(l, at, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 2F, 0.6F);
-            Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE.value(), 1.2F, 0.6F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.RESPAWN_ANCHOR_DEPLETE), 2F, 0.6F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.GENERIC_EXPLODE), 1.2F, 0.6F);
         });
         later(BREAK_TICKS, this::setPause);
     }
@@ -404,7 +404,7 @@ public class CrimsonWeaverEntity extends Monster {
     /** Blade: the arm runs into a long blade; he lunges and sweeps a wide arc in front of him, then a back-cut. */
     private void blade(ServerLevel l, LivingEntity target) {
         int w = w(ATK_BLADE);
-        Fx.sound(l, position(), SoundEvents.BUCKET_FILL_LAVA, 1.4F, 1.4F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.BUCKET_FILL_LAVA), 1.4F, 1.4F);
         later(0, () -> {
             for (int j = -3; j <= 3; j++) {
                 double a = Math.toRadians(getYRot() + 90 + j * 22);
@@ -418,7 +418,7 @@ public class CrimsonWeaverEntity extends Monster {
             later(w + cut * 12, () -> {
                 setDeltaMovement(Vec3.ZERO);
                 Vec3 f = fwd();
-                Fx.sound(l, position(), SoundEvents.PLAYER_ATTACK_SWEEP, 2F, c == 0 ? 0.6F : 0.8F);
+                Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.PLAYER_ATTACK_SWEEP), 2F, c == 0 ? 0.6F : 0.8F);
                 FxNet.shockwave(l, position().add(f.scale(2)).add(0, 0.2, 0), 4.5F, REALITY, 8);
                 for (ServerPlayer p : arenaPlayers(l)) {
                     Vec3 to = p.position().subtract(position());
@@ -445,9 +445,9 @@ public class CrimsonWeaverEntity extends Monster {
             Vec3 p = start.add(dir.scale(i * 1.2));
             l.sendParticles(red(1.6F), p.x, p.y + 0.05, p.z, 3, 0.25, 0, 0.25, 0);
         }
-        Fx.sound(l, position(), SoundEvents.ANVIL_PLACE, 0.8F, 0.5F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.ANVIL_PLACE), 0.8F, 0.5F);
         later(w, () -> {
-            Fx.sound(l, position(), SoundEvents.GENERIC_EXPLODE.value(), 1.6F, 0.7F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.GENERIC_EXPLODE), 1.6F, 0.7F);
             FxNet.shockwave(l, start.add(0, 0.1, 0), 5, REALITY, 12);
             FxNet.shake(l, start, 20, 0.7F, 10);
         });
@@ -482,14 +482,14 @@ public class CrimsonWeaverEntity extends Monster {
                         Vec3 a2 = floorAt(l, at.add(0, 1, 0));
                         FxNet.pillar(l, FxNet.newId(), a2, 0.45F, 2.6F, REALITY, 14);
                         l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.POINTED_DRIPSTONE.defaultBlockState()), a2.x, a2.y + 0.6, a2.z, 6, 0.2, 0.5, 0.2, 0.1);
-                        if (k % 4 == 0) Fx.sound(l, a2, SoundEvents.POINTED_DRIPSTONE_LAND, 1.2F, 0.6F);
+                        if (k % 4 == 0) Fx.sound(l, a2, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.POINTED_DRIPSTONE_LAND), 1.2F, 0.6F);
                         for (ServerPlayer pl : arenaPlayers(l))
                             if (horiz(pl.position(), a2) < 1.0 && Math.abs(pl.getY() - a2.y) < 2.5) { hurtPlayer(pl, 6, 0.05F); pl.push(0, 0.9, 0); pl.hurtMarked = true; }
                     });
                 }
             }
         }
-        Fx.sound(l, position(), SoundEvents.POINTED_DRIPSTONE_FALL, 2F, 0.5F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.POINTED_DRIPSTONE_FALL), 2F, 0.5F);
         finish(w + 30);
     }
 
@@ -499,13 +499,13 @@ public class CrimsonWeaverEntity extends Monster {
         List<Vec3> spots = new ArrayList<>();
         for (ServerPlayer p : inside) spots.add(floorAt(l, p.position()));
         for (Vec3 s : spots) FxNet.runes(l, FxNet.newId(), s.add(0, 0.05, 0), 3.2F, REALITY, w + 50, 1.5F);
-        Fx.sound(l, position(), SoundEvents.SAND_BREAK, 2F, 0.5F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.SAND_BREAK), 2F, 0.5F);
         for (int t = 0; t < 50; t += 5) {
             final int tt = t;
             later(w + t, () -> {
                 for (Vec3 s : spots) {
                     l.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.RED_SAND.defaultBlockState()), s.x, s.y + 0.2, s.z, 14, 1.6, 0.1, 1.6, 0.05);
-                    if (tt % 15 == 0) Fx.sound(l, s, SoundEvents.SAND_FALL, 1.2F, 0.6F);
+                    if (tt % 15 == 0) Fx.sound(l, s, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.SAND_FALL), 1.2F, 0.6F);
                     for (ServerPlayer pl : arenaPlayers(l))
                         if (horiz(pl.position(), s) < 3.2 && Math.abs(pl.getY() - s.y) < 2) {
                             pl.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 3, false, false));
@@ -529,7 +529,7 @@ public class CrimsonWeaverEntity extends Monster {
             double a = base + k * Math.PI / 2;
             for (int i = 1; i <= 16; i += 2) l.sendParticles(red(1.3F), c.x + Math.cos(a) * i, c.y + 0.05, c.z + Math.sin(a) * i, 2, 0.1, 0, 0.1, 0);
         }
-        Fx.sound(l, c, SoundEvents.BEACON_POWER_SELECT, 2F, 0.5F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.BEACON_POWER_SELECT), 2F, 0.5F);
         for (int t = 0; t <= 60; t += 2) {
             final int tt = t;
             later(w + t, () -> {
@@ -553,7 +553,7 @@ public class CrimsonWeaverEntity extends Monster {
                         }
                     }
                 }
-                if (tt % 10 == 0) Fx.sound(l, c, SoundEvents.BEACON_AMBIENT, 1.6F, 1.4F);
+                if (tt % 10 == 0) Fx.sound(l, c, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.BEACON_AMBIENT), 1.6F, 1.4F);
             });
         }
         finish(w + 66);
@@ -564,12 +564,12 @@ public class CrimsonWeaverEntity extends Monster {
         int w = w(ATK_PETRIFY);
         Vec3 eye = position().add(0, 3.6, 0);
         FxNet.flare(l, eye, 1.4F, BRIGHT, w);
-        Fx.sound(l, eye, SoundEvents.EVOKER_PREPARE_ATTACK, 1.6F, 0.6F);
+        Fx.sound(l, eye, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.EVOKER_PREPARE_ATTACK), 1.6F, 0.6F);
         later(w, () -> {
             Vec3 to = target.position().add(0, 1, 0);
             FxNet.beam(l, eye, to, 0xB0A0A0, 0.6F, 12);
             FxNet.beam(l, eye, to, REALITY, 0.25F, 12);
-            Fx.sound(l, to, SoundEvents.STONE_PLACE, 2F, 0.5F);
+            Fx.sound(l, to, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.STONE_PLACE), 2F, 0.5F);
             for (ServerPlayer pl : arenaPlayers(l)) {
                 if (distToSegment3(pl.position().add(0, 1, 0), eye, to) > 1.2) continue;
                 pl.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 6, false, true));
@@ -587,7 +587,7 @@ public class CrimsonWeaverEntity extends Monster {
         int w = w(ATK_TENDRILS);
         List<ServerPlayer> caught = new ArrayList<>();
         for (ServerPlayer p : inside) FxNet.runes(l, FxNet.newId(), floorAt(l, p.position()).add(0, 0.05, 0), 1.8F, REALITY, w, 3F);
-        Fx.sound(l, position(), SoundEvents.SCULK_VEIN_PLACE, 2F, 0.5F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.SCULK_VEIN_PLACE), 2F, 0.5F);
         later(w, () -> {
             for (ServerPlayer p : arenaPlayers(l)) {
                 boolean hit = false;
@@ -598,7 +598,7 @@ public class CrimsonWeaverEntity extends Monster {
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 9, false, false));
                 hurtPlayer(p, 4, 0.03F);
             }
-            Fx.sound(l, position(), SoundEvents.SCULK_SHRIEKER_SHRIEK, 1.2F, 1.4F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.SCULK_SHRIEKER_SHRIEK), 1.2F, 1.4F);
         });
         later(w + 36, () -> {
             for (ServerPlayer p : caught) {
@@ -608,7 +608,7 @@ public class CrimsonWeaverEntity extends Monster {
                 p.hurtMarked = true;
                 hurtPlayer(p, 4, 0.03F);
             }
-            Fx.sound(l, position(), SoundEvents.FISHING_BOBBER_RETRIEVE, 2F, 0.5F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.FISHING_BOBBER_RETRIEVE), 2F, 0.5F);
         });
         finish(w + 48);
     }
@@ -625,14 +625,14 @@ public class CrimsonWeaverEntity extends Monster {
         Vec3 end = new Vec3(through.x, c.y, through.z).add(side.scale(16));
         for (int i = 0; i <= 32; i += 2) { Vec3 p = start.lerp(end, i / 32.0); l.sendParticles(red(1.4F), p.x, p.y + 0.05, p.z, 2, 0.1, 0, 0.1, 0); }
         int id = FxNet.newId();
-        Fx.sound(l, start, SoundEvents.PORTAL_TRIGGER, 1.6F, 0.6F);
+        Fx.sound(l, start, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.PORTAL_TRIGGER), 1.6F, 0.6F);
         for (int t = 0; t <= 60; t += 3) {
             final int tt = t;
             later(w + t, () -> {
                 Vec3 p = start.lerp(end, tt / 60.0).add(0, 1.6, 0);
                 FxNet.portal(l, id, p, dir, 2.2F, REALITY, 6);
                 l.sendParticles(ParticleTypes.REVERSE_PORTAL, p.x, p.y, p.z, 10, 0.3, 1.0, 0.3, 0.05);
-                if (tt % 9 == 0) Fx.sound(l, p, SoundEvents.ENDERMAN_TELEPORT, 1.2F, 0.5F);
+                if (tt % 9 == 0) Fx.sound(l, p, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.ENDERMAN_TELEPORT), 1.2F, 0.5F);
                 for (ServerPlayer pl : arenaPlayers(l)) {
                     double dd = pl.position().add(0, 1, 0).distanceTo(p);
                     if (dd < 5) { Vec3 pull = p.subtract(pl.position()).normalize().scale(0.12); pl.push(pull.x, 0, pull.z); pl.hurtMarked = true; }
@@ -649,8 +649,8 @@ public class CrimsonWeaverEntity extends Monster {
         int w = w(ATK_UNWRITE);
         Vec3 c = floorAt(l, position());
         FxNet.runes(l, FxNet.newId(), c.add(0, 0.05, 0), 3, BRIGHT, w, -4F);
-        Fx.sound(l, c, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 2F, 0.6F);
-        later(w, () -> { FxNet.shockwave(l, c.add(0, 0.15, 0), 22, REALITY, 36); Fx.sound(l, c, SoundEvents.ILLUSIONER_CAST_SPELL, 2.5F, 0.5F); });
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.ILLUSIONER_PREPARE_MIRROR), 2F, 0.6F);
+        later(w, () -> { FxNet.shockwave(l, c.add(0, 0.15, 0), 22, REALITY, 36); Fx.sound(l, c, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.ILLUSIONER_CAST_SPELL), 2.5F, 0.5F); });
         List<UUID> done = new ArrayList<>();
         for (int t = 0; t <= 36; t++) {
             final int tt = t;
@@ -680,7 +680,7 @@ public class CrimsonWeaverEntity extends Monster {
         List<Vec3> marks = new ArrayList<>();
         for (ServerPlayer p : inside) for (int k = 0; k < 4; k++) marks.add(p.position().add(random.nextGaussian() * 2.5, 0, random.nextGaussian() * 2.5));
         for (int k = 0; k < 10; k++) { double a = random.nextDouble() * Math.PI * 2, r = random.nextDouble() * (ARENA_RADIUS - 6); marks.add(c.add(Math.cos(a) * r, 0, Math.sin(a) * r)); }
-        Fx.sound(l, position(), SoundEvents.WEATHER_RAIN_ABOVE, 2F, 0.5F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.WEATHER_RAIN_ABOVE), 2F, 0.5F);
         for (int i = 0; i < marks.size(); i++) {
             Vec3 m = floorAt(l, marks.get(i).add(0, 2, 0));
             int at = w + i * 3;
@@ -689,7 +689,7 @@ public class CrimsonWeaverEntity extends Monster {
                 FxNet.beam(l, m.add(0, 14, 0), m, REALITY, 0.5F, 6);
                 FxNet.flare(l, m.add(0, 0.3, 0), 1.6F, BRIGHT, 6);
                 l.sendParticles(ParticleTypes.FALLING_LAVA, m.x, m.y + 0.4, m.z, 6, 0.4, 0.1, 0.4, 0);
-                Fx.sound(l, m, SoundEvents.LAVA_POP, 1.6F, 0.6F);
+                Fx.sound(l, m, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.LAVA_POP), 1.6F, 0.6F);
                 for (ServerPlayer pl : arenaPlayers(l)) if (horiz(pl.position(), m) < 1.6 && Math.abs(pl.getY() - m.y) < 2.5) hurtPlayer(pl, 6, 0.045F);
             });
         }
@@ -699,7 +699,7 @@ public class CrimsonWeaverEntity extends Monster {
     /** Melt: he pours himself into the floor, a red pool chases you, and he rises out of it under you with an uppercut. */
     private void melt(ServerLevel l, LivingEntity target) {
         int w = w(ATK_MELT);
-        Fx.sound(l, position(), SoundEvents.BUCKET_EMPTY_LAVA, 2F, 0.6F);
+        Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.BUCKET_EMPTY_LAVA), 2F, 0.6F);
         later(w, () -> { setHidden(true); FxNet.shockwave(l, floorAt(l, position()).add(0, 0.1, 0), 3, REALITY, 10); });
         int id = FxNet.newId();
         for (int t = 0; t < 30; t += 3) {
@@ -709,7 +709,7 @@ public class CrimsonWeaverEntity extends Monster {
                 teleportTo(p.x, p.y + 0.15, p.z);
                 FxNet.runes(l, id, p.add(0, 0.05, 0), 1.6F, REALITY, 6, 6F);
                 l.sendParticles(red(1.6F), p.x, p.y + 0.1, p.z, 10, 0.6, 0, 0.6, 0);
-                if (tt % 6 == 0) Fx.sound(l, p, SoundEvents.LAVA_AMBIENT, 1.4F, 0.6F);
+                if (tt % 6 == 0) Fx.sound(l, p, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.LAVA_AMBIENT), 1.4F, 0.6F);
             });
         }
         later(w + 38, () -> {
@@ -717,7 +717,7 @@ public class CrimsonWeaverEntity extends Monster {
             Vec3 p = position();
             FxNet.pillar(l, FxNet.newId(), p, 1.4F, 5F, REALITY, 12);
             FxNet.flare(l, p.add(0, 1.5, 0), 3F, BRIGHT, 10);
-            Fx.sound(l, p, SoundEvents.GENERIC_EXPLODE.value(), 1.4F, 0.9F);
+            Fx.sound(l, p, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.GENERIC_EXPLODE), 1.4F, 0.9F);
             for (ServerPlayer pl : arenaPlayers(l)) if (horiz(pl.position(), p) < 2.6) { hurtPlayer(pl, 9, 0.07F); pl.push(0, 1.1, 0); pl.hurtMarked = true; }
         });
         finish(w + 50);
@@ -737,7 +737,7 @@ public class CrimsonWeaverEntity extends Monster {
         }
         unmakeEnd = tickCount + UNMAKING;
         FxNet.flashAround(l, c, 40, REALITY, 0.3F, 20);
-        Fx.sound(l, c, SoundEvents.WITHER_SPAWN, 1.2F, 0.6F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.WITHER_SPAWN), 1.2F, 0.6F);
         for (int k = 0; k < 4; k++) FxNet.pillar(l, FxNet.newId(), anchors.get(k), 1.6F, 10F, WARN, UNMAKING);
         later(UNMAKING + 1, () -> { });                                   // keeps the attack open while the anchors tick
     }
@@ -753,8 +753,8 @@ public class CrimsonWeaverEntity extends Monster {
                 for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), a) < 2.0) someone = true;
                 if (someone) {
                     held[k]++;
-                    if (held[k] % 8 == 0) Fx.sound(l, a, SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 0.6F + held[k] / 40F);
-                    if (held[k] == 40) { FxNet.flare(l, a.add(0, 1, 0), 4F, GOLD, 16); Fx.sound(l, a, SoundEvents.BEACON_DEACTIVATE, 2F, 1.2F); }
+                    if (held[k] % 8 == 0) Fx.sound(l, a, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.AMETHYST_BLOCK_CHIME), 1.6F, 0.6F + held[k] / 40F);
+                    if (held[k] == 40) { FxNet.flare(l, a.add(0, 1, 0), 4F, GOLD, 16); Fx.sound(l, a, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.BEACON_DEACTIVATE), 2F, 1.2F); }
                 }
                 if (tickCount % 4 == 0) l.sendParticles(new DustParticleOptions(new Vector3f(1F, 0.82F, 0.25F), 1.4F), a.x, a.y + 0.1, a.z, 6, 1.4, 0.05, 1.4, 0);
             }
@@ -768,7 +768,7 @@ public class CrimsonWeaverEntity extends Monster {
             cooldown = 70;
             FxNet.flare(l, position().add(0, 2, 0), 4F, GOLD, 14);
             FxNet.shockwave(l, c.add(0, 0.1, 0), 10, GOLD, 16);
-            Fx.sound(l, position(), SoundEvents.GLASS_BREAK, 2F, 0.5F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.GLASS_BREAK), 2F, 0.5F);
             say("broken", 70);
             return;
         }
@@ -780,7 +780,7 @@ public class CrimsonWeaverEntity extends Monster {
             FxNet.flashAround(l, c, 40, 0xFFFFFF, 0.8F, 14);
             FxNet.shockwave(l, c.add(0, 0.1, 0), 26, REALITY, 24);
             FxNet.shake(l, c, 40, 1.6F, 24);
-            Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 3F, 0.5F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.GENERIC_EXPLODE), 3F, 0.5F);
             for (ServerPlayer p : arenaPlayers(l)) hurtPlayer(p, 10, 0.4F);
         }
     }
@@ -816,7 +816,7 @@ public class CrimsonWeaverEntity extends Monster {
         bar.setProgress(0);
         if (level() instanceof ServerLevel l) {
             say("death", 120);
-            Fx.sound(l, position(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), 2F, 0.5F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.RESPAWN_ANCHOR_DEPLETE), 2F, 0.5F);
             FxNet.runes(l, FxNet.newId(), floorAt(l, position()).add(0, 0.06, 0), 8, REALITY, DEATH_TICKS, -2F);
         }
     }
@@ -832,11 +832,11 @@ public class CrimsonWeaverEntity extends Monster {
                 l.sendParticles(red(1.6F), at.x, at.y + 1.5, at.z, 8, 0.6, 1.0, 0.6, 0);
                 l.sendParticles(ParticleTypes.DRIPPING_LAVA, at.x, at.y + 2.4, at.z, 4, 0.5, 0.6, 0.5, 0);
             }
-            if (deathTime % 20 == 0) Fx.sound(l, at, SoundEvents.LAVA_EXTINGUISH, 1.4F, 0.6F + deathTime / (float) DEATH_TICKS);
+            if (deathTime % 20 == 0) Fx.sound(l, at, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.LAVA_EXTINGUISH), 1.4F, 0.6F + deathTime / (float) DEATH_TICKS);
             if (deathTime == DEATH_TICKS - 10) {
                 FxNet.shockwave(l, floorAt(l, at).add(0, 0.1, 0), 12, REALITY, 24);
                 FxNet.flare(l, at.add(0, 2, 0), 5F, BRIGHT, 16);
-                Fx.sound(l, at, SoundEvents.GLASS_BREAK, 2F, 0.4F);
+                Fx.sound(l, at, BossSounds.t(BossSounds.Theme.WEAVER, SoundEvents.GLASS_BREAK), 2F, 0.4F);
             }
             if (deathTime >= DEATH_TICKS) {
                 dropRewards(l);

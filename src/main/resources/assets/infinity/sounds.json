@@ -1870,5 +1870,885 @@
             }
         ],
         "subtitle": "voice.infinity.whispering_oracle.whispers"
+    },
+    "boss.titan.boom": {
+        "subtitle": "subtitles.infinity.boss.titan.boom",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/boom0"
+            },
+            {
+                "name": "infinity:boss/titan/boom1"
+            }
+        ]
+    },
+    "boss.titan.blast": {
+        "subtitle": "subtitles.infinity.boss.titan.blast",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/blast0"
+            },
+            {
+                "name": "infinity:boss/titan/blast1"
+            }
+        ]
+    },
+    "boss.titan.swing": {
+        "subtitle": "subtitles.infinity.boss.titan.swing",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/swing0"
+            },
+            {
+                "name": "infinity:boss/titan/swing1"
+            }
+        ]
+    },
+    "boss.titan.warp": {
+        "subtitle": "subtitles.infinity.boss.titan.warp",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/warp0"
+            },
+            {
+                "name": "infinity:boss/titan/warp1"
+            }
+        ]
+    },
+    "boss.titan.tick": {
+        "subtitle": "subtitles.infinity.boss.titan.tick",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/tick0"
+            },
+            {
+                "name": "infinity:boss/titan/tick1"
+            }
+        ]
+    },
+    "boss.titan.shatter": {
+        "subtitle": "subtitles.infinity.boss.titan.shatter",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/shatter0"
+            },
+            {
+                "name": "infinity:boss/titan/shatter1"
+            }
+        ]
+    },
+    "boss.titan.chime": {
+        "subtitle": "subtitles.infinity.boss.titan.chime",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/chime0"
+            },
+            {
+                "name": "infinity:boss/titan/chime1"
+            }
+        ]
+    },
+    "boss.titan.charge": {
+        "subtitle": "subtitles.infinity.boss.titan.charge",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/charge0"
+            },
+            {
+                "name": "infinity:boss/titan/charge1"
+            }
+        ]
+    },
+    "boss.titan.fade": {
+        "subtitle": "subtitles.infinity.boss.titan.fade",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/fade0"
+            },
+            {
+                "name": "infinity:boss/titan/fade1"
+            }
+        ]
+    },
+    "boss.titan.hum": {
+        "subtitle": "subtitles.infinity.boss.titan.hum",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/hum0"
+            },
+            {
+                "name": "infinity:boss/titan/hum1"
+            }
+        ]
+    },
+    "boss.titan.impact": {
+        "subtitle": "subtitles.infinity.boss.titan.impact",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/impact0"
+            },
+            {
+                "name": "infinity:boss/titan/impact1"
+            }
+        ]
+    },
+    "boss.titan.chain": {
+        "subtitle": "subtitles.infinity.boss.titan.chain",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/chain0"
+            },
+            {
+                "name": "infinity:boss/titan/chain1"
+            }
+        ]
+    },
+    "boss.titan.roar": {
+        "subtitle": "subtitles.infinity.boss.titan.roar",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/roar0"
+            },
+            {
+                "name": "infinity:boss/titan/roar1"
+            }
+        ]
+    },
+    "boss.titan.cast": {
+        "subtitle": "subtitles.infinity.boss.titan.cast",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/cast0"
+            },
+            {
+                "name": "infinity:boss/titan/cast1"
+            }
+        ]
+    },
+    "boss.titan.liquid": {
+        "subtitle": "subtitles.infinity.boss.titan.liquid",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/liquid0"
+            },
+            {
+                "name": "infinity:boss/titan/liquid1"
+            }
+        ]
+    },
+    "boss.titan.distort": {
+        "subtitle": "subtitles.infinity.boss.titan.distort",
+        "sounds": [
+            {
+                "name": "infinity:boss/titan/distort0"
+            },
+            {
+                "name": "infinity:boss/titan/distort1"
+            }
+        ]
+    },
+    "boss.clockmaker.boom": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.boom",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/boom0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/boom1"
+            }
+        ]
+    },
+    "boss.clockmaker.blast": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.blast",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/blast0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/blast1"
+            }
+        ]
+    },
+    "boss.clockmaker.swing": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.swing",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/swing0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/swing1"
+            }
+        ]
+    },
+    "boss.clockmaker.warp": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.warp",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/warp0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/warp1"
+            }
+        ]
+    },
+    "boss.clockmaker.tick": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.tick",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/tick0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/tick1"
+            }
+        ]
+    },
+    "boss.clockmaker.shatter": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.shatter",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/shatter0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/shatter1"
+            }
+        ]
+    },
+    "boss.clockmaker.chime": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.chime",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/chime0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/chime1"
+            }
+        ]
+    },
+    "boss.clockmaker.charge": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.charge",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/charge0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/charge1"
+            }
+        ]
+    },
+    "boss.clockmaker.fade": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.fade",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/fade0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/fade1"
+            }
+        ]
+    },
+    "boss.clockmaker.hum": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.hum",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/hum0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/hum1"
+            }
+        ]
+    },
+    "boss.clockmaker.impact": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.impact",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/impact0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/impact1"
+            }
+        ]
+    },
+    "boss.clockmaker.chain": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.chain",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/chain0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/chain1"
+            }
+        ]
+    },
+    "boss.clockmaker.roar": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.roar",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/roar0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/roar1"
+            }
+        ]
+    },
+    "boss.clockmaker.cast": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.cast",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/cast0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/cast1"
+            }
+        ]
+    },
+    "boss.clockmaker.liquid": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.liquid",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/liquid0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/liquid1"
+            }
+        ]
+    },
+    "boss.clockmaker.distort": {
+        "subtitle": "subtitles.infinity.boss.clockmaker.distort",
+        "sounds": [
+            {
+                "name": "infinity:boss/clockmaker/distort0"
+            },
+            {
+                "name": "infinity:boss/clockmaker/distort1"
+            }
+        ]
+    },
+    "boss.rift_warden.boom": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.boom",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/boom0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/boom1"
+            }
+        ]
+    },
+    "boss.rift_warden.blast": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.blast",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/blast0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/blast1"
+            }
+        ]
+    },
+    "boss.rift_warden.swing": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.swing",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/swing0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/swing1"
+            }
+        ]
+    },
+    "boss.rift_warden.warp": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.warp",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/warp0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/warp1"
+            }
+        ]
+    },
+    "boss.rift_warden.tick": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.tick",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/tick0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/tick1"
+            }
+        ]
+    },
+    "boss.rift_warden.shatter": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.shatter",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/shatter0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/shatter1"
+            }
+        ]
+    },
+    "boss.rift_warden.chime": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.chime",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/chime0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/chime1"
+            }
+        ]
+    },
+    "boss.rift_warden.charge": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.charge",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/charge0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/charge1"
+            }
+        ]
+    },
+    "boss.rift_warden.fade": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.fade",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/fade0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/fade1"
+            }
+        ]
+    },
+    "boss.rift_warden.hum": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.hum",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/hum0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/hum1"
+            }
+        ]
+    },
+    "boss.rift_warden.impact": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.impact",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/impact0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/impact1"
+            }
+        ]
+    },
+    "boss.rift_warden.chain": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.chain",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/chain0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/chain1"
+            }
+        ]
+    },
+    "boss.rift_warden.roar": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.roar",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/roar0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/roar1"
+            }
+        ]
+    },
+    "boss.rift_warden.cast": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.cast",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/cast0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/cast1"
+            }
+        ]
+    },
+    "boss.rift_warden.liquid": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.liquid",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/liquid0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/liquid1"
+            }
+        ]
+    },
+    "boss.rift_warden.distort": {
+        "subtitle": "subtitles.infinity.boss.rift_warden.distort",
+        "sounds": [
+            {
+                "name": "infinity:boss/rift_warden/distort0"
+            },
+            {
+                "name": "infinity:boss/rift_warden/distort1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.boom": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.boom",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/boom0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/boom1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.blast": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.blast",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/blast0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/blast1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.swing": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.swing",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/swing0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/swing1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.warp": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.warp",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/warp0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/warp1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.tick": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.tick",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/tick0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/tick1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.shatter": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.shatter",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/shatter0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/shatter1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.chime": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.chime",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/chime0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/chime1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.charge": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.charge",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/charge0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/charge1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.fade": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.fade",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/fade0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/fade1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.hum": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.hum",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/hum0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/hum1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.impact": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.impact",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/impact0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/impact1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.chain": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.chain",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/chain0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/chain1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.roar": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.roar",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/roar0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/roar1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.cast": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.cast",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/cast0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/cast1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.liquid": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.liquid",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/liquid0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/liquid1"
+            }
+        ]
+    },
+    "boss.crimson_weaver.distort": {
+        "subtitle": "subtitles.infinity.boss.crimson_weaver.distort",
+        "sounds": [
+            {
+                "name": "infinity:boss/crimson_weaver/distort0"
+            },
+            {
+                "name": "infinity:boss/crimson_weaver/distort1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.boom": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.boom",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/boom0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/boom1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.blast": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.blast",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/blast0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/blast1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.swing": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.swing",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/swing0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/swing1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.warp": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.warp",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/warp0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/warp1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.tick": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.tick",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/tick0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/tick1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.shatter": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.shatter",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/shatter0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/shatter1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.chime": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.chime",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/chime0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/chime1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.charge": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.charge",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/charge0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/charge1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.fade": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.fade",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/fade0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/fade1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.hum": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.hum",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/hum0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/hum1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.impact": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.impact",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/impact0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/impact1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.chain": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.chain",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/chain0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/chain1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.roar": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.roar",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/roar0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/roar1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.cast": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.cast",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/cast0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/cast1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.liquid": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.liquid",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/liquid0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/liquid1"
+            }
+        ]
+    },
+    "boss.whispering_oracle.distort": {
+        "subtitle": "subtitles.infinity.boss.whispering_oracle.distort",
+        "sounds": [
+            {
+                "name": "infinity:boss/whispering_oracle/distort0"
+            },
+            {
+                "name": "infinity:boss/whispering_oracle/distort1"
+            }
+        ]
     }
 }

@@ -179,7 +179,7 @@ public class ClockmakerEntity extends Monster {
         if (tickCount % 5 == 0) recordTrails(inside);
         if (tickCount % 10 == 0) { self.addLast(new float[]{(float) getX(), (float) getY(), (float) getZ(), getHealth()}); while (self.size() > 10) self.removeFirst(); }
         // a slow tick-tock follows him; the dust of the hours falls from the halo
-        if (tickCount % 20 == 0) Fx.sound(l, position(), SoundEvents.NOTE_BLOCK_HAT.value(), 0.6F, tickCount % 40 == 0 ? 0.6F : 0.5F);
+        if (tickCount % 20 == 0) Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.NOTE_BLOCK_HAT), 0.6F, tickCount % 40 == 0 ? 0.6F : 0.5F);
         if (tickCount % 4 == 0) Fx.at(l, ParticleTypes.END_ROD, position().add(0, 3.6, 0), 1, 0.6, 0.01);
 
         if (!started) {
@@ -256,15 +256,15 @@ public class ClockmakerEntity extends Monster {
         entityData.set(FROZEN, INTRO_TICKS);
         Vec3 at = position();
         FxNet.clock(l, FxNet.newId(), at.add(0, 0.08, 0), 9, GOLD, INTRO_TICKS, 4F);
-        Fx.sound(l, at, SoundEvents.BELL_BLOCK, 2.5F, 0.5F);
-        for (int k = 0; k < 4; k++) later(16 + k * 12, () -> Fx.sound(l, at, SoundEvents.BELL_BLOCK, 2.5F, 0.5F));
+        Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BELL_BLOCK), 2.5F, 0.5F);
+        for (int k = 0; k < 4; k++) later(16 + k * 12, () -> Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BELL_BLOCK), 2.5F, 0.5F));
         later(12, () -> say(random.nextBoolean() ? "intro1" : "intro2", 120));
         later(70, () -> {
             FxNet.shockwave(l, at.add(0, 0.1, 0), 16, TIME, 30);
             FxNet.flare(l, at.add(0, 2.4, 0), 4F, BRIGHT, 16);
             FxNet.runes(l, FxNet.newId(), at.add(0, 0.05, 0), 6, TIME, 60, -1.5F);
-            Fx.sound(l, at, SoundEvents.BEACON_ACTIVATE, 2.5F, 0.6F);
-            Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 2.5F, 0.5F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BEACON_ACTIVATE), 2.5F, 0.6F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.AMETHYST_BLOCK_RESONATE), 2.5F, 0.5F);
         });
         later(INTRO_TICKS, this::setPause);
     }
@@ -314,13 +314,13 @@ public class ClockmakerEntity extends Monster {
         later(10, () -> say(want == 2 ? "phase2" : "phase3", 100));
         // the halo spins up, the hours fall around him; at Midnight the dial burns and the sky goes dark green
         FxNet.clock(l, FxNet.newId(), at.add(0, 0.08, 0), want == 2 ? 10 : 14, want == 2 ? GOLD : TIME, BREAK_TICKS, want == 2 ? 6F : -10F);
-        for (int k = 0; k < (want == 2 ? 6 : 12); k++) later(k * 4, () -> Fx.sound(l, at, SoundEvents.BELL_BLOCK, 2F, want == 2 ? 0.7F : 0.5F));
+        for (int k = 0; k < (want == 2 ? 6 : 12); k++) later(k * 4, () -> Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BELL_BLOCK), 2F, want == 2 ? 0.7F : 0.5F));
         later(40, () -> {
             FxNet.shockwave(l, at.add(0, 0.1, 0), 18, TIME, 30);
             FxNet.flare(l, at.add(0, 2.4, 0), 5F, BRIGHT, 20);
             FxNet.shake(l, at, 40, 0.8F, 20);
             if (want == 3) FxNet.flashAround(l, at, 40, DEEP, 0.35F, 30);
-            Fx.sound(l, at, SoundEvents.WARDEN_SONIC_BOOM, 1.6F, 0.7F);
+            Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.WARDEN_SONIC_BOOM), 1.6F, 0.7F);
         });
         later(BREAK_TICKS, this::setPause);
     }
@@ -382,7 +382,7 @@ public class ClockmakerEntity extends Monster {
                     double a = Math.toRadians(getYRot() + 90 + j * 25);
                     FxNet.beam(l, position().add(0, 0.06, 0), position().add(Math.cos(a) * 4.5, 0.06, Math.sin(a) * 4.5), WARN, 0.06F, 6);
                 }
-                Fx.sound(l, position(), SoundEvents.NOTE_BLOCK_HAT.value(), 1.6F, 1.2F + k * 0.1F);
+                Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.NOTE_BLOCK_HAT), 1.6F, 1.2F + k * 0.1F);
                 getLookControl().setLookAt(target, 60, 60);
                 setYRot(yHeadRot);
                 setDeltaMovement(fwd.x * 0.55, 0.05, fwd.z * 0.55);
@@ -394,7 +394,7 @@ public class ClockmakerEntity extends Monster {
                     double a = Math.toRadians(getYRot() + 90 + j * 25 + (k % 2 == 0 ? 10 : -10));
                     FxNet.beam(l, at0.add(0, 1.6, 0), at0.add(Math.cos(a) * 4.5, 1.0 + k * 0.2, Math.sin(a) * 4.5), TIME, 0.16F, 4);
                 }
-                Fx.sound(l, at0, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 1.1F + k * 0.12F);
+                Fx.sound(l, at0, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.PLAYER_ATTACK_SWEEP), 1.6F, 1.1F + k * 0.12F);
                 for (ServerPlayer p : arenaPlayers(l)) {
                     Vec3 to = p.position().subtract(at0);
                     double d = Math.sqrt(to.x * to.x + to.z * to.z);
@@ -413,11 +413,11 @@ public class ClockmakerEntity extends Monster {
         later(0, () -> {
             FxNet.clock(l, FxNet.newId(), c.add(0, 0.07, 0), 4.5F, WARN, w + 4, 6F);
             FxNet.runes(l, FxNet.newId(), c.add(0, 0.05, 0), 4.5F, GOLD, w + 4, 1F);
-            for (int i = 0; i < 6; i++) later(i * (w / 6), () -> Fx.sound(l, c, SoundEvents.NOTE_BLOCK_HAT.value(), 1.6F, 1.5F));
+            for (int i = 0; i < 6; i++) later(i * (w / 6), () -> Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.NOTE_BLOCK_HAT), 1.6F, 1.5F));
         });
         later(w, () -> {
-            Fx.sound(l, c, SoundEvents.BELL_BLOCK, 2F, 1.2F);
-            Fx.sound(l, c, SoundEvents.AMETHYST_BLOCK_CHIME, 2F, 0.6F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BELL_BLOCK), 2F, 1.2F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.AMETHYST_BLOCK_CHIME), 2F, 0.6F);
             FxNet.dome(l, FxNet.newId(), c, 4.5F, TIME, 50);
             for (ServerPlayer p : arenaPlayers(l))
                 if (horiz(p.position(), c) <= 4.5 && Math.abs(p.getY() - c.y) < 3) hold(p, 50);
@@ -428,8 +428,8 @@ public class ClockmakerEntity extends Monster {
                 if (!held.containsKey(p.getUUID())) continue;
                 Vec3 back = p.position().subtract(Vec3.directionFromRotation(0, p.getYRot()).scale(1.6));
                 FxNet.beam(l, position().add(0, 1.5, 0), back.add(0, 1.2, 0), TIME, 0.12F, 8);
-                Fx.sound(l, back, SoundEvents.ENDERMAN_TELEPORT, 1.2F, 1.4F);
-                Fx.sound(l, p.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 0.8F);
+                Fx.sound(l, back, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.ENDERMAN_TELEPORT), 1.2F, 1.4F);
+                Fx.sound(l, p.position(), BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.PLAYER_ATTACK_SWEEP), 1.6F, 0.8F);
                 hurtPlayer(p, 6, 0.10F);
             }
         });
@@ -445,7 +445,7 @@ public class ClockmakerEntity extends Monster {
         Vec3 at = position();
         FxNet.clock(l, FxNet.newId(), at.add(0, 0.08, 0), 6, GOLD, w, -8F);
         FxNet.crown(l, FxNet.newId(), this, TIME, w);
-        for (int i = 0; i < w; i += 5) later(i, () -> Fx.sound(l, at, SoundEvents.NOTE_BLOCK_HAT.value(), 1.4F, 0.5F + (tickCount % 10) * 0.03F));
+        for (int i = 0; i < w; i += 5) later(i, () -> Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.NOTE_BLOCK_HAT), 1.4F, 0.5F + (tickCount % 10) * 0.03F));
         later(w, () -> {
             if (!channeling) return;
             channeling = false;
@@ -468,8 +468,8 @@ public class ClockmakerEntity extends Monster {
                 FxNet.flash(p, TIME, 0.25F, 10);
             }
             FxNet.shockwave(l, position().add(0, 0.1, 0), 10, TIME, 20);
-            Fx.sound(l, position(), SoundEvents.BEACON_DEACTIVATE, 2F, 1.6F);
-            Fx.sound(l, position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 2F, 1.4F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BEACON_DEACTIVATE), 2F, 1.6F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.AMETHYST_BLOCK_RESONATE), 2F, 1.4F);
         });
         finish(w + 12);
     }
@@ -489,12 +489,12 @@ public class ClockmakerEntity extends Monster {
                 FxNet.flare(l, from.add(0, 1.4, 0), 1.8F, TIME, strike - 0 + 4);
                 FxNet.spiral(l, from, 0.9F, 3F, TIME, strike + 4, -1);
                 FxNet.beam(l, from.add(0, 0.08, 0), to.add(0, 0.08, 0), WARN, 0.08F, strike - (int) 0);
-                Fx.sound(l, from, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.4F, 0.8F + 0.1F * (float) Math.sin(a));
+                Fx.sound(l, from, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.ILLUSIONER_MIRROR_MOVE), 1.4F, 0.8F + 0.1F * (float) Math.sin(a));
             });
             later(strike, () -> {
                 FxNet.beam(l, from.add(0, 1.2, 0), to.add(0, 1.2, 0), TIME, 0.35F, 6);
                 FxNet.beam(l, from.add(0, 1.2, 0), to.add(0, 1.2, 0), BRIGHT, 0.12F, 6);
-                Fx.sound(l, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6F, 1.3F);
+                Fx.sound(l, from, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.PLAYER_ATTACK_SWEEP), 1.6F, 1.3F);
                 for (ServerPlayer p : arenaPlayers(l))
                     if (distToSegment(p.position(), from, to) < 1.3 && Math.abs(p.getY() - c.y) < 2.5) hurtPlayer(p, 5, 0.07F);
             });
@@ -514,14 +514,14 @@ public class ClockmakerEntity extends Monster {
                 Vec3 from = position();
                 Vec3 to = dashTarget(l, target, k);
                 FxNet.beam(l, from.add(0, 0.08, 0), to.add(0, 0.08, 0), WARN, 0.12F, w);
-                Fx.sound(l, from, SoundEvents.NOTE_BLOCK_HAT.value(), 1.6F, 1.6F);
+                Fx.sound(l, from, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.NOTE_BLOCK_HAT), 1.6F, 1.6F);
                 later(w, () -> {
                     Vec3 f = position();
                     FxNet.beam(l, f.add(0, 1.4, 0), to.add(0, 1.4, 0), TIME, 0.3F, 8);
                     FxNet.beam(l, f.add(0, 1.4, 0), to.add(0, 1.4, 0), BRIGHT, 0.1F, 8);
                     Fx.at(l, ParticleTypes.END_ROD, f.add(0, 1.4, 0), 10, 0.5, 0.05);
-                    Fx.sound(l, f, SoundEvents.ENDERMAN_TELEPORT, 1.4F, 1.6F);
-                    Fx.sound(l, to, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4F, 1.4F);
+                    Fx.sound(l, f, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.ENDERMAN_TELEPORT), 1.4F, 1.6F);
+                    Fx.sound(l, to, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.PLAYER_ATTACK_SWEEP), 1.4F, 1.4F);
                     for (ServerPlayer p : arenaPlayers(l)) if (distToSegment(p.position(), f, to) < 1.4) hurtPlayer(p, 5, 0.06F);
                     teleportTo(to.x, to.y, to.z);
                     lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.position());
@@ -554,7 +554,7 @@ public class ClockmakerEntity extends Monster {
         final double R = 10;
         FxNet.clock(l, FxNet.newId(), c.add(0, 0.07, 0), (float) R, GOLD, w + 90, 0.6F);
         FxNet.runes(l, FxNet.newId(), c.add(0, 0.05, 0), (float) R, TIME, w + 90, 0.4F);
-        Fx.sound(l, c, SoundEvents.BEACON_AMBIENT, 2.5F, 0.5F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BEACON_AMBIENT), 2.5F, 0.5F);
         for (int t = w; t < w + 90; t += 5) later(t, () -> {
             for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), c) <= R) {
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 3, false, false, true));
@@ -571,7 +571,7 @@ public class ClockmakerEntity extends Monster {
                     FxNet.beam(l, position().add(0, 2.2, 0), aim.add(0, 1, 0), WARN, 0.04F, 8);
                     later(8, () -> {
                         FxNet.beam(l, position().add(0, 2.2, 0), aim.add(0, 1, 0), TIME, 0.14F, 4);
-                        Fx.sound(l, aim, SoundEvents.NOTE_BLOCK_HAT.value(), 1.6F, 2F);
+                        Fx.sound(l, aim, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.NOTE_BLOCK_HAT), 1.6F, 2F);
                         if (p.isAlive() && p.position().distanceTo(aim) < 1.2) hurtPlayer(p, 3, 0.04F);
                     });
                 }
@@ -594,7 +594,7 @@ public class ClockmakerEntity extends Monster {
             FxNet.beam(l, c.add(fu.scale(-reach)).add(fv.scale(half)).add(0, 0.07, 0), c.add(fu.scale(reach)).add(fv.scale(half)).add(0, 0.07, 0), WARN, 0.12F, w + PENDULUM_SWING * 2);
             FxNet.beam(l, c.add(fu.scale(-reach)).add(fv.scale(-half)).add(0, 0.07, 0), c.add(fu.scale(reach)).add(fv.scale(-half)).add(0, 0.07, 0), WARN, 0.12F, w + PENDULUM_SWING * 2);
             FxNet.portal(l, FxNet.newId(), c.add(0, 14, 0), new Vec3(0, -1, 0), 3F, GOLD, w + PENDULUM_SWING * 2);
-            Fx.sound(l, c, SoundEvents.CHAIN_PLACE, 2.5F, 0.6F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.CHAIN_PLACE), 2.5F, 0.6F);
         });
         Map<UUID, Integer> lastHit = new HashMap<>();
         for (int t = 0; t <= PENDULUM_SWING * 2; t++) {
@@ -606,7 +606,7 @@ public class ClockmakerEntity extends Monster {
                 FxNet.beam(l, a, b, GOLD, 0.45F, 2);
                 FxNet.beam(l, a.add(0, 0.2, 0), b.add(0, 0.2, 0), TIME, 0.18F, 2);
                 if (tt % 3 == 0) FxNet.beam(l, c.add(0, 14, 0), mid.add(0, 1.4, 0), 0x8A8070, 0.06F, 3);
-                if (tt % 10 == 0) Fx.sound(l, mid, SoundEvents.PLAYER_ATTACK_SWEEP, 2F, 0.5F);
+                if (tt % 10 == 0) Fx.sound(l, mid, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.PLAYER_ATTACK_SWEEP), 2F, 0.5F);
                 for (ServerPlayer p : arenaPlayers(l)) {
                     Vec3 rel = p.position().subtract(c);
                     double along = rel.x * fu.x + rel.z * fu.z, side = rel.x * fv.x + rel.z * fv.z;
@@ -629,7 +629,7 @@ public class ClockmakerEntity extends Monster {
         int w = w(ATK_STORM);
         Vec3 c = center == null ? position() : Vec3.atBottomCenterOf(center);
         FxNet.flashAround(l, c, 40, 0x103820, 0.25F, w + 90);
-        Fx.sound(l, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 2F, 0.5F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.LIGHTNING_BOLT_THUNDER), 2F, 0.5F);
         for (int t = 0; t < w + 90; t += 3) later(t, () -> {
             for (int i = 0; i < 6; i++) {
                 double a = random.nextDouble() * Math.PI * 2, r = random.nextDouble() * ARENA_RADIUS;
@@ -666,7 +666,7 @@ public class ClockmakerEntity extends Monster {
         var dust = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState());
         FxNet.runes(l, FxNet.newId(), c.add(0, 0.06, 0), 8, GOLD, w + 70, -2F);
         FxNet.runes(l, FxNet.newId(), c.add(0, 0.07, 0), 1.8F, WARN, w + 70, 4F);
-        Fx.sound(l, c, SoundEvents.SAND_BREAK, 2F, 0.5F);
+        Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.SAND_BREAK), 2F, 0.5F);
         for (int t = 0; t < w + 70; t += 2) {
             final int tt = t;
             later(t, () -> {
@@ -675,7 +675,7 @@ public class ClockmakerEntity extends Monster {
                     Vec3 p = c.add(Math.cos(a) * r, 0.2, Math.sin(a) * r);
                     l.sendParticles(dust, p.x, p.y + 1.5, p.z, 1, 0.2, 0.3, 0.2, 0);
                 }
-                if (tt % 8 == 0) Fx.sound(l, c, SoundEvents.SAND_STEP, 1.5F, 0.6F);
+                if (tt % 8 == 0) Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.SAND_STEP), 1.5F, 0.6F);
                 if (tt < w) return;
                 for (ServerPlayer p : arenaPlayers(l)) {
                     double d = horiz(p.position(), c);
@@ -691,7 +691,7 @@ public class ClockmakerEntity extends Monster {
         later(w + 70, () -> {
             FxNet.shockwave(l, c.add(0, 0.1, 0), 6, GOLD, 16);
             l.sendParticles(dust, c.x, c.y + 1, c.z, 60, 2, 1, 2, 0);
-            Fx.sound(l, c, SoundEvents.SAND_BREAK, 2.5F, 0.4F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.SAND_BREAK), 2.5F, 0.4F);
             for (ServerPlayer p : arenaPlayers(l)) if (horiz(p.position(), c) < 3) hurtPlayer(p, 6, 0.08F);
         });
         finish(w + 78);
@@ -709,7 +709,7 @@ public class ClockmakerEntity extends Monster {
             int lit = w + h * 6;
             later(lit - 16, () -> {
                 FxNet.runes(l, FxNet.newId(), spot.add(0, 0.06, 0), 2.4F, WARN, 18, 2F);
-                Fx.sound(l, spot, SoundEvents.BELL_BLOCK, 1.6F, 0.5F + 0.04F * (float) Math.cos(a));
+                Fx.sound(l, spot, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BELL_BLOCK), 1.6F, 0.5F + 0.04F * (float) Math.cos(a));
             });
             later(lit, () -> {
                 FxNet.pillar(l, FxNet.newId(), spot, 1.6F, 10, TIME, 12);
@@ -718,8 +718,8 @@ public class ClockmakerEntity extends Monster {
             });
         }
         int ring = w + 12 * 6 + 10;
-        later(ring - 14, () -> { FxNet.runes(l, FxNet.newId(), c.add(0, 0.05, 0), 4, WARN, 16, 3F); Fx.sound(l, c, SoundEvents.BELL_BLOCK, 3F, 0.4F); });
-        later(ring, () -> { FxNet.shockwave(l, c.add(0, 0.1, 0), 16, TIME, 26); FxNet.shake(l, c, 32, 0.9F, 14); Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 2F, 0.8F); });
+        later(ring - 14, () -> { FxNet.runes(l, FxNet.newId(), c.add(0, 0.05, 0), 4, WARN, 16, 3F); Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BELL_BLOCK), 3F, 0.4F); });
+        later(ring, () -> { FxNet.shockwave(l, c.add(0, 0.1, 0), 16, TIME, 26); FxNet.shake(l, c, 32, 0.9F, 14); Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.WARDEN_SONIC_BOOM), 2F, 0.8F); });
         for (int s = 0; s < 16; s++) {
             final double r0 = s, r1 = s + 1.2;
             later(ring + 1 + s, () -> {
@@ -738,10 +738,10 @@ public class ClockmakerEntity extends Monster {
         int w = w(ATK_LAST);
         Vec3 c = position();
         FxNet.clock(l, FxNet.newId(), c.add(0, 0.08, 0), 18, BRIGHT, w + STOP_TICKS + 10, -0.2F);
-        for (int i = 0; i < 6; i++) later(i * (w / 6), () -> Fx.sound(l, c, SoundEvents.NOTE_BLOCK_HAT.value(), 2F, 0.5F));
+        for (int i = 0; i < 6; i++) later(i * (w / 6), () -> Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.NOTE_BLOCK_HAT), 2F, 0.5F));
         later(w, () -> {
-            Fx.sound(l, c, SoundEvents.BELL_BLOCK, 3F, 0.3F);
-            Fx.sound(l, c, SoundEvents.BEACON_DEACTIVATE, 3F, 0.4F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BELL_BLOCK), 3F, 0.3F);
+            Fx.sound(l, c, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BEACON_DEACTIVATE), 3F, 0.4F);
             FxNet.flashAround(l, c, 40, DEEP, 0.45F, STOP_TICKS);
             for (ServerPlayer p : arenaPlayers(l)) hold(p, STOP_TICKS);
         });
@@ -754,12 +754,12 @@ public class ClockmakerEntity extends Monster {
                 Vec3 by = p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(-1.8));
                 FxNet.beam(l, position().add(0, 1.4, 0), by.add(0, 1.4, 0), TIME, 0.15F, STOP_TICKS);
                 teleportTo(by.x, by.y, by.z);
-                Fx.sound(l, by, SoundEvents.ENDERMAN_TELEPORT, 1.2F, 0.6F);
+                Fx.sound(l, by, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.ENDERMAN_TELEPORT), 1.2F, 0.6F);
                 FxNet.beam(l, p.position().add(-1, 2, -1), p.position().add(1, 0.2, 1), WARN, 0.06F, STOP_TICKS);
             });
         }
         later(w + STOP_TICKS, () -> {
-            Fx.sound(l, position(), SoundEvents.WARDEN_SONIC_BOOM, 2F, 1.2F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.WARDEN_SONIC_BOOM), 2F, 1.2F);
             for (ServerPlayer p : marked) if (p.isAlive() && arenaPlayers(l).contains(p)) {
                 FxNet.flare(l, p.position().add(0, 1, 0), 2.5F, BRIGHT, 10);
                 hurtPlayer(p, 6, 0.30F);
@@ -826,7 +826,7 @@ public class ClockmakerEntity extends Monster {
                 entityData.set(ATTACK, ATK_NONE);
                 cooldown = 50;
                 FxNet.flare(l, position().add(0, 3.6, 0), 3F, WARN, 12);
-                Fx.sound(l, position(), SoundEvents.GLASS_BREAK, 2F, 0.6F);
+                Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.GLASS_BREAK), 2F, 0.6F);
                 say("broken", 70);
             }
         }
@@ -845,7 +845,7 @@ public class ClockmakerEntity extends Monster {
         bar.setProgress(0);
         if (level() instanceof ServerLevel l) {
             say("death", 120);
-            Fx.sound(l, position(), SoundEvents.BELL_BLOCK, 3F, 0.4F);
+            Fx.sound(l, position(), BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.BELL_BLOCK), 3F, 0.4F);
             FxNet.clock(l, FxNet.newId(), position().add(0, 0.08, 0), 8, GOLD, DEATH_TICKS, -12F);
         }
     }
@@ -857,13 +857,13 @@ public class ClockmakerEntity extends Monster {
             Vec3 at = position();
             if (deathTime % 5 == 0) {
                 Fx.at(l, ParticleTypes.END_ROD, at.add(0, 2, 0), 6, 0.8, 0.06);
-                Fx.sound(l, at, SoundEvents.NOTE_BLOCK_HAT.value(), 1.2F, 2F - deathTime / (float) DEATH_TICKS * 1.5F);
+                Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.NOTE_BLOCK_HAT), 1.2F, 2F - deathTime / (float) DEATH_TICKS * 1.5F);
             }
-            if (deathTime % 20 == 0) Fx.sound(l, at, SoundEvents.CHAIN_BREAK, 1.4F, 1.2F);
+            if (deathTime % 20 == 0) Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.CHAIN_BREAK), 1.4F, 1.2F);
             if (deathTime == DEATH_TICKS - 10) {
                 FxNet.shockwave(l, at.add(0, 0.1, 0), 12, TIME, 24);
                 FxNet.flare(l, at.add(0, 2.2, 0), 5F, BRIGHT, 16);
-                Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_BREAK, 2F, 0.5F);
+                Fx.sound(l, at, BossSounds.t(BossSounds.Theme.CLOCK, SoundEvents.AMETHYST_BLOCK_BREAK), 2F, 0.5F);
             }
             if (deathTime >= DEATH_TICKS) {
                 dropRewards(l);
