@@ -80,6 +80,15 @@ public final class LabBridge {
                     case "use" -> {     // right-click whatever the crosshair is on
                         if (mc.player != null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult eh)
                             mc.gameMode.interact(mc.player, eh.getEntity(), net.minecraft.world.InteractionHand.MAIN_HAND);
+                        else if (mc.player != null && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bh && mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+                            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, bh);
+                            mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                        }
+                        else ok = false;
+                    }
+                    case "slot" -> { if (mc.player != null) mc.player.getInventory().selected = Integer.parseInt(arg.trim()); else ok = false; }
+                    case "drop" -> {    // the Q key: throws the held stack forward, as a player would
+                        if (mc.player != null && !mc.player.getMainHandItem().isEmpty()) { mc.player.drop(true); mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); }
                         else ok = false;
                     }
                     case "respawn" -> { if (mc.player != null) { mc.player.respawn(); mc.setScreen(null); } else ok = false; }

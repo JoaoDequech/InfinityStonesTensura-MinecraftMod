@@ -1,6 +1,7 @@
 package com.infinitystones.tensura.entity.boss;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -683,6 +684,7 @@ public class HollowWardenEntity extends Monster {
     }
 
     @Nullable private HollowThrone.Seat seat;
+    private int raised = HollowThrone.TOP + 1;                    // throne layers already up
     @Nullable private Vec3 riseTo, throwFrom;
     private final java.util.ArrayList<Vec3> path = new java.util.ArrayList<>();
 
@@ -713,7 +715,8 @@ public class HollowWardenEntity extends Monster {
         bossEvent.removeAllPlayers();
         BlockPos altar = level() instanceof net.minecraft.server.level.ServerLevel sl ? altarNear(sl) : blockPosition();
         seat = level() instanceof net.minecraft.server.level.ServerLevel sl ? HollowThrone.place(sl, altar) : null;
-        if (seat == null) seat = new HollowThrone.Seat(position(), getYRot(), position());
+        if (seat == null) seat = new HollowThrone.Seat(position(), getYRot(), position(), blockPosition(), Direction.NORTH, true);
+        raised = seat.ready() ? HollowThrone.TOP + 1 : 0;
         route(position(), seat.front(), Vec3.atBottomCenterOf(altar));
         com.infinitystones.tensura.InfinityStones.LOGGER.debug("[throne] walk from {} via {} to seat {}", position(), path, seat.pos());
         entityData.set(CORPSE, 5);
@@ -738,6 +741,20 @@ public class HollowWardenEntity extends Monster {
         path.add(to);
     }
 
+    /** Puts up the next throne layer (all the rest when finish), with stone grinding and dust. */
+    private void raiseThrone(boolean finish) {
+        if (seat == null || raised > HollowThrone.TOP || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        do {
+            HollowThrone.raise(sl, seat, raised);
+            Vec3 at = Vec3.atBottomCenterOf(seat.base()).add(0, raised, 0);
+            sl.playSound(null, at.x, at.y, at.z, SoundEvents.DEEPSLATE_BRICKS_PLACE, net.minecraft.sounds.SoundSource.HOSTILE, 1.6F, 0.5F + raised * 0.03F);
+            if (raised % 3 == 0) sl.playSound(null, at.x, at.y, at.z, SoundEvents.GRINDSTONE_USE, net.minecraft.sounds.SoundSource.HOSTILE, 1.0F, 0.4F);
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 10, 2.5, 0.3, 2.5, 0.01);
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, at.x, at.y + 0.5, at.z, 4, 2.0, 0.3, 2.0, 0.02);
+            raised++;
+        } while (finish && raised <= HollowThrone.TOP);
+    }
+
     /** One stride along the path; true once at its end. */
     private boolean walk(int ct) {
         if (path.isEmpty()) return true;
@@ -760,7 +777,9 @@ public class HollowWardenEntity extends Monster {
         if (ct < 4000) entityData.set(CORPSE_T, ct + 1);
         if (c == 5) {                                             // staggering to the throne
             if (ct == 2) sfx(HollowWardenSounds.ROAR_LAYER.get(), 2.0F, 0.35F);
+            if (ct >= 10 && ct % 3 == 0) raiseThrone(false);      // the throne grows out of the floor as it limps over
             if (ct > 30 && walk(ct)) {                            // at its foot: turns and throws itself into it
+                raiseThrone(true);
                 throwFrom = position();
                 entityData.set(CORPSE, 1);
                 entityData.set(CORPSE_T, 0);

@@ -77,14 +77,37 @@ public final class HollowWardenRitual {
         if (!(e.getEntity() instanceof ItemEntity item) || !(item.level() instanceof ServerLevel l)) return;
         if (item.tickCount % 10 != 0 || !item.onGround() || !item.getItem().is(Items.NETHERITE_BLOCK)) return;
         BlockPos top = item.blockPosition().below();
-        if (!isAltar(l, top)) return;
-        Structure sanctum = l.registryAccess().registryOrThrow(Registries.STRUCTURE).get(SANCTUM);
-        if (sanctum == null || !l.structureManager().getStructureWithPieceAt(top, sanctum).isValid()) return;
-        for (Rite r : RITES) if (r.level == l && r.altar.closerThan(top, 2)) return;
-        if (!l.getEntitiesOfClass(HollowWardenEntity.class, new AABB(top).inflate(64), w -> w.isAlive() && w.corpseState() != 1 && w.corpseState() != 2).isEmpty()) return;
+        if (!canBegin(l, top)) return;
         item.getItem().shrink(1);
         if (item.getItem().isEmpty()) item.discard();
-        // the offering: one block lifted off the altar, held in the air for the whole rite, then consumed
+        begin(l, top);
+    }
+
+    /** The usual way: right-click any block of the altar with a block of netherite in hand. */
+    @SubscribeEvent
+    public static void onAltarClick(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
+        if (!(e.getLevel() instanceof ServerLevel l) || !e.getItemStack().is(Items.NETHERITE_BLOCK)) return;
+        BlockPos top = null;
+        for (int up = 0; up <= 2 && top == null; up++) if (isAltar(l, e.getPos().above(up))) top = e.getPos().above(up);
+        if (top == null || !canBegin(l, top)) return;
+        if (!e.getEntity().getAbilities().instabuild) e.getItemStack().shrink(1);
+        e.getEntity().swing(e.getHand(), true);
+        e.setCanceled(true);
+        e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        begin(l, top);
+    }
+
+    /** A Sanctum altar with no rite running and no Warden awake nearby (a body on its throne is fine: the rite raises it). */
+    private static boolean canBegin(ServerLevel l, BlockPos top) {
+        if (!isAltar(l, top)) return false;
+        Structure sanctum = l.registryAccess().registryOrThrow(Registries.STRUCTURE).get(SANCTUM);
+        if (sanctum == null || !l.structureManager().getStructureWithPieceAt(top, sanctum).isValid()) return false;
+        for (Rite r : RITES) if (r.level == l && r.altar.closerThan(top, 2)) return false;
+        return l.getEntitiesOfClass(HollowWardenEntity.class, new AABB(top).inflate(64), w -> w.isAlive() && w.corpseState() != 1 && w.corpseState() != 2).isEmpty();
+    }
+
+    private static void begin(ServerLevel l, BlockPos top) {
+        // the offering: one block lifted onto the altar, held in the air for the whole rite, then consumed
         ItemEntity off = new ItemEntity(l, top.getX() + 0.5, top.getY() + 1.2, top.getZ() + 0.5, new net.minecraft.world.item.ItemStack(Items.NETHERITE_BLOCK));
         off.setNoGravity(true);
         off.setNeverPickUp();
