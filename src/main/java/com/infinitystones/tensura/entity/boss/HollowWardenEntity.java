@@ -858,7 +858,7 @@ public class HollowWardenEntity extends Monster {
     @Override
     protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
         var d = super.getDefaultDimensions(pose);
-        return corpseState() == 1 || corpseState() == 2 ? d.scale(1.4F, 0.55F) : d;
+        return corpseState() == 1 || corpseState() == 2 ? d.scale(2.3F, 0.6F) : d;   // wide enough to reach the knees and chest in front of the seat
     }
 
     @Override
