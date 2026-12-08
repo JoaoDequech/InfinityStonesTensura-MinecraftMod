@@ -96,7 +96,7 @@ public final class StoneSeats {
     }
 
     /** A stone hologram with no open seat under it: its seat moved to the guardian's hall, or the stone already came home. */
-    private static boolean staleHologram(ServerLevel l, Entity holo) {
+    static boolean staleHologram(ServerLevel l, Entity holo) {
         String dim = l.dimension().location().toString();
         for (String tag : holo.getTags()) {
             if (!tag.startsWith(TAG_HOLO + "_")) continue;

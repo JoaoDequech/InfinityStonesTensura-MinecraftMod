@@ -154,10 +154,11 @@ public final class PowerForge {
         stand.setInvulnerable(true);
         stand.addTag("infinity_seat");
         l.addFreshEntity(stand);
-        for (var holo : l.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new AABB(BlockPos.containing(seat.pos())).inflate(2),
-                e -> e.getTags().contains("infinity_holo_" + t.stone.key()))) holo.discard();
         Vec3 holo = stand.position().add(0, 1.85, 0);
         led.moveSeat(seat, stand.getUUID(), "head", holo);   // first: a hologram only stays where the ledger has an open seat
+        // the old pedestal's hologram, wherever it floats around the temple, has no open seat under it now
+        for (var old : l.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, AABB.of(box).inflate(48),
+                e -> e.getTags().contains("infinity_holo_" + t.stone.key()) && StoneSeats.staleHologram(l, e))) old.discard();
         StoneSeats.spawnHologram(l, t.stone, holo);
         led.addForge(new StoneBossLedger.Forge(t.stone.key(), l.dimension().location().toString(),
                 box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ(), origin.getX(), origin.getY(), origin.getZ(), rot.ordinal()));
