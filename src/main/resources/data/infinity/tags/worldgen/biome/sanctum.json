@@ -11,8 +11,6 @@
     "minecraft:wooded_badlands",
     "minecraft:jagged_peaks",
     "minecraft:stony_peaks",
-    "minecraft:frozen_river",
-    "minecraft:river",
     "minecraft:ice_spikes",
     "minecraft:old_growth_pine_taiga",
     "minecraft:sunflower_plains",
@@ -22,9 +20,6 @@
     "minecraft:eroded_badlands",
     "minecraft:windswept_savanna",
     "minecraft:cherry_grove",
-    "minecraft:frozen_peaks",
-    "minecraft:dripstone_caves",
-    "minecraft:lush_caves",
-    "minecraft:deep_dark"
+    "minecraft:frozen_peaks"
   ]
 }

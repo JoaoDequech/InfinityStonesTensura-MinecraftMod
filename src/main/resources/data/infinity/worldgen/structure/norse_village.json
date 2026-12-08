@@ -2,7 +2,7 @@
   "type": "minecraft:jigsaw",
   "start_pool": "infinity:norse_village/norse_village",
   "size": 1,
-  "biomes": "#minecraft:is_overworld",
+  "biomes": "#infinity:norse_temple",
   "step": "surface_structures",
   "max_distance_from_center": 100,
   "terrain_adaptation": "beard_thin",

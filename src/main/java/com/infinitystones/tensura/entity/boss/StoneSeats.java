@@ -81,7 +81,8 @@ public final class StoneSeats {
     public static void onJoin(EntityJoinLevelEvent e) {
         if (!(e.getLevel() instanceof ServerLevel l)) return;
         Entity en = e.getEntity();
-        if (en.getTags().contains("infinity_flight")) { e.setCanceled(true); return; }   // a flight cut short by a restart: its stone already sits on the altar
+        if (en.getTags().contains("infinity_flight")) { e.setCanceled(true); return; }
+        if (en.getTags().contains(TAG_HOLO) && staleHologram(l, en)) { e.setCanceled(true); return; }   // a flight cut short by a restart: its stone already sits on the altar
         if (en.getTags().contains(TAG_SEAT)) return;
         if (en instanceof ArmorStand as) {
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.MAINHAND}) {
@@ -92,6 +93,18 @@ public final class StoneSeats {
             Stone st = stoneOf(f.getItem());
             if (st != null) TO_SEAL.add(new Pending(l, en, st, "frame"));
         }
+    }
+
+    /** A stone hologram with no open seat under it: its seat moved to the guardian's hall, or the stone already came home. */
+    private static boolean staleHologram(ServerLevel l, Entity holo) {
+        String dim = l.dimension().location().toString();
+        for (String tag : holo.getTags()) {
+            if (!tag.startsWith(TAG_HOLO + "_")) continue;
+            for (StoneBossLedger.Seat s : StoneBossLedger.get(l.getServer()).seats(tag.substring(TAG_HOLO.length() + 1)))
+                if (s.dim().equals(dim) && s.pos().distanceToSqr(holo.position()) < 1.0) return false;
+            return true;
+        }
+        return false;
     }
 
     /** Lab only: stands and frames near the player that hold a stone are sealed again, as if they had just loaded. */
