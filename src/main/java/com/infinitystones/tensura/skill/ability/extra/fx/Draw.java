@@ -49,9 +49,9 @@ final class Draw {
 
     /** Glowing line: soft halo + bright core. */
     void line(Vec3 a, Vec3 b2, float width, float al) {
-        ribbon(a, b2, width * 2.2F, al * 0.18F, false);
-        ribbon(a, b2, width, al * 0.5F, false);
-        ribbon(a, b2, width * 0.35F, al * 0.9F, true);
+        soft(a, b2, width * 3.2F, al * 0.3F, 0F);
+        soft(a, b2, width * 1.3F, al * 0.75F, 0F);
+        soft(a, b2, width * 0.45F, al, 0.9F);
     }
 
     void spark(Vec3 p, float s, float al) {
@@ -62,31 +62,87 @@ final class Draw {
         if (side.lengthSqr() > 1e-6) { side = side.normalize().scale(s); ribbon(p.subtract(side), p.add(side), s * 0.4F, al, true); }
     }
 
+    // ------------------------------------------------------------------ soft glow (cinematic look: white-hot core, colour falling off to nothing)
+
+    /** One vertex with its own alpha; w = how far toward white (0 = stone colour, 1 = white). */
+    private void va(Vec3 p, float al, float w) {
+        vc.addVertex(m, (float) p.x, (float) p.y, (float) p.z).setColor(r + (1 - r) * w, g + (1 - g) * w, b + (1 - b) * w, Mth.clamp(al * ak, 0, 1));
+    }
+
+    /** Camera-facing strip whose alpha peaks on its centre line and fades to zero at both edges. */
+    void soft(Vec3 p0, Vec3 p1, float half, float al, float white) {
+        Vec3 seg = p1.subtract(p0);
+        Vec3 n = seg.cross(cam.subtract(p0.add(seg.scale(0.5))));
+        if (n.lengthSqr() < 1e-10) return;
+        n = n.normalize().scale(half);
+        va(p0.add(n), 0, white); va(p1.add(n), 0, white); va(p1, al, white); va(p0, al, white);
+        va(p0, al, white); va(p1, al, white); va(p1.subtract(n), 0, white); va(p0.subtract(n), 0, white);
+    }
+
+    /** Camera-facing disc: bright centre, fading rim. */
+    void dot(Vec3 c, float radius, float al, float white) {
+        Vec3 toCam = cam.subtract(c);
+        if (toCam.lengthSqr() < 1e-8) return;
+        Vec3 u = perp(toCam.normalize()), w = toCam.normalize().cross(u).normalize();
+        int n = 14;
+        for (int i = 0; i < n; i++) {
+            double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
+            Vec3 e0 = c.add(u.scale(Math.cos(a0) * radius)).add(w.scale(Math.sin(a0) * radius));
+            Vec3 e1 = c.add(u.scale(Math.cos(a1) * radius)).add(w.scale(Math.sin(a1) * radius));
+            va(c, al, white); va(c, al, white); va(e0, 0, white); va(e1, 0, white);
+            va(e1, 0, white); va(e0, 0, white); va(c, al, white); va(c, al, white);
+        }
+    }
+
+    /** Lens glint: bloom, white centre and a thin four-point star. */
+    void glint(Vec3 c, float size, float al) {
+        dot(c, size * 1.6F, al * 0.55F, 0F);
+        dot(c, size * 0.45F, al, 1F);
+        Vec3 toCam = cam.subtract(c);
+        if (toCam.lengthSqr() < 1e-8) return;
+        Vec3 u = perp(toCam.normalize()), w = toCam.normalize().cross(u).normalize();
+        float arm = size * 3.2F;
+        soft(c.subtract(u.scale(arm)), c.add(u.scale(arm)), size * 0.07F, al * 0.8F, 1F);
+        soft(c.subtract(w.scale(arm)), c.add(w.scale(arm)), size * 0.07F, al * 0.8F, 1F);
+    }
+
     // ------------------------------------------------------------------ shapes
 
+    /** Energy beam: wide bloom, coloured body, white-hot core, pulses running a->b, a twin helix and glints at both ends. */
     void beam(Vec3 a, Vec3 b2, float width, float al, float time) {
         Vec3 d = b2.subtract(a);
         double len = d.length();
         if (len < 0.05) return;
+        float w = width * BEAM_BODY;
         Vec3 dir = d.scale(1 / len);
         Vec3 side = perp(dir), up = side.cross(dir).normalize();
         int segs = Mth.clamp((int) (len * 2.5), 4, 160);
-        float flick = 0.85F + 0.15F * Mth.sin(time * 41F);
+        float flick = 0.88F + 0.12F * Mth.sin(time * 41F);
         for (int i = 0; i < segs; i++) {
             double t0 = (double) i / segs, t1 = (double) (i + 1) / segs;
             Vec3 p0 = a.add(d.scale(t0)), p1 = a.add(d.scale(t1));
-            ribbon(p0, p1, width * 2.4F, al * 0.14F * flick, false);
-            ribbon(p0, p1, width, al * 0.45F * flick, false);
-            ribbon(p0, p1, width * 0.32F, al * 0.95F, true);
+            soft(p0, p1, w * 5F, al * 0.22F * flick, 0F);
+            soft(p0, p1, w * 1.8F, al * 0.7F * flick, 0.1F);
+            soft(p0, p1, w * 0.55F, al, 1F);
             for (int s = 0; s < 2; s++) {
                 double a0 = time * 8 + t0 * len * 2.2 + s * Math.PI, a1 = time * 8 + t1 * len * 2.2 + s * Math.PI;
-                double rr = width * 1.6;
+                double rr = w * 1.7;
                 Vec3 h0 = p0.add(side.scale(Math.cos(a0) * rr)).add(up.scale(Math.sin(a0) * rr));
                 Vec3 h1 = p1.add(side.scale(Math.cos(a1) * rr)).add(up.scale(Math.sin(a1) * rr));
-                ribbon(h0, h1, width * 0.22F, al * 0.5F, false);
+                soft(h0, h1, w * 0.3F, al * 0.45F, 0.5F);
             }
         }
+        int pulses = Mth.clamp((int) (len / 3), 2, 12);
+        for (int k = 0; k < pulses; k++) {
+            float tc = ((time * 1.7F) + (float) k / pulses) % 1F;
+            dot(a.add(d.scale(tc)), w * 3.2F, al * 0.6F, 0.4F);
+        }
+        glint(a, w * 3.4F, al * 0.9F);
+        glint(b2, w * 4.6F, al);
     }
+
+    /** Beams read thicker than their nominal width: Minecraft scenes are bright, a thin line vanishes at range. */
+    private static final float BEAM_BODY = 1.9F;
 
     void chain(Vec3 a, Vec3 b2, float al, float time) {
         Vec3 d = b2.subtract(a);
@@ -109,16 +165,24 @@ final class Draw {
         ribbon(a, b2, 0.12F, al * 0.08F, false);
     }
 
-    /** Horizontal ring (normal = +Y). */
+    /** Horizontal shock ring (normal = +Y): soft heat bloom, coloured band, white leading edge, a faint fill toward the centre. */
     void ring(Vec3 c, float radius, float width, float al, float phase) {
         int n = Mth.clamp((int) (radius * 10), 24, 160);
+        float out = width * 1.4F;
         for (int i = 0; i < n; i++) {
             double a0 = phase + Math.PI * 2 * i / n, a1 = phase + Math.PI * 2 * (i + 1) / n;
-            Vec3 o0 = c.add(Math.cos(a0) * radius, 0, Math.sin(a0) * radius), o1 = c.add(Math.cos(a1) * radius, 0, Math.sin(a1) * radius);
-            Vec3 i0 = c.add(Math.cos(a0) * (radius - width), 0, Math.sin(a0) * (radius - width));
-            Vec3 i1 = c.add(Math.cos(a1) * (radius - width), 0, Math.sin(a1) * (radius - width));
-            quad(i0, o0, o1, i1, al * 0.55F);
-            ribbon(o0, o1, Math.max(0.02F, width * 0.18F), al, true);
+            double c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+            Vec3 m0 = c.add(c0 * radius, 0, s0 * radius), m1 = c.add(c1 * radius, 0, s1 * radius);
+            Vec3 o0 = c.add(c0 * (radius + out), 0, s0 * (radius + out)), o1 = c.add(c1 * (radius + out), 0, s1 * (radius + out));
+            float rin = Math.max(0, radius - out * 1.6F);
+            Vec3 i0 = c.add(c0 * rin, 0, s0 * rin), i1 = c.add(c1 * rin, 0, s1 * rin);
+            va(i0, 0, 0); va(m0, al * 0.75F, 0.1F); va(m1, al * 0.75F, 0.1F); va(i1, 0, 0);     // inner falloff
+            va(i1, 0, 0); va(m1, al * 0.75F, 0.1F); va(m0, al * 0.75F, 0.1F); va(i0, 0, 0);
+            va(m0, al * 0.75F, 0.1F); va(o0, 0, 0); va(o1, 0, 0); va(m1, al * 0.75F, 0.1F);     // outer bloom
+            va(m1, al * 0.75F, 0.1F); va(o1, 0, 0); va(o0, 0, 0); va(m0, al * 0.75F, 0.1F);
+            soft(m0, m1, Math.max(0.03F, width * 0.22F), al, 1F);                                 // white leading edge
+            va(c, al * 0.18F, 0); va(c, al * 0.18F, 0); va(i0, 0, 0); va(i1, 0, 0);                  // faint fill
+            va(i1, 0, 0); va(i0, 0, 0); va(c, al * 0.18F, 0); va(c, al * 0.18F, 0);
         }
     }
 
@@ -130,8 +194,9 @@ final class Draw {
             double a0 = phase + Math.PI * 2 * i / segs, a1 = phase + Math.PI * 2 * (i + 1) / segs;
             Vec3 p0 = c.add(u.scale(Math.cos(a0) * radius)).add(w.scale(Math.sin(a0) * radius));
             Vec3 p1 = c.add(u.scale(Math.cos(a1) * radius)).add(w.scale(Math.sin(a1) * radius));
-            ribbon(p0, p1, width, al * 0.5F, false);
-            ribbon(p0, p1, width * 0.3F, al, true);
+            soft(p0, p1, width * 2.2F, al * 0.4F, 0F);
+            soft(p0, p1, width * 0.9F, al * 0.8F, 0.1F);
+            soft(p0, p1, width * 0.3F, al, 1F);
         }
     }
 
