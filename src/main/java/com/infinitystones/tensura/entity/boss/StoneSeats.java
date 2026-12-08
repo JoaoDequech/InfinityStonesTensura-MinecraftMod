@@ -20,7 +20,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -82,6 +81,7 @@ public final class StoneSeats {
     public static void onJoin(EntityJoinLevelEvent e) {
         if (!(e.getLevel() instanceof ServerLevel l)) return;
         Entity en = e.getEntity();
+        if (en.getTags().contains("infinity_flight")) { e.setCanceled(true); return; }   // a flight cut short by a restart: its stone already sits on the altar
         if (en.getTags().contains(TAG_SEAT)) return;
         if (en instanceof ArmorStand as) {
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.MAINHAND}) {
@@ -132,8 +132,18 @@ public final class StoneSeats {
     }
 
     static void spawnHologram(ServerLevel l, Stone st, Vec3 at) {
-        Entity d = EntityType.ITEM_DISPLAY.create(l);
+        Entity d = display(l, st, at, 0.7F);
         if (d == null) return;
+        d.addTag(TAG_HOLO);
+        d.addTag(TAG_HOLO + "_" + st.key);
+        l.addFreshEntity(d);
+    }
+
+    /** A glowing, always-lit picture of the stone (not yet added to the level). */
+    @Nullable
+    private static Entity display(ServerLevel l, Stone st, Vec3 at, float scale) {
+        Entity d = EntityType.ITEM_DISPLAY.create(l);
+        if (d == null) return null;
         CompoundTag t = new CompoundTag();
         CompoundTag item = new CompoundTag();
         item.putString("id", st.item.toString());
@@ -144,7 +154,8 @@ public final class StoneSeats {
         CompoundTag br = new CompoundTag(); br.putInt("sky", 15); br.putInt("block", 15);
         t.put("brightness", br);
         CompoundTag tr = new CompoundTag();
-        tr.put("scale", floats(0.7F, 0.7F, 0.7F));
+        tr.put("scale", floats(scale, scale, scale));
+        t.putInt("teleport_duration", 2);   // the client glides between positions, so a flying stone moves smoothly
         tr.put("translation", floats(0, 0, 0));
         tr.put("left_rotation", floats(0, 0, 0, 1));
         tr.put("right_rotation", floats(0, 0, 0, 1));
@@ -152,9 +163,7 @@ public final class StoneSeats {
         d.load(merge(d.saveWithoutId(new CompoundTag()), t));
         d.setPos(at.x, at.y, at.z);
         d.setGlowingTag(true);
-        d.addTag(TAG_HOLO);
-        d.addTag(TAG_HOLO + "_" + st.key);
-        l.addFreshEntity(d);
+        return d;
     }
 
     private static ListTag floats(float... v) { ListTag l = new ListTag(); for (float f : v) l.add(net.minecraft.nbt.FloatTag.valueOf(f)); return l; }
@@ -190,7 +199,7 @@ public final class StoneSeats {
 
     // ------------------------------------------------------------------ the stone returns
 
-    private record Flight(ServerLevel level, Stone stone, Vec3 from, StoneBossLedger.Seat seat, int[] age, int dur) {}
+    private record Flight(ServerLevel level, Stone stone, Vec3 from, StoneBossLedger.Seat seat, int[] age, int dur, @Nullable Entity gem) {}
     private static final List<Flight> FLIGHTS = new ArrayList<>();
 
     /**
@@ -202,10 +211,21 @@ public final class StoneSeats {
         StoneBossLedger led = StoneBossLedger.get(l.getServer());
         if (!led.claim(st.key)) return;
         StoneBossLedger.Seat seat = seatNear(l, st, from, 512);
-        if (seat == null) { StoneDrop.ceremony(l, from, new ItemStack(st.asItem()), st.color); return; }
+        if (seat == null) {
+            // no altar left for it in this world: an indestructible stand rises where the guardian fell and keeps the stone
+            Vec3 at = from.add(0, -0.6, 0);
+            led.addSeat(st.key, l.dimension().location().toString(), new UUID(0, 0), "head", at, new ItemStack(st.asItem()).save(l.registryAccess()));
+            seat = seatNear(l, st, at, 1);
+            if (seat == null) return;
+        }
+        // The stone is put on its altar NOW and the world is saved that way: the flight below is only what players
+        // see. A restart, an unloaded chunk or a missing stand can never lose the one stone of the world.
+        seat = place(l, st, seat);
         int dur = (int) Math.max(50, Math.min(140, seat.pos().distanceTo(from) * 2.2));
-        FLIGHTS.add(new Flight(l, st, from, seat, new int[]{0}, dur));
-        FxNet.releaseFilm(l, from, seat.pos(), 30, dur, PowerForge.templeOf(st.key) != null ? 80 : 45, st.color);
+        // played in the world, not as a camera film: players keep control and can follow the stone to its altar
+        Entity gem = display(l, st, from, 1.1F);
+        if (gem != null) { gem.addTag("infinity_flight"); l.addFreshEntity(gem); }
+        FLIGHTS.add(new Flight(l, st, from, seat, new int[]{0}, dur, gem));
         FxNet.flare(l, from, 6F, st.color, 22);
         FxNet.shockwave(l, from, 14, st.color, 30);
         FxNet.shake(l, from, 48, 1.2F, 24);
@@ -228,33 +248,47 @@ public final class StoneSeats {
                 double arc = Math.min(12, lift.distanceTo(to) * 0.25) * Math.sin(Math.PI * k);
                 at = lift.lerp(to, k).add(0, arc, 0);
             }
+            if (f.gem != null) f.gem.teleportTo(at.x, at.y - 0.3, at.z);
             var dust = new DustParticleOptions(rgb(f.stone.color), 2.2F);
             l.sendParticles(dust, at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0);
             l.sendParticles(ParticleTypes.END_ROD, at.x, at.y, at.z, 2, 0.1, 0.1, 0.1, 0.02);
             if (t % 2 == 0) FxNet.flare(l, at, t <= hold ? 1.2F + t * 0.06F : 1.6F, f.stone.color, 4);
             if (t > hold && t % 4 == 0) Fx.sound(l, at, SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 0.6F + (t % 20) / 20F);
             if (t == hold) { Fx.sound(l, at, SoundEvents.FIREWORK_ROCKET_LAUNCH, 2.5F, 0.5F); FxNet.flare(l, at, 4F, 0xFFFFFF, 8); }
-            if (t >= hold + f.dur) { fill(l, f); return true; }
+            if (t >= hold + f.dur) { if (f.gem != null) f.gem.discard(); fill(l, f); return true; }
             return false;
         });
     }
 
+    /** Puts the stone in its seat's holder (a new indestructible stand if the old one is gone or not loaded) and marks the seat filled. */
+    private static StoneBossLedger.Seat place(ServerLevel l, Stone st, StoneBossLedger.Seat seat) {
+        StoneBossLedger led = StoneBossLedger.get(l.getServer());
+        ItemStack stack = seat.item() instanceof CompoundTag ct ? ItemStack.parseOptional(l.registryAccess(), ct) : ItemStack.EMPTY;
+        if (stack.isEmpty()) stack = new ItemStack(st.asItem());
+        Entity holder = l.getEntity(seat.holder());
+        if (holder instanceof ArmorStand as && as.isAlive()) as.setItemSlot(EquipmentSlot.byName(seat.slot()), stack);
+        else if (holder instanceof ItemFrame fr && fr.isAlive()) fr.setItem(stack, false);
+        else {
+            Vec3 at = seat.pos();
+            ArmorStand as = EntityType.ARMOR_STAND.create(l);
+            if (as == null) { InfinityStones.LOGGER.error("stone {}: could not create a holder at {}", st.key, at); return seat; }
+            as.moveTo(at.x, at.y - 1.85, at.z, 0, 0);   // head at the seat's spot
+            as.setInvisible(true); as.setNoGravity(true); as.setInvulnerable(true);
+            as.addTag(TAG_SEAT);
+            as.setItemSlot(EquipmentSlot.HEAD, stack);
+            l.addFreshEntity(as);
+            led.moveSeat(seat, as.getUUID(), "head", at);
+            for (StoneBossLedger.Seat s2 : led.altars(st.key)) if (s2.holder().equals(as.getUUID())) { seat = s2; break; }
+            InfinityStones.LOGGER.info("stone {}: holder missing, new stand at {}", st.key, at);
+        }
+        led.fillSeat(seat);
+        return seat;
+    }
+
     private static void fill(ServerLevel l, Flight f) {
         Vec3 at = f.seat.pos();
-        ItemStack stack = f.seat.item() instanceof CompoundTag ct ? ItemStack.parseOptional(l.registryAccess(), ct) : ItemStack.EMPTY;
-        if (stack.isEmpty()) stack = new ItemStack(f.stone.asItem());
-        Entity holder = l.getEntity(f.seat.holder());
-        boolean placed = false;
-        if (holder instanceof ArmorStand as) { as.setItemSlot(EquipmentSlot.byName(f.seat.slot()), stack); placed = true; }
-        else if (holder instanceof ItemFrame fr) { fr.setItem(stack, false); placed = true; }
-        if (!placed) {
-            ItemEntity it = new ItemEntity(l, at.x, at.y, at.z, stack);
-            it.setUnlimitedLifetime(); it.setInvulnerable(true); it.setGlowingTag(true); it.setDeltaMovement(Vec3.ZERO); it.setNoGravity(true);
-            l.addFreshEntity(it);
-        }
         for (Entity d : l.getEntities((Entity) null, new net.minecraft.world.phys.AABB(at, at).inflate(2), d -> d.getTags().contains(TAG_HOLO + "_" + f.stone.key)))
             d.discard();
-        StoneBossLedger.get(l.getServer()).fillSeat(f.seat);
         PowerForge.unlock(l, at, f.stone);
         FxNet.flare(l, at, 5F, f.stone.color, 20);
         FxNet.flare(l, at, 2F, 0xFFFFFF, 10);
