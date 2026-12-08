@@ -65,8 +65,13 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
                 ps.translate(-0.5F, -17.3F / 16F, -8.2F / 16F);
                 int light = e.corpseState() == 1 || e.corpseState() == 2 ? Math.min(packedLight, LightTexture.pack(4, 4)) : packedLight;
                 // mirroring flips the faces' winding: draw it without back-face culling or it renders inside out
-                MultiBufferSource twoSided = rt -> bs.getBuffer(rt == net.minecraft.client.renderer.Sheets.translucentItemSheet()
-                        ? RenderType.entityTranslucent(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS) : rt);
+                // and toned down to the body's own darkness (the bare item is bright gold): darker still on the dead body
+                float tone = e.corpseState() == 0 ? GLOVE_TONE : (e.corpseState() == 3 || e.corpseState() == 4 ? GLOVE_TONE * 0.85F : GLOVE_TONE_DEAD);
+                MultiBufferSource twoSided = rt -> {
+                    VertexConsumer vc = bs.getBuffer(rt == net.minecraft.client.renderer.Sheets.translucentItemSheet()
+                            ? RenderType.entityTranslucent(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS) : rt);
+                    return new Toned(vc, tone);
+                };
                 com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, twoSided, light, OverlayTexture.NO_OVERLAY, null,
                         net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
                 ps.popPose();
@@ -80,6 +85,18 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
                         OverlayTexture.NO_OVERLAY, glowColor);
             }
         });
+    }
+
+    private static final float GLOVE_TONE = 0.62F, GLOVE_TONE_DEAD = 0.42F;
+
+    /** Passes vertices through with their colour scaled (the gauntlet item has no tint of its own). */
+    private record Toned(VertexConsumer vc, float k) implements VertexConsumer {
+        @Override public VertexConsumer addVertex(float x, float y, float z) { vc.addVertex(x, y, z); return this; }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) { vc.setColor((int) (r * k), (int) (g * k), (int) (b * k), a); return this; }
+        @Override public VertexConsumer setUv(float u, float v) { vc.setUv(u, v); return this; }
+        @Override public VertexConsumer setUv1(int u, int v) { vc.setUv1(u, v); return this; }
+        @Override public VertexConsumer setUv2(int u, int v) { vc.setUv2(u, v); return this; }
+        @Override public VertexConsumer setNormal(float x, float y, float z) { vc.setNormal(x, y, z); return this; }
     }
 
     /** Tint for the emissive layer, worked out in render() just before the body is drawn. */
