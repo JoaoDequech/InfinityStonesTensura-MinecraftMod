@@ -30,7 +30,8 @@ public final class LabBridge {
     /** Passive lab: the window is parked on another monitor and never keeps the mouse (see launch-ofa-test.ps1 -Passive). */
     private static final boolean PASSIVE = Boolean.getBoolean("infinity.lab.passive");
     private static final ArrayDeque<String> QUEUE = new ArrayDeque<>();
-    private static int waitTicks, poll;
+    private static int waitTicks, poll, mineTicks;
+    private static boolean sneak;
     private static boolean placed;
 
     @SubscribeEvent
@@ -58,6 +59,14 @@ public final class LabBridge {
                 }
             } catch (Exception ex) { InfinityStones.LOGGER.warn("labctl read failed: {}", ex.toString()); }
         }
+        if (mineTicks > 0 && mc.player != null && mc.gameMode != null) {     // holding the attack key on a block
+            if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bh && bh.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+                mc.gameMode.continueDestroyBlock(bh.getBlockPos(), bh.getDirection());
+                mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+            if (--mineTicks == 0) mc.gameMode.stopDestroyBlock();
+        }
+        if (sneak && mc.player != null) mc.options.keyShift.setDown(true);   // the unfocused window would drop the key
         while (!QUEUE.isEmpty()) {
             if (waitTicks > 0) { waitTicks--; return; }
             String line = QUEUE.poll();
@@ -86,6 +95,25 @@ public final class LabBridge {
                         }
                         else ok = false;
                     }
+                    case "attack" -> {  // one left click, as the mouse does it (air, block or entity)
+                        if (mc.player == null || mc.gameMode == null) ok = false;
+                        else {
+                            var hr = mc.hitResult;
+                            if (hr instanceof net.minecraft.world.phys.EntityHitResult eh) mc.gameMode.attack(mc.player, eh.getEntity());
+                            else if (hr instanceof net.minecraft.world.phys.BlockHitResult bh && hr.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK)
+                                mc.gameMode.startDestroyBlock(bh.getBlockPos(), bh.getDirection());
+                            else net.neoforged.neoforge.common.CommonHooks.onEmptyLeftClick(mc.player);
+                            mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                        }
+                    }
+                    case "mine" -> {    // hold the attack key on the targeted block for N ticks (breaks it by hand)
+                        if (mc.player != null && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bh && bh.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+                            mc.gameMode.startDestroyBlock(bh.getBlockPos(), bh.getDirection());
+                            mineTicks = Integer.parseInt(arg.trim());
+                            waitTicks = mineTicks;
+                        } else ok = false;
+                    }
+                    case "sneak" -> { sneak = arg.trim().equals("on"); mc.options.keyShift.setDown(sneak); }
                     case "slot" -> { if (mc.player != null) mc.player.getInventory().selected = Integer.parseInt(arg.trim()); else ok = false; }
                     case "drop" -> {    // the Q key: throws the held stack forward, as a player would
                         if (mc.player != null && !mc.player.getMainHandItem().isEmpty()) { mc.player.drop(true); mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); }
