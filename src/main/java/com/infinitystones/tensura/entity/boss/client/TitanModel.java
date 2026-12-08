@@ -22,9 +22,11 @@ public class TitanModel extends EntityModel<TitanEntity> {
     private final ModelPart root, pelvis, torso, head, jaw, plateL, plateR, core;
     private final ModelPart legL, legR, shinL, shinR, armL, armR, foreL, foreR, fistL, fistR;
     private final ModelPart[] chainL = new ModelPart[6], chainR = new ModelPart[6];
+    /** Rest-pose world pitch/roll of each forearm, so the chain physics sees only how far the arm moved. */
+    private final float restPL, restPR, restRL, restRR;
 
     /** Client copy of when the current attack started (the server only syncs which attack is running). */
-    static final class Track { int atk, start; float open; }
+    static final class Track { int atk, start; float open; final ChainSim simL = new ChainSim(6), simR = new ChainSim(6); }
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
     /** Set by the renderer: a dying Titan cools into stone instead of flashing the vanilla red hurt tint. */
     boolean cooling;
@@ -45,7 +47,11 @@ public class TitanModel extends EntityModel<TitanEntity> {
             chainL[k] = pl = pl.getChild("chain_L_" + (k + 1));
             chainR[k] = pr = pr.getChild("chain_R_" + (k + 1));
         }
+        restPL = pitch(foreL, armL); restPR = pitch(foreR, armR); restRL = roll(foreL, armL); restRR = roll(foreR, armR);
     }
+
+    private float pitch(ModelPart fore, ModelPart arm) { return pelvis.xRot + torso.xRot + arm.xRot + fore.xRot; }
+    private float roll(ModelPart fore, ModelPart arm) { return pelvis.zRot + torso.zRot + arm.zRot + fore.zRot; }
 
     public static LayerDefinition createBodyLayer() {
             MeshDefinition mesh = new MeshDefinition();
@@ -300,13 +306,21 @@ public class TitanModel extends EntityModel<TitanEntity> {
         plateL.yRot -= tr.open * 1.25F; plateR.yRot += tr.open * 1.25F;
         core.z -= tr.open * 0.6F;
 
-        // ---- chains: inertia from the arms and the walk, a small idle sway
+        // ---- chains: real pendulum physics (ChainSim) driven by the arms, the body's acceleration and its turns,
+        // plus a faint idle sway so a still Titan's chains are never frozen
+        float pt = t - (int) t;
+        double px = Mth.lerp(pt, e.xo, e.getX()), pz = Mth.lerp(pt, e.zo, e.getZ());
+        float yaw = Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot);
+        float dPL = pitch(foreL, armL) - restPL, dPR = pitch(foreR, armR) - restPR;
+        float dRL = roll(foreL, armL) - restRL, dRR = roll(foreR, armR) - restRR;
+        tr.simL.step(t, dPL, dRL, px, pz, yaw);
+        tr.simR.step(t, dPR, dRR, px, pz, yaw);
         for (int k = 0; k < 6; k++) {
-            float lag = (k + 1) * 0.12F;
-            chainL[k].xRot += -armL.xRot * 0.12F + Mth.sin(t * 0.09F + k * 0.6F) * 0.06F + sw * 0.08F;
-            chainR[k].xRot += -armR.xRot * 0.12F + Mth.sin(t * 0.09F + k * 0.6F + 1.3F) * 0.06F - sw * 0.08F;
-            chainL[k].zRot += Mth.sin(t * 0.07F + lag) * 0.05F;
-            chainR[k].zRot += Mth.cos(t * 0.07F + lag) * 0.05F;
+            float idle = Mth.sin(t * 0.06F + k * 0.5F) * 0.02F;
+            chainL[k].xRot += tr.simL.pitch(k, dPL) + idle;
+            chainR[k].xRot += tr.simR.pitch(k, dPR) + idle;
+            chainL[k].zRot += tr.simL.roll(k, dRL);
+            chainR[k].zRot += tr.simR.roll(k, dRR);
         }
 
         // ---- death: kneels and cools into a statue

@@ -24,7 +24,9 @@ public class CrimsonWeaverModel extends EntityModel<CrimsonWeaverEntity> {
     private final ModelPart armL, armR, foreL, foreR, handL, handR, orb, blade, hammer;
     private final ModelPart[] drops = new ModelPart[5];
 
-    static final class Track { int atk, start; }
+    static final class Track { int atk, start; final ChainSim cloth = new ChainSim(2); }
+    /** Rest pitch/roll of what the cloth hangs from, so its physics sees only how far the body leaned. */
+    private float restP, restR;
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
 
     public CrimsonWeaverModel(ModelPart root) {
@@ -42,6 +44,7 @@ public class CrimsonWeaverModel extends EntityModel<CrimsonWeaverEntity> {
         blade = foreR.getChild("blade"); hammer = foreR.getChild("hammer");
         drops[0] = torso.getChild("drop_1"); drops[1] = torso.getChild("drop_2"); drops[2] = torso.getChild("drop_3");
         drops[3] = pelvis.getChild("drop_4"); drops[4] = head.getChild("drop_5");
+        restP = pelvis.xRot + torso.xRot; restR = pelvis.zRot + torso.zRot;
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -242,6 +245,11 @@ public class CrimsonWeaverModel extends EntityModel<CrimsonWeaverEntity> {
             pool.xScale = pool.zScale = 1 + melt * 1.5F;
             crown.y -= ease(d * 2) * 4F;
         }
+        // ---- cloth physics (ChainSim): it trails when the body speeds up, swings when it stops or turns
+        float clP = pelvis.xRot + torso.xRot - restP, clR = pelvis.zRot + torso.zRot - restR;
+        tr.cloth.step(e, t, clP, clR);
+        cape.xRot += Math.max(-0.2F, tr.cloth.pitch(0, clP)); cape.zRot += tr.cloth.roll(0, clR) * 0.5F;
+        capeLow.xRot += Math.max(-0.2F, tr.cloth.pitch(1, clP)); capeLow.zRot += tr.cloth.roll(1, clR) * 0.5F;
     }
 
     private void intro(float age) {

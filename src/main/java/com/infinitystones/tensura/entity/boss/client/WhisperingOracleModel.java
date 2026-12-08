@@ -24,7 +24,9 @@ public class WhisperingOracleModel extends EntityModel<WhisperingOracleEntity> {
     private final ModelPart armL, armR, foreL, foreR, handL, handR, scepter, ghostL, ghostR;
     private final ModelPart[] pages = new ModelPart[5];
 
-    static final class Track { int atk, start; }
+    static final class Track { int atk, start; final ChainSim cloth = new ChainSim(2); }
+    /** Rest pitch/roll of what the cloth hangs from, so its physics sees only how far the body leaned. */
+    private float restP, restR;
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
 
     public WhisperingOracleModel(ModelPart root) {
@@ -41,6 +43,7 @@ public class WhisperingOracleModel extends EntityModel<WhisperingOracleEntity> {
         ghostL = torso.getChild("ghost_L"); ghostR = torso.getChild("ghost_R");
         pages[0] = torso.getChild("drop_1"); pages[1] = torso.getChild("drop_2"); pages[2] = torso.getChild("drop_3");
         pages[3] = pelvis.getChild("drop_4"); pages[4] = head.getChild("drop_5");
+        restP = pelvis.xRot + torso.xRot; restR = pelvis.zRot + torso.zRot;
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -240,6 +243,11 @@ public class WhisperingOracleModel extends EntityModel<WhisperingOracleEntity> {
             crown.xScale = crown.zScale = 1 + spread * 2F; crown.y -= spread * 4F;
             robe3.xScale = robe3.zScale = Math.max(0.05F, 1 - spread * 0.8F);
         }
+        // ---- cloth physics (ChainSim): it trails when the body speeds up, swings when it stops or turns
+        float clP = pelvis.xRot + torso.xRot - restP, clR = pelvis.zRot + torso.zRot - restR;
+        tr.cloth.step(e, t, clP, clR);
+        cape.xRot += Math.max(-0.2F, tr.cloth.pitch(0, clP)); cape.zRot += tr.cloth.roll(0, clR) * 0.5F;
+        capeLow.xRot += Math.max(-0.2F, tr.cloth.pitch(1, clP)); capeLow.zRot += tr.cloth.roll(1, clR) * 0.5F;
     }
 
     private void intro(float age) {

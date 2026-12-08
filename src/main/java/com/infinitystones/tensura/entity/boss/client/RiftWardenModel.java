@@ -22,7 +22,9 @@ public class RiftWardenModel extends EntityModel<RiftWardenEntity> {
     private final ModelPart root, pelvis, torso, head, crown, frame, frameIn, stone, cape, capeLow, skirt1, skirt2, skirt3;
     private final ModelPart armL, armR, foreL, foreR, compass, glaive;
 
-    static final class Track { int atk, start; }
+    static final class Track { int atk, start; final ChainSim cloth = new ChainSim(2); }
+    /** Rest pitch/roll of what the cloth hangs from, so its physics sees only how far the body leaned. */
+    private float restP, restR;
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
 
     public RiftWardenModel(ModelPart root) {
@@ -38,6 +40,7 @@ public class RiftWardenModel extends EntityModel<RiftWardenEntity> {
         foreL = armL.getChild("forearm_L"); foreR = armR.getChild("forearm_R");
         compass = foreL.getChild("hand_L").getChild("compass");
         glaive = foreR.getChild("hand_R").getChild("glaive");
+        restP = pelvis.xRot + torso.xRot; restR = pelvis.zRot + torso.zRot;
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -236,6 +239,11 @@ public class RiftWardenModel extends EntityModel<RiftWardenEntity> {
             crown.y -= ease(d * 2) * 3F;
             skirt3.xScale = skirt3.zScale = 1 - ease(d * 2) * 0.6F;
         }
+        // ---- cloth physics (ChainSim): it trails when the body speeds up, swings when it stops or turns
+        float clP = pelvis.xRot + torso.xRot - restP, clR = pelvis.zRot + torso.zRot - restR;
+        tr.cloth.step(e, t, clP, clR);
+        cape.xRot += Math.max(-0.2F, tr.cloth.pitch(0, clP)); cape.zRot += tr.cloth.roll(0, clR) * 0.5F;
+        capeLow.xRot += Math.max(-0.2F, tr.cloth.pitch(1, clP)); capeLow.zRot += tr.cloth.roll(1, clR) * 0.5F;
     }
 
     private void intro(float age) {
