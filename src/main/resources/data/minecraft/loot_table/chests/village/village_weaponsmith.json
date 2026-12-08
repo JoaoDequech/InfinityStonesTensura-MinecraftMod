@@ -162,11 +162,6 @@
           {
             "type": "minecraft:item",
             "name": "minecraft:diamond_horse_armor"
-          },
-          {
-            "type": "minecraft:item",
-            "name": "infinity:infinity_gauntlet_cast",
-            "weight": 3
           }
         ],
         "rolls": {

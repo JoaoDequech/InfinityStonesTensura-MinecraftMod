@@ -77,6 +77,11 @@ public final class LabBridge {
                     case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> {});
                     case "wait" -> waitTicks = Integer.parseInt(arg.trim());
                     case "close" -> mc.setScreen(null);
+                    case "use" -> {     // right-click whatever the crosshair is on
+                        if (mc.player != null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult eh)
+                            mc.gameMode.interact(mc.player, eh.getEntity(), net.minecraft.world.InteractionHand.MAIN_HAND);
+                        else ok = false;
+                    }
                     case "respawn" -> { if (mc.player != null) { mc.player.respawn(); mc.setScreen(null); } else ok = false; }
                     case "look" -> { if (mc.player != null) { String[] p = arg.split(" "); mc.player.setYRot(Float.parseFloat(p[0])); mc.player.setXRot(Float.parseFloat(p[1])); } }
                     case "persp" -> mc.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(arg.trim())]);

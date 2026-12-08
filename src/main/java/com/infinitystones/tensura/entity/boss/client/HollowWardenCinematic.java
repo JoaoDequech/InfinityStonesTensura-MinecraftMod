@@ -59,7 +59,11 @@ public final class HollowWardenCinematic {
             // look for a scene to start
             for (var en : mc.level.entitiesForRendering()) {
                 if (!(en instanceof HollowWardenEntity w) || w.distanceTo(mc.player) > RANGE) continue;
-                if (w.isDeadOrDying() && lastDeathBoss != w.getId()) { start(w, Scene.DEATH, HollowWardenEntity.DEATH_TICKS - w.deathTime, w.deathTime); break; }
+                if (w.corpseState() != 0) {                 // seated: once it is woken, the same body plays its films again
+                    if (w.corpseState() == 3 || w.corpseState() == 4) { if (lastDeathBoss == w.getId()) lastDeathBoss = -1; if (lastIntroBoss == w.getId()) lastIntroBoss = -1; if (lastPhaseBoss == w.getId()) lastPhaseBoss = -1; }
+                    continue;
+                }
+                if (w.isDeadOrDying() && lastDeathBoss != w.getId()) { start(w, Scene.DEATH, 2400 - w.deathTime, w.deathTime); break; }
                 if (w.isTransitioning() && lastPhaseBoss != w.getId()) { start(w, Scene.PHASE, HollowWardenEntity.TRANSITION_TICKS, 0); break; }
                 if (w.introLeft() > 8 && lastIntroBoss != w.getId()) { start(w, Scene.INTRO, w.introLeft(), HollowWardenEntity.INTRO_TICKS - w.introLeft()); break; }
             }
@@ -68,6 +72,8 @@ public final class HollowWardenCinematic {
         var boss = mc.level.getEntity(bossId) instanceof HollowWardenEntity w ? w : null;
         sceneTick++;
         if (boss == null || sceneTick >= sceneLen || !(mc.screen instanceof Film)) { stop(); return; }
+        // the death film runs until the body has landed in the throne and the camera has handed back
+        if (scene == Scene.DEATH && (boss.corpseState() == 1 || boss.corpseState() == 2) && boss.corpseTicks() > HollowWardenEntity.SIT_TICKS + 46) { stop(); return; }
         if (scene == Scene.INTRO && sceneTick == 66) shake = 1F;
         if (scene == Scene.PHASE && (sceneTick == 6 || sceneTick == 112)) shake = 1F;
         if (scene == Scene.DEATH && sceneTick == 172) shake = 1.4F;
@@ -158,10 +164,24 @@ public final class HollowWardenCinematic {
                     float k = Mth.clamp((t - 140) / 32F, 0F, 1F), blast = Mth.clamp((t - 172) / 4F, 0F, 1F);
                     eye = b.add(side.scale(8 + 14 * blast)).add(0, 6 + 3 * blast, 0);
                     look = b.add(0, 6.5 - k, 0);
-                } else {                            // the relic hanging in the air, then back to the player
-                    float k = Mth.clamp((t - 176) / 24F, 0F, 1F);
-                    eye = b.add(side.scale(10)).add(right.scale(3)).add(0, 4, 0).lerp(player.add(0, 1.62, 0), easeInOut(Math.max(0F, (k - 0.5F) * 2F)));
-                    look = b.add(0, 6.5, 0);
+                } else if (w.corpseState() == 0) {   // the blast settles; it is still on its knees
+                    eye = b.add(side.scale(18)).add(right.scale(4)).add(0, 7, 0);
+                    look = b.add(0, 4, 0);
+                } else {
+                    Vec3 fwd = Vec3.directionFromRotation(0, w.getYRot());
+                    Vec3 rgt = new Vec3(-fwd.z, 0, fwd.x);
+                    Vec3 want, at;
+                    if (w.corpseState() == 5) {      // staggering: tracked from beside and a little ahead
+                        want = b.add(rgt.scale(11)).add(fwd.scale(5)).add(0, 5, 0);
+                        at = b.add(0, 5, 0).add(fwd.scale(2));
+                    } else {                         // the fall into the throne, held, then back to the player
+                        float back = Mth.clamp((w.corpseTicks() - HollowWardenEntity.SIT_TICKS - 30) / 16F, 0F, 1F);
+                        want = b.add(fwd.scale(13)).add(rgt.scale(4)).add(0, 4.5, 0).lerp(player.add(0, 1.62, 0), easeInOut(back));
+                        at = b.add(0, 3.2, 0);
+                    }
+                    Vec3 was = cam.position().add(0, cam.getEyeHeight(), 0);
+                    eye = was.distanceTo(want) > 40 ? want : was.lerp(want, 0.12);
+                    look = at;
                 }
             }
         }

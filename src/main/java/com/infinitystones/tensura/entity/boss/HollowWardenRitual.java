@@ -81,7 +81,7 @@ public final class HollowWardenRitual {
         Structure sanctum = l.registryAccess().registryOrThrow(Registries.STRUCTURE).get(SANCTUM);
         if (sanctum == null || !l.structureManager().getStructureWithPieceAt(top, sanctum).isValid()) return;
         for (Rite r : RITES) if (r.level == l && r.altar.closerThan(top, 2)) return;
-        if (!l.getEntitiesOfClass(HollowWardenEntity.class, new AABB(top).inflate(64), w -> w.isAlive()).isEmpty()) return;
+        if (!l.getEntitiesOfClass(HollowWardenEntity.class, new AABB(top).inflate(64), w -> w.isAlive() && w.corpseState() != 1 && w.corpseState() != 2).isEmpty()) return;
         item.getItem().shrink(1);
         if (item.getItem().isEmpty()) item.discard();
         // the offering: one block lifted off the altar, held in the air for the whole rite, then consumed
@@ -111,7 +111,7 @@ public final class HollowWardenRitual {
             Long last = HINTED.get(p.getUUID());
             if (last != null && l.getGameTime() - last < 1200) continue;
             if (!l.structureManager().getStructureWithPieceAt(p.blockPosition(), sanctum).isValid()) continue;
-            if (!RITES.isEmpty() || !l.getEntitiesOfClass(HollowWardenEntity.class, p.getBoundingBox().inflate(64), w -> w.isAlive()).isEmpty()) continue;
+            if (!RITES.isEmpty() || !l.getEntitiesOfClass(HollowWardenEntity.class, p.getBoundingBox().inflate(64), w -> w.isAlive() && w.corpseState() != 1 && w.corpseState() != 2).isEmpty()) continue;
             HINTED.put(p.getUUID(), l.getGameTime());
             // a subtitle, not the action bar: some packs clear the action bar every tick
             if (p instanceof net.minecraft.server.level.ServerPlayer sp) {
@@ -279,8 +279,15 @@ public final class HollowWardenRitual {
         Vec3 want = Vec3.atBottomCenterOf(floor).subtract(dir.scale(9));
         w.moveTo(want.x, floor.getY(), want.z, (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90F, 0F);
         w.setArenaCenter(floor);
+        w.setAltar(altar);
         w.finalizeSpawn(l, l.getCurrentDifficultyAt(floor), MobSpawnType.EVENT, null);
         Vec3 safe = w.safeSpot(want, Vec3.atBottomCenterOf(floor).add(dir.scale(3)));
+        // its body still sits on the throne: the rite wakes it, and it walks back to the altar
+        for (HollowWardenEntity seated : l.getEntitiesOfClass(HollowWardenEntity.class, new AABB(altar).inflate(64), e -> e.corpseState() == 1 || e.corpseState() == 2)) {
+            seated.setAltar(altar);
+            seated.rise(safe, floor);
+            return;
+        }
         w.moveTo(safe.x, safe.y, safe.z, w.getYRot(), 0F);
         l.addFreshEntity(w);
     }

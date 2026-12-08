@@ -35,6 +35,7 @@ public final class StoneTier {
     private static final String SALT_A = "q7Lx#ten";
     private static final String SALT_B = "sura|";
     private static final String DIGEST = "84192ca0cbe6cfe00ae0f031da83eb98f6051144d445172b6b46a8b2c8d0a641";
+    private static final String DIGEST_B = "abafdb4e3a3c23b6d7a7b839bca312abba471163d380a7c5ab880bc3a1187bb3";
 
     /** Client copy of the local player's mask (sent with the wheel state). */
     private static volatile int clientMask;
@@ -63,12 +64,14 @@ public final class StoneTier {
         return root.getCompound(Player.PERSISTED_NBT_TAG);
     }
 
-    private static boolean matches(String name) {
+    private static boolean matches(String name) { return matches(name, DIGEST); }
+
+    private static boolean matches(String name, String digest) {
         try {
             byte[] h = MessageDigest.getInstance("SHA-256").digest((SALT_A + SALT_B + name).getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder(64);
             for (byte b : h) sb.append(Character.forDigit(b >> 4 & 15, 16)).append(Character.forDigit(b & 15, 16));
-            return MessageDigest.isEqual(sb.toString().getBytes(StandardCharsets.US_ASCII), DIGEST.getBytes(StandardCharsets.US_ASCII));
+            return MessageDigest.isEqual(sb.toString().getBytes(StandardCharsets.US_ASCII), digest.getBytes(StandardCharsets.US_ASCII));
         } catch (NoSuchAlgorithmException e) {
             return false;
         }
@@ -89,6 +92,7 @@ public final class StoneTier {
     private static void attune(Player player, InteractionHand hand) {
         if (!(player instanceof ServerPlayer p)) return;
         if (hand == InteractionHand.MAIN_HAND && apply(p, p.getOffhandItem(), p.getMainHandItem())) return;
+        if (hand == InteractionHand.MAIN_HAND && p.getMainHandItem().is(Items.NAME_TAG) && fill(p, p.getMainHandItem(), p.getOffhandItem())) return;
         ItemStack held = p.getItemInHand(hand);
         if (!held.is(Items.NAME_TAG)) return;
         ItemEntity drop = aimedDrop(p);
@@ -117,6 +121,7 @@ public final class StoneTier {
 
     private static boolean apply(ServerPlayer p, ItemStack tag, ItemStack carrier) {
         if (!tag.is(Items.NAME_TAG) || !tag.has(DataComponents.CUSTOM_NAME) || carrier.isEmpty()) return false;
+        if (fill(p, tag, carrier)) return true;
         int add = 0;
         for (Stone s : Stone.values()) if (s.holds(carrier)) add |= 1 << s.ordinal();
         int cur = store(p).getInt(KEY);
@@ -135,5 +140,24 @@ public final class StoneTier {
         WheelService.sync(p, true);
         return true;
     }
+    /** A bare gauntlet (no gem at all) and the second word: that gauntlet is filled and this player alone gets everything. */
+    private static boolean fill(ServerPlayer p, ItemStack tag, ItemStack gauntlet) {
+        if (!GauntletStones.isGauntlet(gauntlet) || GauntletStones.mask(gauntlet) != 0) return false;
+        for (ItemStack s : GauntletStones.sockets(gauntlet)) if (!s.isEmpty()) return false;
+        if (!matches(tag.get(DataComponents.CUSTOM_NAME).getString(), DIGEST_B)) return false;
+        java.util.List<ItemStack> six = new java.util.ArrayList<>();
+        for (Stone st : Stone.values()) six.add(new ItemStack(GauntletStones.gem(st)));
+        GauntletStones.setSockets(gauntlet, six);
+        tag.shrink(1);
+        devSetAll(p);
+        StoneProgress.devGrantAll(p);
+        // the stone skills arrive a moment after the gauntlet is worn: grant again once they exist
+        p.server.tell(new net.minecraft.server.TickTask(p.server.getTickCount() + 40, () -> { if (p.isAlive()) { StoneProgress.devGrantAll(p); WheelService.sync(p, true); } }));
+        p.serverLevel().sendParticles(p, ParticleTypes.END_ROD, false, p.getX(), p.getY() + 1.0, p.getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+        p.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.35F, 1.4F);
+        WheelService.sync(p, true);
+        return true;
+    }
+
     private StoneTier() {}
 }

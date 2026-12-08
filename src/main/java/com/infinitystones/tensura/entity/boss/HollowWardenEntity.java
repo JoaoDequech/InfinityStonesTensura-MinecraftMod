@@ -56,6 +56,12 @@ public class HollowWardenEntity extends Monster {
             SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> INTRO =
             SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.INT);
+    /** After death: 0 fighting, 1 seated holding the gauntlet, 2 seated empty-handed, 3 rising with it, 4 rising empty (it re-forms). */
+    private static final EntityDataAccessor<Integer> CORPSE =
+            SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.INT);
+    /** Ticks since CORPSE last changed (drives the sit-down and stand-up animations). */
+    private static final EntityDataAccessor<Integer> CORPSE_T =
+            SynchedEntityData.defineId(HollowWardenEntity.class, EntityDataSerializers.INT);
     /** Length of the entrance: rises out of the void, unfolds, roars. */
     public static final int INTRO_TICKS = 80;
     boolean introduced;
@@ -112,13 +118,20 @@ public class HollowWardenEntity extends Monster {
 
     // Phase transition timing
     public static final int TRANSITION_TICKS = 120; // 6 s: kneels, rises, the six stones tear out, orbit and slam back in
-    /** Length of the death sequence (the body stays until the end, then the loot drops). */
-    public static final int DEATH_TICKS = 200;
+    /** The stones tear out and the body bursts at 172; loot at 176. */
+    public static final int BLAST_TICKS = 200;
+
+    /** Then the body drifts to the throne and sits: the death ends there (it stays, seated). */
+    public static final int DEATH_TICKS = 196;
+    /** The throw into the throne; standing up from it before walking off. */
+    public static final int SIT_TICKS = 14, RISE_STAND = 44;
     private int transitionTimer = 0;
 
     // Arena anchor (set on spawn or first tick)
     @Nullable
     private BlockPos arenaCenter;
+    /** The altar it was called at; the arena centre drifts (it sits on the altar column), this does not. */
+    @Nullable private BlockPos altarTop;
 
     // Boss bar
     private final ServerBossEvent bossEvent = new ServerBossEvent(
@@ -165,11 +178,20 @@ public class HollowWardenEntity extends Monster {
         builder.define(RIGHT_ARM_DISABLED, false);
         builder.define(INTRO, 0);
         builder.define(DECOY, false);
+        builder.define(CORPSE, 0);
+        builder.define(CORPSE_T, 0);
     }
 
     // ---------------------------------------------------------------- Mirror Legion (Reality): it splits into three
     // smaller copies; the two false ones fight too, and shatter at the first touch. Hitting the true one ends it.
     public boolean isDecoy() { return entityData.get(DECOY); }
+    public int corpseState() { return entityData.get(CORPSE); }
+    public int corpseTicks() { return entityData.get(CORPSE_T); }
+    /** Whether the gauntlet is on its hand right now (seated, or re-formed while it stands up). */
+    public boolean holdsGauntlet() {
+        int c = corpseState();
+        return c == 0 || c == 1 || c == 3 || c == 5 || (c == 4 && corpseTicks() >= 34);
+    }
     @Nullable java.util.UUID decoyOwner;
     int decoyLife, legionLeft;
     /** Damage scale for everything it deals: the false copies hit for less. */
@@ -218,10 +240,15 @@ public class HollowWardenEntity extends Monster {
             tag.putInt("ArenaY", arenaCenter.getY());
             tag.putInt("ArenaZ", arenaCenter.getZ());
         }
+        if (altarTop != null) {
+            tag.putLong("AltarTop", altarTop.asLong());
+        }
         tag.putInt("HeadHits", headHitCount);
         tag.putBoolean("LeftArmDisabled", isLeftArmDisabled());
         tag.putBoolean("RightArmDisabled", isRightArmDisabled());
         tag.putBoolean("Introduced", introduced || introLeft() > 0);
+        int c = corpseState();
+        if (c != 0) tag.putInt("Corpse", c == 3 || c == 5 ? 1 : (c == 4 ? 2 : c));   // a rise cut by a restart waits for the next rite
     }
 
     @Override
@@ -232,11 +259,14 @@ public class HollowWardenEntity extends Monster {
         if (tag.contains("ArenaX")) {
             arenaCenter = new BlockPos(tag.getInt("ArenaX"), tag.getInt("ArenaY"), tag.getInt("ArenaZ"));
         }
+        if (tag.contains("AltarTop")) altarTop = BlockPos.of(tag.getLong("AltarTop"));
         headHitCount = tag.getInt("HeadHits");
         entityData.set(LEFT_ARM_DISABLED, tag.getBoolean("LeftArmDisabled"));
         entityData.set(RIGHT_ARM_DISABLED, tag.getBoolean("RightArmDisabled"));
         introduced = tag.getBoolean("Introduced");
         if (tag.contains("ForceAttack")) forceAttack = tag.getInt("ForceAttack");
+        entityData.set(CORPSE, tag.getInt("Corpse"));
+        entityData.set(CORPSE_T, SIT_TICKS);
         updateBossBar();
     }
 
@@ -263,6 +293,13 @@ public class HollowWardenEntity extends Monster {
 
     @Override
     public void tick() {
+        if (corpseState() != 0) {
+            super.tick();
+            setDeltaMovement(Vec3.ZERO);
+            if (level().isClientSide) deathTime = 0;
+            else tickCorpse();
+            return;
+        }
         super.tick();
 
         if (!level().isClientSide && isDecoy()) {
@@ -279,6 +316,10 @@ public class HollowWardenEntity extends Monster {
             if (!introduced) {
                 introduced = true;
                 startIntro();
+            }
+            if (introLeft() <= 0 && !isDeadOrDying() && getTarget() != null && !isTransitioning()) {
+                if (!lastSaid && getHealth() < getMaxHealth() * 0.25F) { lastSaid = true; say("last", 80); }
+                else if (tickCount - voiceAt > 520 && getAttackState() == ATK_NONE && random.nextInt(40) == 0) say("taunt" + (1 + random.nextInt(4)), 90);
             }
             if (introLeft() > 0) {
                 entityData.set(INTRO, introLeft() - 1);
@@ -380,6 +421,22 @@ public class HollowWardenEntity extends Monster {
 
     public void setAttackState(int state) {
         entityData.set(ATTACK_STATE, state);
+        String line = switch (state) {
+            case ATK_METEOR_LEAP -> "meteor"; case ATK_PUPPET_STRINGS -> "strings"; case ATK_PSYCHIC_LANCES -> "lance";
+            case ATK_GRAVITY_WELL -> "gravity"; case ATK_MIRROR_LEGION -> "mirror"; case ATK_SOUL_LEGION -> "legion";
+            case ATK_REAPER_CHAINS -> "chains"; case ATK_TEMPEST -> "tempest"; case ATK_REWIND -> "rewind";
+            default -> null;
+        };
+        if (line != null && tickCount - voiceAt > 140) say(line, 50);
+    }
+
+    // ---- voice: a dry, close whisper; never from the copies
+    private int voiceAt = -1000;
+    private boolean lastSaid;
+    private void say(String line, int life) {
+        if (level().isClientSide || isDecoy()) return;
+        BossVoice.say(this, "hollow_warden", line, 0xC4956A, BossVoice.STYLE_CALM, life);
+        voiceAt = tickCount;
     }
 
     private void startPhaseTransition() {
@@ -390,6 +447,7 @@ public class HollowWardenEntity extends Monster {
         getNavigation().stop();
         pending.clear();
         // the residue of all six stones tears loose at once
+        later(12, () -> say("phase2", 110));
         sfx(HollowWardenSounds.PHASE_CHOIR.get(), 6.0F, 1.0F);
         sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.WITHER_SPAWN), 4.0F, 0.6F);
         sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.WARDEN_EMERGE), 4.0F, 0.5F);
@@ -447,6 +505,7 @@ public class HollowWardenEntity extends Monster {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (corpseState() != 0) return false;
         if (source.is(DamageTypeTags.IS_FIRE)) return false; // Fire immune
         if (isDecoy()) {
             if (!level().isClientSide && source.getEntity() instanceof Player) HollowWardenArsenal.shatter(this, true);
@@ -552,6 +611,15 @@ public class HollowWardenEntity extends Monster {
         }
     }
 
+    @Override
+    public boolean killedEntity(net.minecraft.server.level.ServerLevel l, LivingEntity victim) {
+        if (victim instanceof net.minecraft.world.entity.player.Player p && !isDecoy()) {
+            StoneBossLedger.get(l.getServer()).addKill("hollow_warden", p.getGameProfile().getName());
+            later(12, () -> say(random.nextBoolean() ? "kill1" : "kill2", 70));
+        }
+        return super.killedEntity(l, victim);
+    }
+
     /** Loot waits for the end of the death sequence (see tickDeath). */
     @Override
     protected void dropAllDeathLoot(net.minecraft.server.level.ServerLevel level, DamageSource source) {
@@ -573,6 +641,7 @@ public class HollowWardenEntity extends Monster {
         int t = deathTime;
         int[] gems = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
         if (t == 1) {
+            say("death", 120);
             sfx(HollowWardenSounds.ROAR_LAYER.get(), 6.0F, 0.6F);
             sfx(HollowWardenSounds.DEATH_TOLL.get(), 8.0F, 1.0F);
             sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.WARDEN_DEATH), 4.0F, 0.4F);
@@ -607,12 +676,195 @@ public class HollowWardenEntity extends Monster {
             lootDropped = true;
             DamageSource src = deathCause != null ? deathCause : damageSources().generic();
             super.dropAllDeathLoot(sl, src);
+            BossDiary.drop(sl, "hollow_warden", core());
             HollowWardenRitual.markRelics(sl, core(), 6.0);
         }
-        if (t >= DEATH_TICKS) {
-            level().broadcastEntityEvent(this, (byte) 60);
-            remove(RemovalReason.KILLED);
+        if (t >= DEATH_TICKS) startWalk();
+    }
+
+    @Nullable private HollowThrone.Seat seat;
+    @Nullable private Vec3 riseTo, throwFrom;
+    private final java.util.ArrayList<Vec3> path = new java.util.ArrayList<>();
+
+    private BlockPos altarNear(net.minecraft.server.level.ServerLevel sl) {
+        if (altarTop != null && HollowWardenRitual.isAltar(sl, altarTop)) return altarTop;
+        BlockPos c = arenaCenter != null ? arenaCenter : blockPosition();
+        // the temple repeats the altar's block pattern under the floor: only an altar open to the room counts
+        BlockPos best = null;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-8, -6, -8), c.offset(8, 14, 8)))
+            if (HollowWardenRitual.isAltar(sl, p) && sl.getBlockState(p.above()).getCollisionShape(sl, p.above()).isEmpty()
+                    && (best == null || p.distSqr(c) < best.distSqr(c))) best = p.immutable();
+        return best != null ? best : c.above(2);
+    }
+
+    /** End of the blast: the dead thing gets up and staggers to its throne (state 5). */
+    private void startWalk() {
+        dead = false;
+        deathTime = 0;
+        setHealth(getMaxHealth());
+        setNoAi(true);
+        setNoGravity(true);
+        setPersistenceRequired();
+        setTarget(null);
+        entityData.set(PHASE, PHASE_1);
+        entityData.set(TRANSITIONING, false);
+        setLeftArmDisabled(false);
+        setRightArmDisabled(false);
+        bossEvent.removeAllPlayers();
+        BlockPos altar = level() instanceof net.minecraft.server.level.ServerLevel sl ? altarNear(sl) : blockPosition();
+        seat = level() instanceof net.minecraft.server.level.ServerLevel sl ? HollowThrone.place(sl, altar) : null;
+        if (seat == null) seat = new HollowThrone.Seat(position(), getYRot(), position());
+        route(position(), seat.front(), Vec3.atBottomCenterOf(altar));
+        com.infinitystones.tensura.InfinityStones.LOGGER.debug("[throne] walk from {} via {} to seat {}", position(), path, seat.pos());
+        entityData.set(CORPSE, 5);
+        entityData.set(CORPSE_T, 0);
+    }
+
+    /** A straight walk, stepping around the altar when it stands in the way. */
+    private void route(Vec3 from, Vec3 to, Vec3 altar) {
+        path.clear();
+        Vec3 d = to.subtract(from).multiply(1, 0, 1);
+        double len = d.length();
+        if (len > 1) {
+            Vec3 a = altar.subtract(from).multiply(1, 0, 1);
+            double along = Mth.clamp(a.dot(d) / (len * len), 0, 1);
+            Vec3 closest = from.add(d.scale(along));
+            if (closest.multiply(1, 0, 1).distanceTo(altar.multiply(1, 0, 1)) < 4.5 && along > 0.05 && along < 0.95) {
+                Vec3 side = new Vec3(-d.z, 0, d.x).normalize();
+                if (side.dot(closest.subtract(altar)) < 0) side = side.scale(-1);
+                path.add(altar.add(side.scale(6.5)).with(net.minecraft.core.Direction.Axis.Y, Mth.lerp(along, from.y, to.y)));
+            }
         }
+        path.add(to);
+    }
+
+    /** One stride along the path; true once at its end. */
+    private boolean walk(int ct) {
+        if (path.isEmpty()) return true;
+        Vec3 next = path.get(0);
+        Vec3 d = next.subtract(position());
+        double flat = Math.sqrt(d.x * d.x + d.z * d.z);
+        double step = 0.17 * (0.55 + 0.45 * Math.abs(Mth.sin(ct * 0.21F)));     // a limp: lurch, drag, lurch
+        noPhysics = true;
+        if (flat <= step) { setPos(next.x, next.y, next.z); path.remove(0); return path.isEmpty(); }
+        setPos(getX() + d.x / flat * step, getY() + d.y * step / flat, getZ() + d.z / flat * step);
+        float want = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90F;
+        setYRot(Mth.rotLerp(0.25F, getYRot(), want));
+        yBodyRot = yHeadRot = getYRot();
+        if (ct % 14 == 0) sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.NETHERITE_BLOCK_STEP), 2.5F, 0.4F);
+        return false;
+    }
+
+    private void tickCorpse() {
+        int c = corpseState(), ct = corpseTicks();
+        if (ct < 4000) entityData.set(CORPSE_T, ct + 1);
+        if (c == 5) {                                             // staggering to the throne
+            if (ct == 2) sfx(HollowWardenSounds.ROAR_LAYER.get(), 2.0F, 0.35F);
+            if (ct > 30 && walk(ct)) {                            // at its foot: turns and throws itself into it
+                throwFrom = position();
+                entityData.set(CORPSE, 1);
+                entityData.set(CORPSE_T, 0);
+            }
+            return;
+        }
+        if ((c == 1 || c == 2) && ct <= SIT_TICKS && seat != null && throwFrom != null) {
+            float k = Mth.clamp(ct / (float) SIT_TICKS, 0F, 1F);
+            float e = 1F - (1F - k) * (1F - k) * (1F - k);       // drops hard
+            Vec3 p = throwFrom.lerp(seat.pos(), e).add(0, Mth.sin(k * Mth.PI) * 1.2, 0);
+            setPos(p.x, p.y, p.z);
+            setYRot(Mth.rotLerp(Math.min(1F, k * 1.6F), getYRot(), seat.yaw()));
+            yBodyRot = yHeadRot = getYRot();
+            if (ct == SIT_TICKS) {
+                noPhysics = false;
+                moveTo(seat.pos().x, seat.pos().y, seat.pos().z, seat.yaw(), 0F);
+                yBodyRot = yHeadRot = seat.yaw();
+                sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.ANVIL_LAND), 3.0F, 0.3F);
+                sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.CHAIN_BREAK), 2.0F, 0.4F);
+                particle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, position().add(0, 1, 0), 30, 1.5, 0.02);
+                particle(net.minecraft.core.particles.ParticleTypes.ASH, position().add(0, 3, 0), 40, 2.0, 0.02);
+                throwFrom = null;
+            }
+        }
+        if ((c == 1 || c == 2) && tickCount % 40 == 0)
+            particle(net.minecraft.core.particles.ParticleTypes.ASH, position().add(0, 3, 0), 6, 1.5, 0.01);
+        if (c == 4 && ct == 34) {                                 // the gauntlet re-forms on its hand
+            sfx(HollowWardenSounds.GEM_SHATTER.get(), 2.0F, 1.6F);
+            sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.BEACON_POWER_SELECT), 2.0F, 0.6F);
+            int[] gems = {0xA040FF, 0xFFD040, 0x3C8CFF, 0xFF2E2E, 0xFF8A20, 0x40FF70};
+            for (int g = 0; g < 6; g++) sparks(position().add(0, 3, 0), gems[g], 20, 0.8, 0.3);
+        }
+        if (c == 3 || c == 4) {                                   // woken: stands, steps off the dais, walks back to the altar
+            if (ct == 4) { sfx(HollowWardenSounds.ROAR_LAYER.get(), 3.0F, 0.5F); sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.CHAIN_BREAK), 3.0F, 0.5F); }
+            if (ct == RISE_STAND) {
+                noPhysics = true;
+                Vec3 front = seat != null ? seat.front() : position().add(Vec3.directionFromRotation(0, getYRot()).scale(5));
+                path.clear();
+                path.add(front);
+                if (riseTo != null) path.add(riseTo);
+            }
+            if (ct > RISE_STAND && walk(ct)) finishRise();
+        }
+    }
+
+
+    @Nullable private BlockPos riseArena;
+
+    /** The rite wakes the seated body: it stands, the gauntlet re-forms if someone took it, it returns to the altar. */
+    void rise(Vec3 to, BlockPos arena) {
+
+        riseTo = to;
+        riseArena = arena;
+        entityData.set(CORPSE, corpseState() == 2 ? 4 : 3);
+        entityData.set(CORPSE_T, 0);
+    }
+
+    private void finishRise() {
+        noPhysics = false;
+        if (riseTo != null) setPos(riseTo.x, riseTo.y, riseTo.z);
+        if (riseArena != null) arenaCenter = riseArena;
+        entityData.set(CORPSE, 0);
+        entityData.set(CORPSE_T, 0);
+        setNoAi(false);
+        setNoGravity(false);
+        setHealth(getMaxHealth());
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.22);
+        headHitCount = 0;
+        lootDropped = false;
+        deathCause = null;
+        lastSaid = false;
+        introduced = false;                                   // the next tick plays the entrance
+        if (level() instanceof net.minecraft.server.level.ServerLevel sl)
+            for (ServerPlayer p : sl.players()) if (p.distanceToSqr(this) < 96 * 96) bossEvent.addPlayer(p);
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult mobInteract(Player p, net.minecraft.world.InteractionHand hand) {
+        if (corpseState() != 1) return super.mobInteract(p, hand);
+        if (!level().isClientSide) {
+            net.minecraft.world.item.ItemStack g = new net.minecraft.world.item.ItemStack(com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get());
+            if (!p.getInventory().add(g)) p.drop(g, false);
+            entityData.set(CORPSE, 2);
+            entityData.set(CORPSE_T, SIT_TICKS);
+            sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.CHAIN_BREAK), 2.0F, 0.6F);
+            sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.SOUL_ESCAPE.value()), 3.0F, 0.5F);
+            particle(net.minecraft.core.particles.ParticleTypes.SOUL, p.position().add(0, 1, 0), 12, 0.5, 0.05);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    @Override
+    public boolean isPushable() { return corpseState() == 0 && super.isPushable(); }
+
+    @Override
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        var d = super.getDefaultDimensions(pose);
+        return corpseState() == 1 || corpseState() == 2 ? d.scale(1.4F, 0.55F) : d;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (CORPSE.equals(key)) refreshDimensions();
     }
 
     // =========================================================================
@@ -622,7 +874,7 @@ public class HollowWardenEntity extends Monster {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        if (!isDecoy()) bossEvent.addPlayer(player);
+        if (!isDecoy() && corpseState() == 0) bossEvent.addPlayer(player);
     }
 
     @Override
@@ -648,6 +900,10 @@ public class HollowWardenEntity extends Monster {
 
     public void setArenaCenter(BlockPos pos) {
         this.arenaCenter = pos;
+    }
+
+    void setAltar(BlockPos top) {
+        this.altarTop = top.immutable();
     }
 
     public boolean isInArena() {
@@ -822,6 +1078,7 @@ public class HollowWardenEntity extends Monster {
     /** Entrance: the void opens under it, it rises folded, unfolds and roars. */
     private void startIntro() {
         entityData.set(INTRO, INTRO_TICKS);
+        later(34, () -> say(random.nextBoolean() ? "intro1" : "intro2", 110));
         sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.WARDEN_EMERGE), 4.0F, 0.5F);
         sfx(HollowWardenSounds.INTRO_RISE.get(), 6.0F, 1.0F);
         for (int k = 0; k < INTRO_TICKS - 20; k += 4) {

@@ -30,6 +30,9 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
             InfinityStones.id("textures/entity/hollow_warden/hollow_warden_glow.png");
 
     private static final float SCALE = 3.5F;
+    // gauntlet item placement on the wrist (model units / 16); tuned in the lab
+    // the gauntlet fitted to its bony hand: full length wrist to fingertips, slim across (the dropped item is the normal one)
+    private static final float GLOVE_X = 0F, GLOVE_Y = 10F / 16F, GLOVE_Z = 0F, GLOVE_W = 0.36F, GLOVE_L = 0.676F, GLOVE_T = 0.5F;
     private static final float SHADOW_SIZE = 2.0F;
 
     // Palette colors (ARGB packed for emissive tinting)
@@ -45,6 +48,25 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
         super(ctx, new HollowWardenModel(ctx.bakeLayer(LAYER)), SHADOW_SIZE);
         // the emissive pass is a layer so it gets the body's own pose (flip, yaw, offset); drawn outside it, the
         // glowing parts (stone residue, eyes, core) floated upside down under the boss
+        // our gauntlet, the real item, worn on its right hand (empty: the stones tore themselves out)
+        addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<>(this) {
+            @Override
+            public void render(PoseStack ps, MultiBufferSource bs, int packedLight, HollowWardenEntity e, float limb, float limbAmt,
+                               float pt, float age, float headYaw, float headPitch) {
+                if (!e.holdsGauntlet()) return;
+                ps.pushPose();
+                getParentModel().toRightHand(ps);
+                // anchored like on a player's arm (GauntletLayer): cuff at the wrist, fingertips at the end of its finger bones
+                ps.translate(GLOVE_X, GLOVE_Y, GLOVE_Z);
+                ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180F));
+                ps.scale(GLOVE_W, GLOVE_L, GLOVE_T);
+                ps.translate(-0.5F, -17.3F / 16F, -8.2F / 16F);
+                int light = e.corpseState() == 1 || e.corpseState() == 2 ? Math.min(packedLight, LightTexture.pack(4, 4)) : packedLight;
+                com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, bs, light, OverlayTexture.NO_OVERLAY, null,
+                        net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+                ps.popPose();
+            }
+        });
         addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<>(this) {
             @Override
             public void render(PoseStack ps, MultiBufferSource bs, int packedLight, HollowWardenEntity e, float limb, float limbAmt,
@@ -60,8 +82,13 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
 
     @Override
     public ResourceLocation getTextureLocation(HollowWardenEntity entity) {
-        return ALBEDO;
+        // the body on the throne has burnt-out eyes; they kindle again a moment into the rite's wake
+        int c = entity.corpseState();
+        boolean dead = c == 1 || c == 2 || c == 5 || (c >= 3 && entity.corpseTicks() < 30);
+        return dead ? DEAD : ALBEDO;
     }
+
+    private static final ResourceLocation DEAD = InfinityStones.id("textures/entity/hollow_warden/hollow_warden_dead.png");
 
     // Ambient sound instance (started once on first render)
     private boolean ambientSoundStarted = false;
@@ -86,16 +113,16 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
             }
         }
 
-        float deathProgress = dead ? Mth.clamp((entity.deathTime + partial) / HollowWardenEntity.DEATH_TICKS, 0F, 1F) : 0F;
+        float deathProgress = dead ? Mth.clamp((entity.deathTime + partial) / HollowWardenEntity.BLAST_TICKS, 0F, 1F) : 0F;
 
         pose.pushPose();
 
-        // Death: the body holds through the sequence, swells for an instant at the detonation, then is gone
+        // Death: the body holds, swells for an instant at the detonation and settles back (it stays, for its memory and the throne)
         float scale = SCALE;
         if (dead) {
             float dt = entity.deathTime + partial;
             if (dt >= 168F && dt < 172F) scale = SCALE * (1F + (dt - 168F) / 4F * 0.12F);
-            else if (dt >= 172F) scale = SCALE * Math.max(0.01F, 1.12F * (1F - (dt - 172F) / 3F));
+            else if (dt >= 172F) scale = SCALE * (1.12F - 0.12F * Math.min(1F, (dt - 172F) / 6F));
             if (dt > 140F && dt < 172F) pose.translate((Math.random() - 0.5) * 0.15, 0, (Math.random() - 0.5) * 0.15);
         }
         if (scale < 0.01F) scale = 0.01F;
@@ -129,6 +156,11 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
         }
 
         if (entity.isDecoy()) { er = 170; eg = 200; eb = 255; }
+        int cs = entity.corpseState();
+        if (cs != 0) {                                   // dead: the eyes and the core go out (additive glow, so the colour must go dark)
+            float lit = cs == 5 ? 0.25F : (cs >= 3 ? Mth.clamp(entity.corpseTicks() / 60F, 0F, 1F) : 0F);
+            er = (int) (er * lit); eg = (int) (eg * lit); eb = (int) (eb * lit);
+        }
         glowColor = FastColor.ARGB32.color(a, er, eg, eb);
         super.render(entity, yaw, partial, pose, buffers, light);
 
@@ -138,7 +170,7 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
         HollowWardenFx.render(entity, partial, pose, buffers);
 
         // === VOID EMITTER PARTICLES (client-side, spiral pattern) ===
-        if (!dead && entity.level().isClientSide) {
+        if (!dead && entity.corpseState() == 0 && entity.level().isClientSide) {
             spawnVoidParticles(entity, partial, phase, transitioning);
         }
 
@@ -164,6 +196,10 @@ public class HollowWardenRenderer extends MobRenderer<HollowWardenEntity, Hollow
                                          boolean dead, float deathProgress,
                                          boolean stunned, boolean transitioning,
                                          boolean enraged, int phase) {
+        if (entity.corpseState() != 0) {                 // the seated body: barely an ember, rekindling as it stands
+            int c = entity.corpseState();
+            return c >= 3 ? 0.05F + 0.6F * Mth.clamp(entity.corpseTicks() / 60F, 0F, 1F) : 0.05F;
+        }
         if (dead) {
             // Core fades out during death, with a final flicker
             if (deathProgress < 0.3F) {

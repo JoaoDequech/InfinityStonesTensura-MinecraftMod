@@ -26,7 +26,7 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
     private final ModelPart root, pelvis, spine, chest, neck, head, slit, jaw;
     private final ModelPart thighL, thighR, shinL, shinR;
     private final ModelPart upperArmL, upperArmR, lowerArmL, lowerArmR, handL, handR, fingersL, fingersR;
-    private final ModelPart arm2L, arm2R, fore2L, fore2R, cape;
+    private final ModelPart arm2L, arm2R, fore2L, fore2R, cape, bareHandR;
 
     /** Client-side attack timeline per entity (the server only syncs "winding up attack X" or "none"). */
     static final class Track {
@@ -66,6 +66,7 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         handR = lowerArmR.getChild("hand_R");
         fingersL = handL.getChild("fingers_L");
         fingersR = handR.getChild("fingers_R");
+        bareHandR = lowerArmR.getChild("bare_hand_R");
         cape = chest.getChild("cape");
         arm2L = chest.getChild("arm2_L");
         arm2R = chest.getChild("arm2_R");
@@ -102,9 +103,12 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         PartDefinition hand_L = lower_arm_L.addOrReplaceChild("hand_L", CubeListBuilder.create().texOffs(116, 85).addBox(-1.0F, 0F, -1.5F, 2F, 2F, 3F), PartPose.offsetAndRotation(0.0F, 12F, 0F, 0.1F, 0F, 0F));
         PartDefinition fingers_L = hand_L.addOrReplaceChild("fingers_L", CubeListBuilder.create().texOffs(88, 63).addBox(-0.8F, 0F, -1.6F, 1F, 7F, 1F).texOffs(68, 54).addBox(-0.8F, 0F, -0.4F, 1F, 8F, 1F).texOffs(122, 71).addBox(-0.8F, 0F, 0.8F, 1F, 6F, 1F).texOffs(12, 91).addBox(-1.5F, -1F, -2.3F, 1F, 4F, 1F), PartPose.offsetAndRotation(0.0F, 3F, 0F, 0.15F, 0F, 0F));
         PartDefinition upper_arm_R = chest.addOrReplaceChild("upper_arm_R", CubeListBuilder.create().texOffs(78, 0).addBox(-1.5F, 0F, -1.5F, 3F, 13F, 3F).texOffs(20, 42).addBox(-4.5F, -3.5F, -3.5F, 6F, 4F, 7F).texOffs(0, 63).addBox(-4.7F, -0.2F, -3.7F, 6F, 1F, 7F).texOffs(16, 91).addBox(-3.5F, -7F, -1F, 1F, 4F, 1F).texOffs(38, 100).addBox(-1.5F, -6F, 0.8F, 1F, 3F, 1F).texOffs(42, 100).addBox(-3.5F, -6F, -3F, 1F, 3F, 1F).texOffs(80, 71).addBox(-2.5F, 11.5F, -2F, 4F, 3F, 4F), PartPose.offsetAndRotation(-6.5F, -14.5F, -0.8F, 0.08F, 0F, 0.1F));
-        PartDefinition lower_arm_R = upper_arm_R.addOrReplaceChild("lower_arm_R", CubeListBuilder.create().texOffs(54, 54).addBox(-1.0F, 0F, -1F, 2F, 7F, 2F).texOffs(0, 42).addBox(-2.5F, 6F, -2.5F, 5F, 7F, 5F).texOffs(0, 71).addBox(-3.0F, 6F, -3F, 6F, 1F, 6F).texOffs(24, 71).addBox(-3.0F, 11F, -3F, 6F, 1F, 6F), PartPose.offsetAndRotation(0.0F, 14F, 0F, -0.45F, 0F, -0.06F));
+        PartDefinition lower_arm_R = upper_arm_R.addOrReplaceChild("lower_arm_R", CubeListBuilder.create().texOffs(72, 28).addBox(0.1F, 0F, -0.9F, 1F, 12F, 1F).texOffs(76, 28).addBox(-1.2F, 0F, -0.2F, 1F, 12F, 1F).texOffs(96, 78).addBox(-1.5F, 4F, -1.5F, 3F, 3F, 3F), PartPose.offsetAndRotation(0.0F, 14F, 0F, -0.45F, 0F, -0.06F));
         PartDefinition hand_R = lower_arm_R.addOrReplaceChild("hand_R", CubeListBuilder.create().texOffs(32, 54).addBox(-2.5F, 0F, -3F, 5F, 3F, 6F).texOffs(4, 109).addBox(-2.9F, 0.4F, -2.4F, 1F, 1F, 1F).texOffs(8, 109).addBox(-2.9F, 0.4F, -0.6F, 1F, 1F, 1F).texOffs(12, 109).addBox(-2.9F, 0.4F, 1.2F, 1F, 1F, 1F).texOffs(16, 109).addBox(-2.9F, 1.9F, -2.4F, 1F, 1F, 1F).texOffs(20, 109).addBox(-2.9F, 1.9F, -0.6F, 1F, 1F, 1F).texOffs(24, 109).addBox(-2.9F, 1.9F, 1.2F, 1F, 1F, 1F).texOffs(96, 71).addBox(-2.7F, 3F, -3F, 1F, 1F, 6F).texOffs(28, 109).addBox(-3.1F, 3F, -2.6F, 1F, 1F, 1F).texOffs(32, 109).addBox(-3.1F, 3F, -1.0F, 1F, 1F, 1F).texOffs(36, 109).addBox(-3.1F, 3F, 0.6F, 1F, 1F, 1F).texOffs(40, 109).addBox(-3.1F, 3F, 2.2F, 1F, 1F, 1F), PartPose.offsetAndRotation(0.0F, 12F, 0F, 0.1F, 0F, 0F));
         PartDefinition fingers_R = hand_R.addOrReplaceChild("fingers_R", CubeListBuilder.create().texOffs(0, 85).addBox(-2.0F, 0F, -2.6F, 1F, 5F, 1F).texOffs(0, 78).addBox(-2.0F, 0F, -1.2F, 1F, 6F, 1F).texOffs(4, 78).addBox(-2.0F, 0F, 0.2F, 1F, 6F, 1F).texOffs(4, 85).addBox(-2.0F, 0F, 1.6F, 1F, 5F, 1F).texOffs(20, 91).addBox(0.0F, -1F, -3.0F, 1F, 4F, 1F), PartPose.offsetAndRotation(0.0F, 3F, 0F, 0.15F, 0F, 0F));
+        // the bones under the gauntlet, shown once someone has taken it from the seated body
+        PartDefinition bare_hand_R = lower_arm_R.addOrReplaceChild("bare_hand_R", CubeListBuilder.create().texOffs(116, 85).addBox(-1.0F, 0F, -1.5F, 2F, 2F, 3F), PartPose.offsetAndRotation(0.0F, 12F, 0F, 0.1F, 0F, 0F));
+        bare_hand_R.addOrReplaceChild("bare_fingers_R", CubeListBuilder.create().texOffs(88, 63).addBox(-0.2F, 0F, -1.6F, 1F, 7F, 1F).texOffs(68, 54).addBox(-0.2F, 0F, -0.4F, 1F, 8F, 1F).texOffs(122, 71).addBox(-0.2F, 0F, 0.8F, 1F, 6F, 1F).texOffs(12, 91).addBox(0.5F, -1F, -2.3F, 1F, 4F, 1F), PartPose.offsetAndRotation(0.0F, 3F, 0F, 0.15F, 0F, 0F));
         PartDefinition arm2_L = chest.addOrReplaceChild("arm2_L", CubeListBuilder.create().texOffs(72, 54).addBox(-0.5F, 0F, -0.5F, 1F, 8F, 1F).texOffs(104, 96).addBox(-1.0F, 7F, -0.5F, 2F, 2F, 2F), PartPose.offsetAndRotation(4.6F, -6.5F, -1.8F, -0.35F, 0F, 0.12F));
         PartDefinition fore2_L = arm2_L.addOrReplaceChild("fore2_L", CubeListBuilder.create().texOffs(92, 63).addBox(-0.4F, 0F, -0.4F, 1F, 7F, 1F).texOffs(24, 91).addBox(-1.2F, 7F, -1.4F, 1F, 4F, 1F).texOffs(28, 91).addBox(-0.1F, 7F, -1.4F, 1F, 4F, 1F).texOffs(46, 100).addBox(-0.7F, 7F, 0.0F, 1F, 3F, 1F), PartPose.offsetAndRotation(0.0F, 8F, 0F, -1.45F, 1.15F, 0F));
         PartDefinition arm2_R = chest.addOrReplaceChild("arm2_R", CubeListBuilder.create().texOffs(76, 54).addBox(-0.5F, 0F, -0.5F, 1F, 8F, 1F).texOffs(112, 96).addBox(-1.0F, 7F, -0.5F, 2F, 2F, 2F), PartPose.offsetAndRotation(-4.6F, -6.5F, -1.8F, -0.35F, 0F, -0.12F));
@@ -132,6 +136,11 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
     @Override
     public void setupAnim(HollowWardenEntity e, float limbSwing, float limbSwingAmount, float t, float netHeadYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
+        handR.visible = false;                     // the real gauntlet item is drawn on this hand instead (renderer layer)
+        bareHandR.visible = !e.holdsGauntlet();
+        int corpseSt = e.corpseState();
+        ash = corpseSt == 1 || corpseSt == 2 ? 0.62F : (corpseSt == 5 ? 0.8F : (corpseSt >= 3 ? 0.62F + 0.38F * clamp01(e.corpseTicks() / 60F) : 1F));
+        if (corpseSt != 0) { corpsePose(corpseSt, e.corpseTicks() + (t - (int) t)); return; }
         float deg = Mth.DEG_TO_RAD;
         int now = e.tickCount;
         float partial = t - now;
@@ -363,6 +372,76 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
     }
 
     private float animT;
+
+    /** After death: staggers to the throne, throws itself into it and stays as it fell; stands up again when woken. */
+    void corpsePose(int c, float ct) {
+        float sit = HollowWardenEntity.SIT_TICKS;
+        if (c == 5) {                                            // up from its knees, then the limp
+            float up = easeInOut(ct / 30F);
+            kneelPose(1F - up);
+            hunch(1F);
+            if (ct > 30F) stride(ct * 0.21F, 1F);
+        } else if (c <= 2) {                                     // thrown into the seat, then still
+            float k = clamp01(ct / sit);
+            float drop = 1F - (1F - k) * (1F - k) * (1F - k);
+            hunch(1F - drop);
+            deadPose(drop);
+            float jolt = ct < sit ? 0F : Mth.sin(clamp01((ct - sit) / 8F) * Mth.PI);
+            head.xRot += 0.25F * jolt;
+            upperArmL.zRot -= 0.15F * jolt;
+        } else {                                                 // woken: heaves itself up, then walks off
+            float up = easeInOut(ct / 40F);
+            deadPose(1F - up);
+            hunch(0.4F * up);
+            if (ct > HollowWardenEntity.RISE_STAND) stride(ct * 0.21F, 0.5F);
+            if (ct < 50F) {
+                float heave = Mth.sin(clamp01(ct / 40F) * Mth.PI);
+                chest.xRot += 0.45F * heave;
+                head.xRot -= 0.3F * heave;
+            }
+        }
+        slit.xScale = 1F + (c >= 3 && c <= 4 ? clamp01((ct - 30F) / 20F) * 1.2F : 0F);
+        slit.yScale = 1F;
+    }
+
+    private void kneelPose(float k) {
+        thighL.xRot -= 1.5F * k; thighR.xRot -= 1.5F * k;
+        shinL.xRot += 2.0F * k; shinR.xRot += 2.0F * k;
+        pelvis.y += 11F * k;
+        chest.xRot += 0.7F * k; neck.xRot += 0.4F * k; head.xRot += 0.5F * k;
+    }
+
+    /** Bent over its wound: left hand clutching the chest, the gauntlet arm hanging. */
+    private void hunch(float h) {
+        chest.xRot += 0.5F * h; neck.xRot += 0.3F * h; head.xRot += 0.35F * h;
+        upperArmR.xRot += 0.15F * h; upperArmR.zRot += 0.1F * h;
+        upperArmL.xRot -= 0.9F * h; upperArmL.zRot += 0.4F * h; lowerArmL.xRot -= 1.3F * h;
+    }
+
+    /** A dragging step: the right leg barely lifts. */
+    private void stride(float ph, float amt) {
+        float sw = Mth.sin(ph);
+        thighL.xRot += 0.6F * sw * amt;
+        thighR.xRot -= 0.3F * sw * amt;
+        shinL.xRot += 0.6F * Math.max(0F, -sw) * amt;
+        shinR.xRot += 0.2F * Math.max(0F, sw) * amt;
+        pelvis.y += 1.6F * Math.abs(Mth.cos(ph)) * amt;
+        chest.zRot += 0.09F * sw * amt;
+        head.zRot -= 0.05F * sw * amt;
+    }
+
+    /** As it landed in the throne: slumped forward, chin on its chest, the gauntlet on the armrest, the other arm hanging off it. */
+    private void deadPose(float k) {
+        pelvis.y += 24F * k;
+        thighL.xRot -= 1.45F * k; thighR.xRot -= 1.55F * k;
+        thighL.zRot -= 0.14F * k; thighR.zRot += 0.1F * k;
+        shinL.xRot += 0.95F * k; shinR.xRot += 1.1F * k;
+        spine.xRot -= 0.3F * k; chest.xRot -= 0.05F * k;
+        neck.xRot += 1.15F * k; head.xRot += 1.55F * k; head.zRot += 0.3F * k; jaw.xRot += 0.6F * k;
+        upperArmR.xRot -= 0.05F * k; upperArmR.zRot += 0.12F * k; lowerArmR.xRot -= 1.2F * k; handR.xRot += 0.75F * k; bareHandR.xRot += 0.75F * k; fingersR.xRot += 0.5F * k;
+        upperArmL.xRot -= 0.1F * k; upperArmL.zRot -= 0.45F * k; lowerArmL.zRot += 0.5F * k; lowerArmL.xRot -= 0.1F * k; fingersL.xRot += 0.3F * k;
+        arm2L.xRot += 0.5F * k; arm2R.xRot += 0.5F * k;
+    }
 
     /** Phase break, 120 ticks: buckles to a knee, rises with arms flung wide as the stones tear out, curls, bursts. */
     private float transition(float k, float t) {
@@ -809,8 +888,18 @@ public class HollowWardenModel extends EntityModel<HollowWardenEntity> {
         }
     }
 
+    /** Moves the pose to the right wrist, where the gauntlet sits. */
+    void toRightHand(PoseStack ps) {
+        root.translateAndRotate(ps); pelvis.translateAndRotate(ps); spine.translateAndRotate(ps); chest.translateAndRotate(ps);
+        upperArmR.translateAndRotate(ps); lowerArmR.translateAndRotate(ps); handR.translateAndRotate(ps);
+    }
+
+    /** Set per frame: the dead body is drawn ashen. */
+    float ash = 1F;
+
     @Override
     public void renderToBuffer(PoseStack pose, VertexConsumer vc, int light, int overlay, int color) {
+        if (ash < 1F) color = net.minecraft.util.FastColor.ARGB32.multiply(color, net.minecraft.util.FastColor.ARGB32.colorFromFloat(1F, ash, ash, ash * 1.04F > 1F ? 1F : ash * 1.04F));
         root.render(pose, vc, light, overlay, color);
     }
 }

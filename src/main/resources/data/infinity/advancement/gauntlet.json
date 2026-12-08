@@ -7,7 +7,7 @@
       "italic": true
     },
     "description": {
-      "text": "Create the Gauntlet",
+      "text": "Take the Gauntlet from the Hollow Warden",
       "bold": true
     },
     "icon": {
@@ -37,5 +37,5 @@
       "inf"
     ]
   ],
-  "parent": "infinity:gauntlet_cast"
+  "parent": "infinity:root"
 }

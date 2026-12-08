@@ -2926,5 +2926,145 @@
                 "name": "infinity:boss/hollow_warden/distort1"
             }
         ]
+    },
+    "hollow_warden.voice.intro1": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/intro1"
+            }
+        ]
+    },
+    "hollow_warden.voice.intro2": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/intro2"
+            }
+        ]
+    },
+    "hollow_warden.voice.phase2": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/phase2"
+            }
+        ]
+    },
+    "hollow_warden.voice.last": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/last"
+            }
+        ]
+    },
+    "hollow_warden.voice.meteor": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/meteor"
+            }
+        ]
+    },
+    "hollow_warden.voice.strings": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/strings"
+            }
+        ]
+    },
+    "hollow_warden.voice.lance": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/lance"
+            }
+        ]
+    },
+    "hollow_warden.voice.gravity": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/gravity"
+            }
+        ]
+    },
+    "hollow_warden.voice.mirror": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/mirror"
+            }
+        ]
+    },
+    "hollow_warden.voice.legion": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/legion"
+            }
+        ]
+    },
+    "hollow_warden.voice.chains": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/chains"
+            }
+        ]
+    },
+    "hollow_warden.voice.tempest": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/tempest"
+            }
+        ]
+    },
+    "hollow_warden.voice.rewind": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/rewind"
+            }
+        ]
+    },
+    "hollow_warden.voice.kill1": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/kill1"
+            }
+        ]
+    },
+    "hollow_warden.voice.kill2": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/kill2"
+            }
+        ]
+    },
+    "hollow_warden.voice.taunt1": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/taunt1"
+            }
+        ]
+    },
+    "hollow_warden.voice.taunt2": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/taunt2"
+            }
+        ]
+    },
+    "hollow_warden.voice.taunt3": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/taunt3"
+            }
+        ]
+    },
+    "hollow_warden.voice.taunt4": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/taunt4"
+            }
+        ]
+    },
+    "hollow_warden.voice.death": {
+        "sounds": [
+            {
+                "name": "infinity:hollow_warden/voice/death"
+            }
+        ]
     }
 }
