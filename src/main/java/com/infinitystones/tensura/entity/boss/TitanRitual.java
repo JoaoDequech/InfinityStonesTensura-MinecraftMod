@@ -62,6 +62,9 @@ public final class TitanRitual {
         return seat == null ? null : BlockPos.containing(seat.pos());
     }
 
+    /** How far around the altar both halves of the offering may lie. */
+    private static final double OFFER_R = 6.0;
+
     @SubscribeEvent
     public static void onItemTick(EntityTickEvent.Post e) {
         if (!(e.getEntity() instanceof ItemEntity item) || !(item.level() instanceof ServerLevel l)) return;
@@ -69,9 +72,9 @@ public final class TitanRitual {
         if (!item.onGround() && item.getDeltaMovement().lengthSqr() > 1.0E-4) return;   // resting on a case top may not flag onGround
         BlockPos top = altarNear(l, item.position());
         if (top == null) return;
-        // the second half of the offering must lie on the same pedestal
+        // the second half may lie anywhere around the same altar (items bounce off pedestals)
         ItemEntity fire = null;
-        for (ItemEntity o : l.getEntitiesOfClass(ItemEntity.class, item.getBoundingBox().inflate(2, 1.5, 2)))
+        for (ItemEntity o : l.getEntitiesOfClass(ItemEntity.class, new AABB(top).inflate(OFFER_R)))
             if (o != item && o.getItem().is(OFFERING[1])) { fire = o; break; }
         if (fire == null) return;
         for (Rite r : RITES) if (r.level == l && r.altar.closerThan(top, 8)) return;

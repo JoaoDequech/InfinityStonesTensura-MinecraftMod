@@ -65,6 +65,9 @@ public final class CrimsonWeaverRitual {
         return seat == null ? null : BlockPos.containing(seat.pos());
     }
 
+    /** How far around the altar both halves of the offering may lie. */
+    private static final double OFFER_R = 6.0;
+
     @SubscribeEvent
     public static void onItemTick(EntityTickEvent.Post e) {
         if (!(e.getEntity() instanceof ItemEntity item) || !(item.level() instanceof ServerLevel l)) return;
@@ -72,7 +75,7 @@ public final class CrimsonWeaverRitual {
         if (!item.onGround() && item.getDeltaMovement().lengthSqr() > 1.0E-4) return;
         BlockPos top = altarNear(l, item.position());
         if (top == null) return;
-        List<ItemEntity> cries = l.getEntitiesOfClass(ItemEntity.class, item.getBoundingBox().inflate(1.5), i -> i.isAlive() && i.getItem().is(Items.CRYING_OBSIDIAN));
+        List<ItemEntity> cries = l.getEntitiesOfClass(ItemEntity.class, new AABB(top).inflate(OFFER_R), i -> i.isAlive() && i.getItem().is(Items.CRYING_OBSIDIAN));
         if (cries.isEmpty()) {
             if (item.tickCount % 100 == 0) for (ServerPlayer p : l.players()) if (p.distanceToSqr(item) < 100)
                 p.displayClientMessage(Component.translatable("infinity.crimson_weaver.tears").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC), true);
