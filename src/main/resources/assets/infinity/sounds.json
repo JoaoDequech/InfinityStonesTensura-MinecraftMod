@@ -2750,5 +2750,181 @@
                 "name": "infinity:boss/whispering_oracle/distort1"
             }
         ]
+    },
+    "boss.hollow_warden.boom": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.boom",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/boom0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/boom1"
+            }
+        ]
+    },
+    "boss.hollow_warden.blast": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.blast",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/blast0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/blast1"
+            }
+        ]
+    },
+    "boss.hollow_warden.swing": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.swing",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/swing0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/swing1"
+            }
+        ]
+    },
+    "boss.hollow_warden.warp": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.warp",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/warp0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/warp1"
+            }
+        ]
+    },
+    "boss.hollow_warden.tick": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.tick",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/tick0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/tick1"
+            }
+        ]
+    },
+    "boss.hollow_warden.shatter": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.shatter",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/shatter0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/shatter1"
+            }
+        ]
+    },
+    "boss.hollow_warden.chime": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.chime",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/chime0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/chime1"
+            }
+        ]
+    },
+    "boss.hollow_warden.charge": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.charge",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/charge0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/charge1"
+            }
+        ]
+    },
+    "boss.hollow_warden.fade": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.fade",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/fade0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/fade1"
+            }
+        ]
+    },
+    "boss.hollow_warden.hum": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.hum",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/hum0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/hum1"
+            }
+        ]
+    },
+    "boss.hollow_warden.impact": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.impact",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/impact0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/impact1"
+            }
+        ]
+    },
+    "boss.hollow_warden.chain": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.chain",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/chain0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/chain1"
+            }
+        ]
+    },
+    "boss.hollow_warden.roar": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.roar",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/roar0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/roar1"
+            }
+        ]
+    },
+    "boss.hollow_warden.cast": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.cast",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/cast0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/cast1"
+            }
+        ]
+    },
+    "boss.hollow_warden.liquid": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.liquid",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/liquid0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/liquid1"
+            }
+        ]
+    },
+    "boss.hollow_warden.distort": {
+        "subtitle": "subtitles.infinity.boss.hollow_warden.distort",
+        "sounds": [
+            {
+                "name": "infinity:boss/hollow_warden/distort0"
+            },
+            {
+                "name": "infinity:boss/hollow_warden/distort1"
+            }
+        ]
     }
 }

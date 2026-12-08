@@ -2298,5 +2298,21 @@
     "subtitles.entity.hollow_warden.ambient": "Hollow Warden murmurs",
     "subtitles.ambient.hollow_sanctum.drone": "Sanctum hums",
     "subtitles.ambient.hollow_sanctum.whispers": "Sanctum whispers",
-    "subtitles.ambient.hollow_sanctum.metal_creak": "Old metal creaks"
+    "subtitles.ambient.hollow_sanctum.metal_creak": "Old metal creaks",
+    "subtitles.infinity.boss.hollow_warden.boom": "Hollow Warden explodes",
+    "subtitles.infinity.boss.hollow_warden.blast": "Hollow Warden unleashes a blast",
+    "subtitles.infinity.boss.hollow_warden.swing": "Hollow Warden swings",
+    "subtitles.infinity.boss.hollow_warden.warp": "Hollow Warden warps",
+    "subtitles.infinity.boss.hollow_warden.tick": "Hollow Warden ticks",
+    "subtitles.infinity.boss.hollow_warden.shatter": "Hollow Warden shatters",
+    "subtitles.infinity.boss.hollow_warden.chime": "Hollow Warden chimes",
+    "subtitles.infinity.boss.hollow_warden.charge": "Hollow Warden gathers power",
+    "subtitles.infinity.boss.hollow_warden.fade": "Hollow Warden power fades",
+    "subtitles.infinity.boss.hollow_warden.hum": "Hollow Warden hums",
+    "subtitles.infinity.boss.hollow_warden.impact": "Hollow Warden strikes the ground",
+    "subtitles.infinity.boss.hollow_warden.chain": "Hollow Warden rattles",
+    "subtitles.infinity.boss.hollow_warden.roar": "Hollow Warden roars",
+    "subtitles.infinity.boss.hollow_warden.cast": "Hollow Warden casts",
+    "subtitles.infinity.boss.hollow_warden.liquid": "Hollow Warden bubbles",
+    "subtitles.infinity.boss.hollow_warden.distort": "Hollow Warden distorts"
 }

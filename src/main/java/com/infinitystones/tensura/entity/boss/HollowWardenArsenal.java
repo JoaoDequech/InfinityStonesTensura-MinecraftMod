@@ -30,12 +30,12 @@ final class HollowWardenArsenal {
     /** Extra wind-up sound for the new forms (the domain stinger is played by the caller for every stone). */
     static void windup(HollowWardenEntity w, int atk) {
         switch (atk) {
-            case HollowWardenEntity.ATK_METEOR_LEAP -> { w.sfx(HollowWardenSounds.CHARGE_POWER.get(), 4F, 0.8F); w.sfx(SoundEvents.RAVAGER_ROAR, 3F, 0.5F); }
-            case HollowWardenEntity.ATK_PUPPET_STRINGS, HollowWardenEntity.ATK_PSYCHIC_LANCES -> { w.sfx(HollowWardenSounds.MIND_LAMENT.get(), 3F, 1.2F); w.sfx(SoundEvents.WARDEN_TENDRIL_CLICKS, 3F, 0.4F); }
+            case HollowWardenEntity.ATK_METEOR_LEAP -> { w.sfx(HollowWardenSounds.CHARGE_POWER.get(), 4F, 0.8F); w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.RAVAGER_ROAR), 3F, 0.5F); }
+            case HollowWardenEntity.ATK_PUPPET_STRINGS, HollowWardenEntity.ATK_PSYCHIC_LANCES -> { w.sfx(HollowWardenSounds.MIND_LAMENT.get(), 3F, 1.2F); w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.WARDEN_TENDRIL_CLICKS), 3F, 0.4F); }
             case HollowWardenEntity.ATK_GRAVITY_WELL -> w.sfx(HollowWardenSounds.SPACE_CHARGE.get(), 4F, 0.7F);
-            case HollowWardenEntity.ATK_MIRROR_LEGION -> { w.sfx(HollowWardenSounds.REALITY_CHARGE.get(), 4F, 0.8F); w.sfx(SoundEvents.AMETHYST_BLOCK_CHIME, 4F, 0.5F); }
-            case HollowWardenEntity.ATK_SOUL_LEGION, HollowWardenEntity.ATK_REAPER_CHAINS -> { w.sfx(SoundEvents.SOUL_ESCAPE, 4F, 0.4F); w.sfx(SoundEvents.WARDEN_HEARTBEAT, 4F, 0.5F); }
-            case HollowWardenEntity.ATK_TEMPEST -> { w.sfx(HollowWardenSounds.TIME_CHARGE.get(), 4F, 0.7F); w.sfx(SoundEvents.LIGHTNING_BOLT_THUNDER, 2F, 0.5F); }
+            case HollowWardenEntity.ATK_MIRROR_LEGION -> { w.sfx(HollowWardenSounds.REALITY_CHARGE.get(), 4F, 0.8F); w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.AMETHYST_BLOCK_CHIME), 4F, 0.5F); }
+            case HollowWardenEntity.ATK_SOUL_LEGION, HollowWardenEntity.ATK_REAPER_CHAINS -> { w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.SOUL_ESCAPE), 4F, 0.4F); w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.WARDEN_HEARTBEAT), 4F, 0.5F); }
+            case HollowWardenEntity.ATK_TEMPEST -> { w.sfx(HollowWardenSounds.TIME_CHARGE.get(), 4F, 0.7F); w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.LIGHTNING_BOLT_THUNDER), 2F, 0.5F); }
             case HollowWardenEntity.ATK_REWIND -> w.sfx(HollowWardenSounds.TIME_CHARGE.get(), 4F, 1.3F);
             default -> { }
         }
@@ -97,10 +97,10 @@ final class HollowWardenArsenal {
                 w.sparks(p.add(0, 5, 0), POWER, 30, 1.2, 0.1);
             });
         }
-        w.later(air - 4, () -> w.sfxAt(to, SoundEvents.TRIDENT_THUNDER.value(), 4F, 0.5F));
+        w.later(air - 4, () -> w.sfxAt(to, BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.TRIDENT_THUNDER), 4F, 0.5F));
         w.later(air + 1, () -> {
             w.sfx(HollowWardenSounds.METEOR_CRASH.get(), 6F, 1F);
-            w.sfx(SoundEvents.GENERIC_EXPLODE.value(), 4F, 0.5F);
+            w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.GENERIC_EXPLODE), 4F, 0.5F);
             w.particle(ParticleTypes.EXPLOSION_EMITTER, to, 2, 1.5, 0);
             w.particle(ParticleTypes.FLASH, to.add(0, 1, 0), 2, 0, 0);
             w.debris(to, 400, 5.0);
@@ -154,7 +154,7 @@ final class HollowWardenArsenal {
         }
         w.later(32, () -> {
             w.sfx(HollowWardenSounds.SWING_HEAVY.get(), 5F, 0.7F);
-            w.sfx(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 4F, 0.5F);
+            w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.PLAYER_ATTACK_KNOCKBACK), 4F, 0.5F);
             for (Player p : w.playersIn(w.position(), 7)) {
                 deal(w, p, 12F);
                 Vec3 out = p.position().subtract(w.position()).multiply(1, 0, 1).normalize();
@@ -238,7 +238,7 @@ final class HollowWardenArsenal {
         }
         w.later(life, () -> {
             w.sfxAt(c, HollowWardenSounds.GRAVITY_COLLAPSE.get(), 6F, 1F);
-            w.sfxAt(c, SoundEvents.WARDEN_SONIC_BOOM, 4F, 0.6F);
+            w.sfxAt(c, BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.WARDEN_SONIC_BOOM), 4F, 0.6F);
             w.particle(ParticleTypes.EXPLOSION_EMITTER, c, 2, 1, 0);
             w.particle(ParticleTypes.FLASH, c, 2, 0, 0);
             w.sparks(c, SPACE, 400, 4, 1.2);
@@ -260,7 +260,7 @@ final class HollowWardenArsenal {
     static void mirrorLegion(HollowWardenEntity w, LivingEntity target) {
         if (!(w.level() instanceof ServerLevel sl) || w.isDecoy()) return;
         w.sfx(HollowWardenSounds.MIRROR_SPLIT.get(), 6F, 1F);
-        w.sfx(SoundEvents.GLASS_BREAK, 5F, 0.5F);
+        w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.GLASS_BREAK), 5F, 0.5F);
         w.particle(ParticleTypes.FLASH, w.core(), 2, 0, 0);
         w.sparks(w.core(), REALITY, 400, 3, 0.9);
         Vec3 c = target.position();
@@ -302,7 +302,7 @@ final class HollowWardenArsenal {
     static void shatter(HollowWardenEntity d, boolean struck) {
         if (d.isRemoved()) return;
         d.sfx(HollowWardenSounds.MIRROR_SHATTER.get(), 5F, struck ? 1F : 1.3F);
-        d.sfx(SoundEvents.GLASS_BREAK, 4F, 0.6F);
+        d.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.GLASS_BREAK), 4F, 0.6F);
         d.sparks(d.core(), REALITY, 220, 1.4, 0.7);
         d.particle(ParticleTypes.ITEM_SNOWBALL, d.core(), 40, 1.2, 0.3);
         d.particle(ParticleTypes.SMOKE, d.core(), 40, 1.2, 0.05);
@@ -352,12 +352,12 @@ final class HollowWardenArsenal {
                     w.particle(ParticleTypes.SOUL, pos[i], 1, 0.1, 0.02);
                     w.dust(pos[i], SOUL, 2.6F, 2, 0.12, 0);
                     w.dust(pos[i].add(vel[i].scale(-1.2)), 0x2A1408, 1.8F, 1, 0.08, 0);
-                    if (tt % 10 == i % 10) w.sfxAt(pos[i], SoundEvents.GHAST_SCREAM, 0.6F, 0.4F + i * 0.05F);
+                    if (tt % 10 == i % 10) w.sfxAt(pos[i], BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.GHAST_SCREAM), 0.6F, 0.4F + i * 0.05F);
                     if (best != null && best.getEyePosition().subtract(0, 0.5, 0).distanceTo(pos[i]) < 1.4) {
                         dead[i] = true;
                         deal(w, best, 5F);
                         best.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 1, false, true));
-                        w.sfxAt(pos[i], SoundEvents.SOUL_ESCAPE.value(), 2F, 0.6F);
+                        w.sfxAt(pos[i], BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.SOUL_ESCAPE), 2F, 0.6F);
                         w.sparks(pos[i], SOUL, 50, 0.5, 0.3);
                     }
                 }
@@ -386,13 +386,13 @@ final class HollowWardenArsenal {
                     if (tt % 4 == 0) w.particle(ParticleTypes.SOUL_FIRE_FLAME, tip, 3, 0.2, 0.02);
                     if (tt == 8) {
                         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3, false, false));
-                        w.sfxAt(to, SoundEvents.CHAIN_PLACE, 3F, 0.5F);
+                        w.sfxAt(to, BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.CHAIN_PLACE), 3F, 0.5F);
                     }
                 }
             });
         }
         w.later(38, () -> {
-            w.sfx(SoundEvents.CHAIN_BREAK, 5F, 0.4F);
+            w.sfx(BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.CHAIN_BREAK), 5F, 0.4F);
             w.sfx(HollowWardenSounds.SOUL_DRAIN.get(), 5F, 0.8F);
             for (Player p : bound) {
                 if (!p.isAlive() || p.distanceTo(w) > 30) continue;
@@ -481,7 +481,7 @@ final class HollowWardenArsenal {
             w.later(60, () -> {
                 if (!p.isAlive() || p.level() != w.level()) return;
                 if (p.position().distanceTo(mark) < 1.6) {                    // came back in time: spared
-                    w.sfxAt(mark, SoundEvents.AMETHYST_BLOCK_CHIME, 3F, 1.6F);
+                    w.sfxAt(mark, BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.AMETHYST_BLOCK_CHIME), 3F, 1.6F);
                     return;
                 }
                 for (int i = trail.size() - 1; i >= 0; i -= 2) w.dust(trail.get(i).add(0, 1, 0), TIME, 2F, 4, 0.2, 0);   // the path unwinds

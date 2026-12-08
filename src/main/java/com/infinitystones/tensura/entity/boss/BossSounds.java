@@ -20,7 +20,7 @@ public final class BossSounds {
     private BossSounds() {}
 
     public enum Theme {
-        TITAN("titan"), CLOCK("clockmaker"), RIFT("rift_warden"), WEAVER("crimson_weaver"), ORACLE("whispering_oracle");
+        TITAN("titan"), CLOCK("clockmaker"), RIFT("rift_warden"), WEAVER("crimson_weaver"), ORACLE("whispering_oracle"), HOLLOW("hollow_warden");
         final String key;
         Theme(String key) { this.key = key; }
     }
@@ -58,6 +58,16 @@ public final class BossSounds {
         kind("cast", "entity.illusioner.cast_spell", "entity.evoker.cast_spell", "entity.evoker_fangs.attack", "entity.witch.celebrate",
                 "particle.soul_escape", "entity.allay.ambient_without_item", "block.brewing_stand.brew", "item.book.page_turn", "block.sculk_vein.place");
         kind("liquid", "block.lava.ambient", "block.lava.pop", "item.bucket.fill_lava", "item.bucket.empty_lava", "weather.rain.above");
+        // used only by the Hollow Warden
+        kind("roar", "entity.warden.roar", "entity.ghast.scream", "entity.ender_dragon.growl");
+        kind("boom", "entity.wither.death", "item.trident.thunder");
+        kind("tick", "entity.warden.tendril_clicks");
+        kind("warp", "entity.warden.emerge");
+        kind("impact", "item.mace.smash_ground_heavy", "entity.warden.step");
+        kind("swing", "item.mace.smash_air", "entity.breeze.jump");
+        kind("cast", "item.totem.use");
+        kind("fade", "block.conduit.deactivate");
+        kind("chime", "block.bell.resonate");
         for (Theme th : Theme.values()) {
             Map<String, SoundEvent> m = new HashMap<>();
             for (String c : CATS) m.put(c, SoundEvent.createVariableRangeEvent(InfinityStones.id("boss." + th.key + "." + c)));

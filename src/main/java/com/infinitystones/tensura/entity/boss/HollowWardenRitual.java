@@ -120,7 +120,7 @@ public final class HollowWardenRitual {
                 sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(net.minecraft.network.chat.Component.empty()));
                 sp.sendSystemMessage(net.minecraft.network.chat.Component.translatable("infinity.hollow_sanctum.hint.detail").withStyle(net.minecraft.ChatFormatting.DARK_PURPLE, net.minecraft.ChatFormatting.ITALIC));
             }
-            l.playSound(null, p.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.AMBIENT, 1F, 0.5F);
+            l.playSound(null, p.blockPosition(), BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.SOUL_ESCAPE), SoundSource.AMBIENT, 1F, 0.5F);
         }
     }
 
@@ -146,8 +146,8 @@ public final class HollowWardenRitual {
                 if (t < lit) continue;
                 Vec3 pil = r.pillars[g];
                 if (t == lit) {
-                    l.playSound(null, BlockPos.containing(pil), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 2.5F, 0.6F + g * 0.08F);
-                    l.playSound(null, BlockPos.containing(pil), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 3F, 0.5F + g * 0.1F);
+                    l.playSound(null, BlockPos.containing(pil), BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.BEACON_ACTIVATE), SoundSource.HOSTILE, 2.5F, 0.6F + g * 0.08F);
+                    l.playSound(null, BlockPos.containing(pil), BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.AMETHYST_BLOCK_RESONATE), SoundSource.HOSTILE, 3F, 0.5F + g * 0.1F);
                     l.sendParticles(ParticleTypes.FLASH, pil.x, pil.y + 1, pil.z, 1, 0, 0, 0, 0);
                 }
                 var dust = new DustParticleOptions(rgb(GEMS[g]), 2.2F);
@@ -176,13 +176,13 @@ public final class HollowWardenRitual {
                 if (t % 6 == 0) l.sendParticles(ParticleTypes.LARGE_SMOKE, base.x, base.y, base.z, 20, 4, 0.3, 4, 0.02);
             }
             int beatEvery = t < 60 ? 20 : (t < 90 ? 12 : 6);
-            if (t > 20 && t % beatEvery == 0) l.playSound(null, r.altar, SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 5F, 0.4F + k * 0.3F);
+            if (t > 20 && t % beatEvery == 0) l.playSound(null, r.altar, BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.WARDEN_HEARTBEAT), SoundSource.HOSTILE, 5F, 0.4F + k * 0.3F);
             if (t == 1) {
-                l.playSound(null, r.altar, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 3F, 0.5F);
+                l.playSound(null, r.altar, BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.RESPAWN_ANCHOR_CHARGE), SoundSource.HOSTILE, 3F, 0.5F);
                 l.playSound(null, r.altar, HollowWardenSounds.RITUAL.get(), SoundSource.HOSTILE, 6F, 0.9F);
             }
             if (t == 45) l.playSound(null, r.altar, HollowWardenSounds.PHASE_CHOIR.get(), SoundSource.HOSTILE, 5F, 0.7F);
-            if (t == 95) l.playSound(null, r.altar, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.HOSTILE, 5F, 0.5F);
+            if (t == 95) l.playSound(null, r.altar, BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.WARDEN_SONIC_CHARGE), SoundSource.HOSTILE, 5F, 0.5F);
             // ACT 3 (95-120): everything is sucked into the offering, then a column of light tears up into the sky
             if (t > 95 && t < RITUAL_TICKS) {
                 for (int i = 0; i < 24; i++) {
@@ -206,9 +206,9 @@ public final class HollowWardenRitual {
                 l.sendParticles(ParticleTypes.SONIC_BOOM, c.x, c.y, c.z, 1, 0, 0, 0, 0);
                 l.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y, c.z, 2, 1, 1, 1, 0);
                 l.sendParticles(ParticleTypes.FLASH, c.x, c.y, c.z, 3, 1, 1, 1, 0);
-                l.playSound(null, r.altar, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.HOSTILE, 5F, 0.5F);
+                l.playSound(null, r.altar, BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN), SoundSource.HOSTILE, 5F, 0.5F);
                 l.playSound(null, r.altar, HollowWardenSounds.GEM_SHATTER.get(), SoundSource.HOSTILE, 6F, 0.8F);
-                l.playSound(null, r.altar, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4F, 0.5F);
+                l.playSound(null, r.altar, BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.GENERIC_EXPLODE), SoundSource.HOSTILE, 4F, 0.5F);
                 summon(l, r.altar);
                 return true;
             }
@@ -249,7 +249,7 @@ public final class HollowWardenRitual {
                 l.sendParticles(ParticleTypes.END_ROD, p.x, p.y + 0.3, p.z, 3, 0.3, 0.3, 0.3, 0.02);
             } else if (t == 60) {
                 it.setNoGravity(false);
-                l.playSound(null, it.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 3F, 0.6F);
+                l.playSound(null, it.blockPosition(), BossSounds.t(BossSounds.Theme.HOLLOW, SoundEvents.BEACON_ACTIVATE), SoundSource.HOSTILE, 3F, 0.6F);
             } else if (!it.onGround()) {
                 it.setDeltaMovement(it.getDeltaMovement().multiply(0.6, 0.35, 0.6));   // sinks slowly
             }
