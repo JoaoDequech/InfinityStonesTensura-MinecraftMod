@@ -34,6 +34,7 @@ public final class SpatialExchange implements Ported {
         int disorientation = PortFx.i(n, "disorientation_ticks", 60);
 
         LivingEntity target = aimedTarget(caster, maxDistance);
+        if (target == null) { caster.displayClientMessage(net.minecraft.network.chat.Component.translatable("ability.infinity.port.no_target").withStyle(net.minecraft.ChatFormatting.GRAY), true); return false; }
         if (target == null || caster.isPassenger() || caster.isVehicle()
                 || target.isPassenger() || target.isVehicle()
                 || com.infinitystones.tensura.skill.ability.extra.space.SpiritualGathering.isTrapped(target)) return false;

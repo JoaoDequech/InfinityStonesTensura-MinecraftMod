@@ -55,7 +55,7 @@ public final class OrbitalJudgement implements Ported {
         ServerLevel level = caster.serverLevel();
         Params prm = new Params(n);
         LivingEntity first = aimedTarget(caster, prm.maxDistance);
-        if (first == null) return;
+        if (first == null) { caster.displayClientMessage(net.minecraft.network.chat.Component.translatable("ability.infinity.port.no_target").withStyle(net.minecraft.ChatFormatting.GRAY), true); return; }
 
         Orbit previous = ORBITS.remove(caster.getUUID());
         if (previous != null) release(previous, false, caster);
