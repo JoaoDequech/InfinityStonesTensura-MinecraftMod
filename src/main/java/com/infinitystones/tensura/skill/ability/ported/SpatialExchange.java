@@ -67,6 +67,13 @@ public final class SpatialExchange implements Ported {
             mob.getNavigation().stop();
         }
 
+        // the swap reads as one event: a rift between both spots, a ring and a flash where each lands
+        Vec3 midA = casterOrigin.add(0, caster.getBbHeight() * 0.5, 0), midB = targetOrigin.add(0, target.getBbHeight() * 0.5, 0);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.beam(level, midA, midB, color, 0.35F, 14);
+        for (Vec3 at : new Vec3[]{casterOrigin, targetOrigin}) {
+            com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(level, at.add(0, 0.1, 0), 2.4F, color, 12);
+            com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flare(level, at.add(0, 1, 0), 0.7F, lighten(color, 0.55F), 6);
+        }
         level.sendParticles(inner, caster.getX(), caster.getEyeY(), caster.getZ(), 18, 0.28D, 0.55D, 0.28D, 0.04D);
         level.sendParticles(inner, target.getX(), target.getEyeY(), target.getZ(), 18, 0.28D, 0.55D, 0.28D, 0.04D);
         return true;

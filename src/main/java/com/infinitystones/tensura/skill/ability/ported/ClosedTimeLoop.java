@@ -69,6 +69,8 @@ public final class ClosedTimeLoop implements Ported {
         Loop loop = new Loop(level, p, anchors, level.getGameTime(), n.stone().color() & 0xFFFFFF);
         LOOPS.put(p.getUUID(), loop);
         render(loop, false);
+        // a clock face under each anchor for the whole loop: you see where they will be dragged back to
+        for (Anchor an : anchors) com.infinitystones.tensura.skill.ability.extra.fx.FxNet.clock(level, com.infinitystones.tensura.skill.ability.extra.fx.FxNet.newId(), an.position.add(0, 0.05, 0), 1.3F, loop.rgb, 122, 1F);
         PortFx.sound(level, p.getEyePosition(), n, "infinity:time_stone", 0.7F, 0.8F);
     }
 
@@ -137,6 +139,7 @@ public final class ClosedTimeLoop implements Ported {
                 t.fallDistance = 0F;
                 if (t instanceof Mob mob) mob.getNavigation().stop();
                 loop.level.sendParticles(ParticleTypes.REVERSE_PORTAL, prev.x, prev.y, prev.z, 12, 0.35D, 0.5D, 0.35D, 0.06D);
+                com.infinitystones.tensura.skill.ability.extra.fx.FxNet.beam(loop.level, prev, t.getBoundingBox().getCenter(), loop.rgb, 0.25F, 10);
             }
             t.hurt(new DamageSource(type, null, loop.owner), Rules.amount(t, 60F, 0.08F, false));
             PortFx.sound(loop.level, t.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7F, 0.8F + loop.nextPulse / 150F);

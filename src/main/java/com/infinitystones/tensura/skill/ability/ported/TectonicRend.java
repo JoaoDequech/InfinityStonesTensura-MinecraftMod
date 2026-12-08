@@ -63,6 +63,10 @@ public final class TectonicRend implements Ported {
         RENDS.put(p.getUUID(), rend);
         PortFx.sound(level, p.position(), n, "infinity:power_stone_beam1", 0.7F, 0.62F);
         PortFx.sound(level, p.position(), SoundEvents.WARDEN_SONIC_BOOM, 0.5F, 0.72F);
+        // the first second needs a hit: stomp ring, flash at the feet, a short tremor
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(level, p.position().add(0, 0.1, 0), 3F, rend.color, 12);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flare(level, p.position().add(0, 0.6, 0), 1.4F, rend.color, 8);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shake(level, p.position(), 16, 0.5F, 10);
     }
 
     @Override
@@ -72,7 +76,12 @@ public final class TectonicRend implements Ported {
         if (rend == null || rend.nextStep > rend.range) return;
         Vec3 sample = rend.origin.add(rend.direction.scale(rend.nextStep));
         BlockPos surface = findSurface(level, sample.x, rend.origin.y, sample.z);
-        if (surface != null) { rupture(level, p, rend, Vec3.atBottomCenterOf(surface.above()), surface); trench(level, rend, sample); }
+        if (surface != null) {
+            Vec3 at = Vec3.atBottomCenterOf(surface.above());
+            rupture(level, p, rend, at, surface); trench(level, rend, sample);
+            // glowing fault line that grows one block per tick behind the rupture
+            com.infinitystones.tensura.skill.ability.extra.fx.FxNet.beam(level, at.add(rend.direction.scale(-1)).add(0, 0.12, 0), at.add(0, 0.12, 0), rend.color, 0.3F, 40);
+        }
         renderPersistentCrack(level, rend);
         rend.nextStep++;
     }

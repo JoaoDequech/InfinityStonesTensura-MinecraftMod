@@ -88,6 +88,9 @@ public final class OrbitalJudgement implements Ported {
         }
 
         ORBITS.put(caster.getUUID(), new Orbit(level, center, orbiters, prm, n));
+        // a rune ring marks the orbit for its whole life, so the long hold reads from the first tick
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.runes(level, com.infinitystones.tensura.skill.ability.extra.fx.FxNet.newId(), center, (float) prm.orbitRadius + 0.6F, n.stone().color(), prm.orbitTicks, 0.08F);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flare(level, center, 1.3F, n.stone().color(), 8);
         PortFx.sound(level, center, n, "infinity:space_stone_portal", 0.7F, 0.72F);
         PortFx.sound(level, center, SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.6F, 0.58F);
     }
