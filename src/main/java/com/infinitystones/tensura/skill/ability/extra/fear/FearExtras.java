@@ -124,6 +124,20 @@ public final class FearExtras {
         placeCandles(live, v);
     }
 
+    /** Caught by the creature: the most recently lit seal goes out (partial progress is kept). */
+    static void blowOutOne(FearLive live, ServerLevel l) {
+        for (int i = live.candles.size() - 1; i >= 0; i--) {
+            BlockPos p = live.candles.get(i);
+            BlockState s = l.getBlockState(p);
+            if (s.is(Blocks.CANDLE) && s.getValue(CandleBlock.LIT)) {
+                l.setBlock(p, s.setValue(CandleBlock.LIT, false), 2 | 16);
+                l.playSound(null, p, SoundEvents.CANDLE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, 1F, 0.6F);
+                live.lit = Math.max(0, live.lit - 1);
+                return;
+            }
+        }
+    }
+
     static void clearCandles(FearLive live, ServerLevel l) {
         for (BlockPos p : live.candles) if (l.getBlockState(p).is(Blocks.CANDLE)) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
         live.candles.clear();

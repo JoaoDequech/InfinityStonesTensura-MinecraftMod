@@ -49,8 +49,9 @@ final class ControlRoomScreen extends FearUi {
     private static CompoundTag freshDraft() {
         CompoundTag t = new CompoundTag();
         t.putString("name", "");
+        t.putBoolean("v2", true);
         t.put("scenes", new ListTag()); t.put("creatures", new ListTag()); t.put("invites", new ListTag());
-        t.putInt("cats", 15); t.putInt("intensity", 60); t.putInt("freq", 100); t.putInt("hud", FearNet.F_METER | FearNet.F_REAL); // Fear v2: the seal objective is on by default t.putInt("battery", 100); t.putInt("duration", 0);
+        t.putInt("cats", 15); t.putInt("intensity", 60); t.putInt("freq", 100); t.putInt("hud", FearNet.F_METER | FearNet.F_REAL); t.putInt("battery", 100); t.putInt("duration", 0); // Fear v2: the seal objective is on by default
         t.putInt("fog", 50); t.putInt("dark", 85); t.putInt("sky", 0); t.putInt("weather", 0);
         return t;
     }

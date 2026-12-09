@@ -89,6 +89,34 @@ public final class FearSessions {
     }
 
     /** Called by a creature that has finished its victim in KILLER mode: the real, silent kill at the origin. */
+    /**
+     * Fear v2, with limits (user 09/12): the creature's final grab is a jumpscare; the victim stays where they are, with full
+     * health, and one lit seal is blown out. Returns false in "no limits" mode (the old ending applies).
+     */
+    public static boolean caught(ServerPlayer v) {
+        FearLive live = LIVE.get(v.getUUID());
+        if (live == null || live.unlimited) return false;
+        if (live.caughtAt >= 0) return true;
+        live.caughtAt = live.age + 34;
+        live.scare(25F);
+        live.rec.mark("jump", live.total);
+        FearNet.send(v, FearNet.JUMPSCARE, v.getRandom().nextInt(3), 0);
+        v.setHealth(v.getMaxHealth());
+        return true;
+    }
+
+    private static void afterCaught(FearLive live, ServerPlayer v) {
+        live.caughtAt = -1;
+        // user 09/12: the victim stays where they are after the scare (sending them back left nothing to do)
+        v.setHealth(v.getMaxHealth());
+        v.removeEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+        v.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, 40, 0, false, false, false));
+        FearExtras.blowOutOne(live, v.serverLevel());
+        FearApi.Creatures cr = FearApi.creatures();
+        if (cr != null && live.hunt) cr.setMode(live.victim, null, FearApi.HUNT); // back on the hunt after the scare
+        v.displayClientMessage(net.minecraft.network.chat.Component.translatable("infinity.fear.caught").withStyle(net.minecraft.ChatFormatting.DARK_RED, net.minecraft.ChatFormatting.ITALIC), true);
+    }
+
     public static void finalKill(ServerPlayer victim) {
         if (LIVE.containsKey(victim.getUUID()) && !KILLS.contains(victim.getUUID())) KILLS.add(victim.getUUID());
     }
@@ -421,7 +449,9 @@ public final class FearSessions {
                 }
             } else {
                 String id = cr.forScene(live.scene);
-                if (id != null) cr.spawn(realm, id, v, nearby(v, 14), FearApi.SCARE);
+                // Fear v2: with the seal objective on, the scene's own creature hunts (it keeps its distance at first)
+                boolean hunt = (live.hud & FearNet.F_REAL) != 0 && !live.unlimited;
+                if (id != null) { cr.spawn(realm, id, v, nearby(v, hunt ? 26 : 14), hunt ? FearApi.HUNT : FearApi.SCARE); if (hunt) live.hunt = true; }
             }
         }
         if (!live.pendingInvites.isEmpty()) {
@@ -453,6 +483,7 @@ public final class FearSessions {
         live.age++;
         v.clearFire();
         sceneBounds(live, v);
+        if (live.caughtAt >= 0 && live.age >= live.caughtAt) afterCaught(live, v);
         if (live.flash) {
             live.battery -= 0.0104F; // a full charge lasts 8 minutes of torch
             if (live.battery <= 0F) { live.battery = 0F; live.flash = false; }
@@ -518,7 +549,7 @@ public final class FearSessions {
         // real, slow damage from KILLER creatures; the lethal blow becomes the silent kill at the origin
         if (p.getHealth() + p.getAbsorptionAmount() - e.getAmount() <= 1F) {
             e.setCanceled(true);
-            finalKill(p);
+            if (!caught(p)) finalKill(p);
         }
     }
 

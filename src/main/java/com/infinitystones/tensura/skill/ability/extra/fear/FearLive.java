@@ -21,6 +21,10 @@ final class FearLive {
     BlockPos spawn;
     boolean auto = true, flash = true, frozen, hunt, firstEntry = true;
     float battery = 100F;
+    /** Fear v2: "no limits" mode (no objective, the creature's final grab really ends it). Default false = with limits. */
+    boolean unlimited;
+    /** Age at which a caught victim is put back at the start of the scene (-1 = not caught). */
+    int caughtAt = -1;
     int hud = FearNet.F_METER;
     final List<BlockPos> candles = new ArrayList<>();
     int lit;

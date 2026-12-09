@@ -303,7 +303,7 @@ public final class FearMob extends FearEntity {
         if (ph == 26) {
             Fx.gore(sl, v.position().add(0, v.getBbHeight() * .6, 0));
             Fx.scream(sl, position(), kind);
-            Executions.kill(v);
+            if (!com.infinitystones.tensura.skill.ability.extra.fear.FearSessions.caught(v)) Executions.kill(v);
         }
         if (ph <= 0) setPhase(Phase.VANISH, 26);
     }

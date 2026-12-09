@@ -56,7 +56,8 @@ final class FearPresets {
         t.putInt("intensity", Mth.clamp(in.getInt("intensity"), 0, 100));
         t.putInt("freq", Mth.clamp(in.getInt("freq"), 10, 200));
         t.putInt("hud", in.getInt("hud") & (FearNet.F_METER | FearNet.F_FAKE | FearNet.F_REAL | FearNet.F_BLACKOUT));
-        t.putInt("battery", Mth.clamp(in.getInt("battery"), 10, 100));
+        t.putInt("battery", in.getInt("battery") <= 0 ? 100 : Mth.clamp(in.getInt("battery"), 10, 100)); // drafts saved without it start full
+        t.putBoolean("v2", in.getBoolean("v2"));
         t.putInt("duration", Mth.clamp(in.getInt("duration"), 0, 7200));
         t.putInt("fog", Mth.clamp(in.getInt("fog"), 0, 100));
         t.putInt("dark", Mth.clamp(in.getInt("dark"), 0, 100));
@@ -100,7 +101,8 @@ final class FearPresets {
         live.intensity = t.getInt("intensity");
         live.freq = Math.max(10, t.getInt("freq"));
         live.hud = t.getInt("hud");
-        live.battery = Math.max(10, t.getInt("battery"));
+        if (!t.getBoolean("v2")) live.hud |= FearNet.F_REAL; // drafts saved before Fear v2: the seal objective is the default now
+        live.battery = t.getInt("battery") > 0 ? Math.max(10, t.getInt("battery")) : 100; // old saved drafts had none
         live.duration = t.getInt("duration") * 20;
         live.fog = t.getInt("fog"); live.dark = t.getInt("dark"); live.sky = t.getInt("sky"); live.weather = t.getInt("weather");
         live.auto = true;
