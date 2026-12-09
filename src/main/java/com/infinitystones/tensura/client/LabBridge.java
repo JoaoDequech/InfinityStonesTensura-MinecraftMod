@@ -103,7 +103,10 @@ public final class LabBridge {
                     }
                     case "use" -> {     // right-click whatever the crosshair is on
                         if (mc.player != null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult eh)
-                            mc.gameMode.interact(mc.player, eh.getEntity(), net.minecraft.world.InteractionHand.MAIN_HAND);
+                        {   // as the mouse does it: the precise hit first (armor stands, item frames), then the plain one
+                            var r = mc.gameMode.interactAt(mc.player, eh.getEntity(), eh, net.minecraft.world.InteractionHand.MAIN_HAND);
+                            if (!r.consumesAction()) mc.gameMode.interact(mc.player, eh.getEntity(), net.minecraft.world.InteractionHand.MAIN_HAND);
+                        }
                         else if (mc.player != null && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult bh && mc.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
                             mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, bh);
                             mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);

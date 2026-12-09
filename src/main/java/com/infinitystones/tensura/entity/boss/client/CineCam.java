@@ -34,9 +34,15 @@ final class CineCam {
         return p;
     }
 
+    // a face closer than the near plane fills the screen (a flat grey/white sheet), glass included: keep a margin round the eye
+    private static final double MARGIN = 0.22;
+    private static final double[][] AROUND = {{0, 0, 0}, {MARGIN, 0, 0}, {-MARGIN, 0, 0}, {0, MARGIN, 0}, {0, -MARGIN, 0}, {0, 0, MARGIN}, {0, 0, -MARGIN}};
+
     private static boolean blocked(Level l, Vec3 p) {
-        BlockPos bp = BlockPos.containing(p);
-        var st = l.getBlockState(bp);
-        return !st.getCollisionShape(l, bp).isEmpty() && st.canOcclude();
+        for (double[] o : AROUND) {
+            BlockPos bp = BlockPos.containing(p.x + o[0], p.y + o[1], p.z + o[2]);
+            if (!l.getBlockState(bp).getCollisionShape(l, bp).isEmpty()) return true;
+        }
+        return false;
     }
 }
