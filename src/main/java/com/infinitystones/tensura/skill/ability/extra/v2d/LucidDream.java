@@ -124,7 +124,7 @@ public final class LucidDream implements Ability {
         ACTIVE.put(id, s);
         FxNet.shockwave(l, p.position().add(0, 0.1, 0), 4F, GOLD, 18);
         FxNet.shockwave(l, p.position().add(0, 0.2, 0), 3F, RED, 14);
-        FxNet.runes(l, 0, p.position().add(0, 0.05, 0), 2.5F, RED, 30, 3F);
+        FxNet.psi(l, p.position(), 2.4F, RED, 30, p.getId());
         Fx.sound(l, p.position(), SoundEvents.BEACON_ACTIVATE, 0.5F, 1.4F);
         Fx.sound(l, p.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6F, 0.8F);
         s.handle = Tasks.add(new Tasks.Task() {

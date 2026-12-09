@@ -131,7 +131,7 @@ public final class Reaper implements Ability {
 
         float r = radius;
         SoulKit.circle(l, c, Math.max(4F, r * 0.55F), SoulKit.ORANGE, 70);
-        FxNet.runes(l, 0, c.add(0, 0.09, 0), r, SoulKit.EMBER, 50, -0.8F);
+        FxNet.wraiths(l, c, r * 0.8F, 2.8F, 6, SoulKit.EMBER, 50);
         FxNet.dome(l, 0, c, r * 0.5F, SoulKit.ORANGE, 14);
         FxNet.shockwave(l, c.add(0, 0.1, 0), r, SoulKit.ORANGE, 22);
         FxNet.shockwave(l, c.add(0, 0.1, 0), r * 0.6F, SoulKit.PALE, 16);

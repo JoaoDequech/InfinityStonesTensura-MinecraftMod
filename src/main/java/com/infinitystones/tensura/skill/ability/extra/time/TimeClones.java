@@ -82,7 +82,7 @@ public final class TimeClones implements Ability {
             final Vec3 spawn = at;
             placed++;
             FxNet.portal(l, 0, spawn.add(0, 1.1, 0), right.scale(s), 1.6F, GREEN, ARRIVE + 6);
-            FxNet.clock(l, 0, spawn.add(0, 0.05, 0), 1.8F, GREEN, ARRIVE + 10, -6F);
+            FxNet.gyro(l, 0, spawn.add(0, 1.0, 0), 1.3F, GREEN, ARRIVE + 10, -1);
             FxNet.spiral(l, spawn, 0.9F, -3F, GREEN, ARRIVE, -1);
             TimeNet.ghost(l, spawn, p.getBbWidth(), p.getBbHeight(), 0, ARRIVE, yaw);
             Fx.sound(l, spawn, SoundEvents.BEACON_DEACTIVATE, 0.5F, 1.6F);

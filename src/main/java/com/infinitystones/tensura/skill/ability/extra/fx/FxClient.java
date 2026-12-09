@@ -224,13 +224,14 @@ public final class FxClient {
                 } else {
                     d.ring(A.add(0, 0.07, 0), r, 0.07F, a * 0.9F, 0);
                     d.ring(A.add(0, 0.07, 0), r * 1.04F, 0.03F, a * 0.6F, 0);
-                    // rising motes along the edge
-                    for (int k = 0; k < 10; k++) {
-                        double ang = spin * 2 + k * Math.PI * 2 / 10;
-                        float h = (float) ((time * 0.8 + k * 0.37) % 1.0);
-                        Vec3 p = A.add(Math.cos(ang) * r, 0.1 + h * 1.8, Math.sin(ang) * r);
-                        d.spark(p, 0.06F, a * (1 - h));
+                    // streaks of light rising off the edge, like heat off a sigil burned into the ground
+                    for (int k = 0; k < 14; k++) {
+                        double ang = spin * 2 + k * Math.PI * 2 / 14;
+                        float h = (float) ((time * 0.7 + k * 0.37) % 1.0);
+                        Vec3 p = A.add(Math.cos(ang) * r, 0.1 + h * 2.2, Math.sin(ang) * r);
+                        d.soft(p, p.add(0, 0.35 + 0.3 * (1 - h), 0), 0.035F, a * (1 - h) * 0.9F, 0.7F);
                     }
+                    if (age < 8) d.ring(A.add(0, 0.09, 0), r * (0.6F + age / 8F * 0.8F), 0.25F, a * (1 - age / 8F), 0);  // pulse as it burns in
                 }
             }
             case FxNet.CUBE -> {
@@ -313,6 +314,17 @@ public final class FxClient {
                 }
                 d.psi(cen, f.size(), a, time, prog);
             }
+            case FxNet.GYRO -> {
+                Vec3 cen = entityPos(f.ea(), pt, A);
+                if (cen == null || textured) return;
+                if (f.ea() >= 0) {
+                    if (onSelfFirstPerson(f)) return;
+                    Entity e = Minecraft.getInstance().level.getEntity(f.ea());
+                    if (e != null) cen = cen.add(0, e.getBbHeight() * 0.55, 0);
+                }
+                d.gyro(cen, f.size(), a, time, Mth.clamp(age / 8F, 0, 1));
+            }
+            case FxNet.STILL -> { if (!textured) d.still(A, f.size(), a, time, prog); }
             case FxNet.WRAITHS -> { if (!textured) d.wraiths(A, f.size(), f.extra(), a, time, Math.max(1, (int) B.x)); }
             default -> { }
         }

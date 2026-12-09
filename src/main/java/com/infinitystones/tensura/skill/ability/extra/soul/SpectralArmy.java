@@ -74,7 +74,7 @@ public final class SpectralArmy implements Ability {
         for (int i = 0; i < raises.size(); i++) {
             Raise r = raises.get(i);
             Vec3 ground = r.at();
-            FxNet.runes(l, 0, ground.add(0, 0.05, 0), 1.9F, ORANGE, 24, 2F);
+            FxNet.wraiths(l, ground, 1.4F, 2.4F, 3, ORANGE, 30);
             FxNet.pillar(l, 0, ground, 0.55F, 3.2F, SoulKit.LIGHT, 16);
             FxNet.beam(l, c.add(0, 1.2, 0), ground.add(0, 1, 0), SoulKit.EMBER, 0.05F, 10);
         }

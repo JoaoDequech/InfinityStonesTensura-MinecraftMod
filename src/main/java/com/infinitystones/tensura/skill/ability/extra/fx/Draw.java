@@ -264,6 +264,79 @@ final class Draw {
     }
 
     /**
+     * Time gyroscope: segmented bands of light with tick marks, each turning in its own tilted plane that itself
+     * slowly precesses, around a hot centre. open = 0..1 (bands unfold outward).
+     */
+    void gyro(Vec3 c, float radius, float al, float time, float open) {
+        if (corePass() || post) return;
+        float[][] bands = { {1.0F, 1.2F, 0.3F, 3, 0.12F, 0.9F, 0.07F}, {0.8F, 0.4F, 1.1F, 4, 0.2F, -1.3F, 0.055F},
+                {0.58F, -0.7F, 0.6F, 6, 0.25F, 1.9F, 0.045F}, {1.26F, 1.45F, 0F, 8, 0.4F, -0.5F, 0.03F} };
+        float ease = 1 - (1 - open) * (1 - open) * (1 - open);
+        for (int b = 0; b < bands.length; b++) {
+            float[] k = bands[b];
+            float R = radius * k[0] * (0.3F + 0.7F * ease), w = k[6] * (0.6F + 0.4F * radius / 2F);
+            double tilt = k[1] + 0.25 * Math.sin(time * 0.4 + b), yaw = k[2] + time * 0.3 * (b % 2 == 0 ? 1 : -1);
+            Vec3 n = new Vec3(Math.sin(tilt) * Math.cos(yaw), Math.cos(tilt), Math.sin(tilt) * Math.sin(yaw));
+            Vec3 u = perp(n), v = n.cross(u).normalize();
+            int segs = (int) k[3];
+            double spin = time * k[5];
+            for (int s = 0; s < segs; s++) {
+                double a0 = spin + s * Math.PI * 2 / segs, a1 = a0 + Math.PI * 2 / segs * (1 - k[4]);
+                Vec3 prev = null;
+                for (int j = 0; j <= 12; j++) {
+                    double a = a0 + (a1 - a0) * j / 12;
+                    Vec3 p = c.add(u.scale(Math.cos(a) * R)).add(v.scale(Math.sin(a) * R));
+                    if (prev != null) {
+                        soft(prev, p, w * 3F, al * 0.25F, 0F);
+                        soft(prev, p, w, al * 0.8F, 0.2F);
+                        soft(prev, p, w * 0.3F, al * 0.95F, 1F);
+                    }
+                    prev = p;
+                }
+                for (int t = 0; t <= 5; t++) {     // tick marks across the band: a mechanism, not letters
+                    double a = a0 + (a1 - a0) * t / 5;
+                    Vec3 dir = u.scale(Math.cos(a)).add(v.scale(Math.sin(a)));
+                    soft(c.add(dir.scale(R - w * 1.8)), c.add(dir.scale(R + w * 1.8)), 0.012F, al * 0.6F, 0.6F);
+                }
+            }
+        }
+        dot(c, radius * 0.45F, al * 0.5F, 0F);
+        dot(c, radius * 0.12F, al, 1F);
+        if (open < 1) glint(c, radius * 0.5F * (1 - open) + 0.15F, al * (1 - open));
+    }
+
+    /**
+     * Stilled time around c (ground point): ripples that race out and freeze mid-expansion, crystal slivers hanging
+     * in the air catching light, and dashed afterimage streaks of motion that stopped. prog = 0..1.
+     */
+    void still(Vec3 c, float radius, float al, float time, float prog) {
+        if (corePass() || post) return;
+        float freeze = Mth.clamp(prog / 0.18F, 0, 1), ease = 1 - (1 - freeze) * (1 - freeze) * (1 - freeze);
+        for (int k = 0; k < 3; k++) {
+            float R = radius * (0.4F + 0.3F * k) * ease;
+            float shimmer = 0.85F + 0.15F * Mth.sin(time * 6 + k * 2);
+            ring(c.add(0, 0.06 + k * 0.01, 0), Math.max(0.05F, R), 0.18F, al * (0.75F - k * 0.15F) * shimmer, 0);
+        }
+        java.util.Random rnd = new java.util.Random(Double.doubleToLongBits(c.x * 31 + c.z));
+        for (int k = 0; k < 44; k++) {       // suspended slivers
+            double ang = rnd.nextDouble() * Math.PI * 2, rr = Math.sqrt(rnd.nextDouble()) * radius * ease;
+            double h = 0.2 + rnd.nextDouble() * 2.4;
+            Vec3 p = c.add(Math.cos(ang) * rr, h + 0.03 * Math.sin(time * 1.5 + k), Math.sin(ang) * rr);
+            double yaw = rnd.nextDouble() * Math.PI + time * 0.05, pitch = rnd.nextDouble() * Math.PI;
+            Vec3 d = new Vec3(Math.cos(yaw) * Math.sin(pitch), Math.cos(pitch), Math.sin(yaw) * Math.sin(pitch)).scale(0.08 + rnd.nextDouble() * 0.14);
+            soft(p.subtract(d), p.add(d), 0.03F, al * 0.85F, 0.55F);
+            if (rnd.nextFloat() < 0.3F) dot(p, 0.09F, al * (0.5F + 0.5F * Mth.sin(time * 4 + k)), 1F);
+        }
+        for (int k = 0; k < 5; k++) {        // afterimage streaks: motion stopped mid-air
+            double ang = rnd.nextDouble() * Math.PI * 2, rr = rnd.nextDouble() * radius * 0.8 * ease;
+            Vec3 head = c.add(Math.cos(ang) * rr, 0.6 + rnd.nextDouble() * 1.6, Math.sin(ang) * rr);
+            Vec3 dir = new Vec3(rnd.nextDouble() - 0.5, 0, rnd.nextDouble() - 0.5).normalize().scale(0.22);
+            for (int j = 0; j < 6; j++)
+                soft(head.subtract(dir.scale(j * 1.4)), head.subtract(dir.scale(j * 1.4 + 0.9)), 0.025F, al * 0.75F * (1 - j / 6F), 0.6F);
+        }
+    }
+
+    /**
      * Psychic burst around c (usually a head): thin camera-facing wavefronts racing out with a slight colour split,
      * a hot centre, and thought-lines curling in toward it. prog = 0..1 over the effect's life.
      */

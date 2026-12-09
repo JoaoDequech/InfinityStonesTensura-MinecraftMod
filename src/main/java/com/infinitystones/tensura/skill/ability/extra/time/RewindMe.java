@@ -84,7 +84,7 @@ public final class RewindMe implements Ability {
     private static void start(ServerPlayer p, ServerLevel l, List<Snap> path, Snap goal, boolean quick) {
         Vec3 from = p.position();
         int perTick = Math.max(1, (int) Math.ceil(path.size() / (quick ? 8.0 : 20.0)));
-        FxNet.clock(l, 0, from.add(0, 0.05, 0), 2.6F, GREEN, 30, -8F);
+        FxNet.still(l, from, 2.6F, GREEN, 36);
         FxNet.spiral(l, from, p.getBbWidth() + 0.6F, -(p.getBbHeight() + 1.5F), GREEN, 20, p.getId());
         FxNet.flash(p, 0xBFFFD6, 0.4F, 10);
         FxNet.shake(l, from, 6, 0.4F, 8);
@@ -121,7 +121,7 @@ public final class RewindMe implements Ability {
                     if (e.getEffect().value().getCategory() == MobEffectCategory.HARMFUL) p.removeEffect(e.getEffect());
                 p.fallDistance = 0;
                 FxNet.shockwave(l, to.add(0, 0.1, 0), 4F, GREEN, 18);
-                FxNet.clock(l, 0, to.add(0, 0.05, 0), 2F, GREEN, 30, -8F);
+                FxNet.gyro(l, 0, to.add(0, 1.0, 0), 1.4F, GREEN, 26, -1);
                 FxNet.flare(l, to.add(0, p.getBbHeight() / 2, 0), 2.6F, GREEN, 10);
                 FxNet.flash(p, 0xBFFFD6, 0.45F, 10);
                 Fx.at(l, ParticleTypes.END_ROD, to.add(0, p.getBbHeight() / 2, 0), 24, 0.4, 0.12);

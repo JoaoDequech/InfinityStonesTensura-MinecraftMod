@@ -185,7 +185,7 @@ public final class TemporalLag implements Ability {
                 if (age >= AURA || owner == null || owner.isRemoved() || owner.serverLevel() != l) return false;
                 at[0] = owner.position();
                 if (age % 20 == 0) {
-                    FxNet.runes(l, ring, owner.position().add(0, 0.05, 0), 3.5F, GREEN, 30, -2F);
+                    FxNet.gyro(l, ring, owner.position(), 1.8F, GREEN, 30, owner.getId());
                 }
                 if (age % 5 == 0) V2dNet.clock(l, clock, owner.position().add(0, owner.getBbHeight() + 0.8, 0), Vec3.ZERO, 0.5F, GREEN, 0xB9FFD2, 10, (age % 20) / 20F);
                 if (age % 4 == 0) predict(owner, l); // 4-tick cadence: the ghosts below live 9 ticks

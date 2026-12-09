@@ -62,7 +62,7 @@ public final class Nightmare implements Ability {
         FxNet.beam(l, p.getEyePosition(), tc, DARK, 0.1F, 14);
         FxNet.beam(l, p.getEyePosition(), tc, MindKit.GOLD, 0.04F, 14);
         FxNet.portal(l, 0, t.position().add(0, t.getBbHeight() + 1.2, 0), p.position().subtract(t.position()).normalize(), 1.1F, DARK, 50);
-        FxNet.runes(l, 0, t.position().add(0, 0.05, 0), Math.max(1.6F, t.getBbWidth() * 2), DARK, 60, -0.8F);
+        FxNet.psi(l, t.position(), 2.4F, DARK, 50, t.getId());
         FxNet.shockwave(l, t.position().add(0, 0.05, 0), 5F, DARK, 22);
         FxNet.spiral(l, t.position().add(0, t.getBbHeight() + 1.5, 0), 1.2F, -2.5F, MindKit.GOLD, 30, t.getId());
         Fx.at(l, ParticleTypes.SCULK_SOUL, tc, 20, 0.5, 0.03);

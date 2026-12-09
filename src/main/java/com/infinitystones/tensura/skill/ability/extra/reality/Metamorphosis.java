@@ -90,8 +90,7 @@ public final class Metamorphosis implements Ability {
         float w = Math.max(0.8F, m.getBbWidth());
         Vec3 base = m.position();
         int rune = FxNet.newId(), rune2 = FxNet.newId();
-        FxNet.runes(l, rune, base.add(0, 0.05, 0), w * 1.8F, c, 30, 3F);
-        FxNet.runes(l, rune2, base.add(0, 0.08, 0), w * 1.1F, 0xFF8FA0, 30, -4F);
+        FxNet.aether(l, rune, base.add(0, 1.0, 0), Math.max(1F, w * 1.2F), c, 30, -1);
         FxNet.spiral(l, base, w, m.getBbHeight() + 0.8F, c, 16, m.getId());
         FxNet.cube(l, FxNet.newId(), base.add(0, m.getBbHeight() / 2, 0), Math.max(w, m.getBbHeight()) * 0.6F, c, 14, m.getId());
         Fx.sound(l, base, SoundEvents.ZOMBIE_VILLAGER_CONVERTED, 0.5F, 1.4F);

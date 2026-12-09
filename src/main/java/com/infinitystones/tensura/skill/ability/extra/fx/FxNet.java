@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @EventBusSubscriber(modid = InfinityStones.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class FxNet {
     public static final int BEAM = 0, TETHER = 1, SHOCKWAVE = 2, DOME = 3, RUNES = 4, CUBE = 5, FLARE = 6, PORTAL = 7,
-            CROWN = 8, PILLAR = 9, TUNNEL = 10, PANEL = 11, CLOCK = 12, KILL = 13, SPIRAL = 14, ORB = 15, CHAIN = 16, BOLT = 17, AETHER = 18, PSI = 19, WRAITHS = 26,
+            CROWN = 8, PILLAR = 9, TUNNEL = 10, PANEL = 11, CLOCK = 12, KILL = 13, SPIRAL = 14, ORB = 15, CHAIN = 16, BOLT = 17, AETHER = 18, PSI = 19, WRAITHS = 26, GYRO = 27, STILL = 28,
             SHAKE = 20, FLASH = 21, BROKEN_TINT = 22, NIGHTMARE = 23, AVATAR_TINT = 24, RELEASE_FILM = 25;
 
     private static final AtomicInteger IDS = new AtomicInteger(1);
@@ -171,6 +171,25 @@ public final class FxNet {
     /** Screaming spirits rising off the ground around c. count = how many at once. */
     public static void wraiths(ServerLevel l, Vec3 c, float radius, float height, int count, int color, int life) {
         send(l, c, fx(WRAITHS, 0, color, life, radius, height, c, new Vec3(count, 0, 0), -1, -1));
+    }
+
+    /** Time gyroscope of light bands; follows entity ea (at mid-height) when given. */
+    public static void gyro(ServerLevel l, int id, Vec3 c, float radius, int color, int life, int entity) {
+        send(l, c, fx(GYRO, id, color, life, radius, 0, c, Vec3.ZERO, entity, -1));
+    }
+
+    /** Stilled time on the ground at c: frozen ripples, hanging slivers, afterimage streaks. */
+    public static void still(ServerLevel l, Vec3 c, float radius, int color, int life) {
+        send(l, c, fx(STILL, 0, color, life, radius, 0, c, Vec3.ZERO, -1, -1));
+    }
+
+    /** Power's flourish: bolts struck from above c out to the ground around it. */
+    public static void burst(ServerLevel l, Vec3 c, float radius, int color, int count) {
+        Vec3 top = c.add(0, 1.2, 0);
+        for (int k = 0; k < count; k++) {
+            double a = k * Math.PI * 2 / count + l.random.nextDouble() * 0.6;
+            bolt(l, top, c.add(Math.cos(a) * radius, 0.05, Math.sin(a) * radius), color, 0.05F, 8);
+        }
     }
 
     public static void kill(ServerLevel l, Vec3 near, int id) {

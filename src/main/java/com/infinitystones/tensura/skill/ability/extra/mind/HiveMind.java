@@ -67,7 +67,7 @@ public final class HiveMind implements Ability {
 
         // caster: crown of command + rune circle + cone ripple
         Vec3 feet = p.position().add(0, 0.05, 0);
-        FxNet.runes(l, 0, feet, 2.4F, MindKit.GOLD, 30, 1.6F);
+        FxNet.shockwave(l, feet, 3.4F, MindKit.GOLD, 16);
         FxNet.psi(l, feet, 3.2F, MindKit.GOLD, 30, p.getId());
         FxNet.crown(l, 0, p, MindKit.GOLD, 40);
         FxNet.shockwave(l, feet, radius, MindKit.GOLD, 20);
@@ -76,7 +76,7 @@ public final class HiveMind implements Ability {
         Fx.sound(l, p.getEyePosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.35F, 1.8F);
         if (target != null) {
             Vec3 tc = target.position();
-            FxNet.runes(l, 0, tc.add(0, 0.05, 0), Math.max(1F, target.getBbWidth() * 1.4F), 0xFF8A2B, 40, -2F);
+            FxNet.psi(l, tc, 1.5F, 0xFF8A2B, 26, target.getId());
             FxNet.beam(l, p.getEyePosition(), tc.add(0, target.getBbHeight() * 0.6, 0), MindKit.PALE, 0.05F, 10);
             Fx.sound(l, tc, SoundEvents.WARDEN_SONIC_CHARGE, 0.4F, 1.6F);
         }

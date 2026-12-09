@@ -120,7 +120,7 @@ public final class StarRails implements Ability {
         Fx.at(l, ParticleTypes.END_ROD, pos, 24, 0.35, 0.06);
         Fx.burstRing(l, pos, 20, Fx.dust(STAR_COLOR, 1.1F), 0.12);
         FxNet.flare(l, pos, 2.6F, 0xFFFFFF, 14);
-        FxNet.runes(l, 0, pos, 1.5F, STAR_COLOR, 26, 2.2F);
+        FxNet.portal(l, 0, pos.add(0, 0.06, 0), new Vec3(0, 1, 0), 1.4F, STAR_COLOR, 26);
         FxNet.shockwave(l, pos, 2.2F, LINE_COLOR, 12);
         Fx.sound(l, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 0.8F + 0.15F * n);
         Fx.sound(l, pos, SoundEvents.ENDER_EYE_DEATH, 0.4F, 1.5F);

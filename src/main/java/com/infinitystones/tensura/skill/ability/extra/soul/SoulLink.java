@@ -88,7 +88,7 @@ public final class SoulLink implements Ability {
         for (LivingEntity e : members) {
             Vec3 at = e.position().add(0, e.getBbHeight() * 0.5, 0);
             FxNet.beam(l, start, at, SoulKit.LIGHT, 0.08F, 10);
-            FxNet.runes(l, 0, e.position().add(0, 0.06, 0), Math.max(1.4F, e.getBbWidth() * 1.8F), SoulKit.ORANGE, 40, 2F);
+            FxNet.wraiths(l, e.position(), Math.max(1F, e.getBbWidth() * 1.4F), 2F, 3, SoulKit.ORANGE, 40);
             FxNet.shockwave(l, e.position().add(0, 0.1, 0), 3F, SoulKit.ORANGE, 14);
             SoulKit.soulBurst(l, at, 0.8F);
             SoulKit.glow(e, WEB_TICKS);
@@ -128,7 +128,7 @@ public final class SoulLink implements Ability {
         }
         for (LivingEntity e : w.members) {
             Fx.at(l, Fx.dust(SoulKit.ORANGE, 1.1F), e.position().add(0, e.getBbHeight() + 0.4, 0), 2, 0.2, 0);
-            if (age % 45 == 0) FxNet.runes(l, 0, e.position().add(0, 0.06, 0), Math.max(1.2F, e.getBbWidth() * 1.6F), SoulKit.LIGHT, 30, -2F);
+            if (age % 45 == 0) FxNet.wraiths(l, e.position(), Math.max(0.9F, e.getBbWidth() * 1.2F), 1.8F, 2, SoulKit.LIGHT, 30);
         }
     }
 
@@ -205,8 +205,8 @@ public final class SoulLink implements Ability {
         BONDS.put(p.getUUID(), b);
 
         Vec3 pa = p.position(), pb = ally.position();
-        FxNet.runes(l, 0, pa.add(0, 0.06, 0), 2.2F, SoulKit.ORANGE, 40, 2F);
-        FxNet.runes(l, 0, pb.add(0, 0.06, 0), Math.max(1.6F, ally.getBbWidth() * 2F), SoulKit.ORANGE, 40, -2F);
+        FxNet.wraiths(l, pa, 1.6F, 2.2F, 3, SoulKit.ORANGE, 40);
+        FxNet.wraiths(l, pb, Math.max(1.2F, ally.getBbWidth() * 1.5F), 2.2F, 3, SoulKit.ORANGE, 40);
         FxNet.shockwave(l, pa.add(0, 0.1, 0), 4F, SoulKit.LIGHT, 14);
         FxNet.shockwave(l, pb.add(0, 0.1, 0), 4F, SoulKit.LIGHT, 14);
         FxNet.beam(l, p.getEyePosition(), ally.position().add(0, ally.getBbHeight() * 0.6, 0), SoulKit.PALE, 0.1F, 12);

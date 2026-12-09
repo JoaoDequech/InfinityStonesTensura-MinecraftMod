@@ -212,8 +212,7 @@ public final class Greed implements Ability {
 
     private static void castFx(ServerPlayer p, ServerLevel l, Vec3 c, boolean area) {
         Vec3 feet = p.position();
-        FxNet.runes(l, FxNet.newId(), feet.add(0, 0.05, 0), 2.4F, ORANGE, 30, 2F);
-        FxNet.runes(l, FxNet.newId(), feet.add(0, 0.08, 0), 1.5F, GOLD, 30, -3F);
+        FxNet.aether(l, FxNet.newId(), feet.add(0, 1.0, 0), 1.6F, ORANGE, 30, -1);
         FxNet.orb(l, FxNet.newId(), feet, 0.35F, GOLD, 18, p.getId(), new Vec3(0, 1.2, 0));
         if (area) {
             FxNet.runes(l, FxNet.newId(), c.add(0, 0.05, 0), 5F, ORANGE, 36, -1.2F);

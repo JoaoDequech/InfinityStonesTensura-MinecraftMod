@@ -149,7 +149,7 @@ public final class DejaVu implements Ability {
             int left = DELAY - age;
             if (s.trigger || left <= 0) { beginSweep(s, owner, ground); return true; }
             if (age % 20 == 0) {
-                FxNet.runes(l, s.ring, ground.add(0, 0.05, 0), s.r * 0.9F, TEAL, 30, 1.5F);
+                FxNet.gyro(l, s.ring, ground.add(0, 1.1, 0), Math.max(1.2F, s.r * 0.5F), TEAL, 30, -1);
                 FxNet.dome(l, s.dome, s.c, s.r, BLUE, 30);
             }
             if (age % 60 == 0) V2dNet.clock(l, s.clock, s.c.add(0, s.r * 0.55, 0), Vec3.ZERO, Math.max(2F, s.r * 0.4F), TEAL, BLUE, left + 5, age / (float) DELAY);

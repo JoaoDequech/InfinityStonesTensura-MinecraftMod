@@ -112,7 +112,7 @@ public final class PastEcho implements Ability {
         Vec3 now = t.position();
         // the creature "now": clock dial turning backwards under it, soul runes over it, time falling around it
         FxNet.clock(l, 0, now.add(0, 0.06, 0), Math.max(2.2F, tr.w * 2.5F), GREEN, 50, -9F);
-        FxNet.runes(l, 0, now.add(0, 0.09, 0), Math.max(1.6F, tr.w * 2F), SoulKit.ORANGE, 50, 2F);
+        FxNet.wraiths(l, now, Math.max(1.2F, tr.w * 1.5F), 2.2F, 3, SoulKit.ORANGE, 50);
         FxNet.spiral(l, now, tr.w + 0.5F, tr.h + 2F, GREEN, 26, t.getId());
         FxNet.spiral(l, now, tr.w + 1F, -(tr.h + 2F), SoulKit.ORANGE, 26, -1);
         FxNet.shockwave(l, now.add(0, 0.1, 0), 5F, GREEN, 18);

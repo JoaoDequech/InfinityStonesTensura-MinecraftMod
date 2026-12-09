@@ -329,7 +329,7 @@ public final class RealityPet implements Ability {
             FxNet.tether(l, FxNet.newId(), m, t, c, 0.06F, 16);
         }
         FxNet.cube(l, FxNet.newId(), t.position().add(0, t.getBbHeight() / 2, 0), Math.max(0.7F, t.getBbWidth() * 0.8F), c, 30, t.getId());
-        FxNet.runes(l, FxNet.newId(), t.position().add(0, 0.05, 0), Math.max(1.2F, t.getBbWidth() * 1.5F), c, 40, 3F);
+        FxNet.aether(l, FxNet.newId(), t.position(), Math.max(1.1F, t.getBbWidth() * 1.2F), c, 40, t.getId());
         Fx.at(l, Fx.dust(Stone.REALITY, 1.4F), t.position().add(0, t.getBbHeight() + 0.3, 0), 16, 0.3, 0);
         Fx.sound(l, t.position(), SoundEvents.WOLF_GROWL, 0.6F, 0.6F);
         Fx.sound(l, p.position(), SoundEvents.EVOKER_CAST_SPELL, 0.5F, 1.4F);

@@ -59,7 +59,7 @@ public final class TimeMark implements Ability {
         ServerLevel l = mk.level;
         Vec3 c = t.position();
         TimeNet.hourglass(l, mk.id, t, DURATION + 10, 0, false);
-        FxNet.clock(l, 0, c.add(0, 0.05, 0), Math.max(1.2F, t.getBbWidth() * 1.5F), Stone.TIME.color(), 40, 3F);
+        FxNet.gyro(l, 0, c, Math.max(1F, t.getBbWidth() * 1.1F), Stone.TIME.color(), 40, t.getId());
         FxNet.spiral(l, c, t.getBbWidth() + 0.4F, t.getBbHeight() + 1, Stone.TIME.color(), 20, t.getId());
         Fx.sound(l, c, SoundEvents.BELL_BLOCK, 0.5F, 1.8F);
         Fx.sound(l, c, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7F, 1.2F);
@@ -121,7 +121,7 @@ public final class TimeMark implements Ability {
         }
         Vec3 to = m.pos;
         FxNet.shockwave(l, to.add(0, 0.1, 0), 3.5F, Stone.TIME.color(), 18);
-        FxNet.clock(l, 0, to.add(0, 0.05, 0), 2F, Stone.TIME.color(), 30, -8F);
+        FxNet.still(l, to, 2.2F, Stone.TIME.color(), 34);
         FxNet.flare(l, to.add(0, t.getBbHeight() / 2, 0), 2.5F, Stone.TIME.color(), 10);
         Fx.at(l, ParticleTypes.REVERSE_PORTAL, to.add(0, t.getBbHeight() / 2, 0), 40, 0.5, 0.1);
         Fx.sound(l, to, SoundEvents.ENDERMAN_TELEPORT, 0.6F, 0.6F);

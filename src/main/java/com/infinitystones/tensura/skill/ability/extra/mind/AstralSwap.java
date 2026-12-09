@@ -164,7 +164,7 @@ public final class AstralSwap implements Ability {
         Twin d = new Twin(body, l);
         DOUBLES.put(p.getUUID(), d);
         Vec3 o = p.position();
-        FxNet.runes(l, 0, o.add(0, 0.05, 0), 2.4F, BLUE, 40, 3F);
+        FxNet.psi(l, o.add(0, 1.6, 0), 2.2F, BLUE, 30, -1);
         PowerNet.circle(l, 0, o.add(0, 0.06, 0), new Vec3(0, 1, 0), 2.8F, MindKit.GOLD, BLUE, 40, 3F, PowerNet.RAYS);
         FxNet.spiral(l, o, 0.9F, 2.6F, BLUE, 26, -1);
         FxNet.flare(l, o.add(0, 1, 0), 1.8F, MindKit.PALE, 8);

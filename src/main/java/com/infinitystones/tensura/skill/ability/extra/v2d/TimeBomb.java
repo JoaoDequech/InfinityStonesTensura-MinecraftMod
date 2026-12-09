@@ -130,7 +130,7 @@ public final class TimeBomb implements Ability {
         FxNet.shockwave(l, c.add(0, 0.4, 0), (float) RADIUS * 0.8F, 0xFFFFFF, 16);
         FxNet.flare(l, c, 7F, PURPLE, 14);
         FxNet.flare(l, c, 4F, GREEN, 18);
-        FxNet.runes(l, 0, c.add(0, -0.2, 0), 5F, GREEN, 30, 4F);
+        FxNet.still(l, c.add(0, -0.2, 0), 5F, GREEN, 40);
         FxNet.spiral(l, c.add(0, -0.5, 0), 3.5F, -6F, PURPLE, 24, -1);
         FxNet.pillar(l, 0, c, 0.7F, 9F, GREEN, 18);
         FxNet.flashAround(l, c, RADIUS + 12, 0xB66BFF, 0.4F, 10);
