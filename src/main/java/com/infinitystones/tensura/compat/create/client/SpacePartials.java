@@ -5,6 +5,7 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 
 /** Moving parts of the Space-line machines; created at mod construction so Flywheel bakes them with the other models. */
 public final class SpacePartials {
+    public static final PartialModel[] VAULT_LOCK = new PartialModel[3], VAULT_DIAL = new PartialModel[3];
     public static PartialModel EMITTER, ROTOR, DUST, NEEDLE, IRIS, CLAW, RING;
 
     public static void init() {
@@ -15,6 +16,10 @@ public final class SpacePartials {
         IRIS = PartialModel.of(InfinityStones.id("block/space/controller_iris"));
         CLAW = PartialModel.of(InfinityStones.id("block/space/socket_claw"));
         RING = PartialModel.of(InfinityStones.id("block/space/socket_ring"));
+        for (int w = 1; w <= 3; w++) {
+            VAULT_LOCK[w - 1] = PartialModel.of(InfinityStones.id("block/space_vault/lock_" + w));
+            VAULT_DIAL[w - 1] = PartialModel.of(InfinityStones.id("block/space_vault/dial_" + w));
+        }
     }
 
     private SpacePartials() {}

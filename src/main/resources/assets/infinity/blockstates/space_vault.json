@@ -1,0 +1,452 @@
+{
+ "variants": {
+  "axis=z,down=false,east=false,north=false,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/inner"
+  },
+  "axis=x,down=false,east=false,north=false,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/inner",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=false,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/d"
+  },
+  "axis=x,down=true,east=false,north=false,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/d",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=false,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/u"
+  },
+  "axis=x,down=false,east=false,north=false,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/u",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=false,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/ud"
+  },
+  "axis=x,down=true,east=false,north=false,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/ud",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=false,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/w"
+  },
+  "axis=x,down=false,east=false,north=false,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/w",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=false,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/wd"
+  },
+  "axis=x,down=true,east=false,north=false,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/wd",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=false,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/wu"
+  },
+  "axis=x,down=false,east=false,north=false,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/wu",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=false,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/wud"
+  },
+  "axis=x,down=true,east=false,north=false,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/wud",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=false,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/e"
+  },
+  "axis=x,down=false,east=true,north=false,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/e",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=false,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/ed"
+  },
+  "axis=x,down=true,east=true,north=false,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/ed",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=false,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/eu"
+  },
+  "axis=x,down=false,east=true,north=false,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/eu",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=false,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/eud"
+  },
+  "axis=x,down=true,east=true,north=false,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/eud",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=false,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/ew"
+  },
+  "axis=x,down=false,east=true,north=false,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/ew",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=false,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/ewd"
+  },
+  "axis=x,down=true,east=true,north=false,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/ewd",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=false,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/ewu"
+  },
+  "axis=x,down=false,east=true,north=false,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/ewu",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=false,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/ewud"
+  },
+  "axis=x,down=true,east=true,north=false,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/ewud",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=false,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/s"
+  },
+  "axis=x,down=false,east=false,north=false,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/s",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=false,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/sd"
+  },
+  "axis=x,down=true,east=false,north=false,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/sd",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=false,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/su"
+  },
+  "axis=x,down=false,east=false,north=false,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/su",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=false,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/sud"
+  },
+  "axis=x,down=true,east=false,north=false,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/sud",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=false,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/sw"
+  },
+  "axis=x,down=false,east=false,north=false,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/sw",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=false,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/swd"
+  },
+  "axis=x,down=true,east=false,north=false,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/swd",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=false,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/swu"
+  },
+  "axis=x,down=false,east=false,north=false,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/swu",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=false,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/swud"
+  },
+  "axis=x,down=true,east=false,north=false,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/swud",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=false,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/se"
+  },
+  "axis=x,down=false,east=true,north=false,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/se",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=false,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/sed"
+  },
+  "axis=x,down=true,east=true,north=false,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/sed",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=false,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/seu"
+  },
+  "axis=x,down=false,east=true,north=false,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/seu",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=false,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/seud"
+  },
+  "axis=x,down=true,east=true,north=false,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/seud",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=false,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/sew"
+  },
+  "axis=x,down=false,east=true,north=false,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/sew",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=false,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/sewd"
+  },
+  "axis=x,down=true,east=true,north=false,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/sewd",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=false,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/sewu"
+  },
+  "axis=x,down=false,east=true,north=false,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/sewu",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=false,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/sewud"
+  },
+  "axis=x,down=true,east=true,north=false,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/sewud",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=true,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/n"
+  },
+  "axis=x,down=false,east=false,north=true,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/n",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=true,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/nd"
+  },
+  "axis=x,down=true,east=false,north=true,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/nd",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=true,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/nu"
+  },
+  "axis=x,down=false,east=false,north=true,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/nu",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=true,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/nud"
+  },
+  "axis=x,down=true,east=false,north=true,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/nud",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=true,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/nw"
+  },
+  "axis=x,down=false,east=false,north=true,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/nw",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=true,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/nwd"
+  },
+  "axis=x,down=true,east=false,north=true,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/nwd",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=true,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/nwu"
+  },
+  "axis=x,down=false,east=false,north=true,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/nwu",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=true,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/nwud"
+  },
+  "axis=x,down=true,east=false,north=true,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/nwud",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=true,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/ne"
+  },
+  "axis=x,down=false,east=true,north=true,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/ne",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=true,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/ned"
+  },
+  "axis=x,down=true,east=true,north=true,south=false,up=false,west=false": {
+   "model": "infinity:block/space_vault/ned",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=true,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/neu"
+  },
+  "axis=x,down=false,east=true,north=true,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/neu",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=true,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/neud"
+  },
+  "axis=x,down=true,east=true,north=true,south=false,up=true,west=false": {
+   "model": "infinity:block/space_vault/neud",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=true,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/new"
+  },
+  "axis=x,down=false,east=true,north=true,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/new",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=true,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/newd"
+  },
+  "axis=x,down=true,east=true,north=true,south=false,up=false,west=true": {
+   "model": "infinity:block/space_vault/newd",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=true,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/newu"
+  },
+  "axis=x,down=false,east=true,north=true,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/newu",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=true,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/newud"
+  },
+  "axis=x,down=true,east=true,north=true,south=false,up=true,west=true": {
+   "model": "infinity:block/space_vault/newud",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=true,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/ns"
+  },
+  "axis=x,down=false,east=false,north=true,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/ns",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=true,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/nsd"
+  },
+  "axis=x,down=true,east=false,north=true,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/nsd",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=true,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/nsu"
+  },
+  "axis=x,down=false,east=false,north=true,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/nsu",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=true,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/nsud"
+  },
+  "axis=x,down=true,east=false,north=true,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/nsud",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=true,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/nsw"
+  },
+  "axis=x,down=false,east=false,north=true,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/nsw",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=true,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/nswd"
+  },
+  "axis=x,down=true,east=false,north=true,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/nswd",
+   "y": 270
+  },
+  "axis=z,down=false,east=false,north=true,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/nswu"
+  },
+  "axis=x,down=false,east=false,north=true,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/nswu",
+   "y": 270
+  },
+  "axis=z,down=true,east=false,north=true,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/nswud"
+  },
+  "axis=x,down=true,east=false,north=true,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/nswud",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=true,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/nse"
+  },
+  "axis=x,down=false,east=true,north=true,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/nse",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=true,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/nsed"
+  },
+  "axis=x,down=true,east=true,north=true,south=true,up=false,west=false": {
+   "model": "infinity:block/space_vault/nsed",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=true,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/nseu"
+  },
+  "axis=x,down=false,east=true,north=true,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/nseu",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=true,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/nseud"
+  },
+  "axis=x,down=true,east=true,north=true,south=true,up=true,west=false": {
+   "model": "infinity:block/space_vault/nseud",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=true,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/nsew"
+  },
+  "axis=x,down=false,east=true,north=true,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/nsew",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=true,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/nsewd"
+  },
+  "axis=x,down=true,east=true,north=true,south=true,up=false,west=true": {
+   "model": "infinity:block/space_vault/nsewd",
+   "y": 270
+  },
+  "axis=z,down=false,east=true,north=true,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/nsewu"
+  },
+  "axis=x,down=false,east=true,north=true,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/nsewu",
+   "y": 270
+  },
+  "axis=z,down=true,east=true,north=true,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/nsewud"
+  },
+  "axis=x,down=true,east=true,north=true,south=true,up=true,west=true": {
+   "model": "infinity:block/space_vault/nsewud",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "gw": "infinity:block/space/glow_line",
+    "st": "infinity:block/space/tank_steel",
+    "bb": "create:block/brass_block",
+    "vs": "infinity:block/space/void_stream",
+    "sw": "infinity:block/space/void_swirl",
+    "ss": "create:block/shadow_steel_casing",
+    "particle": "infinity:block/space/tank_steel"
+  },
+  "elements": []
+}

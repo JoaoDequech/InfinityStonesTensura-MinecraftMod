@@ -1,0 +1,38 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "ss": "create:block/shadow_steel_casing",
+    "bb": "create:block/brass_block",
+    "gl": "infinity:block/space/tank_glass",
+    "st": "infinity:block/space/tank_steel",
+    "mo": "infinity:block/space/tank_mote",
+    "vs": "infinity:block/space/void_stream",
+    "dh": "infinity:block/space/dust_haze",
+    "sw": "infinity:block/space/void_swirl",
+    "pg": "infinity:block/space/pipe_glass",
+    "particle": "create:block/shadow_steel_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#st"
+        },
+        "up": {
+          "texture": "#st"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

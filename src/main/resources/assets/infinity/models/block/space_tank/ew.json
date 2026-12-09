@@ -1,0 +1,168 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "ss": "create:block/shadow_steel_casing",
+    "bb": "create:block/brass_block",
+    "gl": "infinity:block/space/tank_glass",
+    "st": "infinity:block/space/tank_steel",
+    "mo": "infinity:block/space/tank_mote",
+    "vs": "infinity:block/space/void_stream",
+    "dh": "infinity:block/space/dust_haze",
+    "sw": "infinity:block/space/void_swirl",
+    "pg": "infinity:block/space/pipe_glass",
+    "particle": "create:block/shadow_steel_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        1,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gl"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        0
+      ],
+      "to": [
+        1,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#gl"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        0
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#gl"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        0
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#gl"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.6,
+        0,
+        0
+      ],
+      "to": [
+        1.4,
+        1.6,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6
+          ]
+        },
+        "up": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6
+          ]
+        },
+        "down": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14.6,
+        0,
+        0
+      ],
+      "to": [
+        16.6,
+        1.6,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6
+          ]
+        },
+        "up": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6
+          ]
+        },
+        "down": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            1.6
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

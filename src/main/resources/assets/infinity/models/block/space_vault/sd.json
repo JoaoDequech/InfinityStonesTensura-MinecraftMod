@@ -1,0 +1,102 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "gw": "infinity:block/space/glow_line",
+    "st": "infinity:block/space/tank_steel",
+    "bb": "create:block/brass_block",
+    "vs": "infinity:block/space/void_stream",
+    "sw": "infinity:block/space/void_swirl",
+    "ss": "create:block/shadow_steel_casing",
+    "particle": "infinity:block/space/tank_steel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#st"
+        },
+        "south": {
+          "texture": "#st"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        -0.5,
+        14.0
+      ],
+      "to": [
+        16,
+        2.0,
+        16.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#bb",
+          "uv": [
+            0,
+            0,
+            16,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

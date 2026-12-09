@@ -54,5 +54,17 @@ public final class CreateMachineBlockEntities {
                     (pos, state) -> new com.infinitystones.tensura.compat.create.space.FoldPortBlockEntity(CreateMachineBlockEntities.FOLD_PORT.get(), pos, state),
                     CreateBlocks.FOLD_PORT.get()).build(null));
 
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.SpaceTankBlockEntity>> SPACE_TANK =
+            BLOCK_ENTITY_TYPES.register("space_tank", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.SpaceTankBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.SpaceTankBlockEntity(CreateMachineBlockEntities.SPACE_TANK.get(), pos, state),
+                    CreateBlocks.SPACE_TANK.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity>> SPACE_VAULT =
+            BLOCK_ENTITY_TYPES.register("space_vault", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity(CreateMachineBlockEntities.SPACE_VAULT.get(), pos, state),
+                    CreateBlocks.SPACE_VAULT.get()).build(null));
+
     private CreateMachineBlockEntities() {}
 }

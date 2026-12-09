@@ -71,6 +71,18 @@ public final class CreateBlocks {
                     .strength(3.0F, 8.0F).requiresCorrectToolForDrops().lightLevel(s -> 4).noOcclusion()));
     public static final DeferredItem<BlockItem> FOLD_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("fold_casing", FOLD_CASING);
 
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.SpaceTankBlock> SPACE_TANK = BLOCKS.register("space_tank",
+            () -> new com.infinitystones.tensura.compat.create.space.SpaceTankBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+                    .sound(SoundType.NETHERITE_BLOCK).strength(4.0F, 1200.0F).requiresCorrectToolForDrops().noOcclusion()
+                    .isRedstoneConductor((s, l, p) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final DeferredItem<BlockItem> SPACE_TANK_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("space_tank", SPACE_TANK);
+
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.SpaceVaultBlock> SPACE_VAULT = BLOCKS.register("space_vault",
+            () -> new com.infinitystones.tensura.compat.create.space.SpaceVaultBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+                    .sound(SoundType.NETHERITE_BLOCK).strength(4.0F, 1200.0F).requiresCorrectToolForDrops().noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final DeferredItem<BlockItem> SPACE_VAULT_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("space_vault", SPACE_VAULT);
+
     public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldControllerBlock> FOLD_CONTROLLER = BLOCKS.register("fold_controller",
             () -> new com.infinitystones.tensura.compat.create.space.FoldControllerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
                     .sound(SoundType.NETHERITE_BLOCK).strength(4.0F, 10.0F).requiresCorrectToolForDrops().lightLevel(s -> 7)));

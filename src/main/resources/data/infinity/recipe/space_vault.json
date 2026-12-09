@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BRB",
+    "RTR",
+    "BRB"
+  ],
+  "key": {
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "R": {
+      "item": "infinity:space_residue"
+    },
+    "T": {
+      "item": "create:item_vault"
+    }
+  },
+  "result": {
+    "id": "infinity:space_vault",
+    "count": 1
+  }
+}
