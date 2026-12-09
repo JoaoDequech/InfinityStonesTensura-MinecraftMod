@@ -56,6 +56,7 @@ public final class Restoration implements Ability {
         FxNet.shockwave(l, c.add(0, 0.1, 0), r, Stone.TIME.color(), 30);
         FxNet.shockwave(l, c.add(0, 0.2, 0), r * 0.9F, Stone.REALITY.color(), 36);
         FxNet.pillar(l, 0, c, 0.5F, 14, Stone.TIME.color(), 40);
+        FxNet.still(l, c, r, Stone.TIME.color(), 50);   // the ground freezes while it is put back
         FxNet.flashAround(l, c, r + 8, 0xD8FFE8, 0.3F, 10);
         Fx.sound(l, c, SoundEvents.BEACON_ACTIVATE, 0.7F, 0.8F);
         Fx.sound(l, c, SoundEvents.RESPAWN_ANCHOR_CHARGE, 0.6F, 0.7F);

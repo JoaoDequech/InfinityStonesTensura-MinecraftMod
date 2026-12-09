@@ -129,6 +129,11 @@ public final class PersonalRewind implements Ported {
         }
         h.samples.clear();
         h.level.sendParticles(ParticleTypes.REVERSE_PORTAL, origin.x, origin.y + 1D, origin.z, 24, 0.4D, 0.7D, 0.4D, 0.08D);
+        {   // where you were freezes; where you land, the bands of time close back around you
+            com.infinitystones.tensura.skill.ability.extra.fx.FxNet.still(h.level, origin, 2.2F, 0x40FF70, 34);
+            com.infinitystones.tensura.skill.ability.extra.fx.FxNet.beam(h.level, origin.add(0, 1, 0), dest.position.add(0, 1, 0), 0x40FF70, 0.05F, 10);
+            com.infinitystones.tensura.skill.ability.extra.fx.FxNet.gyro(h.level, 0, dest.position.add(0, 1, 0), 1.3F, 0x40FF70, 26, -1);
+        }
         PortFx.sound(h.level, p.getEyePosition(), n, "infinity:time_stone", 0.7F, 1.25F);
         PortFx.sound(h.level, p.position(), SoundEvents.BEACON_DEACTIVATE, 0.6F, 1.6F);
         return Boolean.TRUE;

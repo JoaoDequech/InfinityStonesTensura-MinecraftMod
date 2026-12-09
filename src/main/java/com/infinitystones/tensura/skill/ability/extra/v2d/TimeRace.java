@@ -120,6 +120,7 @@ public final class TimeRace implements Ability {
         sendGate(c, c.gates.size() - 1, 80);
         FxNet.shockwave(l, at.add(0, 0.1, 0), 4F, GREEN, 18);
         FxNet.flare(l, g.center(), 3F, GREEN, 10);
+        FxNet.gyro(l, 0, g.center(), 2.4F, GREEN, 40, -1);
         Fx.sound(l, at, SoundEvents.BEACON_ACTIVATE, 0.5F, 1.6F);
         Fx.sound(l, at, SoundEvents.NOTE_BLOCK_CHIME, 0.5F, 0.8F + 0.06F * c.gates.size());
         Fx.at(l, Fx.light(Stone.TIME, 1F), at.add(0, RADIUS, 0), 30, RADIUS * 0.6, 0.02);
