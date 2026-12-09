@@ -169,7 +169,7 @@ public class SpacePonder implements PonderPlugin {
             scene.world().showSection(util.select().fromTo(1, y, 3, 5, y, 3).substract(ctrlSel), Direction.DOWN);
             scene.idle(5);
         }
-        scene.overlay().showText(70).text("Build an upright 5x5 ring of Fold Casing around it, the controller in the middle of the bottom edge. The inside must stay open")
+        scene.overlay().showText(70).text("Build an upright square ring (5x5 up to 15x15) of Fold Casing around it, the controller in the middle of the bottom edge. The inside must stay open")
                 .pointAt(util.vector().centerOf(util.grid().at(3, 4, 3))).placeNearTarget().colored(PonderPalette.BLUE).attachKeyFrame();
         scene.idle(80);
         scene.world().setKineticSpeed(util.select().position(motor).add(ctrlSel), 32);

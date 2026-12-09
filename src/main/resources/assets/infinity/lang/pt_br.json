@@ -1904,7 +1904,7 @@
     "infinity.socket.seated": "A %s descansa no soquete. As máquinas dela por perto funcionam de graça.",
     "infinity.socket.not_owner": "Só quem colocou esta joia pode tirá-la.",
     "infinity.fold.no_dust": "O Anel de Dobra está sem Pó do Vazio.",
-    "infinity.fold.status.unformed": "Anel incompleto: monte uma moldura 5x5 em pé de Revestimento de Dobra, com este controlador no meio da borda de baixo e o centro 3x3 livre.",
+    "infinity.fold.status.unformed": "Anel incompleto: monte uma moldura quadrada em pé (de 5x5 até 15x15, tamanhos ímpares) de Revestimento de Dobra, com este controlador no meio da borda de baixo e o centro 3x3 livre.",
     "infinity.fold.status.unlinked": "Anel montado. Ligue a outro anel com um Cartão de Dobra.",
     "infinity.fold.status.unpowered": "Ligado. Precisa de %s RPM em um dos anéis (ou uma Joia do Espaço no soquete) para abrir.",
     "infinity.fold.status.linked": "Aberto para %s %s %s (%s).",
@@ -1948,5 +1948,6 @@
     "infinity.jei.info.infinity_gauntlet": "Três caminhos. Mais fácil: derrote o Hollow Warden no Nether e pegue a manopla da mão dele. Craft de troféus: os troféus dos cinco chefes das joias, um Lingote de Netherite Infundido de Alma, dois blocos de Liga de Ouro-Titânio e o Molde da Manopla. Craft forjado (sem chefe nenhum, mas caríssimo): quatro blocos de Netherite, um Núcleo Pesado, blocos de Ouro-Titânio, Estrela Anã e Uru e o Molde. As Joias do Infinito nunca podem ser craftadas.",
     "infinity.jei.info.infinity_gauntlet_cast": "Forjado de blocos de Uru e Liga de Estrela Anã em volta de um bloco de Netherite. Só serve para craftar a manopla; derrotar o Hollow Warden é bem mais fácil.",
     "fluid.infinity.void_dust": "Fluxo de Pó do Vazio",
-    "fluid_type.infinity.void_dust": "Fluxo de Pó do Vazio"
+    "fluid_type.infinity.void_dust": "Fluxo de Pó do Vazio",
+    "block.infinity.fold_veil": "Véu de Dobra"
 }

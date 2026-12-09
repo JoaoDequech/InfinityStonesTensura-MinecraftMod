@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Fold Ring controller (Space line, tier 2). Sits in the middle of the bottom edge of an upright 5x5 ring of Fold
+ * Fold Ring controller (Space line, tier 2). Sits in the middle of the bottom edge of an upright square ring (5x5 up to 15x15) of Fold
  * Casing; linked to another ring with a Fold Card, the two hollow 3x3 centres become one stable portal (the Space
  * stone's gate: live window, any distance, any dimension). Kept open by rotation (one end is enough) and paid per
  * crossing in Void Dust, or free next to a seated Space stone. The ring that sorts first (dimension + position) runs
@@ -42,6 +42,9 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     @Nullable private BlockPos linkPos;
     @Nullable private UUID owner;
     private boolean formed, socket;
+    /** Half the ring's width: 2 = 5x5 (3x3 opening) up to MAX_SPAN = 15x15. Set when the ring forms. */
+    private int span = 2;
+    public static final int MIN_SPAN = 2, MAX_SPAN = 7;
     /** Ring pieces are block states; rings formed before they existed (or edited while unloaded) get them on the first check. */
     private boolean shapedOnce;
     @Nullable private UUID gate;
@@ -95,6 +98,9 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     BlockPos gatePos() { return worldPosition.above(); }
     Vec3 normal() { Direction f = facing(); return new Vec3(f.getStepX(), 0, f.getStepZ()); }
     public boolean formed() { return formed; }
+    public int span() { return span; }
+    /** Portal scale for this ring: the 3-wide opening of the smallest ring is scale 1. */
+    float gateSize() { return (2 * span - 1) / 3F; }
     boolean powered() { return socket || Math.abs(getSpeed()) >= MIN_RPM; }
     void owner(UUID u) { owner = u; setChanged(); }
 
@@ -104,15 +110,21 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
         setChanged(); sendData();
     }
 
-    /** The upright 5x5 ring around the centre: casing on the edge, open 3x3 inside. */
-    boolean checkFormed() {
-        if (level == null) return false;
+    /** The upright square ring (5x5 up to 15x15) standing on the controller: casing on the edge, open inside. 0 = not formed. */
+    int checkFormed() {
+        if (level == null) return 0;
+        for (int sp = MIN_SPAN; sp <= MAX_SPAN; sp++) if (formedAt(sp)) return sp;
+        return 0;
+    }
+
+    private boolean formedAt(int sp) {
         Direction right = facing().getClockWise();
-        for (int u = -2; u <= 2; u++) for (int v = 0; v <= 4; v++) {
-            if (u == 0 && v == 0) continue;
+        // the bottom bar first: a smaller or larger ring fails there in a few lookups
+        for (int u = -sp; u <= sp; u++) if (u != 0 && !level.getBlockState(worldPosition.relative(right, u)).is(CreateBlocks.FOLD_CASING.get())) return false;
+        for (int u = -sp; u <= sp; u++) for (int v = 1; v <= 2 * sp; v++) {
             BlockPos p = worldPosition.relative(right, u).above(v);
             BlockState s = level.getBlockState(p);
-            boolean edge = Math.abs(u) == 2 || v == 0 || v == 4;
+            boolean edge = Math.abs(u) == sp || v == 2 * sp;
             if (edge ? !s.is(CreateBlocks.FOLD_CASING.get()) : !s.getCollisionShape(level, p).isEmpty()) return false;
         }
         return true;
@@ -123,14 +135,15 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
         if (!(level instanceof ServerLevel)) return;
         Direction right = facing().getClockWise();
         boolean rightPositive = right.getAxisDirection() == Direction.AxisDirection.POSITIVE;
-        for (int u = -2; u <= 2; u++) for (int v = 0; v <= 4; v++) {
-            if (u == 0 && v == 0 || Math.abs(u) != 2 && v != 0 && v != 4) continue;
+        int sp = span, top = 2 * sp;
+        for (int u = -sp; u <= sp; u++) for (int v = 0; v <= top; v++) {
+            if (u == 0 && v == 0 || Math.abs(u) != sp && v != 0 && v != top) continue;
             BlockPos p = worldPosition.relative(right, u).above(v);
             BlockState s = level.getBlockState(p);
             if (!(s.getBlock() instanceof FoldCasingBlock)) continue;
             FoldCasingBlock.Part part = !on ? FoldCasingBlock.Part.LOOSE
-                    : Math.abs(u) == 2 && (v == 0 || v == 4) ? FoldCasingBlock.Part.corner(rightPositive == (u < 0), v == 0)
-                    : Math.abs(u) == 2 ? FoldCasingBlock.Part.BAR_V : FoldCasingBlock.Part.BAR_H;
+                    : Math.abs(u) == sp && (v == 0 || v == top) ? FoldCasingBlock.Part.corner(rightPositive == (u < 0), v == 0)
+                    : Math.abs(u) == sp ? FoldCasingBlock.Part.BAR_V : FoldCasingBlock.Part.BAR_H;
             BlockState ns = s.setValue(FoldCasingBlock.PART, part).setValue(FoldCasingBlock.AXIS, right.getAxis());
             if (ns != s) level.setBlock(p, ns, Block.UPDATE_ALL);
         }
@@ -138,7 +151,7 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
 
     @Override
     protected net.minecraft.world.phys.AABB createRenderBoundingBox() {
-        return new net.minecraft.world.phys.AABB(worldPosition).inflate(3).expandTowards(0, 4, 0);
+        return new net.minecraft.world.phys.AABB(worldPosition).inflate(span + 1).expandTowards(0, 2 * span, 0);
     }
 
     private boolean master() {
@@ -167,10 +180,15 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     public void tick() {
         super.tick();
         if (!(level instanceof ServerLevel sl) || level.getGameTime() % 10 != 0) return;
-        boolean f = checkFormed(), s = SocketIndex.powered(level, worldPosition, Stone.SPACE);
-        if (!shapedOnce) { shapedOnce = true; if (f == formed) shapeRing(f); }
-        if (f != formed || s != socket) {
-            if (f != formed) shapeRing(f);
+        int fs = checkFormed();
+        boolean f = fs > 0, s = SocketIndex.powered(level, worldPosition, Stone.SPACE);
+        if (!shapedOnce) { shapedOnce = true; if (f == formed && (!f || fs == span)) { shapeRing(f); FoldRingTrains.veil(level, worldPosition, facing(), span, f); } }
+        if (f != formed || f && fs != span || s != socket) {
+            if (f != formed || f && fs != span) {
+                // the old shape goes back to loose casing first, then the new size is shaped
+                if (formed) { shapeRing(false); FoldRingTrains.veil(level, worldPosition, facing(), span, false); closeGate(); }
+                if (f) { span = fs; shapeRing(true); FoldRingTrains.veil(level, worldPosition, facing(), span, true); }
+            }
             formed = f;
             if (s != socket) { socket = s; if (hasNetwork()) getOrCreateNetwork().updateStressFor(this, calculateStressApplied()); }
             sendData();
@@ -181,8 +199,9 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
         if (o == null && !open && level.getGameTime() % 100 != 0) return;
         boolean want = formed && o != null && o.formed() && (powered() || o.powered());
         if (want && !open) {
+            // the two rings may differ in size: the portal takes the smaller opening, so it fits both
             gate = GateService.openMachine(sl, gatePos(), normal(), (ServerLevel) o.getLevel(), o.gatePos(), o.normal(),
-                    owner == null ? new UUID(0, 0) : owner, this::toll);
+                    owner == null ? new UUID(0, 0) : owner, this::toll, Math.min(gateSize(), o.gateSize()));
         } else if (!want && open) closeGate();
     }
 
@@ -220,24 +239,27 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     /** Is pos right next to this ring's edge (outside the opening)? Fold Ports attach there. */
     boolean touches(BlockPos pos) {
         Direction right = facing().getClockWise();
-        for (int u = -2; u <= 2; u++) for (int v = 0; v <= 4; v++) {
-            if (u == 0 && v == 0 || Math.abs(u) != 2 && v != 0 && v != 4) continue;
+        int sp = span, top = 2 * sp;
+        for (int u = -sp; u <= sp; u++) for (int v = 0; v <= top; v++) {
+            if (u == 0 && v == 0 || Math.abs(u) != sp && v != 0 && v != top) continue;
             BlockPos e = worldPosition.relative(right, u).above(v);
             if (e.distManhattan(pos) == 1 && !inside(pos)) return true;
         }
         return false;
     }
 
-    private boolean inside(BlockPos p) {
+    boolean inside(BlockPos p) {
         Direction right = facing().getClockWise();
-        for (int u = -1; u <= 1; u++) for (int v = 1; v <= 3; v++) if (worldPosition.relative(right, u).above(v).equals(p)) return true;
-        return false;
+        BlockPos rel = p.subtract(worldPosition);
+        int u = rel.getX() * right.getStepX() + rel.getZ() * right.getStepZ();
+        int n = rel.getX() * right.getStepZ() - rel.getZ() * right.getStepX();   // off the ring's plane
+        return n == 0 && Math.abs(u) < span && rel.getY() >= 1 && rel.getY() < 2 * span;
     }
 
     /** The first Fold Port attached to this ring. */
     @Nullable FoldPortBlockEntity findPort() {
         if (level == null) return null;
-        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-3, -1, -3), worldPosition.offset(3, 5, 3)))
+        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-span - 1, -1, -span - 1), worldPosition.offset(span + 1, 2 * span + 1, span + 1)))
             if (level.getBlockEntity(p) instanceof FoldPortBlockEntity port && touches(p)) return port;
         return null;
     }
@@ -267,6 +289,7 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     @Override
     public void remove() {
         closeGate();
+        if (level != null && !level.isClientSide) FoldRingTrains.veil(level, worldPosition, facing(), span, false);
         super.remove();
     }
 
@@ -310,6 +333,7 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
         if (owner != null) tag.putUUID("Owner", owner);
         tag.putInt("Dust", dust.amount());
         tag.putBoolean("Formed", formed);
+        tag.putInt("Span", span);
         tag.putBoolean("Socket", socket);
     }
 
@@ -322,6 +346,7 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         dust.set(tag.getInt("Dust"));
         formed = tag.getBoolean("Formed");
+        span = tag.contains("Span") ? Math.max(MIN_SPAN, Math.min(MAX_SPAN, tag.getInt("Span"))) : MIN_SPAN;
         socket = tag.getBoolean("Socket");
     }
 }

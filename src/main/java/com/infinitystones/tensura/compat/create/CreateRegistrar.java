@@ -42,6 +42,7 @@ public final class CreateRegistrar {
             StellarCrucibleJEICompat.logStatus();
             // Register ItemHandler capability for Stellar Crucible so hoppers/funnels/belts can interact
             modBus.addListener(CreateRegistrar::registerCapabilities);
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(com.infinitystones.tensura.compat.create.space.FoldRingTrains::register));
             InfinityStones.LOGGER.info("Create detected: cosmic machines, Stellar Crucible and recipes registered");
         } else {
             InfinityStones.LOGGER.info("Create not found: cosmic machines and decorative blocks skipped");

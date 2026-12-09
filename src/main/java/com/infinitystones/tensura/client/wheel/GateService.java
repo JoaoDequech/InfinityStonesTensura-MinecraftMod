@@ -54,8 +54,14 @@ public final class GateService {
      */
     public static UUID openMachine(ServerLevel fromLevel, BlockPos fromPos, Vec3 fromNormal,
                                    ServerLevel toLevel, BlockPos toPos, Vec3 toNormal, UUID owner, Toll toll) {
+        return openMachine(fromLevel, fromPos, fromNormal, toLevel, toPos, toNormal, owner, toll, 1F);
+    }
+
+    /** As above, with the window scaled to the machine's opening (1 = the 3-wide opening of the smallest Fold Ring). */
+    public static UUID openMachine(ServerLevel fromLevel, BlockPos fromPos, Vec3 fromNormal,
+                                   ServerLevel toLevel, BlockPos toPos, Vec3 toNormal, UUID owner, Toll toll, float size) {
         UUID id = UUID.randomUUID();
-        OpenGate gate = new OpenGate(id, owner, fromLevel, fromPos, toLevel, toPos, fromLevel.getGameTime(), fromNormal, toNormal, toll, 1F);
+        OpenGate gate = new OpenGate(id, owner, fromLevel, fromPos, toLevel, toPos, fromLevel.getGameTime(), fromNormal, toNormal, toll, size);
         OPEN_GATES.put(id, gate);
         immersive(gate);
         addChunkTickets(toLevel, toPos);
@@ -263,11 +269,20 @@ public final class GateService {
     private static final Map<UUID, Pending> PENDING = new ConcurrentHashMap<>();
     private static final long CLIENT_GRACE_TICKS = 8, PLAYER_COOLDOWN_TICKS = 10;
 
+    /**
+     * Create's moving structures (train carriages, contraptions) never cross by teleport: Create moves trains through a
+     * Fold Ring with its own portal tracks, and teleporting the carriage entity would tear the train apart.
+     */
+    private static boolean contraption(Entity e) {
+        var key = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        return "create".equals(key.getNamespace()) && key.getPath().contains("contraption");
+    }
+
     private static void checkTraversal(OpenGate gate, ServerLevel fromLevel, BlockPos fromPos,
                                         ServerLevel toLevel, BlockPos toPos, Vec3 normal, long currentTick) {
         double hw = GATE_WIDTH * gate.size() / 2.0, cx = fromPos.getX() + 0.5, cz = fromPos.getZ() + 0.5;
         AABB box = new AABB(cx - hw, fromPos.getY() - 0.5, cz - hw, cx + hw, fromPos.getY() + GATE_HEIGHT * gate.size(), cz + hw);
-        List<Entity> entities = fromLevel.getEntitiesOfClass(Entity.class, box, e -> !e.isPassenger() && !e.isVehicle());
+        List<Entity> entities = fromLevel.getEntitiesOfClass(Entity.class, box, e -> !e.isPassenger() && !e.isVehicle() && !contraption(e));
         boolean atFrom = fromPos.equals(gate.fromPos()) && fromLevel == gate.fromLevel();
 
         for (Entity e : entities) {

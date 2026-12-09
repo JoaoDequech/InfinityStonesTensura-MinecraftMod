@@ -151,16 +151,17 @@ public final class SpaceRenderers {
             float t = be.getLevel().getGameTime() + pt, power = pw[0];
             Direction right = be.getBlockState().getValue(com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING).getClockWise();
             boolean alongX = right.getAxis() == Direction.Axis.X;
-            net.minecraft.world.phys.Vec3 centre = new net.minecraft.world.phys.Vec3(0.5, 2.5, 0.5);
+            int S = be.span();
+            net.minecraft.world.phys.Vec3 centre = new net.minecraft.world.phys.Vec3(0.5, S + 0.5, 0.5);
             var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
             net.minecraft.world.phys.Vec3 camLocal = cam.getPosition().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(be.getBlockPos()));
             float spin = power > 0.01F ? t * 6F * power * DEG : 0;
             java.util.List<net.minecraft.world.phys.Vec3> tips = new java.util.ArrayList<>();
-            for (int u = -2; u <= 2; u += 4) for (int v = 0; v <= 4; v += 4) {
+            for (int u = -S; u <= S; u += 2 * S) for (int v = 0; v <= 2 * S; v += 2 * S) {
                 net.minecraft.core.BlockPos cp = be.getBlockPos().relative(right, u).above(v);
                 if (!(be.getLevel().getBlockState(cp).getBlock() instanceof com.infinitystones.tensura.compat.create.space.FoldCasingBlock)) continue;
                 int ox = right.getStepX() * u, oz = right.getStepZ() * u;
-                double dx = -ox, dz = -oz, dy = 2 - v, len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                double dx = -ox, dz = -oz, dy = S - v, len = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 float tilt = alongX ? (float) Math.atan2(-dx, dy) : (float) Math.atan2(dz, dy);
                 int l = glow(net.minecraft.client.renderer.LevelRenderer.getLightColor(be.getLevel(), cp));
                 ms.pushPose();
@@ -175,14 +176,14 @@ public final class SpaceRenderers {
             // drawn in the world pass (this BER buffer drops additive types): dust before the pipe glass, beams over the portal
             org.joml.Matrix4f m = ms.last().pose();
             var vc = buf.getBuffer(RenderType.lightning());   // vanilla additive type: safe in a BER with any renderer mod
-            if (flow > 0.01F) dustFlow(vc, m, camLocal, cam.getLeftVector(), cam.getUpVector(), right, t, flow, rgb);
+            if (flow > 0.01F) dustFlow(vc, m, camLocal, cam.getLeftVector(), cam.getUpVector(), right, t, flow, rgb, S);
             if (power < 0.02F || tips.isEmpty()) return;
             for (int i = 0; i < tips.size(); i++) {
                 net.minecraft.world.phys.Vec3 a = tips.get(i);
                 // with a portal open the beams feed its rim (the open iris covers the middle); idle they meet in a spark
                 // the beams always meet in the middle (drawn over the iris, so they read as feeding it); the rim sparks where they cross it
                 net.minecraft.world.phys.Vec3 end = centre;
-                net.minecraft.world.phys.Vec3 rim = centre.add(a.subtract(centre).normalize().scale(1.42));
+                net.minecraft.world.phys.Vec3 rim = centre.add(a.subtract(centre).normalize().scale(1.42 * (2 * S - 1) / 3.0));
                 float flick = 0.85F + 0.15F * net.minecraft.util.Mth.sin(t * 0.7F + i * 1.7F);
                 SocketLinkFx.ribbon(vc, m, camLocal, a, end, 0.16F * power, rgb, 0.45F * power * flick);
                 SocketLinkFx.ribbon(vc, m, camLocal, a, end, 0.045F * power, 0xF2F8FF, 1F * power);
@@ -200,10 +201,10 @@ public final class SpaceRenderers {
          * {@code flow} 0..1 sets speed and brightness (a fed ring runs fast, a stocked idle one just drifts).
          */
         private static void dustFlow(com.mojang.blaze3d.vertex.VertexConsumer vc, org.joml.Matrix4f m, net.minecraft.world.phys.Vec3 cam,
-                                     org.joml.Vector3f left, org.joml.Vector3f up, Direction right, float t, float flow, int rgb) {
+                                     org.joml.Vector3f left, org.joml.Vector3f up, Direction right, float t, float flow, int rgb, int S) {
             Direction normal = right.getCounterClockWise();
-            final int N = 22;
-            float speed = 0.012F + 0.05F * flow;                                   // path fractions per tick
+            final int N = 11 * S;
+            float speed = (0.012F + 0.05F * flow) * 2F / S;                  // same grain speed on any ring size                                   // path fractions per tick
             for (int sgn = -1; sgn <= 1; sgn += 2) for (int face = -1; face <= 1; face += 2) {
                 double n0 = face * 6.5 / 16;
                 for (int i = 0; i < N; i++) {
@@ -211,22 +212,22 @@ public final class SpaceRenderers {
                     float k = ((i / (float) N) + t * speed + surge + 10F) % 1F;
                     float a = 0.55F + 0.45F * net.minecraft.util.Mth.sin(t * 0.45F + i * 3.1F + face);
                     double ang = t * 0.28F + i * 2.39996F, r = 0.045;              // golden-angle spiral round the pipe axis
-                    net.minecraft.world.phys.Vec3 p = ringPath(right, normal, sgn, k, n0, Math.cos(ang) * r, Math.sin(ang) * r);
-                    net.minecraft.world.phys.Vec3 q = ringPath(right, normal, sgn, Math.max(0, k - 0.012F), n0, Math.cos(ang - 0.3) * r, Math.sin(ang - 0.3) * r);
+                    net.minecraft.world.phys.Vec3 p = ringPath(right, normal, sgn, k, n0, Math.cos(ang) * r, Math.sin(ang) * r, S);
+                    net.minecraft.world.phys.Vec3 q = ringPath(right, normal, sgn, Math.max(0, k - 0.012F), n0, Math.cos(ang - 0.3) * r, Math.sin(ang - 0.3) * r, S);
                     SocketLinkFx.ribbon(vc, m, cam, q, p, 0.02F, rgb, 0.8F * a * flow);
                     SocketLinkFx.flare(vc, m, p, left, up, 0.05F + 0.025F * a, rgb, a * flow);
                 }
                 float pk = (t * speed * 2.6F + sgn * 0.37F + face * 0.19F + 10F) % 1F; // the bright packet
-                SocketLinkFx.flare(vc, m, ringPath(right, normal, sgn, pk, n0, 0, 0), left, up, 0.13F, rgb, flow * net.minecraft.util.Mth.sin(pk * net.minecraft.util.Mth.PI));
+                SocketLinkFx.flare(vc, m, ringPath(right, normal, sgn, pk, n0, 0, 0, S), left, up, 0.13F, rgb, flow * net.minecraft.util.Mth.sin(pk * net.minecraft.util.Mth.PI));
             }
         }
 
         /** Point at fraction k of one half of the ring's pipe loop (controller -> side corner -> up -> top middle), pipe on face n0, plus a small offset (a across, b along the normal). */
-        private static net.minecraft.world.phys.Vec3 ringPath(Direction right, Direction normal, int sgn, float k, double n0, double a, double b) {
-            double d = k * 8, s, h, ds, dh;                                         // 2 out + 4 up + 2 back in
-            if (d < 2) { s = sgn * d; h = 0; ds = 0; dh = 1; }
-            else if (d < 6) { s = sgn * 2; h = d - 2; ds = 1; dh = 0; }
-            else { s = sgn * (8 - d); h = 4; ds = 0; dh = 1; }
+        private static net.minecraft.world.phys.Vec3 ringPath(Direction right, Direction normal, int sgn, float k, double n0, double a, double b, int S) {
+            double d = k * 4 * S, s, h, ds, dh;                                     // S out + 2S up + S back in
+            if (d < S) { s = sgn * d; h = 0; ds = 0; dh = 1; }
+            else if (d < 3 * S) { s = sgn * S; h = d - S; ds = 1; dh = 0; }
+            else { s = sgn * (4 * S - d); h = 2 * S; ds = 0; dh = 1; }
             s += ds * a; h += dh * a;
             double n = n0 + b;
             return new net.minecraft.world.phys.Vec3(0.5 + right.getStepX() * s + normal.getStepX() * n, 0.5 + h,

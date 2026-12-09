@@ -113,6 +113,12 @@ public final class LabBridge {
                         }
                         else ok = false;
                     }
+                    // the real right mouse button: goes through the client input events mods listen to (Create bogeys, etc.)
+                    case "rclick" -> net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+                    case "train" -> {   // hold a train key for one input packet: "train 0" forward, "train 1" back
+                        ok = com.infinitystones.tensura.compat.create.CreateCompat.isLoaded()
+                                && com.infinitystones.tensura.compat.create.client.LabTrain.press(java.util.List.of(Integer.parseInt(arg.trim())));
+                    }
                     case "attack" -> {  // one left click, as the mouse does it (air, block or entity)
                         if (mc.player == null || mc.gameMode == null) ok = false;
                         else {

@@ -2377,7 +2377,7 @@
     "infinity.socket.seated": "The %s rests in the socket. Its machines nearby run free.",
     "infinity.socket.not_owner": "Only whoever seated this stone can take it back.",
     "infinity.fold.no_dust": "The Fold Ring is out of Void Dust.",
-    "infinity.fold.status.unformed": "Ring incomplete: build an upright 5x5 frame of Fold Casing with this controller in the middle of the bottom edge and the 3x3 centre open.",
+    "infinity.fold.status.unformed": "Ring incomplete: build an upright square frame (5x5 up to 15x15, odd sizes) of Fold Casing with this controller in the middle of the bottom edge and the 3x3 centre open.",
     "infinity.fold.status.unlinked": "Ring formed. Link it to another ring with a Fold Card.",
     "infinity.fold.status.unpowered": "Linked. Needs %s RPM at either ring (or a seated Space stone) to open.",
     "infinity.fold.status.linked": "Open to %s %s %s (%s).",
@@ -2415,7 +2415,7 @@
     "infinity.ponder.void_condenser.text_5": "A Space Stone seated in a Stone Socket nearby runs it without any rotation",
     "infinity.ponder.fold_ring.header": "Building a Fold Ring",
     "infinity.ponder.fold_ring.text_1": "The Fold Controller opens a gate to another controller, even in another dimension",
-    "infinity.ponder.fold_ring.text_2": "Build an upright 5x5 ring of Fold Casing around it, the controller in the middle of the bottom edge. The inside must stay open",
+    "infinity.ponder.fold_ring.text_2": "Build an upright square ring (5x5 up to 15x15) of Fold Casing around it, the controller in the middle of the bottom edge. The inside must stay open",
     "infinity.ponder.fold_ring.text_3": "Power it with rotation from below, or with a seated Space Stone nearby",
     "infinity.ponder.fold_ring.text_4": "Each crossing costs Void Dust: right-click to fill it, or feed it with funnels",
     "infinity.ponder.fold_ring.text_5": "To link, right-click this controller with a Fold Card, then right-click the other one",
@@ -2428,7 +2428,7 @@
     "infinity.jei.void_condensing": "Void Condensing",
     "infinity.jei.min_rpm": "Needs %s RPM or a seated Space Stone",
     "infinity.jei.info.void_condenser": "Turns Eyes of Ender (4 dust) and Space Residue (32 dust) into Void Dust. Needs 16 RPM from a shaft below, or a Space Stone seated in a Stone Socket within 48 blocks. Works with funnels and hoppers. Look at it with Engineer's Goggles to see its stock and speed. A mechanical pump can also draw the dust off as a stream (1 dust = 100 mB) into Create pipes and tanks.",
-    "infinity.jei.info.fold_controller": "Build an upright 5x5 ring of Fold Casing with the Fold Controller in the middle of the bottom edge. Power it with rotation from below or a seated Space Stone, fill it with Void Dust and link two rings with a Fold Card. The front slot filters items, the back slot picks who may cross. It also accepts Void Dust piped in as a stream (1 dust = 100 mB).",
+    "infinity.jei.info.fold_controller": "Build an upright square ring (5x5 up to 15x15) of Fold Casing with the Fold Controller in the middle of the bottom edge. Power it with rotation from below or a seated Space Stone, fill it with Void Dust and link two rings with a Fold Card. The front slot filters items, the back slot picks who may cross. It also accepts Void Dust piped in as a stream (1 dust = 100 mB).",
     "infinity.jei.info.fold_card": "Right-click a Fold Controller to save it, then right-click another one to link both rings.",
     "infinity.jei.info.stone_socket": "Seat an Infinity Stone here: machines of that stone's line within 48 blocks run without rotation. Only the player who seated the stone can take it back.",
     "infinity.jei.info.void_dust": "Made in the Void Condenser. Fold Rings spend it on every crossing.",
@@ -2467,5 +2467,6 @@
     "infinity.ponder.fold_port.text_1": "Attach a Fold Port to the outside of a formed Fold Ring",
     "infinity.ponder.fold_port.text_2": "Funnels, hoppers or chutes feed it: while the portal is open, items fly through it to the paired ring's port",
     "infinity.ponder.fold_port.text_3": "The ring's filter and dust toll apply; items the filter refuses stay in the funnel instead of clogging the port",
-    "infinity.ponder.fold_port.text_4": "At the other ring, pull the arrivals out of its port with a hopper or funnel. Throwing items into the portal still works too"
+    "infinity.ponder.fold_port.text_4": "At the other ring, pull the arrivals out of its port with a hopper or funnel. Throwing items into the portal still works too",
+    "block.infinity.fold_veil": "Fold Veil"
 }

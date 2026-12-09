@@ -86,5 +86,11 @@ public final class CreateBlocks {
                     .sound(SoundType.NETHERITE_BLOCK).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 5)));
     public static final DeferredItem<BlockItem> FOLD_PORT_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("fold_port", FOLD_PORT);
 
+    /** Invisible filler of a formed Fold Ring's opening: Create's trains see it as a portal (no item, no drops). */
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldVeilBlock> FOLD_VEIL = BLOCKS.register("fold_veil",
+            () -> new com.infinitystones.tensura.compat.create.space.FoldVeilBlock(BlockBehaviour.Properties.of().noCollission().noLootTable()
+                    .replaceable().noOcclusion().instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                    .isValidSpawn((st, l, p, e) -> false).isRedstoneConductor((st, l, p) -> false).isSuffocating((st, l, p) -> false)));
+
     private CreateBlocks() {}
 }
