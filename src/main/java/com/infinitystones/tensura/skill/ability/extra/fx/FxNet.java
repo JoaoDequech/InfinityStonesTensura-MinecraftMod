@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @EventBusSubscriber(modid = InfinityStones.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class FxNet {
     public static final int BEAM = 0, TETHER = 1, SHOCKWAVE = 2, DOME = 3, RUNES = 4, CUBE = 5, FLARE = 6, PORTAL = 7,
-            CROWN = 8, PILLAR = 9, TUNNEL = 10, PANEL = 11, CLOCK = 12, KILL = 13, SPIRAL = 14, ORB = 15, CHAIN = 16,
+            CROWN = 8, PILLAR = 9, TUNNEL = 10, PANEL = 11, CLOCK = 12, KILL = 13, SPIRAL = 14, ORB = 15, CHAIN = 16, BOLT = 17, AETHER = 18,
             SHAKE = 20, FLASH = 21, BROKEN_TINT = 22, NIGHTMARE = 23, AVATAR_TINT = 24, RELEASE_FILM = 25;
 
     private static final AtomicInteger IDS = new AtomicInteger(1);
@@ -151,6 +151,16 @@ public final class FxNet {
     /** Pulsing energy orb; follows entity ea (offset b) when given. */
     public static void orb(ServerLevel l, int id, Vec3 c, float radius, int color, int life, int entity, Vec3 offset) {
         send(l, c, fx(ORB, id, color, life, radius, 0, c, offset, entity, -1));
+    }
+
+    /** Branching energy bolt from a to b (re-rolls its path every couple of ticks while it lives). */
+    public static void bolt(ServerLevel l, Vec3 a, Vec3 b, int color, float width, int life) {
+        send(l, a, fx(BOLT, 0, color, life, width, l.random.nextInt(1 << 20), a, b, -1, -1));
+    }
+
+    /** Liquid ribbons winding around a point, or around entity ea when given (offset = height above its feet). */
+    public static void aether(ServerLevel l, int id, Vec3 c, float radius, int color, int life, int entity) {
+        send(l, c, fx(AETHER, id, color, life, radius, 0, c, Vec3.ZERO, entity, -1));
     }
 
     public static void kill(ServerLevel l, Vec3 near, int id) {

@@ -248,36 +248,173 @@ final class Draw {
         quad(c.add(-h, y, -h), c.add(h, y, -h), c.add(h, y, h), c.add(-h, y, h), al * 0.12F);
     }
 
-    void portal(Vec3 c, Vec3 normal, float s, float al, float time) {
+    boolean corePass() { return ak < 1F; }
+
+    /**
+     * Portal: a crisp white-hot rim with a coloured bloom, a dark window (core pass), depth rings sliding inward like a
+     * tunnel, a segmented inner ring turning the other way and sparks shed off the rim. open = 0..1 snap-open progress.
+     */
+    void portal(Vec3 c, Vec3 normal, float s, float al, float time, float open) {
         Vec3 n = normal.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : normal.normalize();
         Vec3 u = Math.abs(n.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
         Vec3 side = n.cross(u).normalize(), up = side.cross(n).normalize();
-        int seg = 64;
-        for (int ring = 0; ring < 4; ring++) {
-            float k = 1 - ring * 0.18F;
+        float sx = s * 0.72F, sy = s;
+        int seg = 72;
+        if (corePass()) {           // the dark window: hides the world behind, so the rim reads as an opening
+            int keep = rgb;
+            color(mix(rgb, 0x05030A, 0.86F));
             for (int i = 0; i < seg; i++) {
-                double a0 = Math.PI * 2 * i / seg + time * (ring % 2 == 0 ? 1.4 : -1.1), a1 = Math.PI * 2 * (i + 1) / seg + time * (ring % 2 == 0 ? 1.4 : -1.1);
-                double wob0 = 1 + 0.06 * Math.sin(a0 * 5 + time * 6), wob1 = 1 + 0.06 * Math.sin(a1 * 5 + time * 6);
-                Vec3 p0 = c.add(side.scale(Math.cos(a0) * s * 0.7 * k * wob0)).add(up.scale(Math.sin(a0) * s * k * wob0));
-                Vec3 p1 = c.add(side.scale(Math.cos(a1) * s * 0.7 * k * wob1)).add(up.scale(Math.sin(a1) * s * k * wob1));
-                ribbon(p0, p1, ring == 0 ? 0.12F : 0.05F, al * (ring == 0 ? 0.9F : 0.5F), ring == 0);
+                double a0 = Math.PI * 2 * i / seg, a1 = Math.PI * 2 * (i + 1) / seg;
+                Vec3 e0 = c.add(side.scale(Math.cos(a0) * sx)).add(up.scale(Math.sin(a0) * sy));
+                Vec3 e1 = c.add(side.scale(Math.cos(a1) * sx)).add(up.scale(Math.sin(a1) * sy));
+                va(c, al * 2F, 0); va(c, al * 2F, 0); va(e0, al * 1.7F, 0); va(e1, al * 1.7F, 0);
+                va(e1, al * 1.7F, 0); va(e0, al * 1.7F, 0); va(c, al * 2F, 0); va(c, al * 2F, 0);
+            }
+            color(keep);
+            return;
+        }
+        // depth rings: born at the rim, sliding to the centre and fading, like looking down a tunnel
+        for (int k = 0; k < 5; k++) {
+            float t = (time * 0.55F + k / 5F) % 1F, rk = 1 - t * 0.9F;
+            float ak2 = al * 0.55F * t * (1 - t) * 4F * open;
+            ellipse(c, side, up, sx * rk, sy * rk, 0.05F, ak2, 0.2F, 40, 0);
+        }
+        // segmented inner ring, counter-rotating (gives the opening a built, defined edge)
+        for (int arc = 0; arc < 6; arc++) {
+            double a0 = -time * 1.3 + arc * Math.PI / 3, a1 = a0 + Math.PI / 3 * 0.62;
+            for (int i = 0; i < 8; i++) {
+                double b0 = a0 + (a1 - a0) * i / 8, b1 = a0 + (a1 - a0) * (i + 1) / 8;
+                Vec3 p0 = c.add(side.scale(Math.cos(b0) * sx * 0.88)).add(up.scale(Math.sin(b0) * sy * 0.88));
+                Vec3 p1 = c.add(side.scale(Math.cos(b1) * sx * 0.88)).add(up.scale(Math.sin(b1) * sy * 0.88));
+                soft(p0, p1, 0.08F, al * 0.7F, 0.4F);
             }
         }
-        // swirl arms
-        for (int arm = 0; arm < 5; arm++) {
-            Vec3 prev = c;
-            for (int j = 1; j <= 20; j++) {
-                double t = j / 20.0, ang = arm * Math.PI * 2 / 5 + t * 3.5 - time * 2.4;
-                Vec3 p = c.add(side.scale(Math.cos(ang) * s * 0.7 * t)).add(up.scale(Math.sin(ang) * s * t));
-                ribbon(prev, p, 0.04F, al * 0.45F * (float) t, false);
+        // the rim: wide bloom, coloured body, white-hot core, a faint living wobble
+        float wob = 0.012F;
+        for (int i = 0; i < seg; i++) {
+            double a0 = Math.PI * 2 * i / seg, a1 = Math.PI * 2 * (i + 1) / seg;
+            double w0 = 1 + wob * Math.sin(a0 * 7 + time * 9), w1 = 1 + wob * Math.sin(a1 * 7 + time * 9);
+            Vec3 p0 = c.add(side.scale(Math.cos(a0) * sx * w0)).add(up.scale(Math.sin(a0) * sy * w0));
+            Vec3 p1 = c.add(side.scale(Math.cos(a1) * sx * w1)).add(up.scale(Math.sin(a1) * sy * w1));
+            soft(p0, p1, 0.55F, al * 0.3F, 0F);
+            soft(p0, p1, 0.2F, al * 0.85F, 0.15F);
+            soft(p0, p1, 0.065F, al, 1F);
+        }
+        // sparks shed off the rim, flying out along the tangent
+        for (int k = 0; k < 14; k++) {
+            float t = (time * 1.6F + k * 0.137F) % 1F;
+            double ang = k * 2.39996 + Math.floor(time * 1.6F + k * 0.137F) * 1.3;
+            Vec3 rim = c.add(side.scale(Math.cos(ang) * sx)).add(up.scale(Math.sin(ang) * sy));
+            Vec3 tan = side.scale(-Math.sin(ang) * sx).add(up.scale(Math.cos(ang) * sy)).normalize();
+            Vec3 outw = rim.subtract(c).normalize();
+            Vec3 head = rim.add(tan.scale(t * 0.9)).add(outw.scale(t * 0.5));
+            Vec3 tail = rim.add(tan.scale(Math.max(0, t - 0.18) * 0.9)).add(outw.scale(Math.max(0, t - 0.18) * 0.5));
+            soft(tail, head, 0.035F, al * (1 - t), 0.85F);
+        }
+        if (open < 1) glint(c, s * 0.6F * (1 - open) + 0.2F, al * (1 - open));     // snap-open flash
+    }
+
+    private void ellipse(Vec3 c, Vec3 side, Vec3 up, float rx, float ry, float half, float al, float white, int seg, double phase) {
+        for (int i = 0; i < seg; i++) {
+            double a0 = phase + Math.PI * 2 * i / seg, a1 = phase + Math.PI * 2 * (i + 1) / seg;
+            soft(c.add(side.scale(Math.cos(a0) * rx)).add(up.scale(Math.sin(a0) * ry)),
+                    c.add(side.scale(Math.cos(a1) * rx)).add(up.scale(Math.sin(a1) * ry)), half, al, white);
+        }
+    }
+
+    static int mix(int c1, int c2, float k) {
+        int r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255, r2 = (c2 >> 16) & 255, g2 = (c2 >> 8) & 255, b2 = c2 & 255;
+        return ((int) (r1 + (r2 - r1) * k) << 16) | ((int) (g1 + (g2 - g1) * k) << 8) | (int) (b1 + (b2 - b1) * k);
+    }
+
+    /**
+     * Branching energy bolt a->b: jagged midpoint-displaced path re-rolled every 2 ticks (flicker), thick soft body,
+     * white-hot core and two side forks. seed keeps several bolts of one burst from looking alike.
+     */
+    void bolt(Vec3 a, Vec3 b2, float width, float al, float time, int seed) {
+        java.util.Random rnd = new java.util.Random(seed * 7919L + (long) (time * 10F));
+        java.util.List<Vec3> pts = jag(a, b2, 5, 0.26, rnd);
+        float w = width * 1.6F;
+        strokes(pts, w, al);
+        for (int f = 0; f < 2; f++) {
+            Vec3 from = pts.get(pts.size() / 3 + rnd.nextInt(Math.max(1, pts.size() / 3)));
+            Vec3 dir = b2.subtract(a);
+            Vec3 off = perp(dir.normalize()).scale((rnd.nextDouble() - 0.5) * dir.length() * 0.5);
+            Vec3 to = from.add(dir.scale(0.18 + rnd.nextDouble() * 0.2)).add(off);
+            strokes(jag(from, to, 4, 0.3, rnd), w * 0.55F, al * 0.75F);
+        }
+        glint(b2, w * 3F, al * 0.9F);
+    }
+
+    private java.util.List<Vec3> jag(Vec3 a, Vec3 b2, int depth, double rough, java.util.Random rnd) {
+        java.util.List<Vec3> pts = new java.util.ArrayList<>(java.util.List.of(a, b2));
+        Vec3 dir = b2.subtract(a);
+        if (dir.lengthSqr() < 1e-6) return pts;
+        Vec3 s1 = perp(dir.normalize()), s2 = s1.cross(dir.normalize()).normalize();
+        for (int d = 0; d < depth; d++) {
+            java.util.List<Vec3> next = new java.util.ArrayList<>();
+            for (int i = 0; i < pts.size() - 1; i++) {
+                Vec3 p = pts.get(i), q = pts.get(i + 1);
+                double len = q.distanceTo(p) * rough;
+                Vec3 mid = p.add(q).scale(0.5).add(s1.scale((rnd.nextDouble() - 0.5) * 2 * len)).add(s2.scale((rnd.nextDouble() - 0.5) * 2 * len));
+                next.add(p); next.add(mid);
+            }
+            next.add(pts.get(pts.size() - 1));
+            pts = next;
+        }
+        return pts;
+    }
+
+    private void strokes(java.util.List<Vec3> pts, float w, float al) {
+        for (int i = 0; i < pts.size() - 1; i++) {
+            Vec3 p = pts.get(i), q = pts.get(i + 1);
+            soft(p, q, w * 4F, al * 0.22F, 0F);
+            soft(p, q, w * 1.4F, al * 0.8F, 0.15F);
+            soft(p, q, w * 0.45F, al, 1F);
+        }
+    }
+
+    /**
+     * Aether: thick liquid ribbons winding around c. Core pass draws the dark, blood-red fluid body; the glow pass only
+     * lights the two edges and sheds droplets, so it reads as fluid, not neon.
+     */
+    void aether(Vec3 c, float radius, float al, float time) {
+        int ribbons = 6, steps = 34;
+        for (int k = 0; k < ribbons; k++) {
+            double ph = k * 1.7, tilt = 0.5 + 0.35 * Math.sin(k * 2.1), spin = (k % 2 == 0 ? 1 : -1) * (0.9 + 0.15 * k);
+            Vec3 prev = null; Vec3 prevN = null;
+            for (int j = 0; j <= steps; j++) {
+                double t = (double) j / steps;
+                double ang = ph + t * Math.PI * 1.6 + time * spin;
+                double rr = radius * (0.75 + 0.25 * Math.sin(t * 6 + time * 2 + ph));
+                Vec3 p = c.add(Math.cos(ang) * rr, Math.sin(t * Math.PI * 2 + ph + time * 1.3) * radius * tilt * 0.6, Math.sin(ang) * rr);
+                if (prev != null) {
+                    float taper = (float) Math.sin(Math.PI * t);
+                    float w = radius * 0.11F * taper + 0.02F;
+                    if (corePass()) {
+                        int keep = rgb;
+                        color(mix(rgb, 0x200006, 0.62F));
+                        soft(prev, p, w * 1.25F, al * 2F, 0F);
+                        color(keep);
+                    } else {
+                        Vec3 seg = p.subtract(prev);
+                        Vec3 nrm = seg.cross(cam.subtract(p)).normalize().scale(w);
+                        soft(prev.add(prevN == null ? nrm : prevN), p.add(nrm), 0.025F + w * 0.15F, al * 0.9F, 0.55F);
+                        soft(prev.subtract(prevN == null ? nrm : prevN), p.subtract(nrm), 0.02F + w * 0.1F, al * 0.5F, 0.3F);
+                        soft(prev, p, w * 2.4F, al * 0.12F, 0F);
+                        prevN = nrm;
+                    }
+                }
                 prev = p;
             }
         }
-        // inner fill
-        for (int i = 0; i < seg; i++) {
-            double a0 = Math.PI * 2 * i / seg, a1 = Math.PI * 2 * (i + 1) / seg;
-            quad(c, c, c.add(side.scale(Math.cos(a0) * s * 0.7)).add(up.scale(Math.sin(a0) * s)),
-                    c.add(side.scale(Math.cos(a1) * s * 0.7)).add(up.scale(Math.sin(a1) * s)), al * 0.12F);
+        if (corePass()) return;
+        for (int k = 0; k < 26; k++) {          // droplets flung off the ribbons
+            float t = (time * 0.7F + k * 0.0731F) % 1F;
+            double ang = k * 2.39996 + time * 0.4;
+            double rr = radius * (0.7 + t * 0.9);
+            Vec3 p = c.add(Math.cos(ang) * rr, (Math.sin(k * 3.7) * 0.8 - t * 0.6) * radius * 0.6, Math.sin(ang) * rr);
+            dot(p, 0.05F + 0.05F * (1 - t), al * (1 - t), 0.4F);
         }
     }
 

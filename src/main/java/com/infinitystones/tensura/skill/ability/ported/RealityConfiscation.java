@@ -111,6 +111,7 @@ public final class RealityConfiscation implements Ported {
             Vec3 pt = a.lerp(b, i / 32D);
             level.sendParticles(i % 3 == 0 ? glow : ruby, pt.x, pt.y, pt.z, 1, 0D, 0D, 0D, 0D);
         }
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.aether(level, com.infinitystones.tensura.skill.ability.extra.fx.FxNet.newId(), target.position(), 1.3F, rgb, alt ? 20 : 60, target.getId());   // the Aether coils round what it takes
         PortFx.sound(level, target.position(), n, "infinity:reality_stone", 0.7F, 0.65F);
         PortFx.sound(level, target.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.7F, 0.8F);
 

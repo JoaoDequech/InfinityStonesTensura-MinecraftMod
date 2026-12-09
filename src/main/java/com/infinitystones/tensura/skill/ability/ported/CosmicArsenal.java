@@ -81,6 +81,7 @@ public final class CosmicArsenal implements Ported {
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, pt.x, pt.y, pt.z, 9, 0.18D, 0.18D, 0.18D, 0.035D);
             level.sendParticles(core, pt.x, pt.y, pt.z, 4, 0.08D, 0.08D, 0.08D, 0.01D);
             FxNet.flare(level, pt, 0.6F, light(n.stone().color(), 40), 8);
+            FxNet.bolt(level, p.position().add(0, 1.2, 0), pt, n.stone().color(), 0.045F, 7);   // each fragment struck into place
         }
         FxNet.shockwave(level, p.position().add(0, 0.1, 0), 2.2F, n.stone().color(), 12);
         FxNet.spiral(level, p.position(), 1.1F, 2.2F, n.stone().color(), 20, p.getId());

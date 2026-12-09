@@ -156,7 +156,7 @@ public final class RealityPet implements Ability {
         int r1 = FxNet.newId(), r2 = FxNet.newId(), tether = FxNet.newId();
         FxNet.tether(l, tether, p, m, c, 0.12F, 24);
         FxNet.runes(l, r1, base.add(0, 0.05, 0), w * 1.6F, c, 50, 1.5F);
-        FxNet.runes(l, r2, base.add(0, 0.08, 0), w, 0xFF8FA0, 50, -2.5F);
+        FxNet.aether(l, r2, base, Math.max(1F, w * 1.1F), c, 50, m.getId());
         FxNet.spiral(l, base, w * 0.8F, m.getBbHeight() + 1F, c, 30, m.getId());
         FxNet.flare(l, mid, 2.2F, c, 14);
         FxNet.shockwave(l, base.add(0, 0.1, 0), w * 3F, c, 20);

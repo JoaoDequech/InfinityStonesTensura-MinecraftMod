@@ -124,7 +124,8 @@ public final class FxClient {
     /** Lines and rings get the translucent core; volumes (cube, dome, pillar, panel...) would tint the whole view from inside. */
     private static boolean thin(Inst i) {
         int k = i.f.kind();
-        return k == FxNet.BEAM || k == FxNet.TETHER || k == FxNet.CHAIN || k == FxNet.SHOCKWAVE || k == FxNet.RUNES || k == FxNet.SPIRAL;
+        return k == FxNet.BEAM || k == FxNet.TETHER || k == FxNet.CHAIN || k == FxNet.SHOCKWAVE || k == FxNet.RUNES || k == FxNet.SPIRAL
+                || k == FxNet.PORTAL || k == FxNet.BOLT || (k == FxNet.AETHER && !onSelfFirstPerson(i.f));
     }
 
     /** Fade in over 5 ticks, out over the last 30% of life (long effects: last 20 ticks). */
@@ -233,7 +234,7 @@ public final class FxClient {
             case FxNet.PORTAL -> {
                 float grow = Mth.clamp(age / 12F, 0, 1);
                 float s = f.size() * (1 - (1 - grow) * (1 - grow));
-                if (!textured) d.portal(A, B, s, a, time);
+                if (!textured) d.portal(A, B, Math.max(0.05F, s), a, time, Mth.clamp(age / 6F, 0, 1));
                 else d.flare(ps, buf, A, s * 1.6F, c, a * 0.55F, time);
             }
             case FxNet.CROWN -> {
@@ -270,6 +271,17 @@ public final class FxClient {
                     d.flare(ps, buf, cen, s * 3.2F, c, a * 0.9F, time * 2);
                     d.flare(ps, buf, cen, s * 1.2F, 0xFFFFFF, a * 0.7F, -time * 3);
                 }
+            }
+            case FxNet.BOLT -> { if (!textured) d.bolt(A, B, f.size(), a, time, (int) f.extra()); }
+            case FxNet.AETHER -> {
+                Vec3 cen = entityPos(f.ea(), pt, A);
+                if (cen == null || textured) return;
+                if (f.ea() >= 0) {
+                    Entity e = Minecraft.getInstance().level.getEntity(f.ea());
+                    if (e != null) cen = cen.add(0, e.getBbHeight() * 0.55, 0);
+                }
+                float grow = Mth.clamp(age / 8F, 0, 1);
+                d.aether(cen, f.size() * (0.4F + 0.6F * (1 - (1 - grow) * (1 - grow))), a, time);
             }
             default -> { }
         }

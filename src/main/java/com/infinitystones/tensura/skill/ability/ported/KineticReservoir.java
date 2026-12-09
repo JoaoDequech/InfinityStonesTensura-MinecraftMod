@@ -72,6 +72,11 @@ public final class KineticReservoir implements Ported {
         FxNet.orb(level, r.orbId, p.position(), 0.6F, r.color, 110, p.getId(), new Vec3(0, 1.1, 0));
         FxNet.shockwave(level, p.position().add(0, 0.1, 0), 2.4F, r.color, 12);
         FxNet.flare(level, p.getEyePosition(), 1.3F, light(r.color, 40), 8);
+        Vec3 chest = p.position().add(0, 1.1, 0);
+        for (int k = 0; k < 4; k++) {   // energy arcs crackling off the reservoir as it opens
+            double ang = k * Math.PI / 2 + level.random.nextDouble() * 0.8;
+            FxNet.bolt(level, chest, chest.add(Math.cos(ang) * 2.2, level.random.nextDouble() * 1.4 - 0.9, Math.sin(ang) * 2.2), r.color, 0.06F, 8);
+        }
     }
 
     @Override
@@ -96,6 +101,8 @@ public final class KineticReservoir implements Ported {
         ServerLevel level = p.serverLevel();
         r.expiresAt = level.getGameTime() + r.lifetime;
         renderPulse(level, p, r, 1.35D, 32);
+        Vec3 core = p.position().add(0, 1.1, 0);
+        for (int k = 0; k < 3; k++) FxNet.bolt(level, core, core.add(level.random.nextGaussian() * 1.6, level.random.nextDouble() * 1.2, level.random.nextGaussian() * 1.6), r.color, 0.05F, 6);
         // charged: the orb stays for the reserve lifetime, larger and whiter the more it holds
         float ratio = r.energy / r.maxReserve;
         FxNet.orb(level, r.orbId, p.position(), 0.5F + 0.4F * ratio, light(r.color, (int) (60 * ratio)), r.lifetime, p.getId(), new Vec3(0, 1.1, 0));
