@@ -434,10 +434,25 @@ public final class FearSessions {
         if ((live.hud & FearNet.F_REAL) != 0) FearExtras.placeCandles(live, v);
     }
 
+    /** User 09/12: running off into the void or flying above the scene pulls the victim back to the scene's start. */
+    private static void sceneBounds(FearLive live, ServerPlayer v) {
+        if (v.isSpectator() || live.age % 5 != 0) return;
+        var a = com.infinitystones.tensura.skill.ability.extra.fear.scene.FearScenes.area(live.victim);
+        if (a == null || !a.outside(v.getX(), v.getY(), v.getZ())) return;
+        BlockPos sp = a.spawn();
+        v.teleportTo(v.serverLevel(), sp.getX() + 0.5, sp.getY(), sp.getZ() + 0.5, v.getYRot(), v.getXRot());
+        v.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        v.fallDistance = 0;
+        v.serverLevel().playSound(null, sp, net.minecraft.sounds.SoundEvents.SCULK_SHRIEKER_SHRIEK, net.minecraft.sounds.SoundSource.HOSTILE, 0.7F, 0.6F);
+        v.displayClientMessage(net.minecraft.network.chat.Component.translatable("infinity.fear.bounds").withStyle(net.minecraft.ChatFormatting.DARK_RED, net.minecraft.ChatFormatting.ITALIC), true);
+        live.scare(8F);
+    }
+
     private static void active(MinecraftServer s, FearLive live, ServerPlayer v) {
         if (v.level().dimension() != FearRealm.DIM) { release(s, live.victim, false); return; }
         live.age++;
         v.clearFire();
+        sceneBounds(live, v);
         if (live.flash) {
             live.battery -= 0.0104F; // a full charge lasts 8 minutes of torch
             if (live.battery <= 0F) { live.battery = 0F; live.flash = false; }
@@ -462,6 +477,7 @@ public final class FearSessions {
     }
 
     private static void bounds(FearLive live, ServerPlayer v) {
+        if (com.infinitystones.tensura.skill.ability.extra.fear.scene.FearScenes.area(live.victim) != null) return; // the scene's own box (sceneBounds)
         BlockPos o = live.origin();
         double dx = v.getX() - o.getX(), dz = v.getZ() - o.getZ();
         double d = Math.sqrt(dx * dx + dz * dz);

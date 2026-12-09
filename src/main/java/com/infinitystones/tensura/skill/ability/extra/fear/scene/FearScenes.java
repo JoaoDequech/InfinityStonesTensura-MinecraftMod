@@ -54,6 +54,16 @@ public final class FearScenes implements FearApi.Scenes {
     private static final Set<Long> CLEAN = new HashSet<>();
     private static final Map<UUID, Source> SOURCES = new HashMap<>();
     private static final Map<UUID, List<BlockPos>> SEALS = new HashMap<>();
+    /** Playable box of the victim's current scene: leaving it (sideways, up into the sky or down into the ground) sends them back. */
+    public record Area(BlockPos origin, BlockPos spawn, int minY, int maxY) {
+        public boolean outside(double x, double y, double z) {
+            double dx = x - (origin.getX() + 0.5), dz = z - (origin.getZ() + 0.5);
+            return Math.abs(dx) > Arena.HALF - 3 || Math.abs(dz) > Arena.HALF - 3 || y > origin.getY() + maxY - 2 || y < origin.getY() + minY + 1;
+        }
+    }
+    private static final Map<UUID, Area> AREAS = new HashMap<>();
+
+    public static Area area(UUID victim) { return AREAS.get(victim); }
 
     /** World positions of the escape seals of the victim's current scene (empty if the scene has none). */
     public static List<BlockPos> seals(UUID victim) { return SEALS.getOrDefault(victim, List.of()); }
@@ -74,6 +84,7 @@ public final class FearScenes implements FearApi.Scenes {
         CLEAN.clear();
         SOURCES.clear();
         SEALS.clear();
+        AREAS.clear();
     }
 
     /**
@@ -321,6 +332,7 @@ public final class FearScenes implements FearApi.Scenes {
             List<BlockPos> sl = new ArrayList<>();
             if (a != null) for (int[] q : a.seals) sl.add(ctx.origin().offset(q[0], q[1], q[2]));
             SEALS.put(ctx.victim(), sl);
+            AREAS.put(ctx.victim(), new Area(ctx.origin(), ctx.origin().offset(sx, sy, sz), scene.minY(), scene.maxY()));
             onReady.accept(ctx.origin().offset(sx, sy, sz));
             com.infinitystones.tensura.skill.ability.extra.fear.FearExtras.sceneReady(ctx.server(), ctx.victim());
         }

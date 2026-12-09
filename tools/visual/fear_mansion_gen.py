@@ -182,14 +182,23 @@ for x in range(X1, X2 + 1):
             for y in range(1, C2):
                 corner = x in (X1, X2) and z in (Z1, Z2)
                 post = corner or (x - X1) % 8 == 0 and z in (Z1, Z2) or (z - Z1) % 7 == 0 and x in (X1, X2)
-                if post:
+                post = post or (y > U and ((x - X1) % 4 == 0 and z in (Z1, Z2) or (z - Z1) % 4 == 0 and x in (X1, X2)))
+                if y < U:  # ground floor: dark stone with a plinth and quoins
+                    quoin = corner or (x - X1) % 8 == 0 and z in (Z1, Z2) or (z - Z1) % 7 == 0 and x in (X1, X2)
+                    put(x, y, z, "polished_deepslate" if quoin else "deepslate_bricks" if y == 1 else
+                        ("cracked_deepslate_bricks" if h(x, y, z) > 0.88 else "deepslate_bricks"))
+                elif y == U:
+                    put(x, y, z, "spruce_planks")
+                elif post:
                     put(x, y, z, POST, axis="y")
-                elif y in (U - 1, U):
-                    put(x, y, z, TRIM)
-                else:
-                    put(x, y, z, WALL if h(x, y, z) > 0.07 else "mossy_cobblestone")
+                else:  # upper floor: timber frame with plaster infill
+                    put(x, y, z, "dark_oak_planks" if y == U + 3 else ("smooth_sandstone" if h(x, y, z) > 0.12 else "cut_sandstone"))
         put(x, U, z, "dark_oak_planks") if X1 < x < X2 and Z1 < z < Z2 else None
 box(X1 + 1, U, Z1 + 1, X2 - 1, U, Z2 - 1, "dark_oak_planks")  # upper floor
+for x in range(X1 - 1, X2 + 2):  # cornice belt between floors
+    put(x, U, Z2 + 1, "dark_oak_stairs", facing="north", half="top"); put(x, U, Z1 - 1, "dark_oak_stairs", facing="south", half="top")
+for z in range(Z1, Z2 + 1):
+    put(X1 - 1, U, z, "dark_oak_stairs", facing="east", half="top"); put(X2 + 1, U, z, "dark_oak_stairs", facing="west", half="top")
 box(X1 + 1, C2, Z1 + 1, X2 - 1, C2, Z2 - 1, "spruce_planks")  # attic floor / ceiling
 
 # foyer: double height, open up to the ceiling, with a balcony around the back
@@ -258,14 +267,53 @@ wall_z(0, -5, 5, U + 1, C2 - 1, doors=(-1,))
 wall_x(-6, 1, Z2 - 1, U + 1, C2 - 1, doors=(3,))
 wall_x(6, 1, Z2 - 1, U + 1, C2 - 1, doors=(3,))
 
+# central bay: x -6..6 pushed forward two blocks, its own gable facing the yard
+for x in range(-6, 7):
+    for z in (Z2 + 1, Z2 + 2):
+        for y in range(1, C2):
+            edge = x in (-6, 6)
+            put(x, y, z, ("polished_deepslate" if edge else "deepslate_bricks") if y < U else
+                ("spruce_planks" if y == U else (POST if edge else "smooth_sandstone")), **({"axis": "y"} if edge and y > U else {}))
+    for z in (Z2, Z2 + 1):
+        for y in range(1, C2):
+            if -5 <= x <= 5 and z == Z2:
+                put(x, y, z, "air" if y != U or abs(x) > 5 else "dark_oak_planks")
+            elif -5 <= x <= 5:
+                put(x, y, z, "air")
+    put(x, 0, Z2 + 1, "dark_oak_planks")
+for x in range(-5, 6):
+    put(x, U, Z2 + 1, "dark_oak_planks")
+for y in range(U + 2, U + 5):  # big arched window over the door
+    for x in range(-2, 3):
+        put(x, y, Z2 + 2, "gray_stained_glass_pane")
+put(0, U + 5, Z2 + 2, "gray_stained_glass_pane")
+for k in range(8):  # bay gable roof
+    for z in range(Z2 - 2, Z2 + 4):
+        if -7 + k > 7 - k:
+            break
+        put(-7 + k, C2 + k, z, "deepslate_tile_stairs", facing="east"); put(7 - k, C2 + k, z, "deepslate_tile_stairs", facing="west")
+        for x in range(-6 + k, 7 - k):
+            if z == Z2 + 2:
+                put(x, C2 + k, z, "dark_oak_planks" if (x + k) % 3 else "smooth_sandstone")
+            elif z < Z2 + 2:
+                put(x, C2 + k, z, "air") if k > 0 else None
+put(0, C2 + 3, Z2 + 2, "lantern")
+
 # front door and porch
 box(-1, 1, Z2, 1, 3, Z2, "air")
 put(-1, 1, Z2, "dark_oak_door", facing="south", half="lower", hinge="left", open="true")
 put(-1, 2, Z2, "dark_oak_door", facing="south", half="upper", hinge="left", open="true")
-box(-5, 0, Z2 + 1, 5, 0, Z2 + 3, "spruce_planks")
-for x in (-5, 5):
-    box(x, 1, Z2 + 3, x, 5, Z2 + 3, POST, axis="y")
-box(-6, 6, Z2 + 1, 6, 6, Z2 + 4, "deepslate_tile_slab")
+box(-5, 0, Z2 + 3, 5, 0, Z2 + 6, "spruce_planks")
+for x in (-5, -2, 2, 5):
+    box(x, 1, Z2 + 6, x, 4, Z2 + 6, "stone_brick_wall"); put(x, 5, Z2 + 6, "chiseled_stone_bricks")
+box(-6, 6, Z2 + 3, 6, 6, Z2 + 7, "deepslate_tile_slab")
+for x in range(-5, 6):
+    put(x, 5, Z2 + 6, "dark_oak_stairs", facing="south", half="top") if x not in (-5, -2, 2, 5) else None
+box(-1, 1, Z2 + 2, 1, 3, Z2 + 2, "air")
+put(-1, 1, Z2 + 2, "dark_oak_door", facing="south", half="lower", hinge="left", open="true")
+put(-1, 2, Z2 + 2, "dark_oak_door", facing="south", half="upper", hinge="left", open="true")
+put(1, 1, Z2 + 2, "dark_oak_door", facing="south", half="lower", hinge="right")
+put(1, 2, Z2 + 2, "dark_oak_door", facing="south", half="upper", hinge="right")
 put(-4, 1, Z2 + 2, "spruce_stairs", facing="east"); put(3, 1, Z2 + 1, "flower_pot")
 put(-2, 4, Z2 + 1, "lantern", hanging="false") if False else put(2, 5, Z2 + 2, "lantern", hanging="true")
 for i in range(2):
@@ -275,19 +323,38 @@ for i in range(2):
 # windows: tall, some broken (ground floor y 2-4, upper y 9-11)
 for x in range(X1 + 3, X2 - 2, 4):
     for z in (Z1, Z2):
-        if z == Z2 and abs(x) <= 2:
+        if z == Z2 and abs(x) <= 7:
             continue
         for (y1, y2) in ((2, 4), (U + 2, U + 4)):
+            o = 1 if z == Z2 else -1
             for y in range(y1, y2 + 1):
-                br = h(x, y, z) > 0.78
-                put(x, y, z, "air" if br else "glass_pane")
-                put(x + (1 if z == Z2 else -1) * 0, y, z, "air" if br else "glass_pane")
-            put(x, y1 - 1, z, "spruce_slab", type="top")
+                for dx in (0, 1):
+                    put(x + dx, y, z, "air" if h(x + dx, y, z) > 0.8 else "gray_stained_glass_pane")
+                put(x - 1, y, z + o, "spruce_trapdoor", facing="south" if o > 0 else "north", open="true") if h(x, y1, 61) > 0.3 else None
+                put(x + 2, y, z + o, "spruce_trapdoor", facing="south" if o > 0 else "north", open="true") if h(x, y1, 62) > 0.45 else None
+            for dx in (0, 1):
+                put(x + dx, y1 - 1, z + o, "spruce_stairs", facing="north" if o > 0 else "south", half="top")
+                put(x + dx, y2 + 1, z, "dark_oak_planks")
 for z in range(Z1 + 3, Z2 - 1, 4):
     for x in (X1, X2):
         for (y1, y2) in ((2, 4), (U + 2, U + 4)):
             for y in range(y1, y2 + 1):
                 put(x, y, z, "air" if h(x, y, z) > 0.78 else "glass_pane")
+
+# interior lining: dark wainscot below, faded wallpaper above, on the inner face of the outer walls and on partitions
+for x in range(X1 + 1, X2):
+    for z in range(Z1 + 1, Z2):
+        for y in list(range(1, U)) + list(range(U + 1, C2)):
+            if get(x, y, z) == "spruce_planks" or (x in (X1 + 1, X2 - 1) or z in (Z1 + 1, Z2 - 1)) and get(x, y, z) in (None, "air"):
+                low = y in (1, 2, U + 1, U + 2)
+                if get(x, y, z) in (None, "air") and not (x in (X1 + 1, X2 - 1) or z in (Z1 + 1, Z2 - 1)):
+                    continue
+                if get(x, y, z) in (None, "air") and (abs(x) <= 5 and z >= 1):
+                    continue  # the foyer stays open
+                if get(x, y, z) in (None, "air"):
+                    continue  # leave room space; only recolour partitions and walls
+                put(x, y, z, "dark_oak_planks" if low else ("stripped_mangrove_wood" if h(x, z, 71) > 0.08 else "mangrove_planks"),
+                    **({} if low else ({"axis": "y"} if True else {})))
 
 # ------------------------------------------------------------------ rooms (ground floor)
 def seal(x, y, z):

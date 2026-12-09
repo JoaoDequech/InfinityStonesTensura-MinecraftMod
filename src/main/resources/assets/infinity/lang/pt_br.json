@@ -1586,6 +1586,7 @@
     "infinity.fear.cannot": "Não dá para fazer isso agora.",
     "infinity.fear.sent": "%s foi levado para a Dimensão do Medo",
     "infinity.fear.escaped": "%s escapou do pesadelo",
+    "infinity.fear.bounds": "Não há saída por ali. O pesadelo puxa você de volta.",
     "infinity.fear.invited": "Convite enviado para %s",
     "infinity.fear.steal": "Itens de %s",
     "ability.infinity.mind_stone.fear_exit.title": "Sair da Dimensão do Medo",
