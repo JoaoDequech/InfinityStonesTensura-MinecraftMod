@@ -179,6 +179,7 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     @Override
     public void tick() {
         super.tick();
+        if (level instanceof ServerLevel fx && formed && level.getGameTime() % 2 == 0) trainFx(fx);
         if (!(level instanceof ServerLevel sl) || level.getGameTime() % 10 != 0) return;
         int fs = checkFormed();
         boolean f = fs > 0, s = SocketIndex.powered(level, worldPosition, Stone.SPACE);
@@ -228,6 +229,44 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     }
 
     /** Either end of the pair is running an open portal (only the master ring keeps the gate). */
+    /** Carriages seen in the opening lately (entity id, last tick): the chime plays once per pass. */
+    private final java.util.Map<Integer, Long> passing = new java.util.HashMap<>();
+    private static final org.joml.Vector3f SPACE_BLUE = new org.joml.Vector3f(0.35F, 0.62F, 1F);
+
+    /** A Create carriage crossing the open ring: a blue ripple where it cuts the veil, and a deep chime as it enters. */
+    private void trainFx(ServerLevel sl) {
+        Direction f = facing(), right = f.getClockWise();
+        Vec3 c = Vec3.atCenterOf(worldPosition.above(span));
+        double half = span - 0.5;
+        net.minecraft.world.phys.AABB plane = new net.minecraft.world.phys.AABB(c, c)
+                .inflate(Math.abs(right.getStepX()) * half + Math.abs(f.getStepX()) * 0.6, half, Math.abs(right.getStepZ()) * half + Math.abs(f.getStepZ()) * 0.6);
+        List<Entity> cars = sl.getEntitiesOfClass(Entity.class, plane, e -> {
+            var k = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+            return "create".equals(k.getNamespace()) && k.getPath().contains("contraption");
+        });
+        long now = sl.getGameTime();
+        passing.values().removeIf(t -> now - t > 40);
+        if (cars.isEmpty() || !portalOpen()) return;
+        for (Entity e : cars) {
+            net.minecraft.world.phys.AABB cut = e.getBoundingBox().intersect(plane);
+            if (passing.put(e.getId(), now) == null) {
+                sl.playSound(null, c.x, c.y, c.z, net.minecraft.sounds.SoundEvents.BEACON_POWER_SELECT, net.minecraft.sounds.SoundSource.BLOCKS, 1.2F, 0.55F);
+                sl.playSound(null, c.x, c.y, c.z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.BLOCKS, 1F, 0.7F);
+                sl.sendParticles(net.minecraft.core.particles.ParticleTypes.FLASH, cut.getCenter().x, cut.getCenter().y, cut.getCenter().z, 1, 0, 0, 0, 0);
+            }
+            // ripple around the cut: points on the outline of the carriage's slice through the veil
+            for (int i = 0; i < 14; i++) {
+                double t = sl.random.nextDouble();
+                boolean side = sl.random.nextBoolean();
+                double h = side ? cut.minY + t * (cut.maxY - cut.minY) : (sl.random.nextBoolean() ? cut.minY : cut.maxY);
+                double w = side ? (sl.random.nextBoolean() ? 0 : 1) : t;
+                double x = cut.minX + w * (cut.maxX - cut.minX), z = cut.minZ + w * (cut.maxZ - cut.minZ);
+                sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(SPACE_BLUE, 1.3F), x, h, z, 1, 0.05, 0.05, 0.05, 0);
+                if (i % 3 == 0) sl.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, x, h, z, 1, 0.1, 0.1, 0.1, 0.05);
+            }
+        }
+    }
+
     boolean portalOpen() {
         if (GateService.isOpen(gate)) return true;
         FoldControllerBlockEntity o = other(false);
