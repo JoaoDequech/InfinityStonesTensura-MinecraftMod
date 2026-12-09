@@ -2354,5 +2354,12 @@
     "subtitles.infinity.fx.psi_pulse": "Psychic pulse",
     "subtitles.infinity.fx.wraith_wail": "Spirits wail",
     "subtitles.infinity.fx.gyro_hum": "Time hums",
-    "subtitles.infinity.fx.time_still": "Time freezes"
+    "subtitles.infinity.fx.time_still": "Time freezes",
+    "item.infinity.power_residue": "Power Residue",
+    "item.infinity.space_residue": "Space Residue",
+    "item.infinity.reality_residue": "Reality Residue",
+    "item.infinity.soul_residue": "Soul Residue",
+    "item.infinity.mind_residue": "Mind Residue",
+    "item.infinity.time_residue": "Time Residue",
+    "tooltip.infinity.residue": "What a stone leaves behind. Earned by defeating guardians again, carrying a stone and using its powers."
 }

@@ -1096,6 +1096,7 @@ public class TitanEntity extends Monster {
             Player p = l.getPlayerByUUID(en.getKey());
             if (p == null) continue;
             give(p, new ItemStack(com.infinitystones.tensura.registry.ModEntities.TITAN_CORE.get()));
+            com.infinitystones.tensura.residue.Residues.bossReward(p, com.infinitystones.tensura.skill.Stone.POWER, !carriesStone());
             give(p, new ItemStack(com.infinitystones.tensura.registry.ModEntities.MOLTEN_CHAIN_LINK.get(), 3 + random.nextInt(4)));
         }
         BossDiary.drop(l, "titan", position().add(0, 1, 0));

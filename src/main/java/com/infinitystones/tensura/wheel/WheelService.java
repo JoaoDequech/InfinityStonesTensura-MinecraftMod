@@ -97,12 +97,14 @@ public final class WheelService {
                 if (NodeEffects.use(p, node, alt)) {
                     castFx(p, stone);
                     if (borrowed) chargeShard(p, node);
+                    else if (!dev) com.infinitystones.tensura.residue.Residues.onPowerUsed(p, stone);
                 }
             }
             case HOLD -> {
                 NodeEffects.use(p, node, alt);
                 castFx(p, stone);
                 if (borrowed) chargeShard(p, node);
+                else if (!dev) com.infinitystones.tensura.residue.Residues.onPowerUsed(p, stone);
                 HOLDING.put(p.getUUID(), node);
                 HOLD_TICKS.put(p.getUUID(), 0);
             }

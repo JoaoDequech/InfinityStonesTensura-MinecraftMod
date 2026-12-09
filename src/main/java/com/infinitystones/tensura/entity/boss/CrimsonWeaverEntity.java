@@ -864,6 +864,7 @@ public class CrimsonWeaverEntity extends Monster {
             Player p = l.getPlayerByUUID(en.getKey());
             if (p == null) continue;
             give(p, new ItemStack(com.infinitystones.tensura.registry.ModEntities.WEAVER_SPOOL.get()));
+            com.infinitystones.tensura.residue.Residues.bossReward(p, com.infinitystones.tensura.skill.Stone.REALITY, !carriesStone());
         }
         BossDiary.drop(l, "crimson_weaver", position().add(0, 1, 0));
     }

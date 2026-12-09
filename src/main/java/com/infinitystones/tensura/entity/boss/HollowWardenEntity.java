@@ -678,6 +678,8 @@ public class HollowWardenEntity extends Monster {
             DamageSource src = deathCause != null ? deathCause : damageSources().generic();
             super.dropAllDeathLoot(sl, src);
             BossDiary.drop(sl, "hollow_warden", core());
+            for (var pl : sl.getEntitiesOfClass(net.minecraft.world.entity.player.Player.class, getBoundingBox().inflate(64), pl -> !pl.isSpectator()))
+                com.infinitystones.tensura.residue.Residues.hollowReward(pl);
             HollowWardenRitual.markRelics(sl, core(), 6.0);
         }
         if (t >= DEATH_TICKS) startWalk();

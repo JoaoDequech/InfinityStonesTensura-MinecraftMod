@@ -27,6 +27,7 @@ public final class InfinityStones {
         ModItems.ITEMS.register(modBus);
         com.infinitystones.tensura.registry.ModComponents.COMPONENTS.register(modBus);
         com.infinitystones.tensura.shard.ShardRegistries.init(modBus);
+        com.infinitystones.tensura.residue.Residues.init(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModMisc.PARTICLES.register(modBus);
         ModMisc.POI.register(modBus);

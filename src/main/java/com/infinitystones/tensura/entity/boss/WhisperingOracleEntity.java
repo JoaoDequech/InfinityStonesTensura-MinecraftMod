@@ -927,6 +927,7 @@ public class WhisperingOracleEntity extends Monster {
             Player p = l.getPlayerByUUID(en.getKey());
             if (p == null) continue;
             give(p, new ItemStack(ModEntities.ORACLE_LENS.get()));
+            com.infinitystones.tensura.residue.Residues.bossReward(p, com.infinitystones.tensura.skill.Stone.MIND, !carriesStone());
         }
         BossDiary.drop(l, "whispering_oracle", position().add(0, 1, 0));
     }

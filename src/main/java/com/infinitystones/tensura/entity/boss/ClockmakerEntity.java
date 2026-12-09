@@ -891,6 +891,7 @@ public class ClockmakerEntity extends Monster {
             Player p = l.getPlayerByUUID(en.getKey());
             if (p == null) continue;
             give(p, new ItemStack(com.infinitystones.tensura.registry.ModEntities.CLOCKWORK_HEART.get()));
+            com.infinitystones.tensura.residue.Residues.bossReward(p, com.infinitystones.tensura.skill.Stone.TIME, !carriesStone());
         }
         BossDiary.drop(l, "clockmaker", position().add(0, 1, 0));
     }

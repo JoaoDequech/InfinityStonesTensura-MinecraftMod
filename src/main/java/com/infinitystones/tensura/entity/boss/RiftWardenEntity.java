@@ -1061,6 +1061,7 @@ public class RiftWardenEntity extends Monster {
             Player p = l.getPlayerByUUID(en.getKey());
             if (p == null) continue;
             give(p, new ItemStack(com.infinitystones.tensura.registry.ModEntities.RIFT_HEART.get()));
+            com.infinitystones.tensura.residue.Residues.bossReward(p, com.infinitystones.tensura.skill.Stone.SPACE, !carriesStone());
         }
         BossDiary.drop(l, "rift_warden", position().add(0, 1, 0));
     }

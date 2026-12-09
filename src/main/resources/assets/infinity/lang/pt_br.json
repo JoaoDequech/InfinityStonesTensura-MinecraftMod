@@ -1883,5 +1883,12 @@
     "subtitles.infinity.fx.psi_pulse": "Pulso psíquico",
     "subtitles.infinity.fx.wraith_wail": "Espíritos uivam",
     "subtitles.infinity.fx.gyro_hum": "O tempo zumbe",
-    "subtitles.infinity.fx.time_still": "O tempo congela"
+    "subtitles.infinity.fx.time_still": "O tempo congela",
+    "item.infinity.power_residue": "Resquício do Poder",
+    "item.infinity.space_residue": "Resquício do Espaço",
+    "item.infinity.reality_residue": "Resquício da Realidade",
+    "item.infinity.soul_residue": "Resquício da Alma",
+    "item.infinity.mind_residue": "Resquício da Mente",
+    "item.infinity.time_residue": "Resquício do Tempo",
+    "tooltip.infinity.residue": "O que uma joia deixa para trás. Ganho ao derrotar guardiões de novo, carregar uma joia e usar os poderes dela."
 }
