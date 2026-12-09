@@ -1,0 +1,95 @@
+package com.infinitystones.tensura.compat.create.jei;
+
+import com.infinitystones.tensura.InfinityStones;
+import com.infinitystones.tensura.compat.create.CreateBlocks;
+import com.infinitystones.tensura.compat.create.CreateCompat;
+import com.infinitystones.tensura.compat.create.CreateItems;
+import com.infinitystones.tensura.compat.create.space.VoidCondenserBlockEntity;
+import com.infinitystones.tensura.residue.Residues;
+import com.infinitystones.tensura.skill.Stone;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.List;
+
+/**
+ * JEI for the Space line (found by JEI itself through {@link JeiPlugin}; never loaded without JEI). Shows the Void
+ * Condenser's processing and an info page for each block of the line. Crafting recipes show up on their own.
+ */
+@JeiPlugin
+public class SpaceJeiPlugin implements IModPlugin {
+    record Condensing(ItemStack input, int dust) {}
+
+    static final RecipeType<Condensing> CONDENSING = RecipeType.create(InfinityStones.MOD_ID, "void_condensing", Condensing.class);
+
+    @Override public ResourceLocation getPluginUid() { return InfinityStones.id("space_line"); }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration reg) {
+        if (!CreateCompat.isLoaded()) return;
+        reg.addRecipeCategories(new CondensingCategory(reg.getJeiHelpers().getGuiHelper()));
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration reg) {
+        if (!CreateCompat.isLoaded()) return;
+        reg.addRecipes(CONDENSING, List.of(
+                new Condensing(new ItemStack(Items.ENDER_EYE), VoidCondenserBlockEntity.EYE_YIELD),
+                new Condensing(new ItemStack(Residues.ITEM.get(Stone.SPACE).get()), VoidCondenserBlockEntity.RESIDUE_YIELD)));
+        info(reg, CreateBlocks.VOID_CONDENSER_ITEM.get().getDefaultInstance(), "void_condenser");
+        info(reg, CreateBlocks.FOLD_CONTROLLER_ITEM.get().getDefaultInstance(), "fold_controller");
+        info(reg, CreateBlocks.FOLD_CASING_ITEM.get().getDefaultInstance(), "fold_controller");
+        info(reg, CreateItems.FOLD_CARD.get().getDefaultInstance(), "fold_card");
+        info(reg, CreateBlocks.STONE_SOCKET_ITEM.get().getDefaultInstance(), "stone_socket");
+        info(reg, CreateItems.VOID_DUST.get().getDefaultInstance(), "void_dust");
+    }
+
+    private static void info(IRecipeRegistration reg, ItemStack st, String key) {
+        reg.addItemStackInfo(st, Component.translatable("infinity.jei.info." + key));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration reg) {
+        if (!CreateCompat.isLoaded()) return;
+        reg.addRecipeCatalysts(CONDENSING, CreateBlocks.VOID_CONDENSER_ITEM.get(), CreateBlocks.STONE_SOCKET_ITEM.get());
+    }
+
+    static final class CondensingCategory implements IRecipeCategory<Condensing> {
+        private final IDrawable icon;
+
+        CondensingCategory(IGuiHelper gui) { icon = gui.createDrawableItemLike(CreateBlocks.VOID_CONDENSER_ITEM.get()); }
+
+        @Override public RecipeType<Condensing> getRecipeType() { return CONDENSING; }
+        @Override public Component getTitle() { return Component.translatable("infinity.jei.void_condensing"); }
+        @Override public IDrawable getIcon() { return icon; }
+        @Override public int getWidth() { return 120; }
+        @Override public int getHeight() { return 44; }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder b, Condensing r, IFocusGroup focus) {
+            b.addInputSlot(10, 6).setStandardSlotBackground().addItemStack(r.input());
+            b.addOutputSlot(90, 6).setStandardSlotBackground().addItemStack(new ItemStack(CreateItems.VOID_DUST.get(), r.dust()));
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder b, Condensing r, IFocusGroup focus) {
+            b.addAnimatedRecipeArrow(VoidCondenserBlockEntity.WORK / 8, 50, 6);
+            b.addText(Component.translatable("infinity.jei.min_rpm", VoidCondenserBlockEntity.MIN_RPM).withStyle(ChatFormatting.DARK_GRAY), 2, 30, 116, 12);
+        }
+    }
+}
