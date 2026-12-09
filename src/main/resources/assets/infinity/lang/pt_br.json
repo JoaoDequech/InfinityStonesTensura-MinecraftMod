@@ -1967,5 +1967,8 @@
   "infinity.space_vault.locked": "O cofre ainda guarda itens: esvazie este bloco antes",
   "infinity.ponder.space_tank.desc": "Tanque de fluido do Create sem limite de capacidade. Cresce como o normal (até 3x3); aceita qualquer fluido e mostra por dentro.",
   "block.infinity.space_tank_horizontal": "Tanque do Espaço (Horizontal)",
-  "block.infinity.space_vault_vertical": "Cofre do Espaço (Vertical)"
+  "block.infinity.space_vault_vertical": "Cofre do Espaço (Vertical)",
+  "infinity.space_link.label": "Chave de Armazenamento Compartilhado",
+  "infinity.space_link.goggles": "Armazenamento compartilhado: %s",
+  "infinity.space_link.empty": "Vazio"
 }

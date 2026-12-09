@@ -2486,5 +2486,8 @@
   "infinity.space_vault.locked": "The vault is still holding items: empty this block first",
   "infinity.ponder.space_tank.desc": "A Create fluid tank with no capacity limit. Grows like a normal tank (up to 3x3 wide); takes any fluid and shows it inside.",
   "block.infinity.space_tank_horizontal": "Space Tank (Horizontal)",
-  "block.infinity.space_vault_vertical": "Space Vault (Vertical)"
+  "block.infinity.space_vault_vertical": "Space Vault (Vertical)",
+  "infinity.space_link.label": "Shared Storage Key",
+  "infinity.space_link.goggles": "Shared storage: %s",
+  "infinity.space_link.empty": "Empty"
 }

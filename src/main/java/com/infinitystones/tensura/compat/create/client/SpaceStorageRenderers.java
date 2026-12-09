@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.Minecraft;
@@ -51,11 +52,12 @@ public final class SpaceStorageRenderers {
 
         @Override
         protected void renderSafe(SpaceTankBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            FilteringRenderer.renderOnBlockEntity(be, pt, ms, buf, light, overlay);
             if (!be.isController()) return;
             Direction.Axis ax = be instanceof SpaceTankHorizontalBlockEntity h ? h.axis() : Direction.Axis.Y;
             int[] sz = be instanceof SpaceTankHorizontalBlockEntity h ? h.size() : new int[]{Math.max(1, be.getWidth()), Math.max(1, be.getHeight()), Math.max(1, be.getWidth())};
             float t = AnimationTickHolder.getRenderTime(be.getLevel()) / 20f;
-            FluidStack fs = be.getTankInventory().getFluid();
+            FluidStack fs = be.displayFluid();
             int rgb = 0x4B9DFF;
             VertexConsumer vc = buf.getBuffer(RenderType.translucent());
             // inner margins: 3 px at the capped ends of the long axis, 2 px elsewhere
@@ -65,8 +67,7 @@ public final class SpaceStorageRenderers {
                 TextureAtlasSprite still = sprite(ext.getStillTexture(fs));
                 int tint = ext.getTintColor(fs);
                 rgb = colorOf(fs, tint);
-                var lerp = be.getFluidLevel();
-                float fill = lerp == null ? be.getFillState() : lerp.getValue(pt);
+                float fill = be.displayFill(pt);
                 float lo = my, hi = sz[1] - my;
                 float top = Math.max(lo + 0.05f, lo + (hi - lo) * fill + Mth.sin(t * 2.2f) * 0.03f);
                 int fl = LightTexture.pack(Math.max(LightTexture.block(light), fs.getFluid().getFluidType().getLightLevel(fs)), LightTexture.sky(light));
@@ -142,6 +143,7 @@ public final class SpaceStorageRenderers {
 
         @Override
         protected void renderSafe(SpaceVaultBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            FilteringRenderer.renderOnBlockEntity(be, pt, ms, buf, light, overlay);
             if (!be.isController()) return;
             int R = Math.min(3, be.radius());
             float t = AnimationTickHolder.getRenderTime(be.getLevel()) / 20f;

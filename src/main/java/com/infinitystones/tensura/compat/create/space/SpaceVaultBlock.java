@@ -56,4 +56,11 @@ public class SpaceVaultBlock extends ItemVaultBlock {
         }
         return super.getDestroyProgress(state, player, level, pos);
     }
+
+    @Override
+    public void setPlacedBy(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, BlockState state,
+                            net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (placer instanceof net.minecraft.world.entity.player.Player pl && level.getBlockEntity(pos) instanceof SpaceVaultBlockEntity be) be.owner = pl.getUUID();
+    }
 }

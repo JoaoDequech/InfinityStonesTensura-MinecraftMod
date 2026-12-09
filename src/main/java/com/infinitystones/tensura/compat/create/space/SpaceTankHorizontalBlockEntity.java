@@ -35,6 +35,7 @@ public class SpaceTankHorizontalBlockEntity extends SpaceTankBlockEntity {
     public void setWindows(boolean window) {
         // never call super: Create's loop walks width x height x width straight up and would touch blocks outside a lying tank
         this.window = window;
+        relink();
         int[] s = size();
         Direction.Axis ax = axis();
         SpaceStorage.markFaces(level, worldPosition, s[0], s[1], s[2], d -> SpaceStorage.lying(d, ax), true);

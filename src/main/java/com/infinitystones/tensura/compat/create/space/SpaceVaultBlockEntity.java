@@ -21,6 +21,10 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
+import net.minecraft.network.chat.Component;
+import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +45,54 @@ public class SpaceVaultBlockEntity extends ItemVaultBlockEntity {
                 SpaceVaultBlockEntity.this.setChanged();
             }
         };
+    }
+
+    // ------------------------------------------------------------------ shared link (the filter slot on the controller)
+    public FilteringBehaviour link;
+    public UUID owner;
+    private String linkKey;
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        super.addBehaviours(behaviours);
+        link = new FilteringBehaviour(this, new SpaceLinkSlot()).withCallback(st -> relink()).onlyActiveWhen(this::isController);
+        link.setLabel(Component.translatable("infinity.space_link.label"));
+        behaviours.add(link);
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize();
+        relink();
+    }
+
+    public void relink() {
+        if (level == null || level.isClientSide) return;
+        linkKey = isController() && link != null ? SpaceLinks.key(link.getFilter(), owner == null ? new UUID(0, 0) : owner, level.registryAccess()) : null;
+        cap = null;
+        level.invalidateCapabilities(worldPosition);
+        setChanged();
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider reg, boolean client) {
+        super.read(tag, reg, client);
+        if (tag.hasUUID("Owner")) owner = tag.getUUID("Owner");
+    }
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider reg, boolean client) {
+        super.write(tag, reg, client);
+        if (owner != null) tag.putUUID("Owner", owner);
+    }
+
+    /** Linked vaults count as one inventory for Create's packagers / stock (so it isn't counted twice). */
+    public record Shared(String key, net.minecraft.world.level.Level level) implements InventoryIdentifier {
+        @Override
+        public boolean contains(net.createmod.catnip.math.BlockFace face) {
+            return level.getBlockEntity(face.getPos()) instanceof SpaceVaultBlockEntity v
+                    && v.getControllerBE() instanceof SpaceVaultBlockEntity c && key.equals(c.linkKey);
+        }
     }
 
     public int radius() { return Math.max(1, radius); }
@@ -74,6 +126,7 @@ public class SpaceVaultBlockEntity extends ItemVaultBlockEntity {
     public void notifyMultiUpdated() {
         super.notifyMultiUpdated();
         cap = null;
+        relink();
         if (!(getControllerBE() instanceof SpaceVaultBlockEntity c)) return;
         c.cap = null;
         int r = Math.max(1, c.radius), l = Math.max(1, c.length);
@@ -90,6 +143,11 @@ public class SpaceVaultBlockEntity extends ItemVaultBlockEntity {
             return getControllerBE() instanceof SpaceVaultBlockEntity c && c != this ? c.handler() : inventory;
         }
         if (cap != null) return cap;
+        if (linkKey != null && SpaceLinks.get(level) instanceof SpaceLinks d) {
+            cap = d.items(linkKey);
+            invId = new Shared(linkKey, level);
+            return cap;
+        }
         Direction.Axis ax = longAxis();
         int r = Math.max(1, radius), l = Math.max(1, length);
         List<IItemHandlerModifiable> parts = new ArrayList<>();
