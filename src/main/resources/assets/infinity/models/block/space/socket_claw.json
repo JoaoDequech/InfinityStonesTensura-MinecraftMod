@@ -1,0 +1,95 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "cl": "infinity:block/space/claw",
+    "vs": "infinity:block/space/void_stream",
+    "particle": "infinity:block/space/claw"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        9,
+        3
+      ],
+      "to": [
+        9,
+        14,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cl"
+        },
+        "south": {
+          "texture": "#cl"
+        },
+        "east": {
+          "texture": "#cl"
+        },
+        "west": {
+          "texture": "#cl"
+        },
+        "up": {
+          "texture": "#cl"
+        },
+        "down": {
+          "texture": "#cl"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        13,
+        4
+      ],
+      "to": [
+        9,
+        14,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cl"
+        },
+        "south": {
+          "texture": "#cl"
+        },
+        "east": {
+          "texture": "#cl"
+        },
+        "west": {
+          "texture": "#cl"
+        },
+        "up": {
+          "texture": "#cl"
+        },
+        "down": {
+          "texture": "#cl"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        10,
+        2.9
+      ],
+      "to": [
+        8.5,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vs",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        }
+      }
+    }
+  ]
+}

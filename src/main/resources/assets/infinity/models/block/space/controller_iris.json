@@ -1,0 +1,31 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "ir": "infinity:block/space/iris",
+    "particle": "infinity:block/space/iris"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        16.25,
+        3.5
+      ],
+      "to": [
+        12.5,
+        16.6,
+        12.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ir",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

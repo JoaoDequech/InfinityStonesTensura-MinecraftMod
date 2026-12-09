@@ -25,6 +25,8 @@ public final class CreateRegistrar {
 
         // Decorative blocks, machines and their block entities only when Create is present
         if (CreateCompat.isLoaded()) {
+            if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient())
+                com.infinitystones.tensura.compat.create.client.SpacePartials.init();
             CreateBlocks.BLOCKS.register(modBus);
             CreateBlocks.BLOCK_ITEMS.register(modBus);
             CreateMachineBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);

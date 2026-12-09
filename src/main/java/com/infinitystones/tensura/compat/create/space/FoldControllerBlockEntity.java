@@ -44,6 +44,45 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     @Nullable private UUID gate;
     private long lastWarn;
     public final DustBuffer dust = new DustBuffer(CreateItems.VOID_DUST, CAPACITY, () -> { setChanged(); sendData(); });
+    public com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour filter;
+    public com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour<PassMode> mode;
+
+    @Override
+    public void addBehaviours(List<com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour> list) {
+        super.addBehaviours(list);
+        // item filter on the front band, pass mode on the back band (same slots as Create's machines)
+        filter = new com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour(this, band(true)).showCount();
+        mode = new com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour<>(PassMode.class,
+                Component.translatable("infinity.fold.mode"), this, band(false));
+        list.add(filter);
+        list.add(mode);
+    }
+
+    private static com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform band(boolean front) {
+        return new com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform(
+                (s, d) -> d == (front ? s.getValue(HorizontalKineticBlock.HORIZONTAL_FACING) : s.getValue(HorizontalKineticBlock.HORIZONTAL_FACING).getOpposite())) {
+            @Override protected Vec3 getSouthLocation() { return new Vec3(0.5, 14 / 16.0, 15.75 / 16.0); }
+        };
+    }
+
+    /** Lit and turning: formed and fed (rotation or a seated stone). Read by the renderer. */
+    public boolean active() { return formed && powered(); }
+
+    /** Mode and item filter of this ring; items over the filter amount leave the rest behind. */
+    boolean admits(Entity e) {
+        if (mode != null && !mode.get().allows(e)) return false;
+        if (e instanceof net.minecraft.world.entity.item.ItemEntity it && filter != null && !filter.getFilter().isEmpty()) {
+            if (!filter.test(it.getItem())) return false;
+            int amt = Math.max(1, filter.getAmount());
+            if (it.getItem().getCount() > amt && it.level() instanceof ServerLevel sl) {
+                net.minecraft.world.item.ItemStack rest = it.getItem().split(it.getItem().getCount() - amt);
+                net.minecraft.world.entity.item.ItemEntity left = new net.minecraft.world.entity.item.ItemEntity(sl, it.getX(), it.getY(), it.getZ(), rest, 0, 0, 0);
+                left.setPickUpDelay(20);
+                sl.addFreshEntity(left);
+            }
+        }
+        return true;
+    }
 
     public FoldControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
 
@@ -120,6 +159,14 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     /** Crossing cost: 1 Void Dust (2 between dimensions) from the ring walked into, else from the other. */
     private boolean toll(Entity e, boolean enteredHere) {
         FoldControllerBlockEntity o = other(false);
+        FoldControllerBlockEntity entered = enteredHere || o == null ? this : o;
+        if (!entered.admits(e)) {
+            if (e instanceof ServerPlayer p && level != null && level.getGameTime() - lastWarn > 40) {
+                lastWarn = level.getGameTime();
+                p.displayClientMessage(Component.translatable("infinity.fold.filtered").withStyle(ChatFormatting.GOLD), true);
+            }
+            return false;
+        }
         if (socket || o != null && o.socket) return true;
         int cost = o != null && o.getLevel() != level ? 2 : 1;
         FoldControllerBlockEntity first = enteredHere || o == null ? this : o, second = first == this ? o : this;
@@ -161,6 +208,16 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
         tooltip.add(Component.literal("    ").append(status()).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.dust", dust.amount(), CAPACITY)).withStyle(ChatFormatting.DARK_AQUA));
         if (socket) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.socket")).withStyle(ChatFormatting.LIGHT_PURPLE));
+        else {
+            boolean cross = linkDim != null && level != null && !linkDim.equals(level.dimension());
+            tooltip.add(Component.literal("    ").append(Component.translatable("infinity.fold.cost", cross ? 2 : 1)).withStyle(ChatFormatting.GRAY));
+            float rpm = Math.abs(getSpeed());
+            tooltip.add(Component.literal("    ").append(Component.translatable(rpm >= MIN_RPM ? "infinity.machine.running" : "infinity.machine.min_rpm", MIN_RPM, (int) rpm))
+                    .withStyle(rpm >= MIN_RPM ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
+        if (mode != null) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.fold.mode.line", Component.translatable(mode.get().getTranslationKey()))).withStyle(ChatFormatting.GRAY));
+        if (filter != null && !filter.getFilter().isEmpty())
+            tooltip.add(Component.literal("    ").append(Component.translatable("infinity.fold.filter.line", filter.getFilter().getHoverName(), filter.getAmount())).withStyle(ChatFormatting.GRAY));
         super.addToGoggleTooltip(tooltip, sneaking);
         return true;
     }

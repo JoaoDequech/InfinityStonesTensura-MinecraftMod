@@ -2391,5 +2391,18 @@
     "infinity.gate.size": "Portal size: %s",
     "infinity.gate.size.0": "Normal",
     "infinity.gate.size.1": "Large",
-    "infinity.gate.size.2": "Huge"
+    "infinity.gate.size.2": "Huge",
+    "infinity.machine.yield": "Eye of Ender: %s dust, Space Residue: %s dust",
+    "infinity.machine.running": "Running: %2$s RPM (needs %1$s)",
+    "infinity.fold.filtered": "This Fold Ring doesn't let that through.",
+    "infinity.fold.cost": "Crossing cost: %s Void Dust",
+    "infinity.fold.mode": "Lets through",
+    "infinity.fold.mode.all": "Everything",
+    "infinity.fold.mode.items": "Items only",
+    "infinity.fold.mode.no_players": "Items and creatures, no players",
+    "infinity.fold.mode.players": "Players only",
+    "infinity.fold.mode.line": "Lets through: %s",
+    "infinity.fold.filter.line": "Filter: %s, %s at a time",
+    "infinity.socket.empty": "Empty: seat a stone to feed its machines",
+    "infinity.socket.range": "Feeds its machines within %s blocks"
 }

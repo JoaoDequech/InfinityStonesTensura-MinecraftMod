@@ -1920,5 +1920,18 @@
     "infinity.gate.size": "Tamanho do portal: %s",
     "infinity.gate.size.0": "Normal",
     "infinity.gate.size.1": "Grande",
-    "infinity.gate.size.2": "Enorme"
+    "infinity.gate.size.2": "Enorme",
+    "infinity.machine.yield": "Olho de Ender: %s de pó, Resíduo do Espaço: %s de pó",
+    "infinity.machine.running": "Funcionando: %2$s RPM (precisa de %1$s)",
+    "infinity.fold.filtered": "Este Anel de Dobra não deixa isso passar.",
+    "infinity.fold.cost": "Custo por travessia: %s de Pó do Vazio",
+    "infinity.fold.mode": "Deixa passar",
+    "infinity.fold.mode.all": "Tudo",
+    "infinity.fold.mode.items": "Só itens",
+    "infinity.fold.mode.no_players": "Itens e criaturas, sem jogadores",
+    "infinity.fold.mode.players": "Só jogadores",
+    "infinity.fold.mode.line": "Deixa passar: %s",
+    "infinity.fold.filter.line": "Filtro: %s, %s por vez",
+    "infinity.socket.empty": "Vazio: encaixe uma joia para alimentar as máquinas",
+    "infinity.socket.range": "Alimenta as máquinas num raio de %s blocos"
 }

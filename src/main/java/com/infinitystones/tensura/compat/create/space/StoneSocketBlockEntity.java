@@ -16,7 +16,19 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /** Holds one real stone (or an artifact carrying one). Only the player who seated it (or an operator) takes it back. */
-public class StoneSocketBlockEntity extends BlockEntity {
+public class StoneSocketBlockEntity extends BlockEntity implements com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation {
+    @Override
+    public boolean addToGoggleTooltip(java.util.List<net.minecraft.network.chat.Component> tooltip, boolean sneaking) {
+        tooltip.add(net.minecraft.network.chat.Component.literal("    ").append(net.minecraft.network.chat.Component.translatable("block.infinity.stone_socket")).withStyle(net.minecraft.ChatFormatting.AQUA));
+        if (stone.isEmpty()) {
+            tooltip.add(net.minecraft.network.chat.Component.literal("    ").append(net.minecraft.network.chat.Component.translatable("infinity.socket.empty")).withStyle(net.minecraft.ChatFormatting.GRAY));
+        } else {
+            tooltip.add(net.minecraft.network.chat.Component.literal("    ").append(stone.getHoverName()).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+            tooltip.add(net.minecraft.network.chat.Component.literal("    ").append(net.minecraft.network.chat.Component.translatable("infinity.socket.range", (int) SocketIndex.RANGE)).withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+        return true;
+    }
+
     private ItemStack stone = ItemStack.EMPTY;
     @Nullable private UUID owner;
 

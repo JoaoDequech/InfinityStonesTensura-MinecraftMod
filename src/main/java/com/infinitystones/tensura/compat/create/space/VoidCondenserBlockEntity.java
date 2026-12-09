@@ -34,6 +34,10 @@ public class VoidCondenserBlockEntity extends KineticBlockEntity implements IHav
 
     public VoidCondenserBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
 
+    public boolean socketPowered() { return socket; }
+    /** Void Dust waiting inside, 0..1 (the glowing level in the glass). */
+    public float fill() { return Math.min(1F, output / (float) OUT_MAX); }
+
     static boolean accepts(ItemStack st) { return st.is(Items.ENDER_EYE) || st.is(Residues.ITEM.get(Stone.SPACE).get()); }
     private static int dustYield(ItemStack st) { return st.is(Items.ENDER_EYE) ? EYE_YIELD : RESIDUE_YIELD; }
 
@@ -114,8 +118,13 @@ public class VoidCondenserBlockEntity extends KineticBlockEntity implements IHav
         tooltip.add(Component.literal("    ").append(Component.translatable("block.infinity.void_condenser")).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.input", input.isEmpty() ? Component.literal("-") : input.getHoverName(), input.getCount())).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.dust", output, OUT_MAX)).withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.yield", EYE_YIELD, RESIDUE_YIELD)).withStyle(ChatFormatting.DARK_GRAY));
         if (socket) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.socket")).withStyle(ChatFormatting.LIGHT_PURPLE));
-        else tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.min_rpm", MIN_RPM)).withStyle(ChatFormatting.DARK_GRAY));
+        else {
+            float rpm = Math.abs(getSpeed());
+            tooltip.add(Component.literal("    ").append(Component.translatable(rpm >= MIN_RPM ? "infinity.machine.running" : "infinity.machine.min_rpm", MIN_RPM, (int) rpm))
+                    .withStyle(rpm >= MIN_RPM ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
         super.addToGoggleTooltip(tooltip, sneaking);
         return true;
     }
