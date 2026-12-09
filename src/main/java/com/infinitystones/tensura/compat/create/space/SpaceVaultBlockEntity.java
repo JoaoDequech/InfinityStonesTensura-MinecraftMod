@@ -100,7 +100,7 @@ public class SpaceVaultBlockEntity extends ItemVaultBlockEntity {
 
     /** The vertical variant stands on Y; the normal vault lies along its placement axis like Create's. */
     public Direction.Axis longAxis() {
-        return getBlockState().getBlock() instanceof SpaceVaultVerticalBlock ? Direction.Axis.Y : ItemVaultBlock.getVaultBlockAxis(getBlockState());
+        return getBlockState().getBlock() instanceof SpaceVaultVerticalBlock ? Direction.Axis.Y : getBlockState().getValue(ItemVaultBlock.HORIZONTAL_AXIS);
     }
 
     @Override

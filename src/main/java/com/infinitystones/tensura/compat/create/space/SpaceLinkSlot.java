@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 public final class SpaceLinkSlot extends ValueBoxTransform {
     static Direction side(BlockState s) {
         boolean frontNorth = s.getBlock() instanceof SpaceVaultBlock && !(s.getBlock() instanceof SpaceVaultVerticalBlock)
-                && ItemVaultBlock.getVaultBlockAxis(s) == Direction.Axis.Z;
+                && s.getValue(ItemVaultBlock.HORIZONTAL_AXIS) == Direction.Axis.Z;
         return frontNorth ? Direction.WEST : Direction.NORTH;
     }
 
