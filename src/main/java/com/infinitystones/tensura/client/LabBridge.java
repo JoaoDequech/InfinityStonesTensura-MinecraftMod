@@ -120,6 +120,10 @@ public final class LabBridge {
                             waitTicks = mineTicks;
                         } else ok = false;
                     }
+                    case "walk" -> mc.options.keyUp.setDown(arg.trim().equals("on"));       // hold W
+                    case "back" -> mc.options.keyDown.setDown(arg.trim().equals("on"));     // hold S
+                    case "sprint" -> { boolean on = arg.trim().equals("on"); mc.options.keySprint.setDown(on); if (mc.player != null) mc.player.setSprinting(on); }
+                    case "jump" -> mc.options.keyJump.setDown(arg.trim().equals("on"));
                     case "sneak" -> { sneak = arg.trim().equals("on"); mc.options.keyShift.setDown(sneak); }
                     case "slot" -> { if (mc.player != null) mc.player.getInventory().selected = Integer.parseInt(arg.trim()); else ok = false; }
                     case "drop" -> {    // the Q key: throws the held stack forward, as a player would

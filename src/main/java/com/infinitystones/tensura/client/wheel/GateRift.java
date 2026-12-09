@@ -126,7 +126,10 @@ public final class GateRift {
         }
         window &= open > 0.3F && GateWindow.target() != null;
         if (ghostHere && open > 0.3F && GateGhosts.target() != null) OVERLAYS.add(() -> ghosts(p, wl, wr, vs));
-        if (window) window(p, wl, wr, vs, open);
+        // Immersive Portals installed: its own portal shows the far side inside our rim, so nothing is drawn in there
+        boolean hollow = closeK < 0 && com.infinitystones.tensura.compat.ImmersivePortalsCompat.portalAt(net.minecraft.client.Minecraft.getInstance().level, at);
+        if (window && !hollow) window(p, wl, wr, vs, open);
+        if (hollow) window = true;
         for (int i = 0; i < n; i++) {
             float v0 = vs[i], v1 = vs[i + 1];
             if (!window) {

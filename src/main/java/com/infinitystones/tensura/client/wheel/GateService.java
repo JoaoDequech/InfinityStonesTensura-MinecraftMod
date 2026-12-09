@@ -57,6 +57,7 @@ public final class GateService {
         UUID id = UUID.randomUUID();
         OpenGate gate = new OpenGate(id, owner, fromLevel, fromPos, toLevel, toPos, fromLevel.getGameTime(), fromNormal, toNormal, toll, 1F);
         OPEN_GATES.put(id, gate);
+        immersive(gate);
         addChunkTickets(toLevel, toPos);
         addChunkTickets(fromLevel, fromPos);
         broadcastSync(gate);
@@ -68,6 +69,13 @@ public final class GateService {
     public static boolean isOpen(UUID id) { return id != null && OPEN_GATES.containsKey(id); }
 
     private static final Map<UUID, OpenGate> OPEN_GATES = new ConcurrentHashMap<>();
+    static { com.infinitystones.tensura.compat.ImmersivePortalsCompat.setGateCheck(OPEN_GATES::containsKey); }
+
+    /** With Immersive Portals installed, its portals carry the view (and the crossing, when there is no toll). */
+    private static void immersive(OpenGate g) {
+        com.infinitystones.tensura.compat.ImmersivePortalsCompat.open(g.id(), g.fromLevel(), g.fromPos(), g.fromNormal(), g.toLevel(), g.toPos(), g.toNormal(),
+                1.7 * 0.92 * g.size(), 3.3 * 0.95 * g.size(), g.toll() == null);
+    }
     private static final Map<UUID, Set<UUID>> PLAYER_GATES = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> TRAVERSAL_COOLDOWNS = new ConcurrentHashMap<>();
     // Previous-tick positions for plane-crossing detection (fix #2)
@@ -158,6 +166,7 @@ public final class GateService {
         OpenGate gate = new OpenGate(gateId, p.getUUID(), p.serverLevel(), fromPos,
                 toLevel, toPos, p.serverLevel().getGameTime(), fromNormal, toNormal, null, SIZES[Math.floorMod(req.size(), SIZES.length)]);
         OPEN_GATES.put(gateId, gate);
+        immersive(gate);
         playerGates.add(gateId);
 
         addChunkTickets(toLevel, toPos);
@@ -198,7 +207,9 @@ public final class GateService {
             if (age % 100 == 0) broadcastSync(gate);
             if (age % 80 == 40) { hum(gate.fromLevel(), gate.fromPos()); hum(gate.toLevel(), gate.toPos()); }
             // players around each end, for viewers at the other end who can't render that side live
-            if (gate.fromLevel() != gate.toLevel() || !gate.fromPos().closerThan(gate.toPos(), 64)) {
+            boolean ip = com.infinitystones.tensura.compat.ImmersivePortalsCompat.has(gate.id());
+            if (ip && gate.toll() == null) continue; // Immersive Portals does the view and the crossing
+            if (!ip) { // always: the client may not be able to render the far side live (Sodium, shaders, too far)
                 // the far side as a scene (blocks now and then, every entity often), for viewers who can't render it live
                 if (age % 3 == 0) { GateScenes.entities(gate, true, age); GateScenes.entities(gate, false, age); }
                 if (age % 40 == 5) { GateScenes.blocks(gate, true); GateScenes.blocks(gate, false); }
@@ -210,6 +221,7 @@ public final class GateService {
         }
         // forget the previous position of anything no longer inside a portal box (a stale one fakes a crossing)
         PREV_POSITIONS.keySet().retainAll(SEEN);
+        flushPending(gameTime, anyLevel.getServer());
     }
 
     private static final Set<UUID> SEEN = new java.util.HashSet<>();
@@ -234,71 +246,114 @@ public final class GateService {
         for (ServerPlayer v : viewers) PacketDistributor.sendToPlayer(v, msg);
     }
 
+    /**
+     * Where a point ends up after going through: same place relative to the portal, turned with it (ends facing different
+     * ways). Feet stay at the same height above the portal floor, so what the window shows is exactly where you arrive.
+     */
+    public static Vec3 carry(Vec3 p, BlockPos fromPos, Vec3 fromN, BlockPos toPos, Vec3 toN) {
+        double t = turn(fromN, toN), c = Math.cos(t), s = Math.sin(t);
+        double lx = p.x - (fromPos.getX() + 0.5), lz = p.z - (fromPos.getZ() + 0.5);
+        return new Vec3(toPos.getX() + 0.5 + lx * c - lz * s, toPos.getY() + (p.y - fromPos.getY()), toPos.getZ() + 0.5 + lx * s + lz * c);
+    }
+
+    public static double turn(Vec3 fromN, Vec3 toN) { return Math.atan2(toN.z, toN.x) - Math.atan2(fromN.z, fromN.x); }
+
+    /** A player the server saw crossing: its own client normally moves it first and says so (ClientCross); if not, we do. */
+    private record Pending(UUID gate, boolean atFrom, long at) {}
+    private static final Map<UUID, Pending> PENDING = new ConcurrentHashMap<>();
+    private static final long CLIENT_GRACE_TICKS = 8, PLAYER_COOLDOWN_TICKS = 10;
+
     private static void checkTraversal(OpenGate gate, ServerLevel fromLevel, BlockPos fromPos,
                                         ServerLevel toLevel, BlockPos toPos, Vec3 normal, long currentTick) {
         double hw = GATE_WIDTH * gate.size() / 2.0, cx = fromPos.getX() + 0.5, cz = fromPos.getZ() + 0.5;
         AABB box = new AABB(cx - hw, fromPos.getY() - 0.5, cz - hw, cx + hw, fromPos.getY() + GATE_HEIGHT * gate.size(), cz + hw);
         List<Entity> entities = fromLevel.getEntitiesOfClass(Entity.class, box, e -> !e.isPassenger() && !e.isVehicle());
+        boolean atFrom = fromPos.equals(gate.fromPos()) && fromLevel == gate.fromLevel();
 
         for (Entity e : entities) {
             SEEN.add(e.getUUID());
             Long lastTraverse = TRAVERSAL_COOLDOWNS.get(e.getUUID());
-            if (lastTraverse != null && currentTick - lastTraverse < TRAVERSAL_COOLDOWN_TICKS) continue;
+            long cool = e instanceof ServerPlayer ? PLAYER_COOLDOWN_TICKS : TRAVERSAL_COOLDOWN_TICKS;
+            if (lastTraverse != null && currentTick - lastTraverse < cool) continue;
 
             Vec3 prev = PREV_POSITIONS.get(e.getUUID());
             Vec3 curr = e.position();
-            if (prev == null) {
-                PREV_POSITIONS.put(e.getUUID(), curr);
-                continue;
-            }
+            PREV_POSITIONS.put(e.getUUID(), curr);
+            if (prev == null) continue;
 
-            double planeX = fromPos.getX() + 0.5;
-            double planeZ = fromPos.getZ() + 0.5;
-            double prevDot = (prev.x - planeX) * normal.x + (prev.z - planeZ) * normal.z;
-            double currDot = (curr.x - planeX) * normal.x + (curr.z - planeZ) * normal.z;
-
-            // v6: accept crossing in BOTH directions (sign change), not just one way
+            double prevDot = (prev.x - cx) * normal.x + (prev.z - cz) * normal.z;
+            double currDot = (curr.x - cx) * normal.x + (curr.z - cz) * normal.z;
+            // both directions: a portal has two faces
             boolean crossed = (prevDot <= 0 && currDot > 0) || (prevDot >= 0 && currDot < 0);
-            if (!crossed) {
-                PREV_POSITIONS.put(e.getUUID(), curr);
-                continue;
-            }
+            if (!crossed) continue;
 
-            // v6: determine which side of the destination portal to land on.
-            // Compute the OTHER portal's normal so we land on the correct face.
-            Vec3 otherNormal;
-            if (fromPos.equals(gate.fromPos()) && toPos.equals(gate.toPos())) {
-                otherNormal = gate.toNormal();
-            } else {
-                otherNormal = gate.fromNormal();
-            }
-            double sign = currDot > 0 ? 1.0 : -1.0;
-            Vec3 dest = new Vec3(
-                    toPos.getX() + 0.5 + otherNormal.x * sign * PORTAL_OFFSET_BLOCKS,
-                    toPos.getY(),
-                    toPos.getZ() + 0.5 + otherNormal.z * sign * PORTAL_OFFSET_BLOCKS
-            );
+            if (e instanceof ServerPlayer && !com.infinitystones.tensura.compat.ImmersivePortalsCompat.has(gate.id())) { PENDING.putIfAbsent(e.getUUID(), new Pending(gate.id(), atFrom, currentTick)); continue; }
+            send(gate, e, atFrom, curr, currentTick, false);
+        }
+    }
 
-            if (gate.toll() != null && !gate.toll().pay(e, fromPos.equals(gate.fromPos()) && fromLevel == gate.fromLevel())) {
-                PREV_POSITIONS.put(e.getUUID(), curr);
-                continue;
-            }
-            {
-                // any distance, any dimension (the destination chunks are kept loaded by the gate tickets)
-                crossFx(fromLevel, e.position());
-                // ends facing different ways (machine rings): turn the traveller and its motion with the portal
-                double turn = Math.atan2(otherNormal.z, otherNormal.x) - Math.atan2(normal.z, normal.x);
-                float yaw = e.getYRot() + (float) Math.toDegrees(turn);
-                Vec3 v = e.getDeltaMovement();
-                double c = Math.cos(turn), sn = Math.sin(turn);
-                // told first, so the client can skip the loading screen of the dimension change (seamless crossing)
-                if (e instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new GatePayloads.Traversed());
-                if (!e.teleportTo(toLevel, dest.x, dest.y, dest.z, java.util.Set.of(), yaw, e.getXRot())) continue;
-                if (Math.abs(turn) > 1e-3) { e.setYHeadRot(yaw); e.setDeltaMovement(v.x * c - v.z * sn, v.y, v.x * sn + v.z * c); e.hurtMarked = true; }
-                crossFx(toLevel, dest);
-                TRAVERSAL_COOLDOWNS.put(e.getUUID(), currentTick);
-                PREV_POSITIONS.put(e.getUUID(), dest);
-            }
+    /** The client walked through first (same idea as Immersive Portals): check it, then follow without yanking it back. */
+    public static void handleClientCross(ServerPlayer p, GatePayloads.ClientCross m) {
+        OpenGate gate = OPEN_GATES.get(m.gate());
+        Vec3 claimed = new Vec3(m.x(), m.y(), m.z());
+        long now = p.serverLevel().getGameTime();
+        PENDING.remove(p.getUUID());
+        boolean ok = gate != null && Double.isFinite(m.x()) && Double.isFinite(m.y()) && Double.isFinite(m.z());
+        if (ok) {
+            ServerLevel lvl = m.atFrom() ? gate.fromLevel() : gate.toLevel();
+            BlockPos at = m.atFrom() ? gate.fromPos() : gate.toPos();
+            Long last = TRAVERSAL_COOLDOWNS.get(p.getUUID());
+            ok = p.serverLevel() == lvl
+                    && claimed.distanceTo(p.position()) < 4                                  // no teleporting from far away
+                    && Vec3.atBottomCenterOf(at).distanceTo(claimed) < GATE_HEIGHT * gate.size() + 2
+                    && (last == null || now - last >= PLAYER_COOLDOWN_TICKS);
+        }
+        if (!ok || !send(gate, p, m.atFrom(), claimed, now, true)) {
+            // refused: put the client back where the server has it
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
+        }
+    }
+
+    /** Moves e through the gate from the given end. predicted = the client already moved itself (same dimension only). */
+    private static boolean send(OpenGate gate, Entity e, boolean atFrom, Vec3 from, long currentTick, boolean predicted) {
+        ServerLevel fromLevel = atFrom ? gate.fromLevel() : gate.toLevel(), toLevel = atFrom ? gate.toLevel() : gate.fromLevel();
+        BlockPos fromPos = atFrom ? gate.fromPos() : gate.toPos(), toPos = atFrom ? gate.toPos() : gate.fromPos();
+        Vec3 fn = atFrom ? gate.fromNormal() : gate.toNormal(), tn = atFrom ? gate.toNormal() : gate.fromNormal();
+        if (gate.toll() != null && !gate.toll().pay(e, atFrom)) return false;
+        Vec3 dest = carry(from, fromPos, fn, toPos, tn);
+        double turn = turn(fn, tn);
+        float yaw = e.getYRot() + (float) Math.toDegrees(turn);
+        Vec3 v = e.getDeltaMovement();
+        double c = Math.cos(turn), sn = Math.sin(turn);
+        Vec3 nv = new Vec3(v.x * c - v.z * sn, v.y, v.x * sn + v.z * c);
+        crossFx(fromLevel, e.position());
+        if (predicted && fromLevel == toLevel && e instanceof ServerPlayer sp) {
+            // the client is already there: just agree (no position packet, no rubber band)
+            sp.setPos(dest.x, dest.y, dest.z);
+            sp.setYRot(yaw); sp.setYHeadRot(yaw);
+            sp.connection.resetPosition();
+        } else {
+            // told first, so the client can skip the loading screen of the dimension change and keep its speed
+            if (e instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new GatePayloads.Traversed());
+            if (!e.teleportTo(toLevel, dest.x, dest.y, dest.z, java.util.Set.of(), yaw, e.getXRot())) return false;
+            if (!(e instanceof ServerPlayer) && fromLevel == toLevel) { e.setYHeadRot(yaw); e.setDeltaMovement(nv); e.hurtMarked = true; }
+        }
+        crossFx(toLevel, dest);
+        TRAVERSAL_COOLDOWNS.put(e.getUUID(), currentTick);
+        PREV_POSITIONS.put(e.getUUID(), dest);
+        return true;
+    }
+
+    /** Players the server saw cross whose client never said so (lag, old client): move them the classic way. */
+    private static void flushPending(long now, net.minecraft.server.MinecraftServer server) {
+        for (var it = PENDING.entrySet().iterator(); it.hasNext(); ) {
+            var en = it.next();
+            if (now - en.getValue().at() < CLIENT_GRACE_TICKS) continue;
+            it.remove();
+            OpenGate gate = OPEN_GATES.get(en.getValue().gate());
+            ServerPlayer p = server.getPlayerList().getPlayer(en.getKey());
+            if (gate != null && p != null && p.serverLevel() == (en.getValue().atFrom() ? gate.fromLevel() : gate.toLevel()))
+                send(gate, p, en.getValue().atFrom(), p.position(), now, false);
         }
     }
 
@@ -389,6 +444,7 @@ public final class GateService {
         removeChunkTickets(gate.toLevel(), gate.toPos());
         broadcastRemove(gateId);
         GateScenes.forget(gateId);
+        com.infinitystones.tensura.compat.ImmersivePortalsCompat.close(gateId);
     }
 
     /** Clean up all gates owned by a player (called on logout/disconnect). */

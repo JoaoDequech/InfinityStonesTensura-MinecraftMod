@@ -25,6 +25,12 @@ public final class GateFx {
 
     private static long crossedMs;
 
+    /** Crossing done by the client itself (same dimension): just the passing flash, nothing to load. */
+    static void crossedHere() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) start = mc.level.getGameTime();
+    }
+
     /** Crossing a gate into another dimension: no "loading terrain" screen, the world just swaps (gate chunks are kept loaded). */
     @SubscribeEvent
     public static void noLoadingScreen(net.neoforged.neoforge.client.event.ScreenEvent.Opening e) {

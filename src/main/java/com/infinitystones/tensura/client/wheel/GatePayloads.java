@@ -240,6 +240,15 @@ public final class GatePayloads {
         @Override public Type<Traversed> type() { return TYPE; }
     }
 
+    /** Client → server: "I just walked through this end" (client-side crossing, the server checks and follows). x/y/z: feet before. */
+    public record ClientCross(UUID gate, boolean atFrom, double x, double y, double z) implements CustomPacketPayload {
+        public static final Type<ClientCross> TYPE = new Type<>(InfinityStones.id("gate_client_cross"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ClientCross> CODEC = StreamCodec.of(
+                (buf, m) -> { buf.writeUUID(m.gate); buf.writeBoolean(m.atFrom); buf.writeDouble(m.x); buf.writeDouble(m.y); buf.writeDouble(m.z); },
+                buf -> new ClientCross(buf.readUUID(), buf.readBoolean(), buf.readDouble(), buf.readDouble(), buf.readDouble()));
+        @Override public Type<ClientCross> type() { return TYPE; }
+    }
+
     private GatePayloads() {}
 
     @SubscribeEvent
@@ -250,6 +259,9 @@ public final class GatePayloads {
         }));
         r.playToServer(CloseRequest.TYPE, CloseRequest.CODEC, (m, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) GateService.handleClose(sp, m.gateId());
+        }));
+        r.playToServer(ClientCross.TYPE, ClientCross.CODEC, (m, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer sp) GateService.handleClientCross(sp, m);
         }));
         r.playToClient(GateList.TYPE, GateList.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.gateList = m.entries()));
         r.playToClient(GateSync.TYPE, GateSync.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.syncGate(m)));

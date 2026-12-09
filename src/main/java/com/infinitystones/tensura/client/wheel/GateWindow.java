@@ -93,6 +93,7 @@ public final class GateWindow {
         if (best == null) return;
         BlockPos here = bestFrom ? best.from() : best.to(), there = bestFrom ? best.to() : best.from();
         String key = best.id() + (bestFrom ? ":from" : ":to");
+        if (com.infinitystones.tensura.compat.ImmersivePortalsCompat.portalAt(mc.level, here)) return; // it renders the far side itself
         // live view only when the far side is in this world and within the chunks the client has
         double reach = (mc.options.getEffectiveRenderDistance() - 1) * 16.0;
         // turned rings (machine gates whose ends face different ways) can't be shown by moving the camera alone
