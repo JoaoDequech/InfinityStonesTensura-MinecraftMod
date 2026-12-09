@@ -1,7 +1,7 @@
 package com.infinitystones.tensura.compat.create.space;
 
 import com.infinitystones.tensura.compat.create.CreateMachineBlockEntities;
-import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,16 +17,16 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Void Condenser block: shaft through its back/front axis; right-click feeds eyes, empty hand takes the dust. */
-public class VoidCondenserBlock extends HorizontalKineticBlock implements IBE<VoidCondenserBlockEntity> {
+/** Void Condenser block: driven from below like a millstone; right-click feeds eyes, empty hand takes the dust. */
+public class VoidCondenserBlock extends KineticBlock implements IBE<VoidCondenserBlockEntity> {
     public VoidCondenserBlock(Properties p) { super(p); }
 
     @Override
-    public Direction.Axis getRotationAxis(BlockState state) { return state.getValue(HORIZONTAL_FACING).getAxis(); }
+    public Direction.Axis getRotationAxis(BlockState state) { return Direction.Axis.Y; }
 
     @Override
     public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-        return face.getAxis() == state.getValue(HORIZONTAL_FACING).getAxis();
+        return face == Direction.DOWN;
     }
 
     @Override

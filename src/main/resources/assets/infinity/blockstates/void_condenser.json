@@ -1,19 +1,7 @@
 {
   "variants": {
-    "horizontal_facing=north": {
+    "": {
       "model": "infinity:block/void_condenser"
-    },
-    "horizontal_facing=east": {
-      "model": "infinity:block/void_condenser",
-      "y": 90
-    },
-    "horizontal_facing=south": {
-      "model": "infinity:block/void_condenser",
-      "y": 180
-    },
-    "horizontal_facing=west": {
-      "model": "infinity:block/void_condenser",
-      "y": 270
     }
   }
 }

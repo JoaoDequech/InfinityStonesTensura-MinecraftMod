@@ -33,6 +33,9 @@ public final class CreateClientRegistrar {
         event.registerBlockEntityRenderer(
                 CreateMachineBlockEntities.COSMIC_REACTOR.get(),
                 CosmicReactorRenderer::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.VOID_CONDENSER.get(), SpaceRenderers.Condenser::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.FOLD_CONTROLLER.get(), SpaceRenderers.Controller::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.STONE_SOCKET.get(), SpaceRenderers.Socket::new);
     }
 
     @SubscribeEvent

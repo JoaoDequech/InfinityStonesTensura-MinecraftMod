@@ -30,16 +30,16 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** Fold Ring controller block. Faces where the portal looks; takes its shaft through the front/back. */
+/** Fold Ring controller block. Faces where the portal looks; takes its shaft from below (run it up through the floor). */
 public class FoldControllerBlock extends HorizontalKineticBlock implements IBE<FoldControllerBlockEntity> {
     public FoldControllerBlock(Properties p) { super(p); }
 
     @Override
-    public Direction.Axis getRotationAxis(BlockState state) { return state.getValue(HORIZONTAL_FACING).getAxis(); }
+    public Direction.Axis getRotationAxis(BlockState state) { return Direction.Axis.Y; }
 
     @Override
     public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
-        return face.getAxis() == state.getValue(HORIZONTAL_FACING).getAxis();
+        return face == Direction.DOWN;
     }
 
     @Override
