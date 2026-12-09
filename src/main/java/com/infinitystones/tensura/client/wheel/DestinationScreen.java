@@ -264,6 +264,10 @@ public final class DestinationScreen extends Screen {
             glowFrame(g, obx, cby, 114, 20, col, open, ho ? 1 : pulse * 0.4F);
             g.fill(obx, cby, obx + 114, cby + 20, a(0xFF, ho ? lighten(col, 0.1F) : darken(col, 0.8F), open));
             g.drawCenteredString(font, Component.translatable("infinity.gate.open_btn").withStyle(ChatFormatting.BOLD), obx + 57, cby + 6, 0xFFFFFFFF);
+            // portal size, click to cycle (kept for the session)
+            boolean hs = inside(mouseX, mouseY, obx, cby - 15, 114, 13);
+            g.fill(obx, cby - 15, obx + 114, cby - 2, a(0xFF, hs ? lighten(col, 0.05F) : darken(col, 0.85F), open));
+            g.drawCenteredString(font, Component.translatable("infinity.gate.size", Component.translatable("infinity.gate.size." + gateSize)), obx + 57, cby - 12, hs ? 0xFFFFFFFF : 0xFFC8CCD8);
         }
         int cbx = x0 + W - 112;
         boolean hc = inside(mouseX, mouseY, cbx, cby, 102, 20);
@@ -414,6 +418,7 @@ public final class DestinationScreen extends Screen {
         // "Open portal" button: sends a gate-open request instead of instant teleport
         boolean canOpenGate = !movesTarget && com.infinitystones.tensura.skill.StoneTier.has(minecraft != null ? minecraft.player : null, com.infinitystones.tensura.skill.Stone.SPACE);
         if (canOpenGate && inside(mouseX, mouseY, x0 + W - 232, cby, 114, 20)) { openGate(); return true; }
+        if (canOpenGate && inside(mouseX, mouseY, x0 + W - 232, cby - 15, 114, 13)) { gateSize = (gateSize + 1) % 3; click(1.4F + gateSize * 0.2F); return true; }
         if (inside(mouseX, mouseY, x0 + W - 112, cby, 102, 20)) { confirm(); return true; }
         if (!canOpenGate && inside(mouseX, mouseY, x0 + W - 172, cby, 54, 20)) { onClose(); return true; }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -432,6 +437,8 @@ public final class DestinationScreen extends Screen {
     }
 
     /** Sends a gate-open request for the currently selected destination instead of instant teleport. */
+    private static int gateSize; // 0 normal, 1 large, 2 huge (GateService.SIZES)
+
     private void openGate() {
         if (dims.isEmpty()) return;
         double x = 0, y = 0, z = 0;
@@ -443,7 +450,7 @@ public final class DestinationScreen extends Screen {
             } catch (NumberFormatException e) { click(0.6F); return; }
         }
         ResourceLocation dim = dims.get(selected);
-        PacketDistributor.sendToServer(new GatePayloads.OpenRequest(stone, node, dim.toString(), x, y, z, useDefault, autoY));
+        PacketDistributor.sendToServer(new GatePayloads.OpenRequest(stone, node, dim.toString(), x, y, z, useDefault, autoY, gateSize));
         click(1.0F);
         onClose();
     }

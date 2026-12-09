@@ -1,17 +1,17 @@
 {
   "variants": {
-    "horizontal_facing=north": {
+    "facing=north": {
       "model": "infinity:block/fold_controller"
     },
-    "horizontal_facing=east": {
+    "facing=east": {
       "model": "infinity:block/fold_controller",
       "y": 90
     },
-    "horizontal_facing=south": {
+    "facing=south": {
       "model": "infinity:block/fold_controller",
       "y": 180
     },
-    "horizontal_facing=west": {
+    "facing=west": {
       "model": "infinity:block/fold_controller",
       "y": 270
     }

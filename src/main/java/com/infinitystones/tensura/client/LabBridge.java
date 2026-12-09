@@ -83,6 +83,13 @@ public final class LabBridge {
                         if (best != null) { var vals = best.getEntityData().getNonDefaultValues(); line = line + " " + best.getType() + " " + (vals == null ? "[]" : vals.stream().map(v -> v.id() + "=" + v.value()).toList()); }
                     }
                     case "gui" -> mc.options.hideGui = arg.trim().equals("off");
+                    case "click" -> {  // left click on the open screen, in GUI-scaled pixels: "click x y"
+                        String[] xy = arg.trim().split("\s+");
+                        if (mc.screen != null && xy.length == 2) { double x = Double.parseDouble(xy[0]), y = Double.parseDouble(xy[1]);
+                            mc.screen.mouseClicked(x, y, 0); mc.screen.mouseReleased(x, y, 0); } else ok = false;
+                    }
+                    case "screen" -> InfinityStones.LOGGER.info("[lab] screen {} {}x{}", mc.screen == null ? "none" : mc.screen.getClass().getSimpleName(),
+                            mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
                     case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> {});
                     case "wait" -> waitTicks = Integer.parseInt(arg.trim());
                     case "close" -> mc.setScreen(null);

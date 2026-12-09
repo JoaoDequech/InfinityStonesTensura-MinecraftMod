@@ -39,7 +39,10 @@ public final class GateService {
 
     public record OpenGate(UUID id, UUID owner, ServerLevel fromLevel, BlockPos fromPos,
                            ServerLevel toLevel, BlockPos toPos, long openedAt,
-                           Vec3 fromNormal, Vec3 toNormal, @org.jetbrains.annotations.Nullable Toll toll) {}
+                           Vec3 fromNormal, Vec3 toNormal, @org.jetbrains.annotations.Nullable Toll toll, float size) {}
+
+    /** Portal sizes the player can pick in the destination panel: normal, large, huge (scale of the 3x4 opening). */
+    public static final float[] SIZES = {1F, 1.75F, 2.5F};
 
     /** What a crossing costs (machine gates): false = can't pay, the entity is not sent. enteredAtFrom = came in through the from end. */
     @FunctionalInterface
@@ -52,7 +55,7 @@ public final class GateService {
     public static UUID openMachine(ServerLevel fromLevel, BlockPos fromPos, Vec3 fromNormal,
                                    ServerLevel toLevel, BlockPos toPos, Vec3 toNormal, UUID owner, Toll toll) {
         UUID id = UUID.randomUUID();
-        OpenGate gate = new OpenGate(id, owner, fromLevel, fromPos, toLevel, toPos, fromLevel.getGameTime(), fromNormal, toNormal, toll);
+        OpenGate gate = new OpenGate(id, owner, fromLevel, fromPos, toLevel, toPos, fromLevel.getGameTime(), fromNormal, toNormal, toll, 1F);
         OPEN_GATES.put(id, gate);
         addChunkTickets(toLevel, toPos);
         addChunkTickets(fromLevel, fromPos);
@@ -153,7 +156,7 @@ public final class GateService {
 
         UUID gateId = UUID.randomUUID();
         OpenGate gate = new OpenGate(gateId, p.getUUID(), p.serverLevel(), fromPos,
-                toLevel, toPos, p.serverLevel().getGameTime(), fromNormal, toNormal, null);
+                toLevel, toPos, p.serverLevel().getGameTime(), fromNormal, toNormal, null, SIZES[Math.floorMod(req.size(), SIZES.length)]);
         OPEN_GATES.put(gateId, gate);
         playerGates.add(gateId);
 
@@ -233,7 +236,8 @@ public final class GateService {
 
     private static void checkTraversal(OpenGate gate, ServerLevel fromLevel, BlockPos fromPos,
                                         ServerLevel toLevel, BlockPos toPos, Vec3 normal, long currentTick) {
-        AABB box = new AABB(fromPos).inflate(GATE_WIDTH / 2.0, GATE_HEIGHT / 2.0, GATE_WIDTH / 2.0);
+        double hw = GATE_WIDTH * gate.size() / 2.0, cx = fromPos.getX() + 0.5, cz = fromPos.getZ() + 0.5;
+        AABB box = new AABB(cx - hw, fromPos.getY() - 0.5, cz - hw, cx + hw, fromPos.getY() + GATE_HEIGHT * gate.size(), cz + hw);
         List<Entity> entities = fromLevel.getEntitiesOfClass(Entity.class, box, e -> !e.isPassenger() && !e.isVehicle());
 
         for (Entity e : entities) {
@@ -287,10 +291,11 @@ public final class GateService {
                 float yaw = e.getYRot() + (float) Math.toDegrees(turn);
                 Vec3 v = e.getDeltaMovement();
                 double c = Math.cos(turn), sn = Math.sin(turn);
+                // told first, so the client can skip the loading screen of the dimension change (seamless crossing)
+                if (e instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new GatePayloads.Traversed());
                 if (!e.teleportTo(toLevel, dest.x, dest.y, dest.z, java.util.Set.of(), yaw, e.getXRot())) continue;
                 if (Math.abs(turn) > 1e-3) { e.setYHeadRot(yaw); e.setDeltaMovement(v.x * c - v.z * sn, v.y, v.x * sn + v.z * c); e.hurtMarked = true; }
                 crossFx(toLevel, dest);
-                if (e instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new GatePayloads.Traversed());
                 TRAVERSAL_COOLDOWNS.put(e.getUUID(), currentTick);
                 PREV_POSITIONS.put(e.getUUID(), dest);
             }
@@ -423,7 +428,7 @@ public final class GateService {
                 gate.toLevel().dimension().location().toString(),
                 gate.owner(),
                 (float) gate.fromNormal().x, (float) gate.fromNormal().z, (float) gate.toNormal().x, (float) gate.toNormal().z,
-                gate.openedAt());
+                gate.openedAt(), gate.size());
         PacketDistributor.sendToPlayersInDimension(gate.fromLevel(), sync);
         if (gate.toLevel() != gate.fromLevel()) PacketDistributor.sendToPlayersInDimension(gate.toLevel(), sync);
     }

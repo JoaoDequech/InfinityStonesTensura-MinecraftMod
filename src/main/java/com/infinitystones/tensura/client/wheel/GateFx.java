@@ -19,6 +19,17 @@ public final class GateFx {
     static void traversed() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) start = mc.level.getGameTime();
+        crossedMs = System.currentTimeMillis();
+        GateRemote.startBridge();
+    }
+
+    private static long crossedMs;
+
+    /** Crossing a gate into another dimension: no "loading terrain" screen, the world just swaps (gate chunks are kept loaded). */
+    @SubscribeEvent
+    public static void noLoadingScreen(net.neoforged.neoforge.client.event.ScreenEvent.Opening e) {
+        if (e.getNewScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen
+                && System.currentTimeMillis() - crossedMs < 3000) e.setCanceled(true);
     }
 
     /** 1 right after crossing, 0 when done. */

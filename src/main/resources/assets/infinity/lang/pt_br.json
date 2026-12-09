@@ -1916,5 +1916,9 @@
     "infinity.stone.power": "Joia do Poder",
     "infinity.stone.reality": "Joia da Realidade",
     "infinity.stone.soul": "Joia da Alma",
-    "infinity.stone.mind": "Joia da Mente"
+    "infinity.stone.mind": "Joia da Mente",
+    "infinity.gate.size": "Tamanho do portal: %s",
+    "infinity.gate.size.0": "Normal",
+    "infinity.gate.size.1": "Grande",
+    "infinity.gate.size.2": "Enorme"
 }

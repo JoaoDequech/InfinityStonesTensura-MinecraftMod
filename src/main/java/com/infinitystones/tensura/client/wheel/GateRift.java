@@ -59,17 +59,17 @@ public final class GateRift {
             // the far end seen straight through the live window is already in the picture: don't paint it on top
             boolean hideTo = winFrom && behind(cp, g.from(), g.to()), hideFrom = winTo && behind(cp, g.to(), g.from());
             ghostHere = ghostEnd == 1;
-            if (dim.equals(g.dimFrom()) && !hideFrom) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp, winFrom, -1);
+            if (dim.equals(g.dimFrom()) && !hideFrom) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp, winFrom, -1, g.size());
             ghostHere = ghostEnd == 2;
-            if (dim.equals(g.dimTo()) && !hideTo) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp, winTo, -1);
+            if (dim.equals(g.dimTo()) && !hideTo) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp, winTo, -1, g.size());
             ghostHere = false;
         }
         for (GateClientState.Closing c : closing) {
             GatePayloads.GateSync g = c.gate();
             float k = Mth.clamp((wall - c.since()) / (CLOSE_TICKS * 50F), 0F, 1F);
             int seed = g.id().hashCode();
-            if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), 999, now, seed, cp, false, k);
-            if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), 999, now, seed * 31 + 7, cp, false, k);
+            if (dim.equals(g.dimFrom())) draw(buf, m, g.from(), g.fnx(), g.fnz(), 999, now, seed, cp, false, k, g.size());
+            if (dim.equals(g.dimTo())) draw(buf, m, g.to(), g.tnx(), g.tnz(), 999, now, seed * 31 + 7, cp, false, k, g.size());
         }
         buf.endBatch(CORE);
         for (Runnable r : OVERLAYS) r.run(); // far-side players, over the tunnel and under the rim glow
@@ -84,8 +84,10 @@ public final class GateRift {
         return b.lengthSqr() > a.lengthSqr() && a.normalize().dot(b.normalize()) > 0.93;
     }
 
-    private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp, boolean window, float closeK) {
-        double cx = at.getX() + 0.5, cy = at.getY() + HALF_H + 0.05, cz = at.getZ() + 0.5;
+    private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp, boolean window, float closeK, float size) {
+        double cx = at.getX() + 0.5, cy = at.getY() + HALF_H * size + 0.05, cz = at.getZ() + 0.5;
+        // bigger portals (picked in the destination panel): the same rift, scaled about its centre
+        if (size != 1F) m = new Matrix4f(m).translate((float) cx, (float) cy, (float) cz).scale(size).translate((float) -cx, (float) -cy, (float) -cz);
         if (cp.distanceToSqr(cx, cy, cz) > 160 * 160) return;
         float len = Mth.sqrt(nx * nx + nz * nz);
         if (len < 1.0E-4F) { nx = 0; nz = 1; len = 1; }

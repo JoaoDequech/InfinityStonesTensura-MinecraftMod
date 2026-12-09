@@ -388,5 +388,60 @@ public final class GateRemote {
         }
     }
 
+    // ---- seamless crossing: until the new world's chunks are drawn, the far side already known from the window stands in ----
+    private static String bridgeEnd, bridgeDim;
+    private static BlockPos bridgeAt;
+    private static long bridgeMs;
+
+    /** Called right before the server moves this player through a gate: remember which far end we are about to land at. */
+    static void startBridge() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        String dim = mc.level.dimension().location().toString();
+        double best = 10 * 10;
+        bridgeEnd = null;
+        for (GatePayloads.GateSync g : GateClientState.gates()) {
+            if (dim.equals(g.dimFrom()) && mc.player.distanceToSqr(Vec3.atBottomCenterOf(g.from())) < best) {
+                best = mc.player.distanceToSqr(Vec3.atBottomCenterOf(g.from()));
+                bridgeEnd = g.id() + ":to"; bridgeAt = g.to(); bridgeDim = g.dimTo();
+            }
+            if (dim.equals(g.dimTo()) && mc.player.distanceToSqr(Vec3.atBottomCenterOf(g.to())) < best) {
+                best = mc.player.distanceToSqr(Vec3.atBottomCenterOf(g.to()));
+                bridgeEnd = g.id() + ":from"; bridgeAt = g.from(); bridgeDim = g.dimFrom();
+            }
+        }
+        bridgeMs = System.currentTimeMillis();
+    }
+
+    @SubscribeEvent
+    public static void bridge(net.neoforged.neoforge.client.event.RenderLevelStageEvent e) {
+        if (e.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY || bridgeEnd == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        // done once the real terrain is up (or after a few seconds whatever happens)
+        if (mc.level == null || System.currentTimeMillis() - bridgeMs > 5000) { bridgeEnd = null; return; }
+        if (!mc.level.dimension().location().toString().equals(bridgeDim)) return; // still the old world this frame
+        if (mc.levelRenderer.countRenderedSections() > 24) { bridgeEnd = null; return; }
+        View v = VIEWS.get(bridgeEnd);
+        if (v == null) return;
+        if (!v.built) v.build(mc);
+        Vec3 cam = e.getCamera().getPosition();
+        Matrix4f place = new Matrix4f(e.getModelViewMatrix())
+                .translate((float) (bridgeAt.getX() - cam.x), (float) (bridgeAt.getY() - cam.y), (float) (bridgeAt.getZ() - cam.z));
+        Matrix4f proj = e.getProjectionMatrix();
+        for (RenderType rt : RenderType.chunkBufferLayers()) {
+            VertexBuffer vb = v.meshes.get(rt);
+            if (vb == null) continue;
+            rt.setupRenderState();
+            ShaderInstance sh = RenderSystem.getShader();
+            if (sh != null) {
+                if (sh.CHUNK_OFFSET != null) sh.CHUNK_OFFSET.set(0F, 0F, 0F);
+                vb.bind();
+                vb.drawWithShader(place, proj, sh);
+                VertexBuffer.unbind();
+            }
+            rt.clearRenderState();
+        }
+    }
+
     private GateRemote() {}
 }

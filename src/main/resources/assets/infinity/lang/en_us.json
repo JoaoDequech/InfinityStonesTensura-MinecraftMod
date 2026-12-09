@@ -2387,5 +2387,9 @@
     "infinity.stone.power": "Power Stone",
     "infinity.stone.reality": "Reality Stone",
     "infinity.stone.soul": "Soul Stone",
-    "infinity.stone.mind": "Mind Stone"
+    "infinity.stone.mind": "Mind Stone",
+    "infinity.gate.size": "Portal size: %s",
+    "infinity.gate.size.0": "Normal",
+    "infinity.gate.size.1": "Large",
+    "infinity.gate.size.2": "Huge"
 }
