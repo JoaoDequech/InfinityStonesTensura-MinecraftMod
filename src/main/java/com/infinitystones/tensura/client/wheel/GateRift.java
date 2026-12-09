@@ -89,7 +89,7 @@ public final class GateRift {
 
     private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp, boolean window, float closeK, float size) {
         boolean iris = IRIS.test(at);
-        float hh = iris ? 1.45F : HALF_H;
+        float hh = iris ? 1.4F : HALF_H;
         double cx = at.getX() + 0.5, cy = iris ? at.getY() + 1.5 : at.getY() + HALF_H * size + 0.05, cz = at.getZ() + 0.5;
         // bigger portals (picked in the destination panel): the same rift, scaled about its centre
         if (size != 1F) m = new Matrix4f(m).translate((float) cx, (float) cy, (float) cz).scale(size).translate((float) -cx, (float) -cy, (float) -cz);
@@ -318,7 +318,7 @@ public final class GateRift {
 
     /** Half width of the iris at height v: a circle growing from the centre, its rim rippling gently. */
     private static float irisEdge(float v, int side, float t, float open) {
-        float r = 1.45F * Math.min(open, 1.05F), d = r * r - v * v;
+        float r = 1.3F * Math.min(open, 1.05F), d = r * r - v * v;
         return d <= 0 ? 0F : Mth.sqrt(d) * (1F + 0.03F * Mth.sin(v * 11F + t * 3F + side * 1.3F));
     }
 

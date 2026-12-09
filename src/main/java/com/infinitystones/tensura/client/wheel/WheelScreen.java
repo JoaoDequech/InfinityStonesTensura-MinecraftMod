@@ -687,6 +687,8 @@ public final class WheelScreen extends Screen {
 
     /** Key still held since the press that opened the wheel (ignore its key-repeat). */
     private boolean openKeyHeld = true;
+    /** Lab bridge: the wheel as if the key was already let go (no tap shortcut). */
+    public static WheelScreen released() { WheelScreen w = new WheelScreen(); w.openKeyHeld = false; return w; }
 
     @Override public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
         if (WheelKeys.WHEEL.matches(keyCode, scanCode)) { releasedOpenKey(); return true; }

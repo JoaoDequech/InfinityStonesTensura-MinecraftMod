@@ -93,6 +93,17 @@ public final class LabBridge {
                     case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> {});
                     case "wait" -> waitTicks = Integer.parseInt(arg.trim());
                     case "close" -> mc.setScreen(null);
+                    case "mouse" -> {  // move the real cursor, GUI-scaled pixels: "mouse x y" (screens that pick by hover)
+                        String[] xy = arg.trim().split("\s+"); double g = mc.getWindow().getGuiScale();
+                        GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), Double.parseDouble(xy[0]) * g, Double.parseDouble(xy[1]) * g);
+                    }
+                    case "dest" -> {   // the destination panel of a stone power, as its wheel slot opens it: "dest space teleport_gui"
+                        String[] sn = arg.trim().split(" ");
+                        com.infinitystones.tensura.skill.Stone st = com.infinitystones.tensura.skill.Stone.valueOf(sn[0].toUpperCase(java.util.Locale.ROOT));
+                        mc.setScreen(new com.infinitystones.tensura.client.wheel.DestinationScreen(st.ordinal(), sn[1],
+                                com.infinitystones.tensura.skill.DualModes.movesTarget(st.key + "." + sn[1]), 0xFF4B9DFF));
+                    }
+                    case "wheel" -> mc.setScreen(com.infinitystones.tensura.client.wheel.WheelScreen.released());
                     case "inv" -> { if (mc.player != null) mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), mc.options.operatorItemsTab().get())); }
                     case "ctab" -> {    // select a creative tab by id, e.g. "ctab infinity:infinity_resources"
                         if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen cs) {

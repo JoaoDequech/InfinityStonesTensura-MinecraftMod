@@ -30,7 +30,7 @@ import java.util.List;
 
 /** Space Vault: a real Create item vault (funnels, chutes, arms, filters, packagers and stock links use it as one)
  *  whose slots have no stack limit, so each slot holds an endless amount of one item. */
-public class SpaceVaultBlockEntity extends ItemVaultBlockEntity {
+public class SpaceVaultBlockEntity extends ItemVaultBlockEntity implements com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation {
     public static final int SLOTS = 20;
     /** shortcut: "endless" = int max per slot, the most an ItemStack count can hold. */
     public static final int SLOT_LIMIT = Integer.MAX_VALUE;
@@ -78,12 +78,56 @@ public class SpaceVaultBlockEntity extends ItemVaultBlockEntity {
     protected void read(CompoundTag tag, HolderLookup.Provider reg, boolean client) {
         super.read(tag, reg, client);
         if (tag.hasUUID("Owner")) owner = tag.getUUID("Owner");
+        if (client) view = tag.getList("View", Tag.TAG_COMPOUND);
+    }
+
+    // ------------------------------------------------------------------ goggles: what is inside (summed per item, biggest first)
+    private ListTag view = new ListTag();
+    private int viewHash;
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level == null || level.isClientSide || !isController() || level.getGameTime() % 20 != 0) return;
+        ListTag v = summary();
+        if (v.hashCode() != viewHash) { viewHash = v.hashCode(); view = v; sendData(); }
+    }
+
+    private ListTag summary() {
+        java.util.Map<net.minecraft.world.item.Item, Long> sum = new java.util.LinkedHashMap<>();
+        IItemHandler h = handler();
+        for (int i = 0; i < h.getSlots(); i++) { ItemStack st = h.getStackInSlot(i); if (!st.isEmpty()) sum.merge(st.getItem(), (long) st.getCount(), Long::sum); }
+        ListTag out = new ListTag();
+        sum.entrySet().stream().sorted((x, y) -> Long.compare(y.getValue(), x.getValue())).forEach(e -> {
+            CompoundTag t = new CompoundTag();
+            t.putString("Id", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getKey()).toString());
+            t.putLong("N", e.getValue());
+            out.add(t);
+        });
+        return out;
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tip, boolean sneaking) {
+        if (!(getControllerBE() instanceof SpaceVaultBlockEntity c)) return false;
+        tip.add(Component.literal("    ").append(Component.translatable("infinity.space_vault.contents")));
+        if (c.view.isEmpty()) tip.add(Component.literal("     ").append(Component.translatable("infinity.space_link.empty")).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        int shown = sneaking ? 16 : 5;
+        for (int i = 0; i < Math.min(shown, c.view.size()); i++) {
+            CompoundTag t = c.view.getCompound(i);
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(t.getString("Id")));
+            tip.add(Component.literal("    ").append(Component.translatable(item.getDescriptionId()).withStyle(net.minecraft.ChatFormatting.GRAY))
+                    .append(Component.literal(" x" + String.format(java.util.Locale.ROOT, "%,d", t.getLong("N"))).withStyle(net.minecraft.ChatFormatting.GOLD)));
+        }
+        if (c.view.size() > shown) tip.add(Component.literal("    +" + (c.view.size() - shown) + " ...").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        return true;
     }
 
     @Override
     protected void write(CompoundTag tag, HolderLookup.Provider reg, boolean client) {
         super.write(tag, reg, client);
         if (owner != null) tag.putUUID("Owner", owner);
+        if (client) tag.put("View", view);
     }
 
     /** Linked vaults count as one inventory for Create's packagers / stock (so it isn't counted twice). */

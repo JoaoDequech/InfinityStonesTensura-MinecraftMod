@@ -180,12 +180,19 @@ public final class SpaceRenderers {
             var vc = buf.getBuffer(RenderType.lightning());   // vanilla additive type: safe in a BER with any renderer mod
             if (flow > 0.01F) dustFlow(vc, m, camLocal, cam.getLeftVector(), cam.getUpVector(), right, t, flow, rgb, S);
             if (power < 0.02F || tips.isEmpty()) return;
+            // with a portal open its window sits in the ring plane and hides what is behind it: bring the beam ends and
+            // sparks a little toward the viewer, or they are cut in half by the window (white half-domes)
+            net.minecraft.world.phys.Vec3 n = net.minecraft.world.phys.Vec3.atLowerCornerOf(right.getClockWise().getNormal());
+            if (camLocal.subtract(centre).dot(n) < 0) n = n.scale(-1);
+            net.minecraft.world.phys.Vec3 lift = portal ? n.scale(0.4) : net.minecraft.world.phys.Vec3.ZERO;
+            centre = centre.add(lift);
             for (int i = 0; i < tips.size(); i++) {
                 net.minecraft.world.phys.Vec3 a = tips.get(i);
                 // with a portal open the beams feed its rim (the open iris covers the middle); idle they meet in a spark
                 // the beams always meet in the middle (drawn over the iris, so they read as feeding it); the rim sparks where they cross it
-                net.minecraft.world.phys.Vec3 end = centre;
-                net.minecraft.world.phys.Vec3 rim = centre.add(a.subtract(centre).normalize().scale(1.42 * (2 * S - 1) / 3.0));
+                // open portal: the beams stop at the rim and pour into the slit, nothing crosses the window
+                net.minecraft.world.phys.Vec3 rim = centre.add(a.add(lift).subtract(centre).normalize().scale(1.3 * (2 * S - 1) / 3.0));
+                net.minecraft.world.phys.Vec3 end = portal ? rim : centre;
                 float flick = 0.85F + 0.15F * net.minecraft.util.Mth.sin(t * 0.7F + i * 1.7F);
                 SocketLinkFx.ribbon(vc, m, camLocal, a, end, 0.16F * power, rgb, 0.45F * power * flick);
                 SocketLinkFx.ribbon(vc, m, camLocal, a, end, 0.045F * power, 0xF2F8FF, 1F * power);
@@ -194,7 +201,7 @@ public final class SpaceRenderers {
                 if (portal) SocketLinkFx.flare(vc, m, rim, cam.getLeftVector(), cam.getUpVector(), (0.28F + 0.08F * net.minecraft.util.Mth.sin(t * 0.9F + i)) * power, rgb, 0.9F * power);
                 SocketLinkFx.flare(vc, m, a, cam.getLeftVector(), cam.getUpVector(), 0.2F * power * flick, rgb, 0.8F * power);
             }
-            SocketLinkFx.flare(vc, m, centre, cam.getLeftVector(), cam.getUpVector(), (0.35F + 0.08F * net.minecraft.util.Mth.sin(t * 0.3F)) * power, rgb, 0.85F * power);
+            if (!portal) SocketLinkFx.flare(vc, m, centre, cam.getLeftVector(), cam.getUpVector(), (0.35F + 0.08F * net.minecraft.util.Mth.sin(t * 0.3F)) * power, rgb, 0.85F * power);
         }
 
         /**
