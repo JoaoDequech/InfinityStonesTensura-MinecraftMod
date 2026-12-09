@@ -19,5 +19,13 @@ public final class CreateItems {
     public static final DeferredItem<Item> COSMIC_GEAR = ITEMS.register("cosmic_gear",
             () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.RARE).fireResistant()));
 
+    /** Space line: the dust its machines count in. */
+    public static final DeferredItem<Item> VOID_DUST = ITEMS.register("void_dust",
+            () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON)));
+
+    /** Right-click one Fold Ring controller, then another, to link the two rings. */
+    public static final DeferredItem<Item> FOLD_CARD = ITEMS.register("fold_card",
+            () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+
     private CreateItems() {}
 }

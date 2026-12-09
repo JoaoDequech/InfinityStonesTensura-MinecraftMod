@@ -72,7 +72,8 @@ public final class ModMisc {
             "infinity:morag_stone", "infinity:svartelheim_sand", "infinity:svartelheim_stone", "infinity:vormir_sand", "infinity:vormir_stone",
             "infinity:52-d_unit", "infinity:endosym_ingot", "infinity:ferro-titanium-gold_alloy_ingot", "infinity:soul_infused_netherite_ingot",
             "infinity:titan_core", "infinity:molten_chain_link", "infinity:titan_spawn_egg", "infinity:clockwork_heart", "infinity:clockmaker_spawn_egg", "infinity:rift_heart", "infinity:rift_warden_spawn_egg", "infinity:weaver_spool", "infinity:crimson_weaver_spawn_egg", "infinity:oracle_lens", "infinity:whispering_oracle_spawn_egg",
-            "infinity:power_residue", "infinity:space_residue", "infinity:reality_residue", "infinity:soul_residue", "infinity:mind_residue", "infinity:time_residue");
+            "infinity:power_residue", "infinity:space_residue", "infinity:reality_residue", "infinity:soul_residue", "infinity:mind_residue", "infinity:time_residue",
+            "infinity:void_dust", "infinity:void_condenser", "infinity:fold_casing", "infinity:fold_controller", "infinity:fold_card", "infinity:stone_socket");
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB_MAIN = TABS.register("infinity", () -> tab(
             "Infinity Stone Core", "infinity:infinity_gauntlet", MAIN_TAB));

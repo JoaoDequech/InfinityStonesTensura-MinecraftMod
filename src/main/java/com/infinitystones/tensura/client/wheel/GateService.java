@@ -39,7 +39,30 @@ public final class GateService {
 
     public record OpenGate(UUID id, UUID owner, ServerLevel fromLevel, BlockPos fromPos,
                            ServerLevel toLevel, BlockPos toPos, long openedAt,
-                           Vec3 fromNormal, Vec3 toNormal) {}
+                           Vec3 fromNormal, Vec3 toNormal, @org.jetbrains.annotations.Nullable Toll toll) {}
+
+    /** What a crossing costs (machine gates): false = can't pay, the entity is not sent. enteredAtFrom = came in through the from end. */
+    @FunctionalInterface
+    public interface Toll { boolean pay(Entity e, boolean enteredAtFrom); }
+
+    /**
+     * A gate kept open by a machine (Create Fold Ring) instead of a player power: no owner limit, not in anyone's gate
+     * list, closed by the machine with {@link #removeGate}. Same look, live window and crossing rules as a player gate.
+     */
+    public static UUID openMachine(ServerLevel fromLevel, BlockPos fromPos, Vec3 fromNormal,
+                                   ServerLevel toLevel, BlockPos toPos, Vec3 toNormal, UUID owner, Toll toll) {
+        UUID id = UUID.randomUUID();
+        OpenGate gate = new OpenGate(id, owner, fromLevel, fromPos, toLevel, toPos, fromLevel.getGameTime(), fromNormal, toNormal, toll);
+        OPEN_GATES.put(id, gate);
+        addChunkTickets(toLevel, toPos);
+        addChunkTickets(fromLevel, fromPos);
+        broadcastSync(gate);
+        openFx(fromLevel, fromPos);
+        openFx(toLevel, toPos);
+        return id;
+    }
+
+    public static boolean isOpen(UUID id) { return id != null && OPEN_GATES.containsKey(id); }
 
     private static final Map<UUID, OpenGate> OPEN_GATES = new ConcurrentHashMap<>();
     private static final Map<UUID, Set<UUID>> PLAYER_GATES = new ConcurrentHashMap<>();
@@ -130,7 +153,7 @@ public final class GateService {
 
         UUID gateId = UUID.randomUUID();
         OpenGate gate = new OpenGate(gateId, p.getUUID(), p.serverLevel(), fromPos,
-                toLevel, toPos, p.serverLevel().getGameTime(), fromNormal, toNormal);
+                toLevel, toPos, p.serverLevel().getGameTime(), fromNormal, toNormal, null);
         OPEN_GATES.put(gateId, gate);
         playerGates.add(gateId);
 
@@ -251,6 +274,10 @@ public final class GateService {
                     toPos.getZ() + 0.5 + otherNormal.z * sign * PORTAL_OFFSET_BLOCKS
             );
 
+            if (gate.toll() != null && !gate.toll().pay(e, fromPos.equals(gate.fromPos()) && fromLevel == gate.fromLevel())) {
+                PREV_POSITIONS.put(e.getUUID(), curr);
+                continue;
+            }
             {
                 // any distance, any dimension (the destination chunks are kept loaded by the gate tickets)
                 crossFx(fromLevel, e.position());

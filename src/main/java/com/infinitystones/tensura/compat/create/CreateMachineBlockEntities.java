@@ -31,5 +31,22 @@ public final class CreateMachineBlockEntities {
                                     CreateBlocks.STELLAR_CRUCIBLE_BLOCK.get())
                             .build(null));
 
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.VoidCondenserBlockEntity>> VOID_CONDENSER =
+            BLOCK_ENTITY_TYPES.register("void_condenser", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.VoidCondenserBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.VoidCondenserBlockEntity(CreateMachineBlockEntities.VOID_CONDENSER.get(), pos, state),
+                    CreateBlocks.VOID_CONDENSER.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.FoldControllerBlockEntity>> FOLD_CONTROLLER =
+            BLOCK_ENTITY_TYPES.register("fold_controller", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.FoldControllerBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.FoldControllerBlockEntity(CreateMachineBlockEntities.FOLD_CONTROLLER.get(), pos, state),
+                    CreateBlocks.FOLD_CONTROLLER.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.StoneSocketBlockEntity>> STONE_SOCKET =
+            BLOCK_ENTITY_TYPES.register("stone_socket", () -> BlockEntityType.Builder.of(
+                    com.infinitystones.tensura.compat.create.space.StoneSocketBlockEntity::new, CreateBlocks.STONE_SOCKET.get()).build(null));
+
     private CreateMachineBlockEntities() {}
 }

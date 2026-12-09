@@ -51,6 +51,8 @@ public final class CreateRegistrar {
                 Capabilities.ItemHandler.BLOCK,
                 CreateMachineBlockEntities.STELLAR_CRUCIBLE.get(),
                 (be, side) -> be.getItemHandlerCapability(side));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.VOID_CONDENSER.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.FOLD_CONTROLLER.get(), (be, side) -> be.dust);
     }
 
     private CreateRegistrar() {}

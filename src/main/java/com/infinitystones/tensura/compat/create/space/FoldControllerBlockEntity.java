@@ -1,0 +1,189 @@
+package com.infinitystones.tensura.compat.create.space;
+
+import com.infinitystones.tensura.client.wheel.GateService;
+import com.infinitystones.tensura.compat.create.CreateBlocks;
+import com.infinitystones.tensura.compat.create.CreateItems;
+import com.infinitystones.tensura.skill.Stone;
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
+import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Fold Ring controller (Space line, tier 2). Sits in the middle of the bottom edge of an upright 5x5 ring of Fold
+ * Casing; linked to another ring with a Fold Card, the two hollow 3x3 centres become one stable portal (the Space
+ * stone's gate: live window, any distance, any dimension). Kept open by rotation (one end is enough) and paid per
+ * crossing in Void Dust, or free next to a seated Space stone. The ring that sorts first (dimension + position) runs
+ * the gate; the other only reports its state.
+ */
+public class FoldControllerBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
+    public static final int MIN_RPM = 32, CAPACITY = 256;
+    @Nullable private ResourceKey<Level> linkDim;
+    @Nullable private BlockPos linkPos;
+    @Nullable private UUID owner;
+    private boolean formed, socket;
+    @Nullable private UUID gate;
+    private long lastWarn;
+    public final DustBuffer dust = new DustBuffer(CreateItems.VOID_DUST, CAPACITY, () -> { setChanged(); sendData(); });
+
+    public FoldControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
+
+    Direction facing() { return getBlockState().getValue(HorizontalKineticBlock.HORIZONTAL_FACING); }
+    BlockPos gatePos() { return worldPosition.above(); }
+    Vec3 normal() { Direction f = facing(); return new Vec3(f.getStepX(), 0, f.getStepZ()); }
+    boolean formed() { return formed; }
+    boolean powered() { return socket || Math.abs(getSpeed()) >= MIN_RPM; }
+    void owner(UUID u) { owner = u; setChanged(); }
+
+    void link(ResourceKey<Level> dim, BlockPos pos) {
+        closeGate();
+        linkDim = dim; linkPos = pos.immutable();
+        setChanged(); sendData();
+    }
+
+    /** The upright 5x5 ring around the centre: casing on the edge, open 3x3 inside. */
+    boolean checkFormed() {
+        if (level == null) return false;
+        Direction right = facing().getClockWise();
+        for (int u = -2; u <= 2; u++) for (int v = 0; v <= 4; v++) {
+            if (u == 0 && v == 0) continue;
+            BlockPos p = worldPosition.relative(right, u).above(v);
+            BlockState s = level.getBlockState(p);
+            boolean edge = Math.abs(u) == 2 || v == 0 || v == 4;
+            if (edge ? !s.is(CreateBlocks.FOLD_CASING.get()) : !s.getCollisionShape(level, p).isEmpty()) return false;
+        }
+        return true;
+    }
+
+    private boolean master() {
+        if (linkDim == null || linkPos == null || level == null) return false;
+        String me = level.dimension().location() + "@" + worldPosition.asLong(), them = linkDim.location() + "@" + linkPos.asLong();
+        return me.compareTo(them) < 0;
+    }
+
+    @Nullable
+    private FoldControllerBlockEntity other(boolean mayLoad) {
+        if (!(level instanceof ServerLevel sl) || linkDim == null || linkPos == null) return null;
+        ServerLevel ol = sl.getServer().getLevel(linkDim);
+        if (ol == null || !mayLoad && !ol.isLoaded(linkPos)) return null;
+        return ol.getBlockEntity(linkPos) instanceof FoldControllerBlockEntity f
+                && level.dimension().equals(f.linkDim) && worldPosition.equals(f.linkPos) ? f : null;
+    }
+
+    @Override
+    public float calculateStressApplied() {
+        float impact = socket ? 0 : 8;
+        lastStressApplied = impact;
+        return impact;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(level instanceof ServerLevel sl) || level.getGameTime() % 10 != 0) return;
+        boolean f = checkFormed(), s = SocketIndex.powered(level, worldPosition, Stone.SPACE);
+        if (f != formed || s != socket) {
+            formed = f;
+            if (s != socket) { socket = s; if (hasNetwork()) getOrCreateNetwork().updateStressFor(this, calculateStressApplied()); }
+            sendData();
+        }
+        if (!master()) return;
+        boolean open = GateService.isOpen(gate);
+        FoldControllerBlockEntity o = other(open || level.getGameTime() % 100 == 0);
+        if (o == null && !open && level.getGameTime() % 100 != 0) return;
+        boolean want = formed && o != null && o.formed() && (powered() || o.powered());
+        if (want && !open) {
+            gate = GateService.openMachine(sl, gatePos(), normal(), (ServerLevel) o.getLevel(), o.gatePos(), o.normal(),
+                    owner == null ? new UUID(0, 0) : owner, this::toll);
+        } else if (!want && open) closeGate();
+    }
+
+    /** Crossing cost: 1 Void Dust (2 between dimensions) from the ring walked into, else from the other. */
+    private boolean toll(Entity e, boolean enteredHere) {
+        FoldControllerBlockEntity o = other(false);
+        if (socket || o != null && o.socket) return true;
+        int cost = o != null && o.getLevel() != level ? 2 : 1;
+        FoldControllerBlockEntity first = enteredHere || o == null ? this : o, second = first == this ? o : this;
+        if (first.dust.spend(cost) || second != null && second.dust.spend(cost)) return true;
+        if (e instanceof ServerPlayer p && level != null && level.getGameTime() - lastWarn > 40) {
+            lastWarn = level.getGameTime();
+            p.displayClientMessage(Component.translatable("infinity.fold.no_dust").withStyle(ChatFormatting.RED), true);
+        }
+        return false;
+    }
+
+    private void closeGate() {
+        if (gate != null) GateService.removeGate(gate);
+        gate = null;
+    }
+
+    @Override
+    public void remove() {
+        closeGate();
+        super.remove();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        closeGate();
+        super.onChunkUnloaded();
+    }
+
+    Component status() {
+        if (!formed) return Component.translatable("infinity.fold.status.unformed");
+        if (linkPos == null) return Component.translatable("infinity.fold.status.unlinked");
+        if (!powered() && !GateService.isOpen(gate)) return Component.translatable("infinity.fold.status.unpowered", MIN_RPM);
+        return Component.translatable("infinity.fold.status.linked", linkPos.getX(), linkPos.getY(), linkPos.getZ(), linkDim == null ? "?" : linkDim.location().getPath());
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
+        tooltip.add(Component.literal("    ").append(Component.translatable("block.infinity.fold_controller")).withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("    ").append(status()).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.dust", dust.amount(), CAPACITY)).withStyle(ChatFormatting.DARK_AQUA));
+        if (socket) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.socket")).withStyle(ChatFormatting.LIGHT_PURPLE));
+        super.addToGoggleTooltip(tooltip, sneaking);
+        return true;
+    }
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider reg, boolean client) {
+        super.write(tag, reg, client);
+        if (linkDim != null && linkPos != null) { tag.putString("LinkDim", linkDim.location().toString()); tag.putLong("LinkPos", linkPos.asLong()); }
+        if (owner != null) tag.putUUID("Owner", owner);
+        tag.putInt("Dust", dust.amount());
+        tag.putBoolean("Formed", formed);
+        tag.putBoolean("Socket", socket);
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider reg, boolean client) {
+        super.read(tag, reg, client);
+        ResourceLocation d = tag.contains("LinkDim") ? ResourceLocation.tryParse(tag.getString("LinkDim")) : null;
+        linkDim = d == null ? null : ResourceKey.create(Registries.DIMENSION, d);
+        linkPos = tag.contains("LinkPos") ? BlockPos.of(tag.getLong("LinkPos")) : null;
+        owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        dust.set(tag.getInt("Dust"));
+        formed = tag.getBoolean("Formed");
+        socket = tag.getBoolean("Socket");
+    }
+}

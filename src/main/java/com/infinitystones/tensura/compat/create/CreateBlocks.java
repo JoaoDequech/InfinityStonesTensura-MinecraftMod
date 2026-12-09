@@ -60,5 +60,26 @@ public final class CreateBlocks {
     public static final DeferredItem<BlockItem> STELLAR_CRUCIBLE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem(
             "stellar_crucible", STELLAR_CRUCIBLE_BLOCK);
 
+    // --- Space line ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.VoidCondenserBlock> VOID_CONDENSER = BLOCKS.register("void_condenser",
+            () -> new com.infinitystones.tensura.compat.create.space.VoidCondenserBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> VOID_CONDENSER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("void_condenser", VOID_CONDENSER);
+
+    public static final DeferredBlock<Block> FOLD_CASING = BLOCKS.registerSimpleBlock("fold_casing",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).sound(SoundType.NETHERITE_BLOCK)
+                    .strength(3.0F, 8.0F).requiresCorrectToolForDrops().lightLevel(s -> 4));
+    public static final DeferredItem<BlockItem> FOLD_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("fold_casing", FOLD_CASING);
+
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldControllerBlock> FOLD_CONTROLLER = BLOCKS.register("fold_controller",
+            () -> new com.infinitystones.tensura.compat.create.space.FoldControllerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .sound(SoundType.NETHERITE_BLOCK).strength(4.0F, 10.0F).requiresCorrectToolForDrops().lightLevel(s -> 7)));
+    public static final DeferredItem<BlockItem> FOLD_CONTROLLER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("fold_controller", FOLD_CONTROLLER);
+
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.StoneSocketBlock> STONE_SOCKET = BLOCKS.register("stone_socket",
+            () -> new com.infinitystones.tensura.compat.create.space.StoneSocketBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+                    .sound(SoundType.NETHERITE_BLOCK).strength(8.0F, 1200.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 10)));
+    public static final DeferredItem<BlockItem> STONE_SOCKET_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("stone_socket", STONE_SOCKET);
+
     private CreateBlocks() {}
 }
