@@ -379,18 +379,18 @@ final class Draw {
      * lights the two edges and sheds droplets, so it reads as fluid, not neon.
      */
     void aether(Vec3 c, float radius, float al, float time) {
-        int ribbons = 6, steps = 34;
+        int ribbons = 4, steps = 34;
         for (int k = 0; k < ribbons; k++) {
-            double ph = k * 1.7, tilt = 0.5 + 0.35 * Math.sin(k * 2.1), spin = (k % 2 == 0 ? 1 : -1) * (0.9 + 0.15 * k);
+            double ph = k * 1.57, tilt = 0.5 + 0.35 * Math.sin(k * 2.1), spin = (k % 2 == 0 ? 1 : -1) * (0.9 + 0.15 * k);
             Vec3 prev = null; Vec3 prevN = null;
             for (int j = 0; j <= steps; j++) {
                 double t = (double) j / steps;
                 double ang = ph + t * Math.PI * 1.6 + time * spin;
-                double rr = radius * (0.75 + 0.25 * Math.sin(t * 6 + time * 2 + ph));
+                double rr = radius * (0.55 + 0.45 * Math.sin(t * 3 + time * 1.2 + ph));
                 Vec3 p = c.add(Math.cos(ang) * rr, Math.sin(t * Math.PI * 2 + ph + time * 1.3) * radius * tilt * 0.6, Math.sin(ang) * rr);
                 if (prev != null) {
                     float taper = (float) Math.sin(Math.PI * t);
-                    float w = radius * 0.11F * taper + 0.02F;
+                    float w = radius * 0.075F * taper + 0.02F;
                     if (corePass()) {
                         int keep = rgb;
                         color(mix(rgb, 0x200006, 0.62F));
