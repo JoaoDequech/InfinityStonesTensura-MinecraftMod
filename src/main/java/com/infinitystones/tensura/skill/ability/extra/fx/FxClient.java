@@ -74,7 +74,11 @@ public final class FxClient {
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post e) {
         if (Minecraft.getInstance().isPaused()) return;
-        for (Iterator<Inst> it = ONE_SHOT.iterator(); it.hasNext(); ) { Inst i = it.next(); if (++i.age > i.f.life()) it.remove(); }
+        for (Iterator<Inst> it = ONE_SHOT.iterator(); it.hasNext(); ) {
+            Inst i = it.next();
+            if (++i.age > i.f.life()) { it.remove(); continue; }
+            if (i.f.kind() == FxNet.BOLT && i.age == 3) impact(i.f.b());
+        }
         KEYED.values().removeIf(i -> ++i.age > i.f.life());
         if (shakeLeft > 0) shakeLeft--;
         if (flashLeft > 0) flashLeft--;
@@ -113,6 +117,16 @@ public final class FxClient {
         for (Inst i : KEYED.values()) shape(d, i, pt, time, ps, buf, true);
         buf.endBatch();
         ps.popPose();
+    }
+
+    /** Bolt landing: a white flash and a spray of electric sparks that fall with gravity. */
+    private static void impact(Vec3 p) {
+        var lv = Minecraft.getInstance().level;
+        if (lv == null) return;
+        lv.addParticle(net.minecraft.core.particles.ParticleTypes.FLASH, p.x, p.y, p.z, 0, 0, 0);
+        for (int k = 0; k < 10; k++)
+            lv.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z,
+                    (lv.random.nextDouble() - 0.5) * 0.6, lv.random.nextDouble() * 0.35, (lv.random.nextDouble() - 0.5) * 0.6);
     }
 
     /** Volumes attached to the local player: seen from inside in first person they only tint the whole screen. */
@@ -234,7 +248,9 @@ public final class FxClient {
             case FxNet.PORTAL -> {
                 float grow = Mth.clamp(age / 12F, 0, 1);
                 float s = f.size() * (1 - (1 - grow) * (1 - grow));
-                if (!textured) d.portal(A, B, Math.max(0.05F, s), a, time, Mth.clamp(age / 6F, 0, 1));
+                float close = Mth.clamp((f.life() - age) / 6F, 0, 1);                   // collapses to a point as it dies
+                s *= 1 - (1 - close) * (1 - close);
+                if (!textured) d.portal(A, B, Math.max(0.05F, s), a, time, Mth.clamp(age / 6F, 0, 1) * (close < 1 ? close : 1));
                 else d.flare(ps, buf, A, s * 1.6F, c, a * 0.55F, time);
             }
             case FxNet.CROWN -> {
@@ -272,7 +288,7 @@ public final class FxClient {
                     d.flare(ps, buf, cen, s * 1.2F, 0xFFFFFF, a * 0.7F, -time * 3);
                 }
             }
-            case FxNet.BOLT -> { if (!textured) d.bolt(A, B, f.size(), a, time, (int) f.extra()); }
+            case FxNet.BOLT -> { if (!textured) d.bolt(A, B, f.size(), a, time, (int) f.extra(), age); }
             case FxNet.AETHER -> {
                 Vec3 cen = entityPos(f.ea(), pt, A);
                 if (cen == null || textured) return;
@@ -280,8 +296,8 @@ public final class FxClient {
                     Entity e = Minecraft.getInstance().level.getEntity(f.ea());
                     if (e != null) cen = cen.add(0, e.getBbHeight() * 0.55, 0);
                 }
-                float grow = Mth.clamp(age / 8F, 0, 1);
-                d.aether(cen, f.size() * (0.4F + 0.6F * (1 - (1 - grow) * (1 - grow))), a, time);
+                float coil = Mth.clamp(age / 12F, 0, 1), ease = 1 - (1 - coil) * (1 - coil) * (1 - coil);
+                d.aether(cen, f.size() * (2.2F - 1.2F * ease), a, time, 0.25F + 0.75F * ease);   // flung wide, then it closes in
             }
             default -> { }
         }

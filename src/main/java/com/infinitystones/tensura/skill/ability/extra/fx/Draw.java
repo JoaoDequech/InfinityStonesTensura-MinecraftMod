@@ -331,10 +331,19 @@ final class Draw {
      * Branching energy bolt a->b: jagged midpoint-displaced path re-rolled every 2 ticks (flicker), thick soft body,
      * white-hot core and two side forks. seed keeps several bolts of one burst from looking alike.
      */
-    void bolt(Vec3 a, Vec3 b2, float width, float al, float time, int seed) {
-        java.util.Random rnd = new java.util.Random(seed * 7919L + (long) (time * 10F));
+    void bolt(Vec3 a, Vec3 b2, float width, float al, float time, int seed, float age) {
+        java.util.Random rnd = new java.util.Random(seed * 7919L + (age < STRIKE ? 0 : (long) (time * 10F)));
         java.util.List<Vec3> pts = jag(a, b2, 5, 0.26, rnd);
         float w = width * 1.6F;
+        if (age < STRIKE) {         // the leader races from a to b; nothing else lights until it lands
+            int n = Math.max(2, (int) (pts.size() * age / STRIKE));
+            strokes(pts.subList(0, n), w * 0.8F, al);
+            glint(pts.get(n - 1), w * 2.2F, al);
+            return;
+        }
+        float since = age - STRIKE;
+        if (since < 1.5F) { al *= 1.5F; glint(b2, w * 7F * (1 - since / 1.5F) + w * 3F, al); }   // return stroke: the flash on arrival
+        else al *= 0.65F + 0.35F * rnd.nextFloat();                                             // then it flickers out
         strokes(pts, w, al);
         for (int f = 0; f < 2; f++) {
             Vec3 from = pts.get(pts.size() / 3 + rnd.nextInt(Math.max(1, pts.size() / 3)));
@@ -345,6 +354,8 @@ final class Draw {
         }
         glint(b2, w * 3F, al * 0.9F);
     }
+
+    private static final float STRIKE = 2.5F;
 
     private java.util.List<Vec3> jag(Vec3 a, Vec3 b2, int depth, double rough, java.util.Random rnd) {
         java.util.List<Vec3> pts = new java.util.ArrayList<>(java.util.List.of(a, b2));
@@ -378,12 +389,13 @@ final class Draw {
      * Aether: thick liquid ribbons winding around c. Core pass draws the dark, blood-red fluid body; the glow pass only
      * lights the two edges and sheds droplets, so it reads as fluid, not neon.
      */
-    void aether(Vec3 c, float radius, float al, float time) {
+    void aether(Vec3 c, float radius, float al, float time, float reveal) {
         int ribbons = 4, steps = 34;
         for (int k = 0; k < ribbons; k++) {
             double ph = k * 1.57, tilt = 0.5 + 0.35 * Math.sin(k * 2.1), spin = (k % 2 == 0 ? 1 : -1) * (0.9 + 0.15 * k);
             Vec3 prev = null; Vec3 prevN = null;
-            for (int j = 0; j <= steps; j++) {
+            int last = Math.max(1, (int) (steps * reveal));
+            for (int j = 0; j <= last; j++) {
                 double t = (double) j / steps;
                 double ang = ph + t * Math.PI * 1.6 + time * spin;
                 double rr = radius * (0.55 + 0.45 * Math.sin(t * 3 + time * 1.2 + ph));
