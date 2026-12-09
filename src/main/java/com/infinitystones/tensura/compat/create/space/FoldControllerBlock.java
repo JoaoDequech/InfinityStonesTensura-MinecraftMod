@@ -91,6 +91,7 @@ public class FoldControllerBlock extends HorizontalKineticBlock implements IBE<F
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock())) withBlockEntityDo(level, pos, be -> {
+            be.shapeRing(false);
             int n = be.dust.amount();
             while (n > 0) { int k = Math.min(64, n); Block.popResource(level, pos, new ItemStack(CreateItems.VOID_DUST.get(), k)); n -= k; }
         });

@@ -3082,6 +3082,19 @@
         ],
         "subtitle": "subtitles.infinity.fx.portal_open"
     },
+    "fx.fold_portal_hum": {
+        "sounds": [
+            "infinity:fx/fold_portal_hum"
+        ],
+        "subtitle": "subtitles.infinity.fx.fold_portal_hum"
+    },
+    "fx.fold_cross": {
+        "sounds": [
+            "infinity:fx/fold_cross1",
+            "infinity:fx/fold_cross2"
+        ],
+        "subtitle": "subtitles.infinity.fx.fold_cross"
+    },
     "fx.portal_close": {
         "sounds": [
             "infinity:fx/portal_close1",

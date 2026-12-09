@@ -2349,6 +2349,8 @@
     "diary.infinity.hollow_warden.tally_none": "No one has come down the stairs yet. I can wait. I am very good at waiting.",
     "subtitles.infinity.fx.bolt_zap": "Energy crackles",
     "subtitles.infinity.fx.portal_open": "Portal tears open",
+    "subtitles.infinity.fx.fold_portal_hum": "Fold portal hums",
+    "subtitles.infinity.fx.fold_cross": "Something passes through a fold portal",
     "subtitles.infinity.fx.portal_close": "Portal collapses",
     "subtitles.infinity.fx.aether_coil": "Aether coils",
     "subtitles.infinity.fx.psi_pulse": "Psychic pulse",

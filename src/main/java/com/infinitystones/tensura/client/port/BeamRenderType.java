@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
 
 /** Additive, double-sided, no depth write: glowing energy that stacks into bloom (like Palladium's beam renderer). */
-final class BeamRenderType extends RenderType {
-    static final RenderType BEAM = create("infinity_energy_beam", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144,
+public final class BeamRenderType extends RenderType {
+    public static final RenderType BEAM = create("infinity_energy_beam", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144,
             false, true, CompositeState.builder()
                     .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)

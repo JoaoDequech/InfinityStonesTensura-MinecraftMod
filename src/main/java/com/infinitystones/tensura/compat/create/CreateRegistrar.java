@@ -28,6 +28,7 @@ public final class CreateRegistrar {
             if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
                 com.infinitystones.tensura.compat.create.client.SpacePartials.init();
                 net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.infinitystones.tensura.compat.create.ponder.SpacePonder());
+                com.infinitystones.tensura.compat.create.client.SocketLinkFx.install();
             }
             CreateBlocks.BLOCKS.register(modBus);
             CreateBlocks.BLOCK_ITEMS.register(modBus);

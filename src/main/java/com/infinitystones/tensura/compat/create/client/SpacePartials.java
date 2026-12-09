@@ -5,9 +5,10 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 
 /** Moving parts of the Space-line machines; created at mod construction so Flywheel bakes them with the other models. */
 public final class SpacePartials {
-    public static PartialModel ROTOR, DUST, NEEDLE, IRIS, CLAW, RING;
+    public static PartialModel EMITTER, ROTOR, DUST, NEEDLE, IRIS, CLAW, RING;
 
     public static void init() {
+        EMITTER = PartialModel.of(InfinityStones.id("block/space/ring_emitter"));
         ROTOR = PartialModel.of(InfinityStones.id("block/space/condenser_rotor"));
         DUST = PartialModel.of(InfinityStones.id("block/space/condenser_dust"));
         NEEDLE = PartialModel.of(InfinityStones.id("block/space/condenser_needle"));

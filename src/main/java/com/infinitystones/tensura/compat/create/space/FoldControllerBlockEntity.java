@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -41,6 +42,8 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     @Nullable private BlockPos linkPos;
     @Nullable private UUID owner;
     private boolean formed, socket;
+    /** Ring pieces are block states; rings formed before they existed (or edited while unloaded) get them on the first check. */
+    private boolean shapedOnce;
     @Nullable private UUID gate;
     private long lastWarn;
     public final DustBuffer dust = new DustBuffer(CreateItems.VOID_DUST, CAPACITY, () -> { setChanged(); sendData(); });
@@ -89,7 +92,7 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     Direction facing() { return getBlockState().getValue(HorizontalKineticBlock.HORIZONTAL_FACING); }
     BlockPos gatePos() { return worldPosition.above(); }
     Vec3 normal() { Direction f = facing(); return new Vec3(f.getStepX(), 0, f.getStepZ()); }
-    boolean formed() { return formed; }
+    public boolean formed() { return formed; }
     boolean powered() { return socket || Math.abs(getSpeed()) >= MIN_RPM; }
     void owner(UUID u) { owner = u; setChanged(); }
 
@@ -111,6 +114,29 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
             if (edge ? !s.is(CreateBlocks.FOLD_CASING.get()) : !s.getCollisionShape(level, p).isEmpty()) return false;
         }
         return true;
+    }
+
+    /** Turns the ring's casings into ring pieces (bars, corner emitter bases), or back into loose casing. */
+    void shapeRing(boolean on) {
+        if (!(level instanceof ServerLevel)) return;
+        Direction right = facing().getClockWise();
+        boolean rightPositive = right.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+        for (int u = -2; u <= 2; u++) for (int v = 0; v <= 4; v++) {
+            if (u == 0 && v == 0 || Math.abs(u) != 2 && v != 0 && v != 4) continue;
+            BlockPos p = worldPosition.relative(right, u).above(v);
+            BlockState s = level.getBlockState(p);
+            if (!(s.getBlock() instanceof FoldCasingBlock)) continue;
+            FoldCasingBlock.Part part = !on ? FoldCasingBlock.Part.LOOSE
+                    : Math.abs(u) == 2 && (v == 0 || v == 4) ? FoldCasingBlock.Part.corner(rightPositive == (u < 0), v == 0)
+                    : Math.abs(u) == 2 ? FoldCasingBlock.Part.BAR_V : FoldCasingBlock.Part.BAR_H;
+            BlockState ns = s.setValue(FoldCasingBlock.PART, part).setValue(FoldCasingBlock.AXIS, right.getAxis());
+            if (ns != s) level.setBlock(p, ns, Block.UPDATE_ALL);
+        }
+    }
+
+    @Override
+    protected net.minecraft.world.phys.AABB createRenderBoundingBox() {
+        return new net.minecraft.world.phys.AABB(worldPosition).inflate(3).expandTowards(0, 4, 0);
     }
 
     private boolean master() {
@@ -140,7 +166,9 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
         super.tick();
         if (!(level instanceof ServerLevel sl) || level.getGameTime() % 10 != 0) return;
         boolean f = checkFormed(), s = SocketIndex.powered(level, worldPosition, Stone.SPACE);
+        if (!shapedOnce) { shapedOnce = true; if (f == formed) shapeRing(f); }
         if (f != formed || s != socket) {
+            if (f != formed) shapeRing(f);
             formed = f;
             if (s != socket) { socket = s; if (hasNetwork()) getOrCreateNetwork().updateStressFor(this, calculateStressApplied()); }
             sendData();

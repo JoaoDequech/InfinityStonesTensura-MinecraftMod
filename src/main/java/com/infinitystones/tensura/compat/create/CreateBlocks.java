@@ -66,9 +66,9 @@ public final class CreateBlocks {
                     .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion()));
     public static final DeferredItem<BlockItem> VOID_CONDENSER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("void_condenser", VOID_CONDENSER);
 
-    public static final DeferredBlock<Block> FOLD_CASING = BLOCKS.registerSimpleBlock("fold_casing",
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldCasingBlock> FOLD_CASING = BLOCKS.register("fold_casing", () -> new com.infinitystones.tensura.compat.create.space.FoldCasingBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).sound(SoundType.NETHERITE_BLOCK)
-                    .strength(3.0F, 8.0F).requiresCorrectToolForDrops().lightLevel(s -> 4));
+                    .strength(3.0F, 8.0F).requiresCorrectToolForDrops().lightLevel(s -> 4).noOcclusion()));
     public static final DeferredItem<BlockItem> FOLD_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("fold_casing", FOLD_CASING);
 
     public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldControllerBlock> FOLD_CONTROLLER = BLOCKS.register("fold_controller",

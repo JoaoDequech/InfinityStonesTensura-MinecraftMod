@@ -32,6 +32,9 @@ public final class GateRift {
     /** Normal blending (the dark core that hides the world behind). */
     private static final RenderType CORE = Types.CORE;
 
+    /** Is the gate end at this block a machine ring? Those open as an iris from the centre instead of a tear (set by Create compat). */
+    public static java.util.function.Predicate<BlockPos> IRIS = p -> false;
+
     @SubscribeEvent
     public static void render(RenderLevelStageEvent e) {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
@@ -85,7 +88,9 @@ public final class GateRift {
     }
 
     private static void draw(MultiBufferSource buf, Matrix4f m, BlockPos at, float nx, float nz, float age, float now, int seed, Vec3 cp, boolean window, float closeK, float size) {
-        double cx = at.getX() + 0.5, cy = at.getY() + HALF_H * size + 0.05, cz = at.getZ() + 0.5;
+        boolean iris = IRIS.test(at);
+        float hh = iris ? 1.45F : HALF_H;
+        double cx = at.getX() + 0.5, cy = iris ? at.getY() + 1.5 : at.getY() + HALF_H * size + 0.05, cz = at.getZ() + 0.5;
         // bigger portals (picked in the destination panel): the same rift, scaled about its centre
         if (size != 1F) m = new Matrix4f(m).translate((float) cx, (float) cy, (float) cz).scale(size).translate((float) -cx, (float) -cy, (float) -cz);
         if (cp.distanceToSqr(cx, cy, cz) > 160 * 160) return;
@@ -95,7 +100,7 @@ public final class GateRift {
         // plane basis: R (right, horizontal) and up
         float rx = -nz, rz = nx;
         float t = now / 20F;
-        float open = openCurve(age);
+        float open = iris ? irisCurve(age) : openCurve(age);
         float flash = Mth.clamp(1F - age / 12F, 0F, 1F);
         if (closeK >= 0) {
             // implosion: a short swell, then it is sucked shut into a white slit, and a ring snaps outwards
@@ -115,14 +120,14 @@ public final class GateRift {
         VertexConsumer core = buf.getBuffer(CORE);
         VertexConsumer glow = buf.getBuffer(GLOW);
         // first ticks: the bubble flickers and glitches before it tears open
-        glitch = closeK >= 0 ? 0F : Mth.clamp(1F - age / 14F, 0F, 1F);
+        glitch = closeK >= 0 || iris ? 0F : Mth.clamp(1F - age / 14F, 0F, 1F);
         int n = (int) ROWS;
         float[] vs = new float[n + 1], wl = new float[n + 1], wr = new float[n + 1];
         for (int i = 0; i <= n; i++) {
-            float v = -HALF_H + 2 * HALF_H * i / n;
+            float v = -hh + 2 * hh * i / n;
             vs[i] = v;
-            wl[i] = edge(v, -1, t, seed) * open;
-            wr[i] = edge(v, 1, t, seed) * open;
+            wl[i] = iris ? irisEdge(v, -1, t, open) : edge(v, -1, t, seed) * open;
+            wr[i] = iris ? irisEdge(v, 1, t, open) : edge(v, 1, t, seed) * open;
         }
         window &= open > 0.3F && GateWindow.target() != null;
         if (ghostHere && open > 0.3F && GateGhosts.target() != null) OVERLAYS.add(() -> ghosts(p, wl, wr, vs));
@@ -171,7 +176,7 @@ public final class GateRift {
             }
         }
         // the slit itself while it snaps open
-        if (flash > 0) p.quad(glow, -0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF), 0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF),
+        if (flash > 0 && !iris) p.quad(glow, -0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF), 0.02F, -HALF_H * 1.1F, argb(flash, 0xFFFFFF),
                 0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF), -0.02F, HALF_H * 1.1F, argb(flash, 0xFFFFFF));
         if (closeK > 0.85F) shock(p, glow, (closeK - 0.85F) / 0.15F);
         if (closeK < 0 && age > 3 && age < 17) { shock(p, glow, (age - 3) / 14F); if (age > 7) shock(p, glow, (age - 7) / 10F); } // the tear snapping open throws two rings
@@ -309,6 +314,18 @@ public final class GateRift {
                 + 0.07F * Mth.sin(v * 23F - t * 2.3F + side)
                 + 0.10F * (hash((int) Math.floor(v * 7F), seed + side * 101) - 0.5F);
         return Math.max(0F, base * (1F + jag));
+    }
+
+    /** Half width of the iris at height v: a circle growing from the centre, its rim rippling gently. */
+    private static float irisEdge(float v, int side, float t, float open) {
+        float r = 1.45F * Math.min(open, 1.05F), d = r * r - v * v;
+        return d <= 0 ? 0F : Mth.sqrt(d) * (1F + 0.03F * Mth.sin(v * 11F + t * 3F + side * 1.3F));
+    }
+
+    /** The iris swells slowly (fed by the emitters' beams), with a small overshoot at the end. */
+    private static float irisCurve(float age) {
+        float x = Mth.clamp(age / 30F, 0F, 1F);
+        return x * x * (3F - 2F * x) * (1F + 0.06F * Mth.sin(x * Mth.PI));
     }
 
     private static float openCurve(float age) {

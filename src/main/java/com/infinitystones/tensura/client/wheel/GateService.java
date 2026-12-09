@@ -326,7 +326,8 @@ public final class GateService {
         Vec3 v = e.getDeltaMovement();
         double c = Math.cos(turn), sn = Math.sin(turn);
         Vec3 nv = new Vec3(v.x * c - v.z * sn, v.y, v.x * sn + v.z * c);
-        crossFx(fromLevel, e.position());
+        boolean ring = gate.toll() != null && !(e instanceof net.minecraft.world.entity.item.ItemEntity);
+        if (ring) membraneFx(fromLevel, e, fromPos, fn, false); else crossFx(fromLevel, e.position());
         if (predicted && fromLevel == toLevel && e instanceof ServerPlayer sp) {
             // the client is already there: just agree (no position packet, no rubber band)
             sp.setPos(dest.x, dest.y, dest.z);
@@ -338,7 +339,7 @@ public final class GateService {
             if (!e.teleportTo(toLevel, dest.x, dest.y, dest.z, java.util.Set.of(), yaw, e.getXRot())) return false;
             if (!(e instanceof ServerPlayer) && fromLevel == toLevel) { e.setYHeadRot(yaw); e.setDeltaMovement(nv); e.hurtMarked = true; }
         }
-        crossFx(toLevel, dest);
+        if (ring) membraneFx(toLevel, e, toPos, tn, true); else crossFx(toLevel, dest);
         TRAVERSAL_COOLDOWNS.put(e.getUUID(), currentTick);
         PREV_POSITIONS.put(e.getUUID(), dest);
         return true;
@@ -384,6 +385,44 @@ public final class GateService {
         sound(l, p.x, p.y + 1, p.z, net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, 0.9F, 0.7F);
         sound(l, p.x, p.y + 1, p.z, net.minecraft.sounds.SoundEvents.CHORUS_FRUIT_TELEPORT, 0.7F, 1.4F);
         l.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, p.x, p.y + 1, p.z, 40, 0.3, 0.8, 0.3, 0.15);
+    }
+
+    /**
+     * Ring portals: a creature going through breaks the membrane like thin glass over water. A spray of blue glass
+     * shards, droplets and glints bursts from where it crossed: back out of the face it entered, forward out of the
+     * face it left by. Harmless, and quiet.
+     */
+    private static void membraneFx(ServerLevel l, Entity e, BlockPos at, Vec3 normal, boolean exit) {
+        Vec3 c = Vec3.atCenterOf(at), mid = e.position().add(0, e.getBbHeight() * 0.5, 0);
+        Vec3 n = normal.normalize();
+        double side = Math.signum(mid.subtract(c).dot(n));
+        if (side == 0) side = 1;
+        // the creature is already past the plane: at the exit that is the side it walks out into; at the entry the
+        // splash kicks back towards the side it came from
+        Vec3 out = n.scale(exit ? side : -side);
+        Vec3 hit = mid.subtract(n.scale(mid.subtract(c).dot(n)));                  // its crossing point on the membrane
+        var rnd = l.getRandom();
+        var shard = new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+                net.minecraft.world.level.block.Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState());
+        float speed = exit ? 0.32F : 0.2F;
+        // a soft flash where it broke through, then the spray
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.FLASH, hit.x, hit.y, hit.z, 1, 0, 0, 0, 0);
+        for (int i = 0; i < (exit ? 48 : 30); i++) {
+            // a cone round the normal: count 0 makes (dx,dy,dz) the particle's velocity
+            Vec3 d = out.add((rnd.nextDouble() - 0.5) * 1.1, (rnd.nextDouble() - 0.35) * 1.1, (rnd.nextDouble() - 0.5) * 1.1).normalize().scale(speed * (0.6 + rnd.nextDouble() * 0.8));
+            double ox = (rnd.nextDouble() - 0.5) * e.getBbWidth(), oy = (rnd.nextDouble() - 0.5) * e.getBbHeight() * 0.8;
+            var type = i % 3 == 0 ? net.minecraft.core.particles.ParticleTypes.END_ROD : i % 3 == 1 ? (net.minecraft.core.particles.ParticleOptions) shard : net.minecraft.core.particles.ParticleTypes.SPLASH;
+            l.sendParticles(type, hit.x + ox * Math.abs(n.z), hit.y + oy, hit.z + ox * Math.abs(n.x), 0, d.x, d.y, d.z, 1);
+        }
+        // a ripple ring left on the membrane
+        for (int k = 0; k < 18; k++) {
+            double a = Math.PI * 2 * k / 18, r = 0.55;
+            double rx = Math.cos(a) * r, ry = Math.sin(a) * r;
+            l.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, hit.x + rx * Math.abs(n.z), hit.y + ry, hit.z + rx * Math.abs(n.x), 0,
+                    rx * 0.25 * Math.abs(n.z), ry * 0.25, rx * 0.25 * Math.abs(n.x), 1);
+        }
+        var ev = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(com.infinitystones.tensura.InfinityStones.id("fx.fold_cross"));
+        l.playSound(null, hit.x, hit.y, hit.z, ev, net.minecraft.sounds.SoundSource.BLOCKS, 0.55F, (exit ? 1.0F : 1.12F) + rnd.nextFloat() * 0.08F);
     }
 
     private static void closeFx(ServerLevel l, BlockPos at) {

@@ -1,7 +1,52 @@
 {
   "variants": {
-    "": {
+    "axis=x,part=loose": {
       "model": "infinity:block/fold_casing"
+    },
+    "axis=x,part=bar_h": {
+      "model": "infinity:block/ring/bar_h"
+    },
+    "axis=x,part=bar_v": {
+      "model": "infinity:block/ring/bar_v"
+    },
+    "axis=x,part=corner_pu": {
+      "model": "infinity:block/ring/corner_pu"
+    },
+    "axis=x,part=corner_nu": {
+      "model": "infinity:block/ring/corner_nu"
+    },
+    "axis=x,part=corner_pd": {
+      "model": "infinity:block/ring/corner_pd"
+    },
+    "axis=x,part=corner_nd": {
+      "model": "infinity:block/ring/corner_nd"
+    },
+    "axis=z,part=loose": {
+      "model": "infinity:block/fold_casing"
+    },
+    "axis=z,part=bar_h": {
+      "model": "infinity:block/ring/bar_h",
+      "y": 90
+    },
+    "axis=z,part=bar_v": {
+      "model": "infinity:block/ring/bar_v",
+      "y": 90
+    },
+    "axis=z,part=corner_pu": {
+      "model": "infinity:block/ring/corner_pu",
+      "y": 90
+    },
+    "axis=z,part=corner_nu": {
+      "model": "infinity:block/ring/corner_nu",
+      "y": 90
+    },
+    "axis=z,part=corner_pd": {
+      "model": "infinity:block/ring/corner_pd",
+      "y": 90
+    },
+    "axis=z,part=corner_nd": {
+      "model": "infinity:block/ring/corner_nd",
+      "y": 90
     }
   }
 }
