@@ -57,13 +57,15 @@ public final class GateRift {
             float age = Math.max(0F, now - g.openedAt());
             int seed = g.id().hashCode();
             String key = g.id().toString();
-            boolean winFrom = (key + ":from").equals(GateWindow.shown), winTo = (key + ":to").equals(GateWindow.shown);
+            boolean winFrom = GateWindow.SHOWN.containsKey(key + ":from"), winTo = GateWindow.SHOWN.containsKey(key + ":to");
             ghostEnd = (key + ":from").equals(GateWindow.ghost) ? 1 : (key + ":to").equals(GateWindow.ghost) ? 2 : 0;
             // the far end seen straight through the live window is already in the picture: don't paint it on top
             boolean hideTo = winFrom && behind(cp, g.from(), g.to()), hideFrom = winTo && behind(cp, g.to(), g.from());
             ghostHere = ghostEnd == 1;
+            win = GateWindow.target(key + ":from");
             if (dim.equals(g.dimFrom()) && !hideFrom) draw(buf, m, g.from(), g.fnx(), g.fnz(), age, now, seed, cp, winFrom, -1, g.size());
             ghostHere = ghostEnd == 2;
+            win = GateWindow.target(key + ":to");
             if (dim.equals(g.dimTo()) && !hideTo) draw(buf, m, g.to(), g.tnx(), g.tnz(), age, now, seed * 31 + 7, cp, winTo, -1, g.size());
             ghostHere = false;
         }
@@ -129,7 +131,7 @@ public final class GateRift {
             wl[i] = iris ? irisEdge(v, -1, t, open) : edge(v, -1, t, seed) * open;
             wr[i] = iris ? irisEdge(v, 1, t, open) : edge(v, 1, t, seed) * open;
         }
-        window &= open > 0.3F && GateWindow.target() != null;
+        window &= open > 0.3F && win != null;
         if (ghostHere && open > 0.3F && GateGhosts.target() != null) OVERLAYS.add(() -> ghosts(p, wl, wr, vs));
         // Immersive Portals installed: its own portal shows the far side inside our rim, so nothing is drawn in there
         boolean hollow = closeK < 0 && com.infinitystones.tensura.compat.ImmersivePortalsCompat.portalAt(net.minecraft.client.Minecraft.getInstance().level, at);
@@ -201,7 +203,7 @@ public final class GateRift {
         var mesh = bb.build();
         if (mesh == null) return;
         com.mojang.blaze3d.systems.RenderSystem.setShader(() -> GateWindow.shader);
-        com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, GateWindow.target().getColorTextureId());
+        com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, win.getColorTextureId());
         com.mojang.blaze3d.systems.RenderSystem.disableCull();
         com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
         com.mojang.blaze3d.systems.RenderSystem.disableBlend();
@@ -211,6 +213,8 @@ public final class GateRift {
     }
 
     private static float tunnel = TUNNEL;
+    /** The window image of the end being drawn (one per portal, see GateWindow.SHOWN). */
+    private static com.mojang.blaze3d.pipeline.RenderTarget win;
     private static int ghostEnd;
     private static boolean ghostHere;
     private static final java.util.List<Runnable> OVERLAYS = new java.util.ArrayList<>();

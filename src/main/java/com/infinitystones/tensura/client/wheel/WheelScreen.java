@@ -184,6 +184,7 @@ public final class WheelScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        if (labMouse != null) { mouseX = (int) labMouse[0]; mouseY = (int) labMouse[1]; }
         long time = System.currentTimeMillis();
         float dt = lastFrame < 0 ? 0 : Math.min(0.05F, (time - lastFrame) / 1000F);
         lastFrame = time;
@@ -688,6 +689,8 @@ public final class WheelScreen extends Screen {
     /** Key still held since the press that opened the wheel (ignore its key-repeat). */
     private boolean openKeyHeld = true;
     /** Lab bridge: the wheel as if the key was already let go (no tap shortcut). */
+    /** Lab bridge: a pointer position for hover while the game window is not focused (null = real mouse). */
+    public static double[] labMouse;
     public static WheelScreen released() { WheelScreen w = new WheelScreen(); w.openKeyHeld = false; return w; }
 
     @Override public boolean keyReleased(int keyCode, int scanCode, int modifiers) {

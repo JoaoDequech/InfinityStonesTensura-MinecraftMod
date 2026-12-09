@@ -92,10 +92,12 @@ public final class LabBridge {
                             mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
                     case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> {});
                     case "wait" -> waitTicks = Integer.parseInt(arg.trim());
-                    case "close" -> mc.setScreen(null);
+                    case "close" -> { mc.setScreen(null); com.infinitystones.tensura.client.wheel.WheelScreen.labMouse = null; }
+                    case "fear" -> com.infinitystones.tensura.skill.ability.extra.fear.client.FearClient.open();   // the Fear panel key
                     case "mouse" -> {  // move the real cursor, GUI-scaled pixels: "mouse x y" (screens that pick by hover)
                         String[] xy = arg.trim().split("\s+"); double g = mc.getWindow().getGuiScale();
                         GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), Double.parseDouble(xy[0]) * g, Double.parseDouble(xy[1]) * g);
+                        com.infinitystones.tensura.client.wheel.WheelScreen.labMouse = new double[]{Double.parseDouble(xy[0]), Double.parseDouble(xy[1])};
                     }
                     case "dest" -> {   // the destination panel of a stone power, as its wheel slot opens it: "dest space teleport_gui"
                         String[] sn = arg.trim().split(" ");

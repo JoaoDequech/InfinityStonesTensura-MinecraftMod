@@ -530,7 +530,7 @@ public final class Mansion extends Scene {
         for (int x = -16; x <= 16; x++)
             for (int z = -10; z <= 10; z++) {
                 if (r.nextInt(12) == 0) a.set(x, BY + 1, z, Blocks.WATER_CAULDRON.defaultBlockState()
-                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LEVEL, 1 + r.nextInt(3)));
+                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LEVEL_CAULDRON, 1 + r.nextInt(3)));
                 else if (r.nextInt(8) == 0) a.set(x, BY + 1, z, Blocks.MUD.defaultBlockState());
             }
 

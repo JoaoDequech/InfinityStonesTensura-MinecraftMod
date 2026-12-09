@@ -43,8 +43,13 @@ public final class GateWindow {
     static ShaderInstance shader;
     private static TextureTarget target;
     private static boolean broken, rendering;
-    /** Which gate end was rendered this frame ("<uuid>:from" / ":to"), or null. */
+    /** Which gate end was rendered this frame ("<uuid>:from" / ":to"), or null (the nearest one). */
     static String shown;
+    /** Every end that got a window this frame (the nearest {@link #MAX_WINDOWS}), each with its own image. */
+    static final java.util.Map<String, TextureTarget> SHOWN = new java.util.HashMap<>();
+    private static final java.util.Map<String, TextureTarget> TARGETS = new java.util.HashMap<>();
+    /** User choice 09/12: the three nearest portals show the far side; the rest keep the tunnel. */
+    static final int MAX_WINDOWS = 3;
     /** Which gate end got the far-side players image this frame (see {@link GateGhosts}), or null. */
     static String ghost;
     private static Field mainTarget;
@@ -60,6 +65,8 @@ public final class GateWindow {
     private static final boolean SODIUM = net.neoforged.fml.ModList.get().isLoaded("sodium") || net.neoforged.fml.ModList.get().isLoaded("embeddium");
 
     static RenderTarget target() { return target; }
+    /** The window image of one portal end, or null if it got none this frame. */
+    static RenderTarget target(String end) { return SHOWN.get(end); }
 
     @SubscribeEvent
     public static void shaders(RegisterShadersEvent e) throws IOException {
@@ -70,6 +77,7 @@ public final class GateWindow {
     public static void frame(RenderFrameEvent.Pre e) {
         shown = null;
         ghost = null;
+        SHOWN.clear();
         Minecraft mc = Minecraft.getInstance();
         if (broken || shader == null || mc.level == null || mc.player == null || mc.isPaused() && !mc.isSingleplayer() || shaderPack()) return;
         var gates = GateClientState.gates();
@@ -78,32 +86,41 @@ public final class GateWindow {
         float pt = e.getPartialTick().getGameTimeDeltaPartialTick(true);
         Vec3 camPos = eye.getEyePosition(pt);
         String dim = mc.level.dimension().location().toString();
-        // nearest end in this dimension (its other end may be anywhere)
-        GatePayloads.GateSync best = null; boolean bestFrom = true; double bestD = RANGE * RANGE;
+        // the nearest ends in this dimension (their other ends may be anywhere), closest first
+        record End(GatePayloads.GateSync g, boolean from, double d) {}
+        java.util.List<End> ends = new java.util.ArrayList<>();
         for (GatePayloads.GateSync g : gates) {
-            if (g.dimFrom().equals(dim)) {
-                double df = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.from()).add(0, 1.7, 0));
-                if (df < bestD) { bestD = df; best = g; bestFrom = true; }
-            }
-            if (g.dimTo().equals(dim)) {
-                double dt = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.to()).add(0, 1.7, 0));
-                if (dt < bestD) { bestD = dt; best = g; bestFrom = false; }
-            }
+            if (g.dimFrom().equals(dim)) { double df = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.from()).add(0, 1.7, 0)); if (df < RANGE * RANGE) ends.add(new End(g, true, df)); }
+            if (g.dimTo().equals(dim)) { double dt = camPos.distanceToSqr(Vec3.atBottomCenterOf(g.to()).add(0, 1.7, 0)); if (dt < RANGE * RANGE) ends.add(new End(g, false, dt)); }
         }
-        if (best == null) return;
+        if (ends.isEmpty()) return;
+        ends.sort(java.util.Comparator.comparingDouble(End::d));
+        for (int i = 0; i < Math.min(MAX_WINDOWS, ends.size()); i++) {
+            End en = ends.get(i);
+            target = TARGETS.computeIfAbsent(en.g().id() + (en.from() ? ":from" : ":to"), k -> null);
+            String done = one(mc, eye, pt, camPos, en.g(), en.from(), i == 0);
+            if (done != null) { SHOWN.put(done, target); if (i == 0) shown = done; }
+            if (target != null) TARGETS.put(en.g().id() + (en.from() ? ":from" : ":to"), target);
+        }
+        TARGETS.keySet().removeIf(k -> { boolean gone = ends.stream().noneMatch(en -> (en.g().id() + (en.from() ? ":from" : ":to")).equals(k));
+            if (gone && TARGETS.get(k) != null) TARGETS.get(k).destroyBuffers(); return gone; });
+    }
+
+    /** Renders the far side of one portal end into {@link #target}; returns its key when a window image was made. */
+    private static String one(Minecraft mc, Entity eye, float pt, Vec3 camPos, GatePayloads.GateSync best, boolean bestFrom, boolean nearest) {
         BlockPos here = bestFrom ? best.from() : best.to(), there = bestFrom ? best.to() : best.from();
         String key = best.id() + (bestFrom ? ":from" : ":to");
-        if (com.infinitystones.tensura.compat.ImmersivePortalsCompat.portalAt(mc.level, here)) return; // it renders the far side itself
+        if (com.infinitystones.tensura.compat.ImmersivePortalsCompat.portalAt(mc.level, here)) return null; // it renders the far side itself
         // live view only when the far side is in this world and within the chunks the client has
         double reach = (mc.options.getEffectiveRenderDistance() - 1) * 16.0;
         // turned rings (machine gates whose ends face different ways) can't be shown by moving the camera alone
         boolean straight = Math.abs(best.fnx() - best.tnx()) < 1e-3F && Math.abs(best.fnz() - best.tnz()) < 1e-3F;
-        boolean live = !SODIUM && straight && best.dimFrom().equals(best.dimTo()) && Vec3.atLowerCornerOf(here).distanceToSqr(Vec3.atLowerCornerOf(there)) <= reach * reach;
+        boolean live = nearest && !SODIUM && straight && best.dimFrom().equals(best.dimTo()) && Vec3.atLowerCornerOf(here).distanceToSqr(Vec3.atLowerCornerOf(there)) <= reach * reach;
         try {
             if (live) {
                 float fnx = bestFrom ? best.tnx() : best.fnx(), fnz = bestFrom ? best.tnz() : best.fnz();
                 render(mc, eye, pt, here, there, fnx, fnz);
-                shown = key;
+                return key;
             } else if (GateRemote.has(best.id() + (bestFrom ? ":to" : ":from"))) {
                 // other dimension / too far: the far side rebuilt from what the server sent, seen like the live view
                 Camera main = mc.gameRenderer.getMainCamera();
@@ -120,11 +137,11 @@ public final class GateWindow {
                     target = new TextureTarget(window.getWidth(), window.getHeight(), true, Minecraft.ON_OSX);
                 }
                 GateRemote.render(mc, best.id() + (bestFrom ? ":to" : ":from"), here, hnx, hnz, tnx, tnz, main.getPosition(), view, proj, pt, target);
-                shown = key;
+                return key;
             } else {
                 // nothing received yet: draw the players standing over there, inside the tunnel
-                var peers = GateGhosts.around(best.id() + (bestFrom ? ":to" : ":from"));
-                if (peers == null || GateGhosts.shader == null) return;
+                var peers = nearest ? GateGhosts.around(best.id() + (bestFrom ? ":to" : ":from")) : null;
+                if (peers == null || GateGhosts.shader == null) return null;
                 Camera main = mc.gameRenderer.getMainCamera();
                 if (getFov == null) getFov = ObfuscationReflectionHelper.findMethod(net.minecraft.client.renderer.GameRenderer.class, "getFov", Camera.class, float.class, boolean.class);
                 double fov = (double) getFov.invoke(mc.gameRenderer, main, pt, true);
@@ -139,6 +156,7 @@ public final class GateWindow {
             broken = true;
             LOG.warn("Portal live view disabled for this session (falls back to the rift look)", t);
         }
+        return null;
     }
 
     private static void render(Minecraft mc, Entity eye, float pt, BlockPos here, BlockPos there, float nx, float nz) throws Exception {
