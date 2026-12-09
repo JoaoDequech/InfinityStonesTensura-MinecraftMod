@@ -94,6 +94,9 @@ public class VoidCondenserBlockEntity extends KineticBlockEntity implements IHav
         return s;
     }
 
+    /** The same Void Dust, drawn off as a stream by a pump (1 dust = 100 mB). */
+    public final DustTank tank = new DustTank(() -> output, v -> { output = Math.max(0, v); setChanged(); sendData(); }, OUT_MAX, false, true);
+
     /** Slot 0 = input (insert only), slot 1 = Void Dust (extract only), for funnels, chutes and arms. */
     public final IItemHandler handler = new IItemHandler() {
         @Override public int getSlots() { return 2; }

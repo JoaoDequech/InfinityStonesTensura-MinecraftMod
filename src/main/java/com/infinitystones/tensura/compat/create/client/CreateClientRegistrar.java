@@ -40,6 +40,17 @@ public final class CreateClientRegistrar {
     }
 
     @SubscribeEvent
+    public static void registerFluids(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        if (!CreateCompat.isLoaded()) return;
+        event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+            private final net.minecraft.resources.ResourceLocation still = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(InfinityStones.MOD_ID, "block/fluid/void_dust_still");
+            private final net.minecraft.resources.ResourceLocation flow = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(InfinityStones.MOD_ID, "block/fluid/void_dust_flow");
+            @Override public net.minecraft.resources.ResourceLocation getStillTexture() { return still; }
+            @Override public net.minecraft.resources.ResourceLocation getFlowingTexture() { return flow; }
+        }, com.infinitystones.tensura.compat.create.space.DustFluid.TYPE.get());
+    }
+
+    @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         if (!CreateCompat.isLoaded()) return;
         event.registerLayerDefinition(StellarCrucibleModel.LAYER, StellarCrucibleModel::layer);

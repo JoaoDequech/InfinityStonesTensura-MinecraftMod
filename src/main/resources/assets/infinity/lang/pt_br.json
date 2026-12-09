@@ -1945,6 +1945,8 @@
     "infinity.section.residues": "Resíduos das Joias",
     "infinity.section.create_space": "Create · Linha do Espaço",
     "block.infinity.fold_port": "Porta de Dobra",
-    "infinity.jei.info.infinity_gauntlet": "Jeito fácil: derrote o Hollow Warden no Nether e pegue a manopla da mão dele. Jeito difícil: um craft de fim de jogo que pede os troféus dos cinco chefes das joias, um Lingote de Netherite Infundido de Alma, dois blocos de Liga de Ouro-Titânio e o Molde da Manopla. As Joias do Infinito nunca podem ser craftadas.",
-    "infinity.jei.info.infinity_gauntlet_cast": "Forjado de Uru e Liga de Estrela Anã em volta de uma Estrela do Nether. Só serve para craftar a manopla do jeito difícil; derrotar o Hollow Warden é bem mais fácil."
+    "infinity.jei.info.infinity_gauntlet": "Três caminhos. Mais fácil: derrote o Hollow Warden no Nether e pegue a manopla da mão dele. Craft de troféus: os troféus dos cinco chefes das joias, um Lingote de Netherite Infundido de Alma, dois blocos de Liga de Ouro-Titânio e o Molde da Manopla. Craft forjado (sem chefe nenhum, mas caríssimo): quatro blocos de Netherite, um Núcleo Pesado, blocos de Ouro-Titânio, Estrela Anã e Uru e o Molde. As Joias do Infinito nunca podem ser craftadas.",
+    "infinity.jei.info.infinity_gauntlet_cast": "Forjado de blocos de Uru e Liga de Estrela Anã em volta de um bloco de Netherite. Só serve para craftar a manopla; derrotar o Hollow Warden é bem mais fácil.",
+    "fluid.infinity.void_dust": "Fluxo de Pó do Vazio",
+    "fluid_type.infinity.void_dust": "Fluxo de Pó do Vazio"
 }

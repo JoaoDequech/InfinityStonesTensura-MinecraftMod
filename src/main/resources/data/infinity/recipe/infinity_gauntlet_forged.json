@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NHN",
+    "GXG",
+    "DUD"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_block"
+    },
+    "H": {
+      "item": "minecraft:heavy_core"
+    },
+    "G": {
+      "item": "infinity:gold_titanium_alloy_block"
+    },
+    "X": {
+      "item": "infinity:infinity_gauntlet_cast"
+    },
+    "D": {
+      "item": "infinity:dwarf_star_alloy_block"
+    },
+    "U": {
+      "item": "infinity:uru_block"
+    }
+  },
+  "result": {
+    "id": "infinity:infinity_gauntlet",
+    "count": 1
+  }
+}

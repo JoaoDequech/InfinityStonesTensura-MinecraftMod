@@ -30,6 +30,7 @@ public final class CreateRegistrar {
                 net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.infinitystones.tensura.compat.create.ponder.SpacePonder());
                 com.infinitystones.tensura.compat.create.client.SocketLinkFx.install();
             }
+            com.infinitystones.tensura.compat.create.space.DustFluid.register(modBus);
             CreateBlocks.BLOCKS.register(modBus);
             CreateBlocks.BLOCK_ITEMS.register(modBus);
             CreateMachineBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
@@ -59,6 +60,8 @@ public final class CreateRegistrar {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.VOID_CONDENSER.get(), (be, side) -> be.handler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.FOLD_CONTROLLER.get(), (be, side) -> be.dust);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.FOLD_PORT.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.VOID_CONDENSER.get(), (be, side) -> be.tank);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.FOLD_CONTROLLER.get(), (be, side) -> be.tank);
     }
 
     private CreateRegistrar() {}

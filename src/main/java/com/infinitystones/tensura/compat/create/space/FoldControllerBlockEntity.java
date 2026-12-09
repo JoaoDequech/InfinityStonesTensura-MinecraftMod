@@ -47,6 +47,8 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
     @Nullable private UUID gate;
     private long lastWarn;
     public final DustBuffer dust = new DustBuffer(CreateItems.VOID_DUST, CAPACITY, () -> { setChanged(); sendData(); });
+    /** The reservoir also takes Void Dust piped in as a stream (1 dust = 100 mB). */
+    public final DustTank tank = new DustTank(dust::amount, v -> { dust.set(v); setChanged(); sendData(); }, CAPACITY, true, false);
     public com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour filter;
     public com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour<PassMode> mode;
 
