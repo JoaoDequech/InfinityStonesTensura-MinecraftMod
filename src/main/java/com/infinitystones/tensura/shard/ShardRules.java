@@ -66,6 +66,7 @@ public final class ShardRules {
     /** A power of the stone's own tree that a mini gem may hold (a press or channel power that needs no other stone). */
     public static boolean shardable(StoneTree.Node n) {
         if (n == null || EXCLUDED.contains(n.modeId()) || !n.inBar()) return false;
+        if (n.upper()) return false;   // upper tier is earned per player, never lent
         if (n.activation() != StoneTree.Activation.PRESS && n.activation() != StoneTree.Activation.HOLD) return false;
         if (com.infinitystones.tensura.skill.GauntletStones.isGauntletPower(n)) return false;
         for (String r : n.requiresPowers()) {
