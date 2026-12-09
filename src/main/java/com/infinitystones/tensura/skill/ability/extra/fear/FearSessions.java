@@ -439,7 +439,7 @@ public final class FearSessions {
         live.age++;
         v.clearFire();
         if (live.flash) {
-            live.battery -= 0.0208F;
+            live.battery -= 0.0104F; // a full charge lasts 8 minutes of torch
             if (live.battery <= 0F) { live.battery = 0F; live.flash = false; }
         }
         live.rec.tick(v, live.total, live.fear);
