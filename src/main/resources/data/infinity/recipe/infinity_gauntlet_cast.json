@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "UDU",
+    "DND",
+    "UDU"
+  ],
+  "key": {
+    "U": {
+      "item": "infinity:uru_block"
+    },
+    "D": {
+      "item": "infinity:dwarf_star_alloy_block"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "id": "infinity:infinity_gauntlet_cast",
+    "count": 1
+  }
+}

@@ -2453,5 +2453,7 @@
     "infinity.section.otherworld": "Otherworld Materials",
     "infinity.section.trophies": "Boss Trophies",
     "infinity.section.residues": "Stone Residues",
-    "infinity.section.create_space": "Create · Space Line"
+    "infinity.section.create_space": "Create · Space Line",
+    "infinity.jei.info.infinity_gauntlet": "The easy way: defeat the Hollow Warden in the Nether and take the gauntlet from his hand. The hard way: an endgame craft that needs the trophies of the five stone bosses, a Soul-Infused Netherite Ingot, two Gold-Titanium Alloy blocks and the Gauntlet Cast. The Infinity Stones themselves can never be crafted.",
+    "infinity.jei.info.infinity_gauntlet_cast": "Forged from Uru and Dwarf Star Alloy around a Nether Star. Only needed to craft the gauntlet the hard way; defeating the Hollow Warden is far easier."
 }

@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "TCR",
+    "GXG",
+    "WSO"
+  ],
+  "key": {
+    "T": {
+      "item": "infinity:titan_core"
+    },
+    "C": {
+      "item": "infinity:clockwork_heart"
+    },
+    "R": {
+      "item": "infinity:rift_heart"
+    },
+    "G": {
+      "item": "infinity:gold_titanium_alloy_block"
+    },
+    "X": {
+      "item": "infinity:infinity_gauntlet_cast"
+    },
+    "W": {
+      "item": "infinity:weaver_spool"
+    },
+    "S": {
+      "item": "infinity:soul_infused_netherite_ingot"
+    },
+    "O": {
+      "item": "infinity:oracle_lens"
+    }
+  },
+  "result": {
+    "id": "infinity:infinity_gauntlet",
+    "count": 1
+  }
+}

@@ -1944,5 +1944,7 @@
     "infinity.section.trophies": "Troféus de Chefes",
     "infinity.section.residues": "Resíduos das Joias",
     "infinity.section.create_space": "Create · Linha do Espaço",
-    "block.infinity.fold_port": "Porta de Dobra"
+    "block.infinity.fold_port": "Porta de Dobra",
+    "infinity.jei.info.infinity_gauntlet": "Jeito fácil: derrote o Hollow Warden no Nether e pegue a manopla da mão dele. Jeito difícil: um craft de fim de jogo que pede os troféus dos cinco chefes das joias, um Lingote de Netherite Infundido de Alma, dois blocos de Liga de Ouro-Titânio e o Molde da Manopla. As Joias do Infinito nunca podem ser craftadas.",
+    "infinity.jei.info.infinity_gauntlet_cast": "Forjado de Uru e Liga de Estrela Anã em volta de uma Estrela do Nether. Só serve para craftar a manopla do jeito difícil; derrotar o Hollow Warden é bem mais fácil."
 }

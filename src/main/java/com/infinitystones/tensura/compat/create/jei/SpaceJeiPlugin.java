@@ -47,6 +47,8 @@ public class SpaceJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration reg) {
+        info(reg, com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get().getDefaultInstance(), "infinity_gauntlet");
+        info(reg, com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET_CAST.get().getDefaultInstance(), "infinity_gauntlet_cast");
         if (!CreateCompat.isLoaded()) return;
         reg.addRecipes(CONDENSING, List.of(
                 new Condensing(new ItemStack(Items.ENDER_EYE), VoidCondenserBlockEntity.EYE_YIELD),
