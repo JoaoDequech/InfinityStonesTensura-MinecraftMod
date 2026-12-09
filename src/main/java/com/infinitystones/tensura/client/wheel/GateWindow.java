@@ -95,14 +95,33 @@ public final class GateWindow {
         String key = best.id() + (bestFrom ? ":from" : ":to");
         // live view only when the far side is in this world and within the chunks the client has
         double reach = (mc.options.getEffectiveRenderDistance() - 1) * 16.0;
-        boolean live = !SODIUM && best.dimFrom().equals(best.dimTo()) && Vec3.atLowerCornerOf(here).distanceToSqr(Vec3.atLowerCornerOf(there)) <= reach * reach;
+        // turned rings (machine gates whose ends face different ways) can't be shown by moving the camera alone
+        boolean straight = Math.abs(best.fnx() - best.tnx()) < 1e-3F && Math.abs(best.fnz() - best.tnz()) < 1e-3F;
+        boolean live = !SODIUM && straight && best.dimFrom().equals(best.dimTo()) && Vec3.atLowerCornerOf(here).distanceToSqr(Vec3.atLowerCornerOf(there)) <= reach * reach;
         try {
             if (live) {
                 float fnx = bestFrom ? best.tnx() : best.fnx(), fnz = bestFrom ? best.tnz() : best.fnz();
                 render(mc, eye, pt, here, there, fnx, fnz);
                 shown = key;
+            } else if (GateRemote.has(best.id() + (bestFrom ? ":to" : ":from"))) {
+                // other dimension / too far: the far side rebuilt from what the server sent, seen like the live view
+                Camera main = mc.gameRenderer.getMainCamera();
+                if (getFov == null) getFov = ObfuscationReflectionHelper.findMethod(net.minecraft.client.renderer.GameRenderer.class, "getFov", Camera.class, float.class, boolean.class);
+                double fov = (double) getFov.invoke(mc.gameRenderer, main, pt, true);
+                Matrix4f proj = mc.gameRenderer.getProjectionMatrix(fov);
+                Matrix4f view = new Matrix4f().rotation(main.rotation().conjugate(new Quaternionf()));
+                float hnx = bestFrom ? best.fnx() : best.tnx(), hnz = bestFrom ? best.fnz() : best.tnz();
+                float tnx = bestFrom ? best.tnx() : best.fnx(), tnz = bestFrom ? best.tnz() : best.fnz();
+                oblique(proj, view, main.getPosition(), here, hnx, hnz);
+                var window = mc.getWindow();
+                if (target == null || target.width != window.getWidth() || target.height != window.getHeight()) {
+                    if (target != null) target.destroyBuffers();
+                    target = new TextureTarget(window.getWidth(), window.getHeight(), true, Minecraft.ON_OSX);
+                }
+                GateRemote.render(mc, best.id() + (bestFrom ? ":to" : ":from"), here, hnx, hnz, tnx, tnz, main.getPosition(), view, proj, pt, target);
+                shown = key;
             } else {
-                // other dimension / too far: draw the players standing over there, inside the tunnel
+                // nothing received yet: draw the players standing over there, inside the tunnel
                 var peers = GateGhosts.around(best.id() + (bestFrom ? ":to" : ":from"));
                 if (peers == null || GateGhosts.shader == null) return;
                 Camera main = mc.gameRenderer.getMainCamera();

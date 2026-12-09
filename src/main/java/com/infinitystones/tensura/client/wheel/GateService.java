@@ -195,9 +195,10 @@ public final class GateService {
             if (age % 100 == 0) broadcastSync(gate);
             if (age % 80 == 40) { hum(gate.fromLevel(), gate.fromPos()); hum(gate.toLevel(), gate.toPos()); }
             // players around each end, for viewers at the other end who can't render that side live
-            if (age % 3 == 0 && (gate.fromLevel() != gate.toLevel() || !gate.fromPos().closerThan(gate.toPos(), 64))) {
-                sendPeers(gate, true);
-                sendPeers(gate, false);
+            if (gate.fromLevel() != gate.toLevel() || !gate.fromPos().closerThan(gate.toPos(), 64)) {
+                // the far side as a scene (blocks now and then, every entity often), for viewers who can't render it live
+                if (age % 3 == 0) { GateScenes.entities(gate, true, age); GateScenes.entities(gate, false, age); }
+                if (age % 40 == 5) { GateScenes.blocks(gate, true); GateScenes.blocks(gate, false); }
             }
 
             // Directional traversal detection with cooldown
@@ -281,7 +282,13 @@ public final class GateService {
             {
                 // any distance, any dimension (the destination chunks are kept loaded by the gate tickets)
                 crossFx(fromLevel, e.position());
-                if (!e.teleportTo(toLevel, dest.x, dest.y, dest.z, java.util.Set.of(), e.getYRot(), e.getXRot())) continue;
+                // ends facing different ways (machine rings): turn the traveller and its motion with the portal
+                double turn = Math.atan2(otherNormal.z, otherNormal.x) - Math.atan2(normal.z, normal.x);
+                float yaw = e.getYRot() + (float) Math.toDegrees(turn);
+                Vec3 v = e.getDeltaMovement();
+                double c = Math.cos(turn), sn = Math.sin(turn);
+                if (!e.teleportTo(toLevel, dest.x, dest.y, dest.z, java.util.Set.of(), yaw, e.getXRot())) continue;
+                if (Math.abs(turn) > 1e-3) { e.setYHeadRot(yaw); e.setDeltaMovement(v.x * c - v.z * sn, v.y, v.x * sn + v.z * c); e.hurtMarked = true; }
                 crossFx(toLevel, dest);
                 if (e instanceof ServerPlayer sp) PacketDistributor.sendToPlayer(sp, new GatePayloads.Traversed());
                 TRAVERSAL_COOLDOWNS.put(e.getUUID(), currentTick);
@@ -376,6 +383,7 @@ public final class GateService {
         removeChunkTickets(gate.fromLevel(), gate.fromPos());
         removeChunkTickets(gate.toLevel(), gate.toPos());
         broadcastRemove(gateId);
+        GateScenes.forget(gateId);
     }
 
     /** Clean up all gates owned by a player (called on logout/disconnect). */

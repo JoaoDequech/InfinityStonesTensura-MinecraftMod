@@ -145,6 +145,92 @@ public final class GatePayloads {
         @Override public Type<GatePeers> type() { return TYPE; }
     }
 
+    /**
+     * Server → players near one end of a gate: the blocks around the OTHER end (radius r sideways, down/up vertically),
+     * so the far side can be drawn inside the portal when it can't be rendered live. States are global block-state ids,
+     * light is packed (sky << 4 | block) per block, sky = background/fog colour of that place right now.
+     */
+    public record GateBlocks(UUID gate, boolean aroundFrom, int r, int down, int up, int[] states, byte[] light, int sky, String biome)
+            implements CustomPacketPayload {
+        public static final Type<GateBlocks> TYPE = new Type<>(InfinityStones.id("gate_blocks"));
+        public static final int MAX_R = 12, MAX_H = 16;
+        public static final StreamCodec<RegistryFriendlyByteBuf, GateBlocks> CODEC = StreamCodec.of(
+                (buf, m) -> {
+                    buf.writeUUID(m.gate); buf.writeBoolean(m.aroundFrom);
+                    buf.writeVarInt(m.r); buf.writeVarInt(m.down); buf.writeVarInt(m.up);
+                    for (int st : m.states) buf.writeVarInt(st);
+                    buf.writeBytes(m.light);
+                    buf.writeInt(m.sky); buf.writeUtf(m.biome);
+                },
+                buf -> {
+                    UUID gate = buf.readUUID(); boolean from = buf.readBoolean();
+                    int r = buf.readVarInt(), down = buf.readVarInt(), up = buf.readVarInt();
+                    if (r > MAX_R || down + up > MAX_H) throw new IllegalArgumentException("gate block view too big");
+                    int n = (2 * r + 1) * (2 * r + 1) * (down + up + 1);
+                    int[] states = new int[n];
+                    for (int i = 0; i < n; i++) states[i] = buf.readVarInt();
+                    byte[] light = new byte[n]; buf.readBytes(light);
+                    return new GateBlocks(gate, from, r, down, up, states, light, buf.readInt(), buf.readUtf());
+                });
+        @Override public Type<GateBlocks> type() { return TYPE; }
+    }
+
+    /** One entity on the far side: offset from that end, look, walk cycle, worn/held items and (now and then) its synced data. */
+    public record Ghost(int id, UUID uuid, int type, String name, float dx, float dy, float dz, float body, float head, float pitch,
+                        float walk, byte flags, List<net.minecraft.world.item.ItemStack> gear,
+                        @org.jetbrains.annotations.Nullable List<net.minecraft.network.syncher.SynchedEntityData.DataValue<?>> data) {
+        public static final int CROUCH = 1, PLAYER = 2;
+    }
+
+    /** Server → players near one end: every entity standing around the other end (players, items, mobs...). */
+    public record GateScene(UUID gate, boolean aroundFrom, List<Ghost> ghosts) implements CustomPacketPayload {
+        public static final Type<GateScene> TYPE = new Type<>(InfinityStones.id("gate_scene"));
+        public static final int MAX = 64;
+        public static final StreamCodec<RegistryFriendlyByteBuf, GateScene> CODEC = StreamCodec.of(
+                (buf, m) -> {
+                    buf.writeUUID(m.gate); buf.writeBoolean(m.aroundFrom);
+                    buf.writeVarInt(m.ghosts.size());
+                    for (Ghost g : m.ghosts) {
+                        buf.writeVarInt(g.id); buf.writeUUID(g.uuid); buf.writeVarInt(g.type); buf.writeUtf(g.name, 16);
+                        buf.writeFloat(g.dx); buf.writeFloat(g.dy); buf.writeFloat(g.dz);
+                        buf.writeFloat(g.body); buf.writeFloat(g.head); buf.writeFloat(g.pitch); buf.writeFloat(g.walk);
+                        buf.writeByte(g.flags);
+                        buf.writeVarInt(g.gear.size());
+                        for (var st : g.gear) net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, st);
+                        buf.writeBoolean(g.data != null);
+                        if (g.data != null) {
+                            for (var v : g.data) v.write(buf);
+                            buf.writeByte(255);
+                        }
+                    }
+                },
+                buf -> {
+                    UUID gate = buf.readUUID(); boolean from = buf.readBoolean();
+                    int n = buf.readVarInt();
+                    if (n > MAX) throw new IllegalArgumentException("too many gate ghosts: " + n);
+                    var list = new ArrayList<Ghost>(n);
+                    for (int i = 0; i < n; i++) {
+                        int id = buf.readVarInt(); UUID uuid = buf.readUUID(); int type = buf.readVarInt(); String name = buf.readUtf(16);
+                        float dx = buf.readFloat(), dy = buf.readFloat(), dz = buf.readFloat();
+                        float body = buf.readFloat(), head = buf.readFloat(), pitch = buf.readFloat(), walk = buf.readFloat();
+                        byte flags = buf.readByte();
+                        int k = buf.readVarInt();
+                        if (k > 8) throw new IllegalArgumentException("too much gear");
+                        var gear = new ArrayList<net.minecraft.world.item.ItemStack>(k);
+                        for (int j = 0; j < k; j++) gear.add(net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+                        List<net.minecraft.network.syncher.SynchedEntityData.DataValue<?>> data = null;
+                        if (buf.readBoolean()) {
+                            data = new ArrayList<>();
+                            int key;
+                            while ((key = buf.readUnsignedByte()) != 255) data.add(net.minecraft.network.syncher.SynchedEntityData.DataValue.read(buf, key));
+                        }
+                        list.add(new Ghost(id, uuid, type, name, dx, dy, dz, body, head, pitch, walk, flags, gear, data));
+                    }
+                    return new GateScene(gate, from, list);
+                });
+        @Override public Type<GateScene> type() { return TYPE; }
+    }
+
     /** Server → the entity that just crossed a portal: screen effect. */
     public record Traversed() implements CustomPacketPayload {
         public static final Type<Traversed> TYPE = new Type<>(InfinityStones.id("gate_traversed"));
@@ -167,6 +253,8 @@ public final class GatePayloads {
         r.playToClient(GateSync.TYPE, GateSync.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.syncGate(m)));
         r.playToClient(Traversed.TYPE, Traversed.CODEC, (m, ctx) -> ctx.enqueueWork(GateFx::traversed));
         r.playToClient(GatePeers.TYPE, GatePeers.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateGhosts.receive(m)));
+        r.playToClient(GateBlocks.TYPE, GateBlocks.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateRemote.blocks(m)));
+        r.playToClient(GateScene.TYPE, GateScene.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateRemote.scene(m)));
         r.playToClient(GateRemove.TYPE, GateRemove.CODEC, (m, ctx) -> ctx.enqueueWork(() -> GateClientState.removeGate(m.id())));
     }
 }
