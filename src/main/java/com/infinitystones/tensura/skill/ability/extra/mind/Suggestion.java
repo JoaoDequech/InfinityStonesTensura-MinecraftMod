@@ -113,7 +113,7 @@ public final class Suggestion implements Ability {
         Vec3 eye = p.getEyePosition(), tc = t.position().add(0, t.getBbHeight() * 0.8, 0);
         FxNet.beam(l, eye, tc, MindKit.GOLD, 0.06F, 10);
         FxNet.tunnel(l, eye.add(p.getLookAngle()), tc, 0.45F, MindKit.PALE, 14);
-        FxNet.runes(l, 0, t.position().add(0, 0.05, 0), Math.max(1F, t.getBbWidth() * 1.3F), MindKit.GOLD, 40, order % 2 == 0 ? 1.5F : -1.5F);
+        FxNet.psi(l, t.position(), 1.8F, MindKit.GOLD, 26, t.getId());
         FxNet.crown(l, 0, t, MindKit.GOLD, 50);
         FxNet.shockwave(l, t.position().add(0, 0.05, 0), 3F, MindKit.PALE, 14);
         MindKit.spark(l, tc, 16);

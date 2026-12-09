@@ -17,6 +17,7 @@ final class Draw {
     private float r, g, b;
     private int rgb;
     private final float ak; // alpha scale: 1 for the glow pass, lower for the translucent core pass
+    boolean post;           // pass drawn after the glow (dark details that additive light would wash out)
 
     Draw(VertexConsumer vc, Matrix4f m, Vec3 cam) { this(vc, m, cam, 1F); }
     Draw(VertexConsumer vc, Matrix4f m, Vec3 cam, float ak) { this.vc = vc; this.m = m; this.cam = cam; this.ak = ak; }
@@ -249,6 +250,101 @@ final class Draw {
     }
 
     boolean corePass() { return ak < 1F; }
+
+    /** Camera-facing ellipse in plain alpha (only meaningful in the post pass): rx along screen-right, ry along up. */
+    private void darkBlob(Vec3 c, Vec3 right, Vec3 up, float rx, float ry, float al) {
+        int n = 12;
+        for (int i = 0; i < n; i++) {
+            double a0 = Math.PI * 2 * i / n, a1 = Math.PI * 2 * (i + 1) / n;
+            Vec3 e0 = c.add(right.scale(Math.cos(a0) * rx)).add(up.scale(Math.sin(a0) * ry));
+            Vec3 e1 = c.add(right.scale(Math.cos(a1) * rx)).add(up.scale(Math.sin(a1) * ry));
+            va(c, al, 0); va(c, al, 0); va(e0, al * 0.4F, 0); va(e1, al * 0.4F, 0);
+            va(e1, al * 0.4F, 0); va(e0, al * 0.4F, 0); va(c, al, 0); va(c, al, 0);
+        }
+    }
+
+    /**
+     * Psychic burst around c (usually a head): thin camera-facing wavefronts racing out with a slight colour split,
+     * a hot centre, and thought-lines curling in toward it. prog = 0..1 over the effect's life.
+     */
+    void psi(Vec3 c, float radius, float al, float time, float prog) {
+        if (corePass() || post) return;
+        Vec3 toCam = cam.subtract(c);
+        if (toCam.lengthSqr() < 1e-6) return;
+        Vec3 f = toCam.normalize(), right = perp(f), up = f.cross(right).normalize();
+        int keep = rgb;
+        for (int k = 0; k < 5; k++) {
+            float t = Mth.clamp(prog * 1.6F - k * 0.14F, 0, 1);
+            if (t <= 0 || t >= 1) continue;
+            float R = radius * (0.15F + 0.85F * (1 - (1 - t) * (1 - t))), a = al * (1 - t) * (1 - k * 0.12F);
+            ellipse(c, right, up, R + 0.05F, R + 0.05F, 0.35F, a * 0.25F, 0F, 48, 0);
+            color(mix(keep, 0xFF6A10, 0.5F)); ellipse(c, right, up, R - 0.045F, R - 0.045F, 0.03F, a * 0.6F, 0.2F, 48, 0);
+            color(mix(keep, 0xFFFFC0, 0.5F)); ellipse(c, right, up, R + 0.045F, R + 0.045F, 0.03F, a * 0.6F, 0.2F, 48, 0);
+            color(keep); ellipse(c, right, up, R, R, 0.035F, a, 0.9F, 48, 0);
+        }
+        float hot = al * (1 - prog * 0.7F);
+        dot(c, radius * 0.22F, hot * 0.7F, 0F);
+        dot(c, radius * 0.07F, hot, 1F);
+        for (int k = 0; k < 9; k++) {          // thought-lines curling inward
+            double a0 = k * 2.39996 + time * 0.6, R0 = radius * (0.7 + 0.3 * Math.sin(k * 1.3));
+            Vec3 prev = null;
+            for (int j = 0; j <= 18; j++) {
+                double t = j / 18.0, ang = a0 + t * 1.2, rr = R0 * (1 - t * 0.88);
+                Vec3 p = c.add(right.scale(Math.cos(ang) * rr)).add(up.scale(Math.sin(ang) * rr * 0.85));
+                if (prev != null) soft(prev, p, 0.022F, al * 0.6F * (float) t * (1 - prog * 0.5F), 0.5F);
+                prev = p;
+            }
+        }
+    }
+
+    /**
+     * Wraiths: spirits of light rising from the ground and twisting, each with a hooded head of light and a dark,
+     * screaming face (eyes + open mouth drawn in the post pass). Loops while alive.
+     */
+    void wraiths(Vec3 base, float radius, float height, float al, float time, int count) {
+        if (corePass()) return;
+        Vec3 toCam = cam.subtract(base);
+        Vec3 right = toCam.cross(new Vec3(0, 1, 0));
+        right = right.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : right.normalize();
+        Vec3 up = new Vec3(0, 1, 0);
+        for (int k = 0; k < count; k++) {
+            float life = (time * 0.38F + k / (float) count) % 1F;            // each spirit's own rise, staggered
+            double ang = k * 2.39996 + Math.floor(time * 0.38F + k / (float) count) * 1.7;
+            Vec3 foot = base.add(Math.cos(ang) * radius * 0.7, 0, Math.sin(ang) * radius * 0.7);
+            float rise = height * (0.35F + 0.65F * life), fadeA = al * (float) Math.sin(Math.PI * life);
+            double ph = k * 1.9 + time * 2.2, amp = 0.18 + 0.12 * Math.sin(k);
+            Vec3 prev = null, head = foot;
+            int steps = 22;
+            for (int j = 0; j <= steps; j++) {
+                double t = (double) j / steps;
+                Vec3 p = foot.add(right.scale(Math.sin(t * 5 + ph) * amp * (0.4 + t))).add(0, t * rise, 0)
+                        .add(Math.cos(ph + t * 3) * amp * 0.5 * t, 0, Math.sin(ph + t * 3) * amp * 0.5 * t);
+                if (j == steps - 3) head = p;
+                if (prev != null && j <= steps - 3 && !post) {
+                    float w = (float) (0.07 + 0.16 * Math.sin(Math.min(t, 0.8) / 0.8 * Math.PI * 0.5) * (1 - t * 0.6));
+                    soft(prev, p, w * 2.4F, fadeA * 0.2F, 0F);
+                    soft(prev, p, w * 0.8F, fadeA * 0.55F, 0.25F);
+                    soft(prev, p, w * 0.22F, fadeA * 0.7F, 1F);
+                }
+                prev = p;
+            }
+            float hs = 0.2F + 0.06F * (float) Math.sin(k);
+            float scream = 0.5F + 0.5F * (float) Math.abs(Math.sin(time * 3.1 + k));
+            if (post) {
+                int keep = rgb;
+                color(0x0A0402);
+                Vec3 face = head.add(toCam.normalize().scale(0.05));
+                darkBlob(face.add(right.scale(-hs * 0.38)).add(0, hs * 0.18, 0), right, up, hs * 0.16F, hs * 0.22F, fadeA * 0.9F);
+                darkBlob(face.add(right.scale(hs * 0.38)).add(0, hs * 0.18, 0), right, up, hs * 0.16F, hs * 0.22F, fadeA * 0.9F);
+                darkBlob(face.add(0, -hs * 0.35, 0), right, up, hs * 0.18F, hs * (0.18F + 0.3F * scream), fadeA * 0.85F);
+                color(keep);
+            } else {
+                dot(head, hs * 2.4F, fadeA * 0.6F, 0F);                   // hood of light
+                dot(head, hs * 1.3F, fadeA * 0.85F, 0.45F);
+                soft(head, head.add(0, hs * 2.2, 0), hs * 0.9F, fadeA * 0.4F, 0.2F);   // the hood trails upward
+            }
+        }
+    }
 
     /**
      * Portal: a crisp white-hot rim with a coloured bloom, a dark window (core pass), depth rings sliding inward like a

@@ -75,9 +75,8 @@ public final class SoulKit {
     public static void circle(ServerLevel l, Vec3 c, float r, int color, int life) {
         Vec3 g = c.add(0, 0.06, 0);
         FxNet.runes(l, 0, g, r, color, life, 1.0F);
-        FxNet.runes(l, 0, g.add(0, 0.02, 0), r * 0.64F, LIGHT, life, -1.6F);
         FxNet.runes(l, 0, g.add(0, 0.04, 0), r * 1.3F, EMBER, life, 0.5F);
-        FxNet.runes(l, 0, g.add(0, 0.06, 0), r * 0.3F, PALE, life, 2.4F);
+        FxNet.wraiths(l, c, r * 0.8F, 2.2F + r * 0.25F, 5, color, Math.max(30, life));   // the souls answering the circle
         FxNet.shockwave(l, g, r * 1.4F, color, 18);
         FxNet.shockwave(l, g, r * 0.8F, LIGHT, 12);
         FxNet.flare(l, g.add(0, 0.5, 0), r * 0.9F, color, 10);

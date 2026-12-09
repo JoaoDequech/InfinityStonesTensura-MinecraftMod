@@ -68,7 +68,7 @@ public final class HiveMind implements Ability {
         // caster: crown of command + rune circle + cone ripple
         Vec3 feet = p.position().add(0, 0.05, 0);
         FxNet.runes(l, 0, feet, 2.4F, MindKit.GOLD, 30, 1.6F);
-        FxNet.runes(l, 0, feet.add(0, 0.02, 0), 1.3F, MindKit.PALE, 30, -2.5F);
+        FxNet.psi(l, feet, 3.2F, MindKit.GOLD, 30, p.getId());
         FxNet.crown(l, 0, p, MindKit.GOLD, 40);
         FxNet.shockwave(l, feet, radius, MindKit.GOLD, 20);
         FxNet.flash(p, MindKit.GOLD, 0.25F, 8);

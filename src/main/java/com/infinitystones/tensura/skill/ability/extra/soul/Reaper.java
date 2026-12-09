@@ -55,7 +55,7 @@ public final class Reaper implements Ability {
         // the scythe is dragged forward a little, you are never rooted
         p.push(look.x * 0.35, 0, look.z * 0.35);
         p.hurtMarked = true;
-        FxNet.runes(l, 0, c.add(0, 0.06, 0), 3.2F, SoulKit.ORANGE, 24, 2.2F);
+        FxNet.wraiths(l, c, 2.4F, 2.6F, 4, SoulKit.ORANGE, 30);
         Set<LivingEntity> hit = new HashSet<>();
         List<LivingEntity> victims = new ArrayList<>();
         Tasks.add(new Tasks.Task() {

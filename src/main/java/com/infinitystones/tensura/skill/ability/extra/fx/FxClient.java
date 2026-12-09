@@ -112,6 +112,11 @@ public final class FxClient {
         for (Inst i : ONE_SHOT) shape(d, i, pt, time, ps, buf, false);
         for (Inst i : KEYED.values()) shape(d, i, pt, time, ps, buf, false);
         buf.endBatch(FxRT.GLOW);
+        Draw post = new Draw(buf.getBuffer(FxRT.CORE), m, cp);
+        post.post = true;
+        for (Inst i : ONE_SHOT) if (i.f.kind() == FxNet.WRAITHS) shape(post, i, pt, time, ps, buf, false);
+        for (Inst i : KEYED.values()) if (i.f.kind() == FxNet.WRAITHS) shape(post, i, pt, time, ps, buf, false);
+        buf.endBatch(FxRT.CORE);
         // textured passes (rune circles, flares, halos)
         for (Inst i : ONE_SHOT) shape(d, i, pt, time, ps, buf, true);
         for (Inst i : KEYED.values()) shape(d, i, pt, time, ps, buf, true);
@@ -299,6 +304,16 @@ public final class FxClient {
                 float coil = Mth.clamp(age / 12F, 0, 1), ease = 1 - (1 - coil) * (1 - coil) * (1 - coil);
                 d.aether(cen, f.size() * (2.2F - 1.2F * ease), a, time, 0.25F + 0.75F * ease);   // flung wide, then it closes in
             }
+            case FxNet.PSI -> {
+                Vec3 cen = entityPos(f.ea(), pt, A);
+                if (cen == null || textured) return;
+                if (f.ea() >= 0) {
+                    Entity e = Minecraft.getInstance().level.getEntity(f.ea());
+                    if (e != null) cen = cen.add(0, e.getEyeHeight(), 0);
+                }
+                d.psi(cen, f.size(), a, time, prog);
+            }
+            case FxNet.WRAITHS -> { if (!textured) d.wraiths(A, f.size(), f.extra(), a, time, Math.max(1, (int) B.x)); }
             default -> { }
         }
     }

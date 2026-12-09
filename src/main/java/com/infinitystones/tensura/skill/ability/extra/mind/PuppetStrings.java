@@ -87,7 +87,7 @@ public final class PuppetStrings implements Ability {
             s.puppets.add(new Puppet(e, dist, (i - (n - 1) / 2.0) * 2.4));
             Vec3 c = e.getBoundingBox().getCenter();
             FxNet.beam(l, eye.add(0, -0.4, 0), c, MindKit.GOLD, 0.08F, 12);
-            FxNet.runes(l, 0, e.position().add(0, 0.05, 0), Math.max(1.4F, e.getBbWidth() * 2), MindKit.GOLD, 40, 2F);
+            FxNet.psi(l, e.position(), 1.6F, MindKit.GOLD, 24, e.getId());
             FxNet.flare(l, c, 1.2F, MindKit.PALE, 10);
             MindKit.spark(l, c, 10);
         }
