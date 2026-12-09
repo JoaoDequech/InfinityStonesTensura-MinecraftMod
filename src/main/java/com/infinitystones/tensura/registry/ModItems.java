@@ -96,5 +96,8 @@ public final class ModItems {
     public static final DeferredItem<Item> URU_NUGGET = ITEMS.register("uru_nugget", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.COMMON)));
     public static final DeferredItem<Item> URU_PLATE = ITEMS.register("uru_plate", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.COMMON)));
 
+    /** Creative-tab section header (never obtainable: unclickable, hidden from search and recipe viewers). */
+    public static final DeferredItem<Item> SECTION_BANNER = ITEMS.register("section_banner", () -> new Item(new Item.Properties().stacksTo(1)));
+
     private ModItems() {}
 }

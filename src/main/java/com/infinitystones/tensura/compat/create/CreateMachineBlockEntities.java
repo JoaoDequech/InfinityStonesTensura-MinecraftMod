@@ -48,5 +48,11 @@ public final class CreateMachineBlockEntities {
             BLOCK_ENTITY_TYPES.register("stone_socket", () -> BlockEntityType.Builder.of(
                     com.infinitystones.tensura.compat.create.space.StoneSocketBlockEntity::new, CreateBlocks.STONE_SOCKET.get()).build(null));
 
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.FoldPortBlockEntity>> FOLD_PORT =
+            BLOCK_ENTITY_TYPES.register("fold_port", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.FoldPortBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.FoldPortBlockEntity(CreateMachineBlockEntities.FOLD_PORT.get(), pos, state),
+                    CreateBlocks.FOLD_PORT.get()).build(null));
+
     private CreateMachineBlockEntities() {}
 }

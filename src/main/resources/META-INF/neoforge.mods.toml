@@ -91,3 +91,6 @@ config = "infinity_v2a.mixins.json"
 
 [[mixins]]
 config = "infinity_xaero.mixins.json"
+
+[[mixins]]
+config = "infinity_tabs.mixins.json"

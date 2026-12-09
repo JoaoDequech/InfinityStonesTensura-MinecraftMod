@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.infinitystones.tensura.mixin.tabs",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "CreativeSectionsMixin",
+    "BannerTooltipMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

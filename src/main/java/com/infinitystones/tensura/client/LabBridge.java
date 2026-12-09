@@ -93,6 +93,14 @@ public final class LabBridge {
                     case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> {});
                     case "wait" -> waitTicks = Integer.parseInt(arg.trim());
                     case "close" -> mc.setScreen(null);
+                    case "inv" -> { if (mc.player != null) mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), mc.options.operatorItemsTab().get())); }
+                    case "ctab" -> {    // select a creative tab by id, e.g. "ctab infinity:infinity_resources"
+                        if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen cs) {
+                            var tab = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB.get(net.minecraft.resources.ResourceLocation.parse(arg.trim()));
+                            try { var m = cs.getClass().getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class); m.setAccessible(true); m.invoke(cs, tab); }
+                            catch (ReflectiveOperationException ex) { ok = false; }
+                        } else ok = false;
+                    }
                     case "use" -> {     // right-click whatever the crosshair is on
                         if (mc.player != null && mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult eh)
                             mc.gameMode.interact(mc.player, eh.getEntity(), net.minecraft.world.InteractionHand.MAIN_HAND);

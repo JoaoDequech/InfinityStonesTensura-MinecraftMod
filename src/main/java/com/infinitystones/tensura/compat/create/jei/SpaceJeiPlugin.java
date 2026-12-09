@@ -56,6 +56,7 @@ public class SpaceJeiPlugin implements IModPlugin {
         info(reg, CreateBlocks.FOLD_CASING_ITEM.get().getDefaultInstance(), "fold_controller");
         info(reg, CreateItems.FOLD_CARD.get().getDefaultInstance(), "fold_card");
         info(reg, CreateBlocks.STONE_SOCKET_ITEM.get().getDefaultInstance(), "stone_socket");
+        info(reg, CreateBlocks.FOLD_PORT_ITEM.get().getDefaultInstance(), "fold_port");
         info(reg, CreateItems.VOID_DUST.get().getDefaultInstance(), "void_dust");
     }
 

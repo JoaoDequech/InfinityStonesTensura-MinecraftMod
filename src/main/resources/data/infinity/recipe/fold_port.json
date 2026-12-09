@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "DCD",
+    " A "
+  ],
+  "key": {
+    "F": {
+      "item": "create:brass_funnel"
+    },
+    "D": {
+      "item": "infinity:void_dust"
+    },
+    "C": {
+      "item": "infinity:fold_casing"
+    },
+    "A": {
+      "item": "create:andesite_alloy"
+    }
+  },
+  "result": {
+    "id": "infinity:fold_port",
+    "count": 1
+  }
+}

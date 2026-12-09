@@ -206,6 +206,57 @@ public class FoldControllerBlockEntity extends KineticBlockEntity implements IHa
         return false;
     }
 
+    /** Either end of the pair is running an open portal (only the master ring keeps the gate). */
+    boolean portalOpen() {
+        if (GateService.isOpen(gate)) return true;
+        FoldControllerBlockEntity o = other(false);
+        return o != null && GateService.isOpen(o.gate);
+    }
+
+    @Nullable FoldControllerBlockEntity pairedRing() { return other(true); }
+
+    /** Is pos right next to this ring's edge (outside the opening)? Fold Ports attach there. */
+    boolean touches(BlockPos pos) {
+        Direction right = facing().getClockWise();
+        for (int u = -2; u <= 2; u++) for (int v = 0; v <= 4; v++) {
+            if (u == 0 && v == 0 || Math.abs(u) != 2 && v != 0 && v != 4) continue;
+            BlockPos e = worldPosition.relative(right, u).above(v);
+            if (e.distManhattan(pos) == 1 && !inside(pos)) return true;
+        }
+        return false;
+    }
+
+    private boolean inside(BlockPos p) {
+        Direction right = facing().getClockWise();
+        for (int u = -1; u <= 1; u++) for (int v = 1; v <= 3; v++) if (worldPosition.relative(right, u).above(v).equals(p)) return true;
+        return false;
+    }
+
+    /** The first Fold Port attached to this ring. */
+    @Nullable FoldPortBlockEntity findPort() {
+        if (level == null) return null;
+        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-3, -1, -3), worldPosition.offset(3, 5, 3)))
+            if (level.getBlockEntity(p) instanceof FoldPortBlockEntity port && touches(p)) return port;
+        return null;
+    }
+
+    /** How many of this stack one port batch may carry: the pass mode must let items through, the filter must match. */
+    int batchFor(net.minecraft.world.item.ItemStack st, int max) {
+        if (mode != null && mode.get() == PassMode.PLAYERS) return 0;
+        if (filter != null && !filter.getFilter().isEmpty()) {
+            if (!filter.test(st)) return 0;
+            max = Math.min(max, Math.max(1, filter.getAmount()));
+        }
+        return Math.min(max, st.getCount());
+    }
+
+    /** A port batch costs like one crossing: free next to a seated stone, else 1 dust (2 between dimensions). */
+    boolean payItems(@Nullable FoldControllerBlockEntity o) {
+        if (socket || o != null && o.socket) return true;
+        int cost = o != null && o.getLevel() != level ? 2 : 1;
+        return dust.spend(cost) || o != null && o.dust.spend(cost);
+    }
+
     private void closeGate() {
         if (gate != null) GateService.removeGate(gate);
         gate = null;

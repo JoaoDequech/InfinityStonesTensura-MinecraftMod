@@ -1,9 +1,29 @@
 {
-    "replace":  false,
-    "values":  [
-                   "infinity:titanium_ore",
-                   "infinity:deepslate_titanium_ore",
-                   "infinity:raw_titanium_block",
-                   "infinity:deepslate_vibranium_ore"
-               ]
+    "replace": false,
+    "values": [
+        "infinity:titanium_ore",
+        "infinity:deepslate_titanium_ore",
+        "infinity:raw_titanium_block",
+        "infinity:deepslate_vibranium_ore",
+        {
+            "id": "infinity:void_condenser",
+            "required": false
+        },
+        {
+            "id": "infinity:fold_casing",
+            "required": false
+        },
+        {
+            "id": "infinity:fold_controller",
+            "required": false
+        },
+        {
+            "id": "infinity:stone_socket",
+            "required": false
+        },
+        {
+            "id": "infinity:fold_port",
+            "required": false
+        }
+    ]
 }

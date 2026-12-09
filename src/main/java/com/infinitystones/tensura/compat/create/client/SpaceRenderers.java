@@ -236,6 +236,53 @@ public final class SpaceRenderers {
         @Override public boolean shouldRenderOffScreen(FoldControllerBlockEntity be) { return true; }
     }
 
+    /**
+     * Fold Port: a leaving batch arcs out in front of the ring, shrinking and spinning, and is swallowed by the iris;
+     * an arriving one is born from the paired iris and arcs down into its port. A spark rides with each.
+     */
+    public static final class Port extends SafeBlockEntityRenderer<com.infinitystones.tensura.compat.create.space.FoldPortBlockEntity> {
+        public Port(BlockEntityRendererProvider.Context c) {}
+        @Override public boolean shouldRenderOffScreen(com.infinitystones.tensura.compat.create.space.FoldPortBlockEntity be) { return true; }
+
+        @Override
+        protected void renderSafe(com.infinitystones.tensura.compat.create.space.FoldPortBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            if (be.getLevel() == null || be.ring == null || be.ringFacing == null) return;
+            float now = be.getLevel().getGameTime() + pt, leg = com.infinitystones.tensura.compat.create.space.FoldPortBlockEntity.LEG;
+            float out = (now - be.sentAt) / leg, in = (now - (be.arriveAt - leg)) / leg;
+            if (!be.sent.isEmpty() && out >= 0 && out < 1) fly(be, be.sent, out, pt, ms, buf, true);
+            if (!be.coming.isEmpty() && in >= 0 && in < 1) fly(be, be.coming, in, pt, ms, buf, false);
+        }
+
+        private static void fly(com.infinitystones.tensura.compat.create.space.FoldPortBlockEntity be, net.minecraft.world.item.ItemStack st, float k, float pt,
+                                PoseStack ms, MultiBufferSource buf, boolean leaving) {
+            net.minecraft.world.phys.Vec3 port = new net.minecraft.world.phys.Vec3(0.5, 0.5, 0.5);
+            net.minecraft.world.phys.Vec3 iris = net.minecraft.world.phys.Vec3.atLowerCornerOf(be.ring.subtract(be.getBlockPos())).add(0.5, 2.5, 0.5);
+            net.minecraft.world.phys.Vec3 n = net.minecraft.world.phys.Vec3.atLowerCornerOf(be.ringFacing.getNormal());
+            net.minecraft.world.phys.Vec3 bow = port.lerp(iris, 0.5).add(n.scale(1.2)).add(0, 0.6, 0);
+            float e = leaving ? k * k * (3 - 2 * k) : 1 - (1 - k) * (1 - k) * (1 + 2 * k) + 0F;   // ease along the arc
+            float u = leaving ? e : 1 - e;                                                       // 0 at the port, 1 at the iris
+            net.minecraft.world.phys.Vec3 a = port.lerp(bow, u), b = bow.lerp(iris, u), p = a.lerp(b, u);
+            float size = 0.6F * (1 - 0.8F * u * u);                                            // swallowed by the iris
+            float t = be.getLevel().getGameTime() + pt;
+            ms.pushPose();
+            ms.translate(p.x, p.y, p.z);
+            ms.mulPose(Axis.YP.rotationDegrees(t * 14F));
+            ms.scale(size, size, size);
+            Minecraft.getInstance().getItemRenderer().renderStatic(st, ItemDisplayContext.GROUND, glow(LightTexture.FULL_BRIGHT), net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+                    ms, buf, be.getLevel(), 0);
+            ms.popPose();
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            var vc = buf.getBuffer(RenderType.lightning());
+            org.joml.Matrix4f m = ms.last().pose();
+            float spark = 0.12F + 0.22F * u;                                                     // brighter as it reaches the iris
+            SocketLinkFx.flare(vc, m, p, cam.getLeftVector(), cam.getUpVector(), spark, 0x2F8CFF, 0.85F);
+            float k2 = Math.max(0, u - 0.08F);
+            net.minecraft.world.phys.Vec3 q = port.lerp(bow, k2).lerp(bow.lerp(iris, k2), k2);
+            net.minecraft.world.phys.Vec3 camLocal = cam.getPosition().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(be.getBlockPos()));
+            SocketLinkFx.ribbon(vc, m, camLocal, q, p, 0.05F, 0x2F8CFF, 0.6F);                   // short trail
+        }
+    }
+
     public static final class Socket extends SafeBlockEntityRenderer<StoneSocketBlockEntity> {
         /** Claw closure per socket, 0 open .. 1 closed, eased each frame. */
         private static final Map<StoneSocketBlockEntity, float[]> CLOSE = new WeakHashMap<>();

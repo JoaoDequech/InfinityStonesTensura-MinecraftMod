@@ -1933,5 +1933,16 @@
     "infinity.fold.mode.line": "Deixa passar: %s",
     "infinity.fold.filter.line": "Filtro: %s, %s por vez",
     "infinity.socket.empty": "Vazio: encaixe uma joia para alimentar as máquinas",
-    "infinity.socket.range": "Alimenta as máquinas num raio de %s blocos"
+    "infinity.socket.range": "Alimenta as máquinas num raio de %s blocos",
+    "item.infinity.section_banner": "Seção",
+    "infinity.section.stones": "Joias do Infinito",
+    "infinity.section.relics": "Manopla e Relíquias",
+    "infinity.section.arsenal": "Armaduras e Lâminas",
+    "infinity.section.tools": "Ferramentas e Processamento",
+    "infinity.section.metals": "Metais e Ligas",
+    "infinity.section.otherworld": "Materiais de Outros Mundos",
+    "infinity.section.trophies": "Troféus de Chefes",
+    "infinity.section.residues": "Resíduos das Joias",
+    "infinity.section.create_space": "Create · Linha do Espaço",
+    "block.infinity.fold_port": "Porta de Dobra"
 }

@@ -81,5 +81,10 @@ public final class CreateBlocks {
                     .sound(SoundType.NETHERITE_BLOCK).strength(8.0F, 1200.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 10)));
     public static final DeferredItem<BlockItem> STONE_SOCKET_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("stone_socket", STONE_SOCKET);
 
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldPortBlock> FOLD_PORT = BLOCKS.register("fold_port",
+            () -> new com.infinitystones.tensura.compat.create.space.FoldPortBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
+                    .sound(SoundType.NETHERITE_BLOCK).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 5)));
+    public static final DeferredItem<BlockItem> FOLD_PORT_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("fold_port", FOLD_PORT);
+
     private CreateBlocks() {}
 }

@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "infinity:block/fold_port"
+    },
+    "facing=down": {
+      "model": "infinity:block/fold_port",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "infinity:block/fold_port",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "infinity:block/fold_port",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "infinity:block/fold_port",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "infinity:block/fold_port",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
