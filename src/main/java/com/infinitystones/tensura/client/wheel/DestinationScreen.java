@@ -31,7 +31,10 @@ import java.util.UUID;
 public final class DestinationScreen extends Screen {
     private static final int W = 320, ROW = 18, LIST_W = 132;
     private final int H;
-    private boolean backView;
+    private boolean backView, favView;
+    private EditBox favName;
+    private int favScroll;
+    private static final int FAV_ROW = 18, FAV_ROWS = 5;
     private static boolean lastUseDefault = true;
     private static ResourceLocation lastDim;
 
@@ -82,6 +85,10 @@ public final class DestinationScreen extends Screen {
         bx = box(x + 12, y, String.valueOf(pos.getX()));
         by = box(x + 66, y, String.valueOf(pos.getY()));
         bz = box(x + 120, y, String.valueOf(pos.getZ()));
+        favName = new EditBox(font, x, top() + 58, 96, 14, Component.empty());
+        favName.setMaxLength(24);
+        favName.setHint(Component.translatable("infinity.dest.fav.name"));
+        addRenderableWidget(favName);
         updateBoxes();
         if (movesTarget) PacketDistributor.sendToServer(new WheelPayloads.BanishAction(0, 0)); // fetch "bring back" list
         if (minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 0.25F));
@@ -99,7 +106,8 @@ public final class DestinationScreen extends Screen {
     }
 
     private void updateBoxes() {
-        bx.visible = by.visible = bz.visible = !useDefault && !backView;
+        bx.visible = by.visible = bz.visible = !useDefault && !backView && !favView;
+        if (favName != null) favName.visible = favView;
         by.setEditable(!autoY);
         by.setTextColor(autoY ? 0xFF707078 : 0xFFFFFFFF);
     }
@@ -111,7 +119,7 @@ public final class DestinationScreen extends Screen {
         return id.getNamespace().equals("infinity") ? 3 : 4;
     }
 
-    private int visibleRows() { return (204 - 50) / ROW - (gatesShown() ? GATE_ROWS : 0); }
+    private int visibleRows() { return (204 - 50) / ROW - (movesTarget ? 0 : 1) - (gatesShown() ? GATE_ROWS : 0); } // one row for the favourites button
 
     /** Rows of the dimension list given to the open-portals list (title + 3 portals) while any is open. */
     private static final int GATE_ROWS = 4, GW_NAME = 55, GW_CLOSE = 28;
@@ -187,6 +195,20 @@ public final class DestinationScreen extends Screen {
             g.fill(bbx, bby, bbx + LIST_W, bby + 20, a(0xFF, backView ? col : hb ? darken(col, 0.6F) : 0x1C1C26, open));
             int n = WheelPayloads.lastBanished.size();
             g.drawCenteredString(font, Component.translatable("infinity.dest.back.button", n), bbx + LIST_W / 2, bby + 6, 0xFFFFFFFF);
+        }
+        if (!movesTarget) {
+            // bottom-left: favourite places toggle
+            int fbx = x0 + 8, fby = y0 + H - 30;
+            boolean hf = inside(mouseX, mouseY, fbx, fby, LIST_W, 20);
+            glowFrame(g, fbx, fby, LIST_W, 20, col, open, favView ? 1 : hf ? 0.7F : 0.2F);
+            g.fill(fbx, fby, fbx + LIST_W, fby + 20, a(0xFF, favView ? col : hf ? darken(col, 0.6F) : 0x1C1C26, open));
+            g.drawCenteredString(font, Component.translatable("infinity.dest.fav.button", DestFavorites.list().size()), fbx + LIST_W / 2, fby + 6, 0xFFFFFFFF);
+        }
+        if (favView) {
+            renderFavList(g, rx, ry0, mouseX, mouseY, open);
+            super.render(g, mouseX, mouseY, partialTick);
+            g.pose().popPose();
+            return;
         }
         if (backView) {
             renderBackList(g, rx, ry0, mouseX, mouseY, open);
@@ -330,6 +352,70 @@ public final class DestinationScreen extends Screen {
         }
     }
 
+    private void renderFavList(GuiGraphics g, int rx, int ry0, int mouseX, int mouseY, float open) {
+        g.drawString(font, Component.translatable("infinity.dest.fav.title").withStyle(ChatFormatting.BOLD), rx, ry0, 0xFFFFFFFF, true);
+        g.drawString(font, font.plainSubstrByWidth(I18n.get("infinity.dest.fav.sub"), 160), rx, ry0 + 11, 0xFF6E7486, false);
+        // name + save the spot you stand on
+        int ny = ry0 + 24;
+        g.fill(rx, ny - 2, rx + 100, ny + 12, a(0xFF, favName.isFocused() ? lighten(col, 0.3F) : darken(col, 0.8F), open));
+        g.fill(rx + 1, ny - 1, rx + 99, ny + 11, a(0xFF, 0x05050A, open));
+        favName.setX(rx + 3); favName.setY(ny + 1);
+        boolean hs = inside(mouseX, mouseY, rx + 104, ny - 2, 54, 14);
+        g.fill(rx + 104, ny - 2, rx + 158, ny + 12, a(0xFF, hs ? lighten(col, 0.1F) : darken(col, 0.7F), open));
+        g.drawCenteredString(font, Component.translatable("infinity.dest.fav.save"), rx + 131, ny + 1, 0xFFFFFFFF);
+        List<DestFavorites.Place> list = DestFavorites.list();
+        int y1 = ny + 18;
+        if (list.isEmpty()) {
+            for (FormattedCharSequence l : font.split(Component.translatable("infinity.dest.fav.empty"), 158)) { g.drawString(font, l, rx, y1, 0xFF8A90A0, false); y1 += 10; }
+            return;
+        }
+        favScroll = Mth.clamp(favScroll, 0, Math.max(0, list.size() - FAV_ROWS));
+        for (int i = 0; i < FAV_ROWS && i + favScroll < list.size(); i++) {
+            DestFavorites.Place pl = list.get(i + favScroll);
+            int y = y1 + i * FAV_ROW;
+            boolean hov = inside(mouseX, mouseY, rx, y, 158, FAV_ROW - 2);
+            g.fill(rx, y, rx + 158, y + FAV_ROW - 2, a(hov ? 0xC0 : 0x80, hov ? darken(col, 0.6F) : 0x12121A, open));
+            g.fill(rx, y, rx + 2, y + FAV_ROW - 2, a(0xFF, dimColor(ResourceLocation.parse(pl.dim())), open));
+            g.drawString(font, font.plainSubstrByWidth(pl.name(), 96), rx + 5, y + 1, 0xFFFFFFFF, false);
+            g.pose().pushPose();
+            g.pose().translate(rx + 5, y + 10, 0);
+            g.pose().scale(0.6F, 0.6F, 1);
+            g.drawString(font, dimName(ResourceLocation.parse(pl.dim())) + "  " + (int) Math.floor(pl.x()) + " " + (int) Math.floor(pl.y()) + " " + (int) Math.floor(pl.z()), 0, 0, 0xFF9AA0B0, false);
+            g.pose().popPose();
+            boolean hg = inside(mouseX, mouseY, rx + 158 - 48, y + 2, 30, FAV_ROW - 6), hx = inside(mouseX, mouseY, rx + 158 - 16, y + 2, 14, FAV_ROW - 6);
+            g.fill(rx + 110, y + 2, rx + 140, y + FAV_ROW - 4, a(0xFF, hg ? col : darken(col, 0.55F), open));
+            g.drawCenteredString(font, Component.translatable("infinity.dest.fav.go"), rx + 125, y + 4, 0xFFFFFFFF);
+            g.fill(rx + 142, y + 2, rx + 156, y + FAV_ROW - 4, a(0xFF, hx ? 0x8A2030 : 0x2A1C22, open));
+            g.drawCenteredString(font, "×", rx + 149, y + 4, hx ? 0xFFFFFFFF : 0xFFC08890);
+        }
+        if (list.size() > FAV_ROWS) {
+            int track = FAV_ROWS * FAV_ROW, thumb = Math.max(8, track * FAV_ROWS / list.size());
+            int ty = y1 + (track - thumb) * favScroll / Math.max(1, list.size() - FAV_ROWS);
+            g.fill(rx + 160, ty, rx + 162, ty + thumb, a(0xC0, col, open));
+        }
+    }
+
+    /** Saves the spot the player stands on under the typed name (or "Place N"). */
+    private void saveFavorite() {
+        if (minecraft == null || minecraft.player == null) return;
+        var p = minecraft.player;
+        String name = favName.getValue().isBlank() ? I18n.get("infinity.dest.fav.default", DestFavorites.list().size() + 1) : favName.getValue().trim();
+        DestFavorites.add(new DestFavorites.Place(name, p.level().dimension().location().toString(), Math.floor(p.getX()) + 0.5, Math.floor(p.getY()), Math.floor(p.getZ()) + 0.5));
+        favName.setValue(""); favScroll = 0;
+        if (minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.6F, 0.35F));
+    }
+
+    /** Puts a favourite into the normal form (dimension + exact coordinates), so it can also open a portal there. */
+    private boolean fillFrom(DestFavorites.Place pl) {
+        int idx = dims.indexOf(ResourceLocation.parse(pl.dim()));
+        if (idx < 0) { click(0.6F); return false; }
+        selected = idx;
+        if (selected < scroll || selected >= scroll + visibleRows()) scroll = Mth.clamp(selected, 0, Math.max(0, dims.size() - visibleRows()));
+        useDefault = false; autoY = false;
+        bx.setValue(fmt(Math.floor(pl.x()))); by.setValue(fmt(pl.y())); bz.setValue(fmt(Math.floor(pl.z())));
+        return true;
+    }
+
     private void field(GuiGraphics g, int x, int y, String label, EditBox box, float open) {
         g.drawString(font, label, x, y + 3, 0xFF9AA0B0, false);
         boolean focus = box.isFocused();
@@ -374,6 +460,23 @@ public final class DestinationScreen extends Screen {
             backView = !backView; updateBoxes(); click(1.2F);
             if (backView) PacketDistributor.sendToServer(new WheelPayloads.BanishAction(0, 0));
             return true;
+        }
+        if (!movesTarget && inside(mouseX, mouseY, x0 + 8, y0 + H - 30, LIST_W, 20)) {
+            favView = !favView; updateBoxes(); click(1.2F);
+            if (!favView) favName.setFocused(false);
+            return true;
+        }
+        if (favView) {
+            int ny = y0 + 34 + 24, y1 = ny + 18;
+            if (inside(mouseX, mouseY, rx + 104, ny - 2, 54, 14)) { saveFavorite(); return true; }
+            List<DestFavorites.Place> list = DestFavorites.list();
+            for (int i = 0; i < FAV_ROWS && i + favScroll < list.size(); i++) {
+                int y = y1 + i * FAV_ROW, idx = i + favScroll;
+                if (inside(mouseX, mouseY, rx + 142, y + 2, 14, FAV_ROW - 6)) { DestFavorites.remove(idx); click(0.8F); return true; }
+                if (inside(mouseX, mouseY, rx + 110, y + 2, 30, FAV_ROW - 6)) { if (fillFrom(list.get(idx))) { favView = false; updateBoxes(); confirm(); } return true; }
+                if (inside(mouseX, mouseY, rx, y, 158, FAV_ROW - 2)) { if (fillFrom(list.get(idx))) { favView = false; updateBoxes(); click(1.5F); } return true; }
+            }
+            return super.mouseClicked(mouseX, mouseY, button); // the name box
         }
         if (backView) {
             List<WheelPayloads.Banished> list = WheelPayloads.lastBanished;
@@ -425,12 +528,15 @@ public final class DestinationScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double sx, double sy) {
+        if (favView) { favScroll = Math.max(0, favScroll - (int) Math.signum(sy)); return true; }
         scroll = Mth.clamp(scroll - (int) Math.signum(sy), 0, Math.max(0, dims.size() - visibleRows()));
         return true;
     }
 
     @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if ((keyCode == 257 || keyCode == 335) && favView) { saveFavorite(); return true; }
         if ((keyCode == 257 || keyCode == 335) && !backView) { confirm(); return true; } // Enter / keypad Enter
+        if (favView && favName.isFocused() && keyCode != 256) return favName.keyPressed(keyCode, scanCode, modifiers);
         if (keyCode == 265 && selected > 0) { selected--; if (selected < scroll) scroll = selected; return true; }
         if (keyCode == 264 && selected < dims.size() - 1) { selected++; if (selected >= scroll + visibleRows()) scroll++; return true; }
         return super.keyPressed(keyCode, scanCode, modifiers);
@@ -521,5 +627,5 @@ public final class DestinationScreen extends Screen {
         return ((int) (r + (255 - r) * f) << 16) | ((int) (gg + (255 - gg) * f) << 8) | (int) (b + (255 - b) * f);
     }
 
-    @SuppressWarnings("unused") private static String fmt(double v) { return String.format(Locale.ROOT, "%.0f", v); }
+    private static String fmt(double v) { return String.format(Locale.ROOT, "%.0f", v); }
 }
