@@ -164,12 +164,14 @@ public final class SpaceRenderers {
                 double dx = -ox, dz = -oz, dy = S - v, len = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 float tilt = alongX ? (float) Math.atan2(-dx, dy) : (float) Math.atan2(dz, dy);
                 int l = glow(net.minecraft.client.renderer.LevelRenderer.getLightColor(be.getLevel(), cp));
+                // mounted on the corner's diagonal brace (the octagon), 0.85 block in from the corner block on both axes
+                double bx = -Math.signum(ox) * 0.85, by = Math.signum(dy) * 0.85, bz = -Math.signum(oz) * 0.85;
                 ms.pushPose();
-                ms.translate(ox, v, oz);
+                ms.translate(ox + bx, v + by, oz + bz);
                 SuperByteBuffer em = CachedBuffers.partial(SpacePartials.EMITTER, be.getBlockState()).center();
                 (alongX ? em.rotateZ(tilt) : em.rotateX(tilt)).rotateY(spin).uncenter().light(l).renderInto(ms, buf.getBuffer(RenderType.solid()));
                 ms.popPose();
-                tips.add(new net.minecraft.world.phys.Vec3(ox + 0.5 + dx / len * 1.2, v + 0.5 + dy / len * 1.2, oz + 0.5 + dz / len * 1.2));
+                tips.add(new net.minecraft.world.phys.Vec3(ox + bx + 0.5 + dx / len * 0.6, v + by + 0.5 + dy / len * 0.6, oz + bz + 0.5 + dz / len * 0.6));
             }
             int rgb = 0x2F8CFF;
             float flow = Math.max(power, be.dust.amount() > 0 ? 0.18F : 0F);

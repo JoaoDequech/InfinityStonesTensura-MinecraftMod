@@ -1,13 +1,13 @@
 {
   "parent": "block/block",
   "textures": {
-    "bc": "create:block/brass_casing",
     "bd": "infinity:block/space/band",
     "bf": "infinity:block/space/brass_frame",
     "bb": "create:block/brass_block",
     "pg": "infinity:block/space/pipe_glass",
     "vs": "infinity:block/space/void_stream",
     "gb": "create:block/gearbox",
+    "bc": "create:block/shadow_steel_casing",
     "particle": "infinity:block/space/iris",
     "ir": "infinity:block/space/iris"
   },
