@@ -330,9 +330,12 @@ public final class StoneTreeScreen extends Screen {
         g.fill(0, height - 20, width - PANEL_W, height, a(0xD0, 0x07080E, open));
         g.renderItem(new ItemStack(asp), 6, height - 18);
         g.drawString(font, String.valueOf(aspects), 24, height - 14, 0xFFFFFFFF, true);
-        g.drawString(font, Component.translatable("infinity.tree.xp", p.experienceLevel), 60, height - 14, 0xFF9CE07A, true);
+        Component xp = Component.translatable("infinity.tree.xp", p.experienceLevel);
+        g.drawString(font, xp, 60, height - 14, 0xFF9CE07A, true);
+        int vaultEnd = renderVault(g, p, 60 + font.width(xp) + 14, mouseX, mouseY, col, open, time);
         Component hint = Component.translatable("infinity.tree.hint");
-        g.drawString(font, hint, width - PANEL_W - 8 - font.width(hint), height - 14, 0xFF6E7486, false);
+        int hx = width - PANEL_W - 8 - font.width(hint);
+        if (hx > vaultEnd + 8) g.drawString(font, hint, hx, height - 14, 0xFF6E7486, false);
 
         // side panel
         renderPanel(g, p, byId.get(selected != null ? selected : hovered != null ? hovered.id() : ""), states, mouseX, mouseY, col, open, time);
@@ -346,6 +349,61 @@ public final class StoneTreeScreen extends Screen {
     }
 
     private int buyX, buyY, buyW = PANEL_W - 20, buyH = 20;
+
+    // ---------------- residue vault (stored inside the stone) ----------------
+    private static final String[] VAULT_KEYS = {"take_one", "take_some", "take_all", "deposit"};
+    private final int[][] vaultBtn = new int[4][4];
+    private long vaultFlashAt = -1;
+
+    /** Footer strip: residue icon, amount held in the stone, and the four vault buttons. Returns the strip's right edge. */
+    private int renderVault(GuiGraphics g, LocalPlayer p, int x, int mx, int my, int col, float open, long time) {
+        if (stone == null) return x;
+        int stored = com.infinitystones.tensura.residue.Residues.stored(p, stone);
+        float flash = vaultFlashAt < 0 ? 0 : Math.max(0, 1 - (time - vaultFlashAt) / 450F);
+        int y = height - 18;
+        g.renderItem(com.infinitystones.tensura.residue.Residues.stack(stone, 1), x, y);
+        String amount = String.valueOf(stored);
+        g.drawString(font, amount, x + 18, height - 14, flash > 0 ? 0xFFFFFFFF : 0xFFE6E9F2, true);
+        int bx = x + 18 + font.width(amount) + 6;
+        Component hovered = null;
+        for (int i = 0; i < 4; i++) {
+            Component label = Component.translatable("infinity.residue.btn." + VAULT_KEYS[i]);
+            int w = font.width(label) + 8;
+            boolean hov = inside(mx, my, bx, height - 17, w, 14);
+            boolean usable = i == 3 ? hasLoose(p) : stored > 0;
+            int edge = usable ? (hov ? 0xFF : 0xA0) : 0x30;
+            g.fill(bx, height - 17, bx + w, height - 3, a(hov && usable ? 0x70 : 0x38, col, open));
+            g.fill(bx, height - 17, bx + w, height - 16, a(edge, col, open));
+            g.fill(bx, height - 4, bx + w, height - 3, a(edge, col, open));
+            g.drawString(font, label, bx + 4, height - 14, usable ? 0xFFFFFFFF : 0xFF5A6070, false);
+            vaultBtn[i] = new int[]{bx, height - 17, w, 14};
+            if (hov) hovered = Component.translatable("infinity.residue.tip." + VAULT_KEYS[i], com.infinitystones.tensura.residue.Residues.WITHDRAW_SOME);
+            bx += w + 3;
+        }
+        if (hovered != null) g.renderTooltip(font, List.of(hovered.getVisualOrderText(),
+                Component.translatable("infinity.residue.tip.stored", stored).withStyle(ChatFormatting.GRAY).getVisualOrderText()), mx, my - 12);
+        return bx;
+    }
+
+    private boolean hasLoose(LocalPlayer p) {
+        Item it = com.infinitystones.tensura.residue.Residues.ITEM.get(stone).get();
+        for (ItemStack st : p.getInventory().items) if (st.is(it)) return true;
+        return false;
+    }
+
+    private boolean clickVault(double mx, double my) {
+        for (int i = 0; i < 4; i++) {
+            int[] b = vaultBtn[i];
+            if (b[2] > 0 && inside(mx, my, b[0], b[1], b[2], b[3])) {
+                PacketDistributor.sendToServer(new WheelPayloads.ResidueAction(stone.ordinal(), i));
+                vaultFlashAt = System.currentTimeMillis();
+                click(i == 3 ? 0.9F : 1.5F);
+                for (int k = 0; k < 10; k++) spawn(b[0] + b[2] / 2F, b[1], (rng.nextFloat() - 0.5F) * 60, -rng.nextFloat() * 70, 0.5F, 1.1F, stone.color());
+                return true;
+            }
+        }
+        return false;
+    }
 
     private void renderPanel(GuiGraphics g, LocalPlayer p, StoneTree.Node n, Map<String, State> states, int mx, int my, int col, float open, long time) {
         int x0 = width - PANEL_W;
@@ -419,6 +477,7 @@ public final class StoneTreeScreen extends Screen {
             }
             tx += 30;
         }
+        if (stone != null && clickVault(mx, my)) return true;
         // unlock button
         if (selected != null && inside(mx, my, buyX, buyY, buyW, buyH)) { tryBuy(); return true; }
         if (mx >= width - PANEL_W || my < HEADER_H) return true;

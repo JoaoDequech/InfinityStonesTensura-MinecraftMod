@@ -122,6 +122,14 @@ public final class WheelPayloads {
         @Override public Type<TreeBuy> type() { return TYPE; }
     }
 
+    /** Client to server: residue vault button on the stone screen (see Residues.TAKE_ONE etc.). */
+    public record ResidueAction(int stone, int action) implements CustomPacketPayload {
+        public static final Type<ResidueAction> TYPE = new Type<>(InfinityStones.id("residue_action"));
+        public static final StreamCodec<ByteBuf, ResidueAction> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, ResidueAction::stone, ByteBufCodecs.VAR_INT, ResidueAction::action, ResidueAction::new);
+        @Override public Type<ResidueAction> type() { return TYPE; }
+    }
+
     // ---------------- Will (Reality) grip mode ----------------
 
     /** Server → owner: grip mode on/off. */
@@ -221,6 +229,10 @@ public final class WheelPayloads {
         r.playToClient(DesignBlocks.TYPE, DesignBlocks.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> designBlocks = msg.blocks()));
         r.playToClient(WillState.TYPE, WillState.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> willActive = msg.active()));
         r.playToClient(WillBeams.TYPE, WillBeams.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> willBeams = msg.beams()));
+        r.playToServer(ResidueAction.TYPE, ResidueAction.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp && msg.stone() >= 0 && msg.stone() < com.infinitystones.tensura.skill.Stone.values().length)
+                com.infinitystones.tensura.residue.Residues.vaultAction(sp, com.infinitystones.tensura.skill.Stone.values()[msg.stone()], msg.action());
+        }));
         r.playToServer(TreeBuy.TYPE, TreeBuy.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) WheelService.handleBuy(sp, msg.stone(), msg.node());
         }));

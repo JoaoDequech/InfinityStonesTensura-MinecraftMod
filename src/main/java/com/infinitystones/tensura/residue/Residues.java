@@ -91,9 +91,77 @@ public final class Residues {
         return items.contains(p.getOffhandItem().getItem());
     }
 
+    /** Earned residue goes into the stone itself (its vault); a loose drop only if no carrier can hold it. */
     private static void earn(ServerPlayer p, Stone s) {
-        give(p, stack(s, 1));
-        p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_CLUSTER_STEP, SoundSource.PLAYERS, 0.5F, 1.4F);
+        ItemStack v = vault(p, s);
+        if (v.isEmpty()) give(p, stack(s, 1));
+        else store(v, s, stored(v, s) + 1);
+        p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_CLUSTER_STEP, SoundSource.PLAYERS, 0.35F, 1.6F);
+    }
+
+    // ---------------- residue vault: stored inside the carrier stack ----------------
+
+    public static final String STORE = "infinity_residue";
+    public static final int MAX_STORED = 1_000_000, WITHDRAW_SOME = 16;
+    /** Vault actions sent from the stone screen. */
+    public static final int TAKE_ONE = 0, TAKE_SOME = 1, TAKE_ALL = 2, DEPOSIT_ALL = 3;
+
+    /** The carrier stack (stone, artifact or gauntlet holding it) that keeps this stone's residue: first one found. */
+    public static ItemStack vault(Player p, Stone s) {
+        int bit = 1 << s.ordinal();
+        for (ItemStack st : p.getInventory().items) if ((Stone.stackMask(st) & bit) != 0) return st;
+        for (ItemStack st : p.getInventory().offhand) if ((Stone.stackMask(st) & bit) != 0) return st;
+        for (ItemStack st : p.getInventory().armor) if ((Stone.stackMask(st) & bit) != 0) return st;
+        return ItemStack.EMPTY;
+    }
+
+    public static int stored(ItemStack v, Stone s) {
+        if (v.isEmpty()) return 0;
+        return v.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY)
+                .copyTag().getCompound(STORE).getInt(s.key);
+    }
+
+    public static int stored(Player p, Stone s) { return stored(vault(p, s), s); }
+
+    private static void store(ItemStack v, Stone s, int n) {
+        int c = Math.max(0, Math.min(MAX_STORED, n));
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, v, t -> {
+            CompoundTag r = t.getCompound(STORE);
+            if (c == 0) r.remove(s.key); else r.putInt(s.key, c);
+            if (r.isEmpty()) t.remove(STORE); else t.put(STORE, r);
+        });
+    }
+
+    /** Server side of a vault button: withdraw 1 / some / all (only what fits, nothing spills), or deposit every loose one. */
+    public static void vaultAction(ServerPlayer p, Stone s, int action) {
+        ItemStack v = vault(p, s);
+        if (v.isEmpty() || !s.ownedBy(p)) return;
+        int have = stored(v, s), moved = 0;
+        if (action == DEPOSIT_ALL) {
+            Item it = ITEM.get(s).get();
+            var inv = p.getInventory();
+            for (int i = 0; i < inv.getContainerSize() && have + moved < MAX_STORED; i++) {
+                ItemStack st = inv.getItem(i);
+                if (!st.is(it)) continue;
+                int n = Math.min(st.getCount(), MAX_STORED - have - moved);
+                st.shrink(n); moved += n;
+            }
+            if (moved > 0) store(v, s, have + moved);
+        } else {
+            int want = Math.min(have, action == TAKE_ONE ? 1 : action == TAKE_SOME ? WITHDRAW_SOME : have);
+            while (want > 0) {
+                ItemStack st = stack(s, Math.min(64, want));
+                int asked = st.getCount();
+                p.getInventory().add(st);
+                int got = asked - st.getCount();
+                moved += got; want -= got;
+                if (got < asked) break;   // inventory full: the rest stays in the stone
+            }
+            if (moved > 0) store(v, s, have - moved);
+        }
+        if (moved > 0) p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(),
+                action == DEPOSIT_ALL ? SoundEvents.AMETHYST_BLOCK_RESONATE : SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.7F, action == DEPOSIT_ALL ? 0.8F : 1.3F);
+        else p.displayClientMessage(net.minecraft.network.chat.Component.translatable(action == DEPOSIT_ALL ? "infinity.residue.none_loose" : have == 0 ? "infinity.residue.empty" : "infinity.residue.full"), true);
     }
 
     private static void give(Player p, ItemStack st) {

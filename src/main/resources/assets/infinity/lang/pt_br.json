@@ -1949,5 +1949,17 @@
     "infinity.jei.info.infinity_gauntlet_cast": "Forjado de blocos de Uru e Liga de Estrela Anã em volta de um bloco de Netherite. Só serve para craftar a manopla; derrotar o Hollow Warden é bem mais fácil.",
     "fluid.infinity.void_dust": "Fluxo de Pó do Vazio",
     "fluid_type.infinity.void_dust": "Fluxo de Pó do Vazio",
-    "block.infinity.fold_veil": "Véu de Dobra"
+    "block.infinity.fold_veil": "Véu de Dobra",
+    "infinity.residue.btn.take_one": "-1",
+    "infinity.residue.btn.take_some": "-16",
+    "infinity.residue.btn.take_all": "Tudo",
+    "infinity.residue.btn.deposit": "Guardar",
+    "infinity.residue.tip.take_one": "Tira um resíduo de dentro da joia",
+    "infinity.residue.tip.take_some": "Tira %s resíduos de dentro da joia",
+    "infinity.residue.tip.take_all": "Tira tudo o que couber no inventário",
+    "infinity.residue.tip.deposit": "Guarda de volta na joia todo resíduo solto dela",
+    "infinity.residue.tip.stored": "Guardado na joia: %s",
+    "infinity.residue.empty": "A joia ainda não guarda resíduo",
+    "infinity.residue.full": "Seu inventário está cheio",
+    "infinity.residue.none_loose": "Você não carrega resíduo solto desta joia"
 }

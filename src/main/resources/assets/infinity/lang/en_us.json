@@ -2468,5 +2468,17 @@
     "infinity.ponder.fold_port.text_2": "Funnels, hoppers or chutes feed it: while the portal is open, items fly through it to the paired ring's port",
     "infinity.ponder.fold_port.text_3": "The ring's filter and dust toll apply; items the filter refuses stay in the funnel instead of clogging the port",
     "infinity.ponder.fold_port.text_4": "At the other ring, pull the arrivals out of its port with a hopper or funnel. Throwing items into the portal still works too",
-    "block.infinity.fold_veil": "Fold Veil"
+    "block.infinity.fold_veil": "Fold Veil",
+    "infinity.residue.btn.take_one": "-1",
+    "infinity.residue.btn.take_some": "-16",
+    "infinity.residue.btn.take_all": "All",
+    "infinity.residue.btn.deposit": "Store",
+    "infinity.residue.tip.take_one": "Take one residue out of the stone",
+    "infinity.residue.tip.take_some": "Take %s residue out of the stone",
+    "infinity.residue.tip.take_all": "Take out everything that fits in your inventory",
+    "infinity.residue.tip.deposit": "Put every loose residue of this stone back inside it",
+    "infinity.residue.tip.stored": "Held in the stone: %s",
+    "infinity.residue.empty": "The stone holds no residue yet",
+    "infinity.residue.full": "Your inventory is full",
+    "infinity.residue.none_loose": "You carry no loose residue of this stone"
 }

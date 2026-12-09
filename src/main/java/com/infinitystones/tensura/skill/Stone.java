@@ -78,7 +78,7 @@ public enum Stone {
     }
 
     /** Stones (bit per ordinal) that this one stack holds: carrier items (unless emptied) and gauntlet sockets. */
-    private static int stackMask(ItemStack s) {
+    public static int stackMask(ItemStack s) {
         if (s.isEmpty()) return 0;
         int m = 0;
         Integer carried = carrierMasks().get(s.getItem());
