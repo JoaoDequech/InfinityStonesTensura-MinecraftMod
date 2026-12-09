@@ -32,6 +32,14 @@
     {
       "id": "infinity:space_vault",
       "required": false
+    },
+    {
+      "id": "infinity:space_tank_horizontal",
+      "required": false
+    },
+    {
+      "id": "infinity:space_vault_vertical",
+      "required": false
     }
   ]
 }

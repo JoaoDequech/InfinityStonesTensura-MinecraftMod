@@ -65,6 +65,8 @@ public final class CreateRegistrar {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.FOLD_CONTROLLER.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.SPACE_TANK.get(), (be, side) -> be.handler());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.SPACE_VAULT.get(), (be, side) -> be.handler());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.SPACE_TANK_HORIZONTAL.get(), (be, side) -> be.handler());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.SPACE_VAULT_VERTICAL.get(), (be, side) -> be.handler());
     }
 
     private CreateRegistrar() {}

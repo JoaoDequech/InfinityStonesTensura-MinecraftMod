@@ -39,6 +39,8 @@ public final class CreateClientRegistrar {
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.FOLD_PORT.get(), SpaceRenderers.Port::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.SPACE_TANK.get(), SpaceStorageRenderers.Tank::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.SPACE_VAULT.get(), SpaceStorageRenderers.Vault::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.SPACE_TANK_HORIZONTAL.get(), SpaceStorageRenderers.Tank::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.SPACE_VAULT_VERTICAL.get(), SpaceStorageRenderers.Vault::new);
     }
 
     @SubscribeEvent

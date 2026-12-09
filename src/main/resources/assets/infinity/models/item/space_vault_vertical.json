@@ -1,0 +1,17 @@
+{
+ "parent": "infinity:block/space_vault/nsewud",
+ "display": {
+  "gui": {
+   "rotation": [
+    -60,
+    45,
+    0
+   ],
+   "scale": [
+    0.625,
+    0.625,
+    0.625
+   ]
+  }
+ }
+}

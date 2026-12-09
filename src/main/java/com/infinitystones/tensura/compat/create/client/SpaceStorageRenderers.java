@@ -2,11 +2,11 @@ package com.infinitystones.tensura.compat.create.client;
 
 import com.infinitystones.tensura.InfinityStones;
 import com.infinitystones.tensura.compat.create.space.SpaceTankBlockEntity;
+import com.infinitystones.tensura.compat.create.space.SpaceTankHorizontalBlockEntity;
 import com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import com.simibubi.create.content.logistics.vault.ItemVaultBlock;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.render.CachedBuffers;
@@ -52,11 +52,14 @@ public final class SpaceStorageRenderers {
         @Override
         protected void renderSafe(SpaceTankBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
             if (!be.isController()) return;
-            int W = Math.max(1, be.getWidth()), H = Math.max(1, be.getHeight());
+            Direction.Axis ax = be instanceof SpaceTankHorizontalBlockEntity h ? h.axis() : Direction.Axis.Y;
+            int[] sz = be instanceof SpaceTankHorizontalBlockEntity h ? h.size() : new int[]{Math.max(1, be.getWidth()), Math.max(1, be.getHeight()), Math.max(1, be.getWidth())};
             float t = AnimationTickHolder.getRenderTime(be.getLevel()) / 20f;
             FluidStack fs = be.getTankInventory().getFluid();
             int rgb = 0x4B9DFF;
             VertexConsumer vc = buf.getBuffer(RenderType.translucent());
+            // inner margins: 3 px at the capped ends of the long axis, 2 px elsewhere
+            float mx = (ax == Direction.Axis.X ? 3 : 2) * PX, my = (ax == Direction.Axis.Y ? 3 : 2) * PX, mz = (ax == Direction.Axis.Z ? 3 : 2) * PX;
             if (!fs.isEmpty()) {
                 var ext = IClientFluidTypeExtensions.of(fs.getFluid());
                 TextureAtlasSprite still = sprite(ext.getStillTexture(fs));
@@ -64,53 +67,64 @@ public final class SpaceStorageRenderers {
                 rgb = colorOf(fs, tint);
                 var lerp = be.getFluidLevel();
                 float fill = lerp == null ? be.getFillState() : lerp.getValue(pt);
-                float lo = 3 * PX, hi = H - 3 * PX;
+                float lo = my, hi = sz[1] - my;
                 float top = Math.max(lo + 0.05f, lo + (hi - lo) * fill + Mth.sin(t * 2.2f) * 0.03f);
                 int fl = LightTexture.pack(Math.max(LightTexture.block(light), fs.getFluid().getFluidType().getLightLevel(fs)), LightTexture.sky(light));
                 int argb = (0x9C << 24) | (tint & 0xFFFFFF);
-                box(vc, ms.last(), still, 2 * PX, lo, 2 * PX, W - 2 * PX, top, W - 2 * PX, argb, fl);
-                motes(vc, ms, W, lo, top, t, rgb);
+                box(vc, ms.last(), still, mx, lo, mz, sz[0] - mx, top, sz[2] - mz, argb, fl);
+                motes(vc, ms, ax, sz, new float[]{mx, my, mz}, top, t, rgb);
             }
-            lens(vc, ms, W, H, t, rgb);
+            lens(vc, ms, ax, sz, t, rgb);
         }
 
-        /** Two strands of glowing motes spiralling up through the fluid. */
-        private static void motes(VertexConsumer vc, PoseStack ms, int W, float lo, float top, float t, int rgb) {
+        /** Two strands of glowing motes spiralling along the tank's long axis, only below the fluid surface. */
+        private static void motes(VertexConsumer vc, PoseStack ms, Direction.Axis ax, int[] sz, float[] m, float top, float t, int rgb) {
             TextureAtlasSprite mote = sprite(InfinityStones.id("block/space/tank_mote"));
             Quaternionf cam = Minecraft.getInstance().gameRenderer.getMainCamera().rotation();
-            float c = W / 2f, R = W / 2f - 4.5f * PX, h = top - lo - 2 * PX;
-            int n = Math.max(6, (int) (h * 14));
-            for (int strand = 0; strand < 2; strand++) for (int m = 0; m < n; m++) {
-                float f = (m + (t * 0.35f % 1f)) / n;
-                float y = lo + PX + h * f;
-                if (y > top - PX) continue;
-                double a = strand * Math.PI + f * Math.PI * 2 * 1.2 * Math.max(1, h) + t * 1.6;
-                float s = (0.05f + 0.035f * (0.5f + 0.5f * Mth.sin(f * 20 + t * 6))) * (W > 1 ? 1.6f : 1f);
+            int ai = ax.ordinal();                      // X=0, Y=1, Z=2
+            int bi = ai == 1 ? 0 : 1, ci = ai == 2 ? 0 : 2;
+            float cross = Math.min(sz[bi], sz[ci]);
+            float R = cross / 2f - 4.5f * PX, cb = sz[bi] / 2f, cc = sz[ci] / 2f;
+            float a0 = m[ai] + PX, len = sz[ai] - 2 * m[ai] - 2 * PX;
+            int n = Math.max(6, (int) (len * 14));
+            float s = (0.05f + 0.0f) * (cross > 1 ? 1.6f : 1f);
+            for (int strand = 0; strand < 2; strand++) for (int k = 0; k < n; k++) {
+                float f = (k + (t * 0.35f % 1f)) / n;
+                double a = strand * Math.PI + f * Math.PI * 2 * 1.2 * Math.max(1, len) + t * 1.6;
+                float[] p = new float[3];
+                p[ai] = a0 + len * f;
+                p[bi] = cb + (float) Math.cos(a) * R;
+                p[ci] = cc + (float) Math.sin(a) * R;
+                if (p[1] > top - PX) continue;
+                float ss = s * (0.8f + 0.4f * (0.5f + 0.5f * Mth.sin(f * 20 + t * 6)));
                 ms.pushPose();
-                ms.translate(c + Math.cos(a) * R, y, c + Math.sin(a) * R);
+                ms.translate(p[0], p[1], p[2]);
                 ms.mulPose(cam);
                 Matrix4f mat = ms.last().pose();
                 int col = 0xE0 << 24 | rgb;
-                v(vc, ms.last(), mat, -s, -s, 0, mote.getU0(), mote.getV1(), col, FULL);
-                v(vc, ms.last(), mat, s, -s, 0, mote.getU1(), mote.getV1(), col, FULL);
-                v(vc, ms.last(), mat, s, s, 0, mote.getU1(), mote.getV0(), col, FULL);
-                v(vc, ms.last(), mat, -s, s, 0, mote.getU0(), mote.getV0(), col, FULL);
+                v(vc, ms.last(), mat, -ss, -ss, 0, mote.getU0(), mote.getV1(), col, FULL);
+                v(vc, ms.last(), mat, ss, -ss, 0, mote.getU1(), mote.getV1(), col, FULL);
+                v(vc, ms.last(), mat, ss, ss, 0, mote.getU1(), mote.getV0(), col, FULL);
+                v(vc, ms.last(), mat, -ss, ss, 0, mote.getU0(), mote.getV0(), col, FULL);
                 ms.popPose();
             }
         }
 
-        /** Turning lens on the middle of the lid, tinted with the fluid colour. */
-        private static void lens(VertexConsumer vc, PoseStack ms, int W, int H, float t, int rgb) {
+        /** Turning lens on the lid (the capped end of a lying tank), tinted with the fluid colour. */
+        private static void lens(VertexConsumer vc, PoseStack ms, Direction.Axis ax, int[] sz, float t, int rgb) {
             TextureAtlasSprite sw = sprite(InfinityStones.id("block/space/void_swirl"));
-            float s = (W > 1 ? 3 : 2) * PX;
+            float s = (Math.min(sz[0], sz[2]) > 1 || ax != Direction.Axis.Y && sz[1] > 1 ? 3 : 2) * PX;
             ms.pushPose();
-            ms.translate(W / 2f, H + 1.35f * PX, W / 2f);
+            switch (ax) {
+                case X -> { ms.translate(sz[0] + 1.35f * PX, sz[1] / 2f, sz[2] / 2f); ms.mulPose(Axis.ZP.rotationDegrees(-90)); }
+                case Z -> { ms.translate(sz[0] / 2f, sz[1] / 2f, -1.35f * PX); ms.mulPose(Axis.XP.rotationDegrees(-90)); }
+                default -> ms.translate(sz[0] / 2f, sz[1] + 1.35f * PX, sz[2] / 2f);
+            }
             ms.mulPose(Axis.YP.rotation(t * 0.8f));
-            Matrix4f mat = ms.last().pose();
             int col = 0xFF << 24 | rgb;
             for (int k = 0; k < 2; k++) {   // square + square at 45 = octagon
                 ms.mulPose(Axis.YP.rotationDegrees(45 * k));
-                mat = ms.last().pose();
+                Matrix4f mat = ms.last().pose();
                 v(vc, ms.last(), mat, -s, 0, -s, sw.getU0(), sw.getV0(), col, FULL);
                 v(vc, ms.last(), mat, -s, 0, s, sw.getU0(), sw.getV1(), col, FULL);
                 v(vc, ms.last(), mat, s, 0, s, sw.getU1(), sw.getV1(), col, FULL);
@@ -132,9 +146,10 @@ public final class SpaceStorageRenderers {
             int R = Math.min(3, be.radius());
             float t = AnimationTickHolder.getRenderTime(be.getLevel()) / 20f;
             ms.pushPose();
-            if (ItemVaultBlock.getVaultBlockAxis(be.getBlockState()) == Direction.Axis.X) {
-                ms.translate(0, 0, R);
-                ms.mulPose(Axis.YP.rotationDegrees(90));
+            switch (be.longAxis()) {
+                case X -> { ms.translate(0, 0, R); ms.mulPose(Axis.YP.rotationDegrees(90)); }
+                case Y -> { ms.translate(0, be.length(), 0); ms.mulPose(Axis.XP.rotationDegrees(90)); }   // lock on the top hatch
+                default -> {}
             }
             ms.translate(R / 2f - 0.5f, R / 2f - 0.5f, 0);
             var state = be.getBlockState();

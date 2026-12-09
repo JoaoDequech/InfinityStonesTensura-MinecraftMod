@@ -5,7 +5,6 @@ import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -46,7 +45,7 @@ public class SpaceTankBlockEntity extends FluidTankBlockEntity {
     @Override
     public void setWindows(boolean window) {
         super.setWindows(window);
-        SpaceStorage.markFaces(level, worldPosition, width, height, width, Rotation.NONE, false);
+        SpaceStorage.markFaces(level, worldPosition, width, height, width, d -> d, false);
     }
 
     /** The fluid capability: every part hands out the controller's tank, like Create's own tank does. */

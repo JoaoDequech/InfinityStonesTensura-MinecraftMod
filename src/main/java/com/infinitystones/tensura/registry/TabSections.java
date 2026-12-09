@@ -50,7 +50,7 @@ public final class TabSections {
             s("residues", 0x8C7BFF, "infinity:space_residue", ids("power_residue", "space_residue", "reality_residue", "soul_residue",
                     "mind_residue", "time_residue")),
             s("create_space", 0x2F8CFF, "infinity:fold_controller", ids("void_dust", "void_condenser", "fold_casing", "fold_controller",
-                    "fold_port", "fold_card", "stone_socket", "space_tank", "space_vault")));
+                    "fold_port", "fold_card", "stone_socket", "space_tank", "space_tank_horizontal", "space_vault", "space_vault_vertical")));
 
     private static final Map<String, Section> BY_KEY = new HashMap<>();
     static { for (Section x : MAIN) BY_KEY.put(x.key(), x); for (Section x : RESOURCES) BY_KEY.put(x.key(), x); }

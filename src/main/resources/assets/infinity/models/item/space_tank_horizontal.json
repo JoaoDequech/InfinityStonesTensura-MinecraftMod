@@ -1,0 +1,29 @@
+{
+ "parent": "infinity:block/space_tank/nsewud",
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    90
+   ],
+   "scale": [
+    0.625,
+    0.625,
+    0.625
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    90
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  }
+ }
+}

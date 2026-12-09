@@ -83,6 +83,14 @@ public final class CreateBlocks {
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final DeferredItem<BlockItem> SPACE_VAULT_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("space_vault", SPACE_VAULT);
 
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.SpaceTankHorizontalBlock> SPACE_TANK_HORIZONTAL = BLOCKS.register("space_tank_horizontal",
+            () -> new com.infinitystones.tensura.compat.create.space.SpaceTankHorizontalBlock(BlockBehaviour.Properties.ofFullCopy(SPACE_TANK.get())));
+    public static final DeferredItem<BlockItem> SPACE_TANK_HORIZONTAL_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("space_tank_horizontal", SPACE_TANK_HORIZONTAL);
+
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.SpaceVaultVerticalBlock> SPACE_VAULT_VERTICAL = BLOCKS.register("space_vault_vertical",
+            () -> new com.infinitystones.tensura.compat.create.space.SpaceVaultVerticalBlock(BlockBehaviour.Properties.ofFullCopy(SPACE_VAULT.get())));
+    public static final DeferredItem<BlockItem> SPACE_VAULT_VERTICAL_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("space_vault_vertical", SPACE_VAULT_VERTICAL);
+
     public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldControllerBlock> FOLD_CONTROLLER = BLOCKS.register("fold_controller",
             () -> new com.infinitystones.tensura.compat.create.space.FoldControllerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE)
                     .sound(SoundType.NETHERITE_BLOCK).strength(4.0F, 10.0F).requiresCorrectToolForDrops().lightLevel(s -> 7)));

@@ -66,5 +66,17 @@ public final class CreateMachineBlockEntities {
                     (pos, state) -> new com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity(CreateMachineBlockEntities.SPACE_VAULT.get(), pos, state),
                     CreateBlocks.SPACE_VAULT.get()).build(null));
 
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.SpaceTankHorizontalBlockEntity>> SPACE_TANK_HORIZONTAL =
+            BLOCK_ENTITY_TYPES.register("space_tank_horizontal", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.SpaceTankHorizontalBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.SpaceTankHorizontalBlockEntity(CreateMachineBlockEntities.SPACE_TANK_HORIZONTAL.get(), pos, state),
+                    CreateBlocks.SPACE_TANK_HORIZONTAL.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity>> SPACE_VAULT_VERTICAL =
+            BLOCK_ENTITY_TYPES.register("space_vault_vertical", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.space.SpaceVaultBlockEntity(CreateMachineBlockEntities.SPACE_VAULT_VERTICAL.get(), pos, state),
+                    CreateBlocks.SPACE_VAULT_VERTICAL.get()).build(null));
+
     private CreateMachineBlockEntities() {}
 }

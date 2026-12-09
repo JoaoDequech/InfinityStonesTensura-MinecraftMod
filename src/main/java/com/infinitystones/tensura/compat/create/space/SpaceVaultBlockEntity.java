@@ -44,6 +44,21 @@ public class SpaceVaultBlockEntity extends ItemVaultBlockEntity {
     }
 
     public int radius() { return Math.max(1, radius); }
+    public int length() { return Math.max(1, length); }
+
+    /** The vertical variant stands on Y; the normal vault lies along its placement axis like Create's. */
+    public Direction.Axis longAxis() {
+        return getBlockState().getBlock() instanceof SpaceVaultVerticalBlock ? Direction.Axis.Y : ItemVaultBlock.getVaultBlockAxis(getBlockState());
+    }
+
+    @Override
+    public Direction.Axis getMainConnectionAxis() { return longAxis(); }
+
+    @Override
+    public int getMaxLength(Direction.Axis axis, int width) {
+        if (longAxis() != Direction.Axis.Y) return super.getMaxLength(axis, width);
+        return axis == Direction.Axis.Y ? ItemVaultBlockEntity.getMaxLength(width) : getMaxWidth();
+    }
 
     @Override
     protected net.minecraft.world.phys.AABB createRenderBoundingBox() {
@@ -61,9 +76,12 @@ public class SpaceVaultBlockEntity extends ItemVaultBlockEntity {
         cap = null;
         if (!(getControllerBE() instanceof SpaceVaultBlockEntity c)) return;
         c.cap = null;
-        boolean x = ItemVaultBlock.getVaultBlockAxis(c.getBlockState()) == Direction.Axis.X;
         int r = Math.max(1, c.radius), l = Math.max(1, c.length);
-        SpaceStorage.markFaces(level, c.getBlockPos(), x ? l : r, r, x ? r : l, x ? Rotation.COUNTERCLOCKWISE_90 : Rotation.NONE, true);
+        switch (c.longAxis()) {
+            case X -> SpaceStorage.markFaces(level, c.getBlockPos(), l, r, r, Rotation.COUNTERCLOCKWISE_90::rotate, true);
+            case Y -> SpaceStorage.markFaces(level, c.getBlockPos(), r, l, r, SpaceStorage::standing, true);
+            default -> SpaceStorage.markFaces(level, c.getBlockPos(), r, r, l, d -> d, true);
+        }
     }
 
     /** The item capability: one combined inventory over every part, built from the controller like Create's vault. */
@@ -72,16 +90,16 @@ public class SpaceVaultBlockEntity extends ItemVaultBlockEntity {
             return getControllerBE() instanceof SpaceVaultBlockEntity c && c != this ? c.handler() : inventory;
         }
         if (cap != null) return cap;
-        boolean x = ItemVaultBlock.getVaultBlockAxis(getBlockState()) == Direction.Axis.X;
+        Direction.Axis ax = longAxis();
         int r = Math.max(1, radius), l = Math.max(1, length);
         List<IItemHandlerModifiable> parts = new ArrayList<>();
         for (int yy = 0; yy < r; yy++) for (int ll = 0; ll < l; ll++) for (int ww = 0; ww < r; ww++) {
-            BlockPos p = x ? worldPosition.offset(ll, yy, ww) : worldPosition.offset(ww, yy, ll);
+            BlockPos p = switch (ax) { case X -> worldPosition.offset(ll, yy, ww); case Y -> worldPosition.offset(ww, ll, yy); default -> worldPosition.offset(ww, yy, ll); };
             SpaceVaultBlockEntity part = level == null ? null : ConnectivityHandler.partAt(getType(), level, p);
             parts.add(part == null ? new ItemStackHandler() : part.getInventoryOfBlock());
         }
         cap = new VersionedInventoryWrapper(SameSizeCombinedInvWrapper.create(parts.toArray(IItemHandlerModifiable[]::new)));
-        BlockPos far = x ? worldPosition.offset(l - 1, r - 1, r - 1) : worldPosition.offset(r - 1, r - 1, l - 1);
+        BlockPos far = switch (ax) { case X -> worldPosition.offset(l - 1, r - 1, r - 1); case Y -> worldPosition.offset(r - 1, l - 1, r - 1); default -> worldPosition.offset(r - 1, r - 1, l - 1); };
         invId = new InventoryIdentifier.Bounds(BoundingBox.fromCorners(worldPosition, far));
         return cap;
     }
