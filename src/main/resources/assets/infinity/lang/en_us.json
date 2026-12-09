@@ -2346,5 +2346,13 @@
     "diary.infinity.hollow_warden.page7": "§8No date.§0\n\nMy skin went first, then my name. The Order sealed me under the Nether so the hunger would sleep. It does not sleep. It counts the living who come down the stairs. I count with it.",
     "diary.infinity.hollow_warden.page8": "§8Last page. Written with a finger.§0\n\nIf you took my glove, you will hear them soon. Do not answer. Do not bargain. Whatever they ask for, you already love it. §4I am so sorry. I am so hungry.§r",
     "diary.infinity.hollow_warden.tally": "§lTHE ONES I FED TO THE GLOVE§r\n§8(it is still empty)§0\n",
-    "diary.infinity.hollow_warden.tally_none": "No one has come down the stairs yet. I can wait. I am very good at waiting."
+    "diary.infinity.hollow_warden.tally_none": "No one has come down the stairs yet. I can wait. I am very good at waiting.",
+    "subtitles.infinity.fx.bolt_zap": "Energy crackles",
+    "subtitles.infinity.fx.portal_open": "Portal tears open",
+    "subtitles.infinity.fx.portal_close": "Portal collapses",
+    "subtitles.infinity.fx.aether_coil": "Aether coils",
+    "subtitles.infinity.fx.psi_pulse": "Psychic pulse",
+    "subtitles.infinity.fx.wraith_wail": "Spirits wail",
+    "subtitles.infinity.fx.gyro_hum": "Time hums",
+    "subtitles.infinity.fx.time_still": "Time freezes"
 }

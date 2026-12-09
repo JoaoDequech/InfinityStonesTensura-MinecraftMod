@@ -57,6 +57,7 @@ public final class FxClient {
             case FxNet.AVATAR_TINT -> { avatar = f.life(); return; }
             default -> { }
         }
+        if (f.id() == 0 || !KEYED.containsKey(f.id())) cue(f, false);
         if (f.id() != 0) {
             Inst old = KEYED.get(f.id());
             Inst n = new Inst(f);
@@ -78,6 +79,7 @@ public final class FxClient {
             Inst i = it.next();
             if (++i.age > i.f.life()) { it.remove(); continue; }
             if (i.f.kind() == FxNet.BOLT && i.age == 3) impact(i.f.b());
+            if (i.f.kind() == FxNet.PORTAL && i.age == i.f.life() - 8) cue(i.f, true);
         }
         KEYED.values().removeIf(i -> ++i.age > i.f.life());
         if (shakeLeft > 0) shakeLeft--;
@@ -122,6 +124,33 @@ public final class FxClient {
         for (Inst i : KEYED.values()) shape(d, i, pt, time, ps, buf, true);
         buf.endBatch();
         ps.popPose();
+    }
+
+    private static long lastZap;
+
+    /** Each shape's own designed sound, played where it appears (bolts of one burst share a single zap). */
+    private static void cue(FxNet.Fx f, boolean closing) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        String name; float vol, pitch = 0.92F + mc.level.random.nextFloat() * 0.16F;
+        switch (f.kind()) {
+            case FxNet.BOLT -> {
+                long now = mc.level.getGameTime();
+                if (now - lastZap < 3) return;
+                lastZap = now; name = "bolt_zap"; vol = 0.55F;
+            }
+            case FxNet.PORTAL -> { name = closing ? "portal_close" : "portal_open"; vol = 0.5F; }
+            case FxNet.AETHER -> { name = "aether_coil"; vol = 0.45F; }
+            case FxNet.PSI -> { name = "psi_pulse"; vol = 0.4F; }
+            case FxNet.WRAITHS -> { name = "wraith_wail"; vol = 0.4F; }
+            case FxNet.GYRO -> { name = "gyro_hum"; vol = 0.45F; }
+            case FxNet.STILL -> { name = "time_still"; vol = 0.45F; }
+            default -> { return; }
+        }
+        Vec3 at = f.a();
+        if (f.ea() >= 0 && mc.level.getEntity(f.ea()) instanceof Entity e) at = e.position();
+        var ev = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(com.infinitystones.tensura.InfinityStones.id("fx." + name));
+        mc.level.playLocalSound(at.x, at.y, at.z, ev, net.minecraft.sounds.SoundSource.PLAYERS, vol, pitch, false);
     }
 
     /** Bolt landing: a white flash and a spray of electric sparks that fall with gravity. */
