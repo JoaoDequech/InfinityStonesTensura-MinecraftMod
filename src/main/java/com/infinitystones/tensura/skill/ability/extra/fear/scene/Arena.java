@@ -46,6 +46,8 @@ public final class Arena {
     public final Random rnd;
     public final int[] ground = new int[N * N];
     public int spawnX, spawnY = 1, spawnZ;
+    /** Escape seals of a hand-built scene (local x, y, z); empty = the objective scatters candles around the victim. */
+    public final List<int[]> seals = new ArrayList<>();
     public final List<Flick> flicks = new ArrayList<>();
     public final List<Trigger> triggers = new ArrayList<>();
     public final List<Behavior> behaviors = new ArrayList<>();

@@ -95,6 +95,11 @@ public final class FearExtras {
         ServerLevel l = v.serverLevel();
         if (l.dimension() != FearRealm.DIM) return;
         clearCandles(live, l);
+        var seals = com.infinitystones.tensura.skill.ability.extra.fear.scene.FearScenes.seals(v.getUUID());
+        if (!seals.isEmpty()) { // Fear v2: the scene's own seals, placed by its designer
+            for (BlockPos g : seals) { l.setBlock(g, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, false), 2 | 16); live.candles.add(g); }
+            return;
+        }
         var r = v.getRandom();
         for (int i = 0; i < CANDLES; i++) {
             for (int tries = 0; tries < 12; tries++) {
@@ -108,6 +113,15 @@ public final class FearExtras {
                 break;
             }
         }
+    }
+
+    /** A new scene finished building: its seals replace the old candles when the escape objective is on. */
+    public static void sceneReady(net.minecraft.server.MinecraftServer s, java.util.UUID victim) {
+        FearLive live = FearSessions.LIVE.get(victim);
+        ServerPlayer v = s.getPlayerList().getPlayer(victim);
+        if (live == null || v == null || (live.hud & FearNet.F_REAL) == 0) return;
+        live.candles.clear(); live.lit = 0;
+        placeCandles(live, v);
     }
 
     static void clearCandles(FearLive live, ServerLevel l) {
@@ -129,7 +143,7 @@ public final class FearExtras {
         p.level().playSound(null, e.getPos(), SoundEvents.FIRECHARGE_USE, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.8F);
         live.lit++;
         live.scare(-6F);
-        if (live.lit >= CANDLES) {
+        if (live.lit >= live.candles.size()) {
             ServerPlayer c = p.server.getPlayerList().getPlayer(live.caster);
             if (c != null) c.displayClientMessage(Component.translatable("infinity.fear.escaped", p.getDisplayName()), true);
             FearSessions.release(p.server, p.getUUID(), true);

@@ -48,11 +48,15 @@ public final class FearScenes implements FearApi.Scenes {
     private static final long GEN_NANOS = 8_000_000L;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
-    private static final List<Scene> SCENES = List.of(new Mansion(), new Hospital(), new Church(), new Fair(), new Well(), new Home(),
+    private static final List<Scene> SCENES = List.of(new Mansion2(), new Hospital(), new Church(), new Fair(), new Well(), new Home(),
             new Graveyard(), new Backrooms(), new Mountain(), new Forest(), new Claims());
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Set<Long> CLEAN = new HashSet<>();
     private static final Map<UUID, Source> SOURCES = new HashMap<>();
+    private static final Map<UUID, List<BlockPos>> SEALS = new HashMap<>();
+
+    /** World positions of the escape seals of the victim's current scene (empty if the scene has none). */
+    public static List<BlockPos> seals(UUID victim) { return SEALS.getOrDefault(victim, List.of()); }
 
     private record Source(ResourceKey<Level> dim, BlockPos pos) {}
 
@@ -69,6 +73,7 @@ public final class FearScenes implements FearApi.Scenes {
         SESSIONS.clear();
         CLEAN.clear();
         SOURCES.clear();
+        SEALS.clear();
     }
 
     /**
@@ -313,7 +318,11 @@ public final class FearScenes implements FearApi.Scenes {
             if (onReady == null) return;
             Arena a = arena;
             int sx = a == null ? 0 : a.spawnX, sy = a == null ? 1 : a.spawnY, sz = a == null ? 0 : a.spawnZ;
+            List<BlockPos> sl = new ArrayList<>();
+            if (a != null) for (int[] q : a.seals) sl.add(ctx.origin().offset(q[0], q[1], q[2]));
+            SEALS.put(ctx.victim(), sl);
             onReady.accept(ctx.origin().offset(sx, sy, sz));
+            com.infinitystones.tensura.skill.ability.extra.fear.FearExtras.sceneReady(ctx.server(), ctx.victim());
         }
 
         private void flush() {
