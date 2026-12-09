@@ -32,6 +32,9 @@ public class SpacePonder implements PonderPlugin {
         helper.addStoryBoard(CreateBlocks.FOLD_CONTROLLER.getId(), "space/fold_ring", SpacePonder::foldRing);
         helper.addStoryBoard(CreateBlocks.FOLD_CASING.getId(), "space/fold_ring", SpacePonder::foldRing);
         helper.addStoryBoard(CreateBlocks.STONE_SOCKET.getId(), "space/stone_socket", SpacePonder::socket);
+        helper.addStoryBoard(CreateBlocks.VOID_CONDENSER.getId(), "space/dust_pipe", SpacePonder::dustPipe);
+        helper.addStoryBoard(CreateBlocks.FOLD_CONTROLLER.getId(), "space/dust_pipe", SpacePonder::dustPipe);
+        helper.addStoryBoard(CreateBlocks.FOLD_PORT.getId(), "space/fold_port", SpacePonder::port);
     }
 
     private static CompoundTag spaceStone() {
@@ -79,6 +82,68 @@ public class SpacePonder implements PonderPlugin {
         scene.world().modifyBlockEntityNBT(condSel, VoidCondenserBlockEntity.class, n -> n.putBoolean("Socket", true));
         scene.overlay().showText(70).text("A Space Stone seated in a Stone Socket nearby runs it without any rotation")
                 .pointAt(util.vector().topOf(sock)).placeNearTarget().colored(PonderPalette.GREEN).attachKeyFrame();
+        scene.idle(80);
+        scene.markAsFinished();
+    }
+
+    static void dustPipe(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("dust_pipe", "Piping Void Dust");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        BlockPos cond = util.grid().at(1, 2, 2), pump = util.grid().at(2, 2, 2), tank = util.grid().at(4, 2, 2), ctrl = util.grid().at(6, 2, 2);
+        Selection drive = util.select().fromTo(2, 2, 3, 3, 2, 3).add(util.select().position(pump));
+        scene.idle(10);
+        scene.world().showSection(util.select().fromTo(1, 1, 2, 1, 2, 2), Direction.DOWN);
+        scene.world().modifyBlockEntityNBT(util.select().position(cond), VoidCondenserBlockEntity.class, n -> n.putInt("Output", 64));
+        scene.idle(15);
+        scene.overlay().showText(70).text("Void Dust also flows like a fluid: one dust is 100 mB")
+                .pointAt(util.vector().topOf(cond)).placeNearTarget().colored(PonderPalette.BLUE).attachKeyFrame();
+        scene.idle(80);
+        scene.world().showSection(util.select().fromTo(2, 2, 2, 3, 2, 3), Direction.DOWN);
+        scene.idle(10);
+        scene.world().setKineticSpeed(drive, 64);
+        scene.effects().rotationSpeedIndicator(util.grid().at(3, 2, 3));
+        scene.overlay().showText(70).text("A Mechanical Pump draws the dust out of the Condenser into pipes")
+                .pointAt(util.vector().centerOf(pump)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.world().showSection(util.select().position(tank), Direction.DOWN);
+        scene.idle(10);
+        scene.overlay().showText(70).text("Glass pipes and Fluid Tanks show the drifting grains as they pass")
+                .pointAt(util.vector().centerOf(tank)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.world().showSection(util.select().fromTo(5, 2, 2, 6, 2, 2), Direction.DOWN);
+        scene.idle(10);
+        scene.overlay().showText(80).text("A Fold Controller takes piped dust straight into its reservoir to pay for crossings")
+                .pointAt(util.vector().topOf(ctrl)).placeNearTarget().colored(PonderPalette.GREEN).attachKeyFrame();
+        scene.idle(90);
+        scene.markAsFinished();
+    }
+
+    static void port(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("fold_port", "Sending items through a Fold Ring");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        BlockPos port = util.grid().at(2, 2, 2);
+        scene.idle(10);
+        scene.world().showSection(util.select().fromTo(1, 1, 2, 1, 3, 2), Direction.DOWN);
+        scene.idle(10);
+        scene.world().showSection(util.select().position(port), Direction.WEST);
+        scene.idle(10);
+        scene.overlay().showText(70).text("Attach a Fold Port to the outside of a formed Fold Ring")
+                .pointAt(util.vector().blockSurface(port, Direction.EAST)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.world().showSection(util.select().fromTo(2, 3, 2, 2, 4, 2), Direction.DOWN);
+        scene.idle(10);
+        scene.overlay().showText(80).text("Funnels, hoppers or chutes feed it: while the portal is open, items fly through it to the paired ring's port")
+                .pointAt(util.vector().topOf(port)).placeNearTarget().attachKeyFrame();
+        scene.idle(90);
+        scene.overlay().showText(80).text("The ring's filter and dust toll apply; items the filter refuses stay in the funnel instead of clogging the port")
+                .pointAt(util.vector().centerOf(port)).placeNearTarget().colored(PonderPalette.RED).attachKeyFrame();
+        scene.idle(90);
+        scene.overlay().showText(70).text("At the other ring, pull the arrivals out of its port with a hopper or funnel. Throwing items into the portal still works too")
+                .pointAt(util.vector().centerOf(port)).placeNearTarget().colored(PonderPalette.GREEN).attachKeyFrame();
         scene.idle(80);
         scene.markAsFinished();
     }

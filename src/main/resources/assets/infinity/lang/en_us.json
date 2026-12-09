@@ -2457,5 +2457,15 @@
     "infinity.jei.info.infinity_gauntlet": "Three ways. Easiest: defeat the Hollow Warden in the Nether and take the gauntlet from his hand. Trophy craft: the trophies of the five stone bosses, a Soul-Infused Netherite Ingot, two Gold-Titanium Alloy blocks and the Gauntlet Cast. Forged craft (no boss at all, but very costly): four Netherite blocks, a Heavy Core, Gold-Titanium, Dwarf Star and Uru blocks and the Gauntlet Cast. The Infinity Stones themselves can never be crafted.",
     "infinity.jei.info.infinity_gauntlet_cast": "Forged from Uru and Dwarf Star Alloy blocks around a Netherite block. Only needed to craft the gauntlet; defeating the Hollow Warden is far easier.",
     "fluid.infinity.void_dust": "Void Dust Stream",
-    "fluid_type.infinity.void_dust": "Void Dust Stream"
+    "fluid_type.infinity.void_dust": "Void Dust Stream",
+    "infinity.ponder.dust_pipe.header": "Piping Void Dust",
+    "infinity.ponder.dust_pipe.text_1": "Void Dust also flows like a fluid: one dust is 100 mB",
+    "infinity.ponder.dust_pipe.text_2": "A Mechanical Pump draws the dust out of the Condenser into pipes",
+    "infinity.ponder.dust_pipe.text_3": "Glass pipes and Fluid Tanks show the drifting grains as they pass",
+    "infinity.ponder.dust_pipe.text_4": "A Fold Controller takes piped dust straight into its reservoir to pay for crossings",
+    "infinity.ponder.fold_port.header": "Sending items through a Fold Ring",
+    "infinity.ponder.fold_port.text_1": "Attach a Fold Port to the outside of a formed Fold Ring",
+    "infinity.ponder.fold_port.text_2": "Funnels, hoppers or chutes feed it: while the portal is open, items fly through it to the paired ring's port",
+    "infinity.ponder.fold_port.text_3": "The ring's filter and dust toll apply; items the filter refuses stay in the funnel instead of clogging the port",
+    "infinity.ponder.fold_port.text_4": "At the other ring, pull the arrivals out of its port with a hopper or funnel. Throwing items into the portal still works too"
 }
