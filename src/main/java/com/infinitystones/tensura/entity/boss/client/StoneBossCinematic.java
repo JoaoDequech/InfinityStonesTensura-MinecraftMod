@@ -353,6 +353,7 @@ public final class StoneBossCinematic {
         clip += (float) ((want - clip) * (want < clip ? 0.5 : 0.12));
         eye = look.add(eye.subtract(look).scale(clip));
         if (shake > 0.02F) eye = eye.add((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        eye = CineCam.air(level, eye, look);             // never end a frame inside a block (renders black)
         Vec3 d = look.subtract(eye);
         float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90F;
         float pitch = (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);

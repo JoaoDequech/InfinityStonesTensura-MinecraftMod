@@ -185,6 +185,9 @@ public final class HollowWardenCinematic {
                 }
             }
         }
+        // the framing point sits high above the boss; under a low ceiling or against a wall it lands inside stone, and
+        // a camera pulled toward it ends up in the block (black frames). Bring it back along the ray from the chest.
+        look = CineCam.reach(w.level(), b.add(0, 1.5, 0), look, cam);
         // keep the shot clear of the temple's statues and walls: pull in front of whatever blocks the view (eased),
         // fading out while the camera hands back to the player's own eyes
         var hit = w.level().clip(new net.minecraft.world.level.ClipContext(look, eye, net.minecraft.world.level.ClipContext.Block.VISUAL,
@@ -198,6 +201,7 @@ public final class HollowWardenCinematic {
         if (shake > 0.02F) {
             eye = eye.add((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
         }
+        eye = CineCam.air(w.level(), eye, look);
         Vec3 d = look.subtract(eye);
         float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90F;
         float pitch = (float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
