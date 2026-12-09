@@ -247,6 +247,10 @@ public final class FxClient {
             case FxNet.FLARE -> {
                 if (textured) {
                     float s = f.size() * (0.4F + 0.6F * (float) Math.sin(Math.min(1, prog * 2.2) * Math.PI / 2));
+                    // a flare on (or next to) the camera fills the screen and leaves clipped half-moons at its edges
+                    double camD = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(A);
+                    a *= (float) Mth.clamp((camD - s * 0.6) / (s * 1.5 + 0.5), 0, 1);
+                    if (a <= 0.01F) return;
                     d.flare(ps, buf, A, s, c, a * (1 - prog * 0.6F), time);
                     d.flare(ps, buf, A, s * 0.45F, 0xFFFFFF, a * (1 - prog), -time * 2);
                 }

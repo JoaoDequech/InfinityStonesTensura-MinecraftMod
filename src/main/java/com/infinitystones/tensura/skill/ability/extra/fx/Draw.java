@@ -84,6 +84,8 @@ final class Draw {
     void dot(Vec3 c, float radius, float al, float white) {
         Vec3 toCam = cam.subtract(c);
         if (toCam.lengthSqr() < 1e-8) return;
+        al *= (float) Mth.clamp((toCam.length() - radius * 0.5) / (radius * 1.5 + 0.3), 0, 1);   // no screen-filling blobs up close
+        if (al <= 0.005F) return;
         Vec3 u = perp(toCam.normalize()), w = toCam.normalize().cross(u).normalize();
         int n = 14;
         for (int i = 0; i < n; i++) {
