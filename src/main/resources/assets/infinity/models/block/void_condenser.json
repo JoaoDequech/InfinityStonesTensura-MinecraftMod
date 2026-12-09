@@ -48,17 +48,23 @@
     {
       "from": [
         5,
-        0.5,
+        0.25,
         -0.5
       ],
       "to": [
         11,
-        3.5,
+        3.75,
         0
       ],
       "faces": {
         "north": {
-          "texture": "#ga"
+          "texture": "#ga",
+          "uv": [
+            0,
+            2,
+            16,
+            13
+          ]
         },
         "south": {
           "texture": "#ga"
@@ -68,27 +74,9 @@
         },
         "west": {
           "texture": "#ga"
-        }
-      }
-    },
-    {
-      "from": [
-        6.5,
-        1.2,
-        -0.6
-      ],
-      "to": [
-        9.5,
-        2.8,
-        -0.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#sw",
-          "neoforge_data": {
-            "block_light": 12,
-            "sky_light": 0
-          }
+        },
+        "up": {
+          "texture": "#ga"
         }
       }
     },

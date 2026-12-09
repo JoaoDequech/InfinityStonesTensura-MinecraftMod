@@ -51,6 +51,9 @@ public final class SpaceRenderers {
     }
 
     public static final class Condenser extends SafeBlockEntityRenderer<VoidCondenserBlockEntity> {
+        /** Shown dial value per condenser, eased toward the real fill like Create's gauges. */
+        private static final Map<VoidCondenserBlockEntity, float[]> DIAL = new WeakHashMap<>();
+
         public Condenser(BlockEntityRendererProvider.Context c) {}
         @Override
         protected void renderSafe(VoidCondenserBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
@@ -61,10 +64,16 @@ public final class SpaceRenderers {
                     .center().rotateY(angle(be, rpm, pt)).uncenter()
                     .light(light).renderInto(ms, buf.getBuffer(RenderType.solid()));
             float fill = be.fill();
+            float[] d = DIAL.computeIfAbsent(be, k -> new float[]{fill});
+            d[0] += (fill - d[0]) * 0.08F;
+            float px = 8 / 16F, py = 1.5F / 16F, pz = -0.6F / 16F;
+            CachedBuffers.partial(SpacePartials.NEEDLE, be.getBlockState())
+                    .translate(px, py, pz).rotateZ((70 - d[0] * 140) * DEG).translate(-px, -py, -pz)
+                    .light(glow(light)).renderInto(ms, buf.getBuffer(RenderType.solid()));
             if (fill > 0.01F) {
                 float y0 = 6 / 16F;
                 CachedBuffers.partial(SpacePartials.DUST, be.getBlockState())
-                        .translate(0, y0, 0).scale(1, 1 + fill * 6.5F, 1).translate(0, -y0, 0)
+                        .translate(0, y0, 0).scale(1, 1 + fill * 4F, 1).translate(0, -y0, 0)
                         .light(glow(light)).renderInto(ms, buf.getBuffer(RenderType.translucent()));
             }
         }

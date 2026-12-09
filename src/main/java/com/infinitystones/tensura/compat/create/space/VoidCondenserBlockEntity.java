@@ -28,6 +28,8 @@ import java.util.List;
  */
 public class VoidCondenserBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
     public static final int MIN_RPM = 16, WORK = 200, EYE_YIELD = 4, RESIDUE_YIELD = 32, OUT_MAX = 64;
+    /** The Space line's blue (same as Void Dust and the stone). */
+    private static final net.minecraft.core.particles.DustParticleOptions BLUE_DUST = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.30F, 0.62F, 1.0F), 0.8F);
     private ItemStack input = ItemStack.EMPTY;
     private int output, progress;
     private boolean socket;
@@ -60,14 +62,14 @@ public class VoidCondenserBlockEntity extends KineticBlockEntity implements IHav
         if (input.isEmpty() || rpm < MIN_RPM || output + dustYield(input) > OUT_MAX) { progress = 0; return; }
         progress += Math.max(1, (int) (rpm / 8));
         if (level instanceof ServerLevel sl && level.getGameTime() % 4 == 0)
-            sl.sendParticles(ParticleTypes.REVERSE_PORTAL, worldPosition.getX() + 0.5, worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5, 3, 0.25, 0.05, 0.25, 0.02);
+            sl.sendParticles(BLUE_DUST, worldPosition.getX() + 0.5, worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5, 3, 0.25, 0.05, 0.25, 0.02);
         if (progress < WORK) return;
         progress = 0;
         output += dustYield(input);
         input.shrink(1);
         level.playSound(null, worldPosition, SoundEvents.ENDER_EYE_DEATH, SoundSource.BLOCKS, 0.6F, 0.8F + level.random.nextFloat() * 0.3F);
         if (level instanceof ServerLevel sl)
-            sl.sendParticles(ParticleTypes.PORTAL, worldPosition.getX() + 0.5, worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 24, 0.3, 0.3, 0.3, 0.6);
+            sl.sendParticles(BLUE_DUST, worldPosition.getX() + 0.5, worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 18, 0.3, 0.3, 0.3, 0.02);
         setChanged(); sendData();
     }
 

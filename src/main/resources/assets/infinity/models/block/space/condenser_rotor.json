@@ -4,8 +4,8 @@
     "ax": "create:block/axis",
     "at": "create:block/axis_top",
     "ro": "infinity:block/space/rotor",
-    "bf": "infinity:block/space/brass_frame",
-    "particle": "infinity:block/space/brass_frame"
+    "bb": "create:block/brass_block",
+    "particle": "create:block/brass_block"
   },
   "elements": [
     {
@@ -42,14 +42,14 @@
     },
     {
       "from": [
-        3.5,
-        7,
-        7.5
+        3.75,
+        8,
+        7.6
       ],
       "to": [
-        12.5,
-        11,
-        8.5
+        12.25,
+        11.5,
+        8.4
       ],
       "faces": {
         "north": {
@@ -74,14 +74,14 @@
     },
     {
       "from": [
-        3.5,
-        7,
-        7.5
+        3.75,
+        8,
+        7.6
       ],
       "to": [
-        12.5,
-        11,
-        8.5
+        12.25,
+        11.5,
+        8.4
       ],
       "faces": {
         "north": {
@@ -115,14 +115,14 @@
     },
     {
       "from": [
-        7.5,
-        7,
-        3.5
+        7.6,
+        8,
+        3.75
       ],
       "to": [
-        8.5,
-        11,
-        12.5
+        8.4,
+        11.5,
+        12.25
       ],
       "faces": {
         "north": {
@@ -147,14 +147,14 @@
     },
     {
       "from": [
-        3.5,
-        7,
-        7.5
+        3.75,
+        8,
+        7.6
       ],
       "to": [
-        12.5,
-        11,
-        8.5
+        12.25,
+        11.5,
+        8.4
       ],
       "faces": {
         "north": {
@@ -188,33 +188,65 @@
     },
     {
       "from": [
-        5,
-        11,
-        5
+        5.5,
+        11.5,
+        5.5
       ],
       "to": [
-        11,
-        12,
-        11
+        10.5,
+        12.5,
+        10.5
       ],
       "faces": {
         "north": {
-          "texture": "#bf"
+          "texture": "#bb"
         },
         "south": {
-          "texture": "#bf"
+          "texture": "#bb"
         },
         "east": {
-          "texture": "#bf"
+          "texture": "#bb"
         },
         "west": {
-          "texture": "#bf"
+          "texture": "#bb"
         },
         "up": {
-          "texture": "#bf"
+          "texture": "#bb"
         },
         "down": {
-          "texture": "#bf"
+          "texture": "#bb"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        6,
+        6.5
+      ],
+      "to": [
+        9.5,
+        6.75,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bb"
+        },
+        "south": {
+          "texture": "#bb"
+        },
+        "east": {
+          "texture": "#bb"
+        },
+        "west": {
+          "texture": "#bb"
+        },
+        "up": {
+          "texture": "#bb"
+        },
+        "down": {
+          "texture": "#bb"
         }
       }
     }
