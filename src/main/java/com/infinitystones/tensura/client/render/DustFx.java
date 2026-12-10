@@ -58,6 +58,8 @@ public final class DustFx {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.isPaused() || FADING.isEmpty()) return;
         long now = mc.level.getGameTime();
+        // one shared budget per tick: a Snap fades dozens of mobs at once, and ~700 motes a tick dropped the client to 1 FPS
+        int share = Math.max(2, 90 / FADING.size());
         for (Iterator<Map.Entry<Integer, Fade>> it = FADING.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<Integer, Fade> en = it.next();
             Fade f = en.getValue();
@@ -68,7 +70,8 @@ public final class DustFx {
             AABB b = ent.getBoundingBox();
             double h = b.getYsize(), w = b.getXsize();
             int n = Mth.clamp((int) (w * h * 5 * (0.4F + p)), 2, 26);
-            if (p > 0.85F) n *= 3; // the last of the body blows away
+            if (p > 0.85F) n *= 2; // the last of the body blows away
+            n = Math.min(n, share);
             for (int i = 0; i < n; i++) {
                 // flakes peel off a band that climbs from the feet to the head
                 double y = b.minY + h * Mth.clamp(p * 1.25 - 0.12 + (RNG.nextDouble() - 0.5) * 0.3, 0, 1); // on the crumbling line
@@ -84,7 +87,7 @@ public final class DustFx {
                         f.wz * gust + tz / tl * curl + RNG.nextGaussian() * 0.01));
             }
             // a few glowing embers at the crumbling edge, drifting further than the ash
-            if (RNG.nextFloat() < 0.5F) {
+            if (RNG.nextFloat() < 0.5F / Math.max(1, FADING.size() / 4F)) {
                 double y = b.minY + h * Mth.clamp(p * 1.15, 0, 1);
                 RelicParticles.Mote em = new RelicParticles.Mote(mc.level, b.minX + RNG.nextDouble() * w, y, b.minZ + RNG.nextDouble() * b.getZsize(),
                         0xFFC27A, RelicParticles.sprite("stone_spark"), false);

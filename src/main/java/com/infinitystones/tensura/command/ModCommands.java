@@ -26,6 +26,16 @@ public final class ModCommands {
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(ctx -> place(ctx.getSource(), ResourceLocationArgument.getId(ctx, "template"),
                                         BlockPosArgument.getLoadedBlockPos(ctx, "pos"))))));
+        // Admin: heal the gauntlet arm (the Snap/Purge cooldown) of the given players.
+        event.getDispatcher().register(Commands.literal("infinity_gauntlet_heal")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.argument("targets", net.minecraft.commands.arguments.EntityArgument.players())
+                        .executes(ctx -> {
+                            var ps = net.minecraft.commands.arguments.EntityArgument.getPlayers(ctx, "targets");
+                            for (var p : ps) com.infinitystones.tensura.gauntlet.GauntletPowers.devHeal(p);
+                            ctx.getSource().sendSuccess(() -> Component.literal("Gauntlet arm healed for " + ps.size() + " player(s)"), true);
+                            return ps.size();
+                        })));
         // Ground relics: the executing armor stand shows <item> (vanilla /item replace refuses non-armour in armour slots).
         event.getDispatcher().register(Commands.literal("infinity_ground_display")
                 .requires(source -> source.hasPermission(2))

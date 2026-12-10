@@ -93,8 +93,7 @@ public final class Snap {
         // the snap: a dry crack and a cosmic boom heard by everyone, then the wave rolling out
         GauntletPowers.global(p, com.infinitystones.tensura.registry.ModSounds.SNAP_CLICK.get(), 1F, 1F);
         GauntletPowers.global(p, com.infinitystones.tensura.registry.ModSounds.SNAP_WAVE.get(), 0.8F, 1F);
-        GauntletPowers.global(p, SoundEvents.WARDEN_SONIC_BOOM, 0.7F, 0.7F);       // sub boom under the crack
-        GauntletPowers.global(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1F, 1.5F);   // crystal ring of the six stones
+        GauntletPowers.global(p, com.infinitystones.tensura.registry.ModSounds.SNAP_IMPACT.get(), 1F, 1F); // air drawn in, sub boom, six-stone chord
         com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shake(l, at, 96, 1.6F, 18);
         com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flare(l, at.add(0, 0.2, 0), 3.5F, 0xFFFFFF, 14);
         l.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, at.x, at.y, at.z, 60, 0.4, 0.5, 0.4, 0.35);
@@ -163,6 +162,10 @@ public final class Snap {
 
         private void begin(Entity e) {
             if (!e.isAlive() || e.isRemoved()) return;
+            if (!(e instanceof Player) && !watched(e)) { // nobody can see it: no show, it goes on the next tick (server-light)
+                fading.add(new Fading(e, age - FADE_TICKS, e instanceof Mob m && m.isNoAi(), e.isNoGravity(), e.isInvulnerable()));
+                return;
+            }
             fading.add(new Fading(e, age, e instanceof Mob m && m.isNoAi(), e.isNoGravity(), e.isInvulnerable()));
             if (e instanceof Mob m) { m.setNoAi(true); m.setTarget(null); }
             if (e instanceof ServerPlayer sp) sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, FADE_TICKS + 5, 6, false, false));
@@ -174,6 +177,12 @@ public final class Snap {
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(e,
                     new com.infinitystones.tensura.wheel.WheelPayloads.DustAway(e.getId(), FADE_TICKS, wx, wz));
         }
+    }
+
+    /** Some player has this body in render range (tracked, within 96 blocks): only then it crumbles on screen. */
+    static boolean watched(Entity e) {
+        for (Player p : e.level().players()) if (p.distanceToSqr(e) < 96 * 96) return true;
+        return false;
     }
 
     static void archive(SnapArchive archive, Entity e, UUID by) {

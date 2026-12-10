@@ -33,6 +33,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SNAP_CHARGE = reg("fx.snap_charge");
     public static final DeferredHolder<SoundEvent, SoundEvent> SNAP_CLICK = reg("fx.snap_click");
     public static final DeferredHolder<SoundEvent, SoundEvent> SNAP_WAVE = reg("fx.snap_wave");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SNAP_IMPACT = reg("fx.snap_impact");
     public static final DeferredHolder<SoundEvent, SoundEvent> DUST_AWAY = reg("fx.dust_away");
     public static final DeferredHolder<SoundEvent, SoundEvent> HAND_CREAK = reg("fx.hand_creak");
     public static final DeferredHolder<SoundEvent, SoundEvent> HAND_SQUEEZE = reg("fx.hand_squeeze");

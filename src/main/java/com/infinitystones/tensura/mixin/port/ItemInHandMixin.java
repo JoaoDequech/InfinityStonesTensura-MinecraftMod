@@ -60,6 +60,19 @@ public abstract class ItemInHandMixin {
         ps.mulPose(Axis.YP.rotationDegrees(f * -135F));
         ps.translate(f * 5.6F, 0F, 0F);
         if (entityRenderDispatcher.getRenderer(p) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r) {
+            float rs = GauntletPose.raise(p);
+            if (rs > 0) { // the Snap: arm and fist turn together about the fist's centre, so the fingers stand up and the snap reads
+                PoseStack fr = new PoseStack(); // the gauntlet frame (same fitting as below, without the scale) at the fist's centre
+                r.getModel().translateToHand(arm, fr);
+                fr.translate((right ? -1F : 1F) / 16F, 13.5F / 16F, 0F);
+                fr.mulPose(Axis.YP.rotationDegrees(right ? 180F : 90F));
+                fr.translate(0F, 0.95F * (com.infinitystones.tensura.client.LabTune.f("g.py", 0.5F) - 17.3F / 16F), 1.45F * (0.5F - 8.125F / 16F));
+                org.joml.Matrix4f l = new org.joml.Matrix4f(fr.last().pose());
+                org.joml.Matrix4f c = new org.joml.Matrix4f(l)
+                        .rotate(new org.joml.Quaternionf().rotationXYZ(com.infinitystones.tensura.client.LabTune.f("g.rx", 60F) * rs * Mth.DEG_TO_RAD, com.infinitystones.tensura.client.LabTune.f("g.ry", 0F) * rs * Mth.DEG_TO_RAD, com.infinitystones.tensura.client.LabTune.f("g.rz", -20F) * rs * Mth.DEG_TO_RAD))
+                        .mul(new org.joml.Matrix4f(l).invert());
+                ps.mulPose(c);
+            }
             if (right) r.renderRightHand(ps, buf, light, p); else r.renderLeftHand(ps, buf, light, p);
             // the gauntlet on that arm, fitted like GauntletLayer
             ps.pushPose();
@@ -91,10 +104,18 @@ public abstract class ItemInHandMixin {
         float s = arm == HumanoidArm.RIGHT ? 1 : -1;
         float raise = GauntletPose.raise(p);
         if (raise > 0) { // the Snap: fist lifted high in front of the face
-            ps.translate(-s * com.infinitystones.tensura.client.LabTune.f("r.x", 0.12F) * raise, com.infinitystones.tensura.client.LabTune.f("r.y", 0.32F) * raise, com.infinitystones.tensura.client.LabTune.f("r.z", -0.08F) * raise);
+            ps.translate(-s * com.infinitystones.tensura.client.LabTune.f("r.x", 0.25F) * raise, com.infinitystones.tensura.client.LabTune.f("r.y", 0.25F) * raise, com.infinitystones.tensura.client.LabTune.f("r.z", -0.35F) * raise);
             ps.mulPose(Axis.ZP.rotationDegrees(s * com.infinitystones.tensura.client.LabTune.f("r.rz", 12F) * raise));
-            ps.mulPose(Axis.XP.rotationDegrees(com.infinitystones.tensura.client.LabTune.f("r.rx", 0F) * raise));
+            ps.mulPose(Axis.XP.rotationDegrees(com.infinitystones.tensura.client.LabTune.f("r.rx", 15F) * raise));
             ps.mulPose(Axis.YP.rotationDegrees(s * com.infinitystones.tensura.client.LabTune.f("r.ry", 0F) * raise));
+            { // turn the fist about its own wrist so the fingers stand up and the snap reads
+                float px = -s * com.infinitystones.tensura.client.LabTune.f("r.px", 0F), py = com.infinitystones.tensura.client.LabTune.f("r.py", 0F), pz = com.infinitystones.tensura.client.LabTune.f("r.pz", 0F);
+                ps.translate(px, py, pz);
+                ps.mulPose(Axis.XP.rotationDegrees(com.infinitystones.tensura.client.LabTune.f("r.prx", 0F) * raise));
+                ps.mulPose(Axis.YP.rotationDegrees(s * com.infinitystones.tensura.client.LabTune.f("r.pry", 0F) * raise));
+                ps.mulPose(Axis.ZP.rotationDegrees(s * com.infinitystones.tensura.client.LabTune.f("r.prz", 0F) * raise));
+                ps.translate(-px, -py, -pz);
+            }
             float sn = GauntletPose.sinceSnap(p);
             if (sn >= 0 && sn < 0.3F) { // the snap kicks the fist back toward the eye
                 float kk = (1 - sn / 0.3F) * (1 - sn / 0.3F);
