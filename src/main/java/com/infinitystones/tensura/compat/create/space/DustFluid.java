@@ -27,6 +27,13 @@ public final class DustFluid {
 
     private static BaseFlowingFluid.Properties props() { return new BaseFlowingFluid.Properties(TYPE, SOURCE, FLOWING); }
 
+    /** Aether Dust (Reality line), drawn as drifting crimson grains. */
+    public static final DeferredHolder<FluidType, FluidType> AETHER_TYPE = TYPES.register("aether_dust", () -> new FluidType(FluidType.Properties.create()
+            .descriptionId("fluid.infinity.aether_dust").density(400).viscosity(600).lightLevel(6).canSwim(false).canDrown(false).canPushEntity(false)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> AETHER_SOURCE = FLUIDS.register("aether_dust", () -> new BaseFlowingFluid.Source(aether()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> AETHER_FLOWING = FLUIDS.register("flowing_aether_dust", () -> new BaseFlowingFluid.Flowing(aether()));
+    private static BaseFlowingFluid.Properties aether() { return new BaseFlowingFluid.Properties(AETHER_TYPE, AETHER_SOURCE, AETHER_FLOWING); }
+
     public static void register(IEventBus bus) { TYPES.register(bus); FLUIDS.register(bus); }
 
     private DustFluid() {}

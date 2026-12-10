@@ -60,6 +60,8 @@ public class SpaceJeiPlugin implements IModPlugin {
         info(reg, CreateBlocks.STONE_SOCKET_ITEM.get().getDefaultInstance(), "stone_socket");
         info(reg, CreateBlocks.FOLD_PORT_ITEM.get().getDefaultInstance(), "fold_port");
         info(reg, CreateItems.VOID_DUST.get().getDefaultInstance(), "void_dust");
+        info(reg, CreateBlocks.AETHER_DISTILLER_ITEM.get().getDefaultInstance(), "aether_distiller");
+        info(reg, CreateItems.AETHER_DUST.get().getDefaultInstance(), "aether_dust");
     }
 
     private static void info(IRecipeRegistration reg, ItemStack st, String key) {

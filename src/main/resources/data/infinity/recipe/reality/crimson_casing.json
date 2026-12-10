@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:item_application",
+  "ingredients": [
+    {
+      "item": "create:brass_casing"
+    },
+    {
+      "item": "infinity:crimson_sheet"
+    }
+  ],
+  "results": [
+    {
+      "id": "infinity:crimson_casing"
+    }
+  ]
+}

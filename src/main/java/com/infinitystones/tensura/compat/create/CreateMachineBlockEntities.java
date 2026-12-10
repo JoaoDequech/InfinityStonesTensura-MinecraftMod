@@ -38,6 +38,12 @@ public final class CreateMachineBlockEntities {
                     CreateBlocks.VOID_CONDENSER.get()).build(null));
 
     @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.AetherDistillerBlockEntity>> AETHER_DISTILLER =
+            BLOCK_ENTITY_TYPES.register("aether_distiller", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.AetherDistillerBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.AetherDistillerBlockEntity(CreateMachineBlockEntities.AETHER_DISTILLER.get(), pos, state),
+                    CreateBlocks.AETHER_DISTILLER.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
     public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.FoldControllerBlockEntity>> FOLD_CONTROLLER =
             BLOCK_ENTITY_TYPES.register("fold_controller", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.FoldControllerBlockEntity>of(
                     (pos, state) -> new com.infinitystones.tensura.compat.create.space.FoldControllerBlockEntity(CreateMachineBlockEntities.FOLD_CONTROLLER.get(), pos, state),

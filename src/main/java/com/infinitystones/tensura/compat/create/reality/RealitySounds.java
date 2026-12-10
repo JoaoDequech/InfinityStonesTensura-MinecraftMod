@@ -1,0 +1,21 @@
+package com.infinitystones.tensura.compat.create.reality;
+
+import com.infinitystones.tensura.InfinityStones;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Designed machine sounds of the Reality line (notes/create/sfx/realityfx.py). */
+public final class RealitySounds {
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, InfinityStones.MOD_ID);
+    public static final DeferredHolder<SoundEvent, SoundEvent> DISTILLER_LOOP = reg("machine.aether_distiller_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DISTILLER_BATCH = reg("machine.aether_distiller_batch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DISTILLER_FEED = reg("machine.aether_distiller_feed");
+
+    private static DeferredHolder<SoundEvent, SoundEvent> reg(String id) {
+        return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(InfinityStones.id(id)));
+    }
+
+    private RealitySounds() {}
+}

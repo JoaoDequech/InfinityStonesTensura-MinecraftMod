@@ -66,6 +66,18 @@ public final class CreateBlocks {
                     .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion()));
     public static final DeferredItem<BlockItem> VOID_CONDENSER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("void_condenser", VOID_CONDENSER);
 
+    // --- Reality line ---
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.AetherDistillerBlock> AETHER_DISTILLER = BLOCKS.register("aether_distiller",
+            () -> new com.infinitystones.tensura.compat.create.reality.AetherDistillerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 5)));
+    public static final DeferredItem<BlockItem> AETHER_DISTILLER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("aether_distiller", AETHER_DISTILLER);
+    public static final DeferredBlock<Block> CRIMSON_CASING = BLOCKS.registerSimpleBlock("crimson_casing",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(2.0F, 6.0F));
+    public static final DeferredItem<BlockItem> CRIMSON_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("crimson_casing", CRIMSON_CASING);
+    /** Half-built Reality Mechanism on the sequenced assembly belt. */
+    public static final DeferredItem<Item> INCOMPLETE_REALITY_MECHANISM = BLOCK_ITEMS.register("incomplete_reality_mechanism",
+            () -> new com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem(new Item.Properties()));
+
     public static final DeferredBlock<com.infinitystones.tensura.compat.create.space.FoldCasingBlock> FOLD_CASING = BLOCKS.register("fold_casing", () -> new com.infinitystones.tensura.compat.create.space.FoldCasingBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).sound(SoundType.NETHERITE_BLOCK)
                     .strength(3.0F, 8.0F).requiresCorrectToolForDrops().lightLevel(s -> 4).noOcclusion()));

@@ -2500,5 +2500,22 @@
   "block.infinity.space_vault_vertical": "Space Vault (Vertical)",
   "infinity.space_link.label": "Shared Storage Key",
   "infinity.space_link.goggles": "Shared storage: %s",
-  "infinity.space_link.empty": "Empty"
+  "infinity.space_link.empty": "Empty",
+    "infinity.tree.click_again": "or click the node again",
+    "block.infinity.aether_distiller": "Aether Distiller",
+    "block.infinity.crimson_casing": "Crimson Casing",
+    "item.infinity.aether_dust": "Aether Dust",
+    "item.infinity.crimson_alloy": "Crimson Alloy",
+    "item.infinity.crimson_sheet": "Crimson Sheet",
+    "item.infinity.aether_pane": "Aether Pane",
+    "item.infinity.reality_lens": "Reality Lens",
+    "item.infinity.reality_mechanism": "Reality Mechanism",
+    "item.infinity.incomplete_reality_mechanism": "Incomplete Reality Mechanism",
+    "fluid.infinity.aether_dust": "Aether Dust",
+    "subtitles.infinity.machine.aether_distiller_loop": "Aether still bubbles",
+    "subtitles.infinity.machine.aether_distiller_batch": "Aether settles",
+    "subtitles.infinity.machine.aether_distiller_feed": "Redstone sizzles",
+    "infinity.jei.info.aether_distiller": "Melts redstone into Aether Dust with at least 16 RPM from a shaft below: redstone gives 2, a redstone block 18, a Reality Residue 32. A Reality Stone seated in a Stone Socket nearby runs it with no rotation.",
+    "infinity.jei.info.aether_dust": "The Reality line's dust: made by the Aether Distiller, it flows through Create pipes as a crimson stream and feeds every Reality machine.",
+    "infinity.section.create_reality": "Create · Reality Line"
 }

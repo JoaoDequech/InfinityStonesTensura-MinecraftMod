@@ -1,0 +1,97 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "create:precision_mechanism"
+  },
+  "loops": 2,
+  "results": [
+    {
+      "chance": 100.0,
+      "id": "infinity:reality_mechanism"
+    },
+    {
+      "chance": 6.0,
+      "id": "infinity:crimson_sheet"
+    },
+    {
+      "chance": 4.0,
+      "id": "infinity:aether_dust"
+    },
+    {
+      "chance": 2.0,
+      "id": "create:precision_mechanism"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:incomplete_reality_mechanism"
+        },
+        {
+          "item": "infinity:crimson_sheet"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:incomplete_reality_mechanism"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:incomplete_reality_mechanism"
+        },
+        {
+          "item": "infinity:reality_lens"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:incomplete_reality_mechanism"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:incomplete_reality_mechanism"
+        },
+        {
+          "item": "infinity:aether_dust"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:incomplete_reality_mechanism"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "infinity:incomplete_reality_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:incomplete_reality_mechanism"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:incomplete_reality_mechanism"
+  }
+}

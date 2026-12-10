@@ -1,0 +1,101 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "hz": "infinity:block/reality/aether_haze",
+    "particle": "infinity:block/reality/aether_haze"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        6.25,
+        4.5
+      ],
+      "to": [
+        11.5,
+        13.75,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hz",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "south": {
+          "texture": "#hz",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "east": {
+          "texture": "#hz",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "west": {
+          "texture": "#hz",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "up": {
+          "texture": "#hz",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        13.75,
+        11.5
+      ],
+      "to": [
+        4.5,
+        6.25,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hz",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "south": {
+          "texture": "#hz",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "east": {
+          "texture": "#hz",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "west": {
+          "texture": "#hz",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

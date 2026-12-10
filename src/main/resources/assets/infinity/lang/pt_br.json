@@ -1981,5 +1981,17 @@
   "block.infinity.space_vault_vertical": "Cofre do Espaço (Vertical)",
   "infinity.space_link.label": "Chave de Armazenamento Compartilhado",
   "infinity.space_link.goggles": "Armazenamento compartilhado: %s",
-  "infinity.space_link.empty": "Vazio"
+  "infinity.space_link.empty": "Vazio",
+    "infinity.tree.click_again": "ou clique no nó de novo",
+    "block.infinity.aether_distiller": "Destilador de Aether",
+    "block.infinity.crimson_casing": "Revestimento Carmesim",
+    "item.infinity.aether_dust": "Pó de Aether",
+    "item.infinity.crimson_alloy": "Liga Carmesim",
+    "item.infinity.crimson_sheet": "Chapa Carmesim",
+    "item.infinity.aether_pane": "Painel de Aether",
+    "item.infinity.reality_lens": "Lente da Realidade",
+    "item.infinity.reality_mechanism": "Mecanismo da Realidade",
+    "item.infinity.incomplete_reality_mechanism": "Mecanismo da Realidade Incompleto",
+    "fluid.infinity.aether_dust": "Pó de Aether",
+    "infinity.section.create_reality": "Create · Linha da Realidade"
 }

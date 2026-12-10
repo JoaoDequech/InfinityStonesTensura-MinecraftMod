@@ -7,6 +7,8 @@ import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 public final class SpacePartials {
     public static final PartialModel[] VAULT_LOCK = new PartialModel[3], VAULT_DIAL = new PartialModel[3];
     public static PartialModel EMITTER, ROTOR, DUST, NEEDLE, IRIS, CLAW, RING;
+    /** Reality line (same baking path). */
+    public static PartialModel DISTILLER_ROTOR, DISTILLER_HAZE, DISTILLER_NEEDLE;
 
     public static void init() {
         EMITTER = PartialModel.of(InfinityStones.id("block/space/ring_emitter"));
@@ -16,6 +18,9 @@ public final class SpacePartials {
         IRIS = PartialModel.of(InfinityStones.id("block/space/controller_iris"));
         CLAW = PartialModel.of(InfinityStones.id("block/space/socket_claw"));
         RING = PartialModel.of(InfinityStones.id("block/space/socket_ring"));
+        DISTILLER_ROTOR = PartialModel.of(InfinityStones.id("block/reality/distiller_rotor"));
+        DISTILLER_HAZE = PartialModel.of(InfinityStones.id("block/reality/distiller_haze"));
+        DISTILLER_NEEDLE = PartialModel.of(InfinityStones.id("block/reality/distiller_needle"));
         for (int w = 1; w <= 3; w++) {
             VAULT_LOCK[w - 1] = PartialModel.of(InfinityStones.id("block/space_vault/lock_" + w));
             VAULT_DIAL[w - 1] = PartialModel.of(InfinityStones.id("block/space_vault/dial_" + w));

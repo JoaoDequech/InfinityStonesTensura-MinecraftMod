@@ -27,5 +27,13 @@ public final class CreateItems {
     public static final DeferredItem<Item> FOLD_CARD = ITEMS.register("fold_card",
             () -> new Item(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
+    // --- Reality line: the dust and the parts of its production chain ---
+    public static final DeferredItem<Item> AETHER_DUST = ITEMS.register("aether_dust", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> CRIMSON_ALLOY = ITEMS.register("crimson_alloy", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> CRIMSON_SHEET = ITEMS.register("crimson_sheet", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> AETHER_PANE = ITEMS.register("aether_pane", () -> new Item(new Item.Properties().stacksTo(64)));
+    public static final DeferredItem<Item> REALITY_LENS = ITEMS.register("reality_lens", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> REALITY_MECHANISM = ITEMS.register("reality_mechanism", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.RARE)));
+
     private CreateItems() {}
 }

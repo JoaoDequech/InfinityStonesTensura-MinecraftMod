@@ -34,6 +34,7 @@ public final class CreateClientRegistrar {
                 CreateMachineBlockEntities.COSMIC_REACTOR.get(),
                 CosmicReactorRenderer::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.VOID_CONDENSER.get(), SpaceRenderers.Condenser::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.AETHER_DISTILLER.get(), RealityRenderers.Distiller::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.FOLD_CONTROLLER.get(), SpaceRenderers.Controller::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.STONE_SOCKET.get(), SpaceRenderers.Socket::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.FOLD_PORT.get(), SpaceRenderers.Port::new);
@@ -52,6 +53,12 @@ public final class CreateClientRegistrar {
             @Override public net.minecraft.resources.ResourceLocation getStillTexture() { return still; }
             @Override public net.minecraft.resources.ResourceLocation getFlowingTexture() { return flow; }
         }, com.infinitystones.tensura.compat.create.space.DustFluid.TYPE.get());
+        event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+            private final net.minecraft.resources.ResourceLocation still = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(InfinityStones.MOD_ID, "block/fluid/aether_dust_still");
+            private final net.minecraft.resources.ResourceLocation flow = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(InfinityStones.MOD_ID, "block/fluid/aether_dust_flow");
+            @Override public net.minecraft.resources.ResourceLocation getStillTexture() { return still; }
+            @Override public net.minecraft.resources.ResourceLocation getFlowingTexture() { return flow; }
+        }, com.infinitystones.tensura.compat.create.space.DustFluid.AETHER_TYPE.get());
     }
 
     @SubscribeEvent
