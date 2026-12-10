@@ -22,13 +22,14 @@ public final class CreateRegistrar {
     public static void init(IEventBus modBus) {
         // Material items always registered (used by Infinity Forge even without Create)
         CreateItems.ITEMS.register(modBus);
+        RealityLineCondition.CONDITIONS.register(modBus); // always: recipe files name the condition even without Create
 
         // Decorative blocks, machines and their block entities only when Create is present
         if (CreateCompat.isLoaded()) {
             if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
                 com.infinitystones.tensura.compat.create.client.SpacePartials.init();
                 net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.infinitystones.tensura.compat.create.ponder.SpacePonder());
-                net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.infinitystones.tensura.compat.create.ponder.RealityPonder());
+                if (CreateCompat.realityLine()) net.createmod.ponder.foundation.PonderIndex.addPlugin(new com.infinitystones.tensura.compat.create.ponder.RealityPonder());
                 com.infinitystones.tensura.compat.create.client.SocketLinkFx.install();
                 net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.infinitystones.tensura.compat.create.client.GroveTargetOutline::render);
             }

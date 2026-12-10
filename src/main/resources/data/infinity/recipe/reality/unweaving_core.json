@@ -3,6 +3,9 @@
     {
       "type": "neoforge:mod_loaded",
       "modid": "create"
+    },
+    {
+      "type": "infinity:reality_line"
     }
   ],
   "type": "create:sequenced_assembly",

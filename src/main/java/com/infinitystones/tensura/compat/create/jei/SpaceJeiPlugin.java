@@ -45,7 +45,7 @@ public class SpaceJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration reg) {
         if (!CreateCompat.isLoaded()) return;
         reg.addRecipeCategories(new CondensingCategory(reg.getJeiHelpers().getGuiHelper()));
-        reg.addRecipeCategories(new TransmutingCategory(reg.getJeiHelpers().getGuiHelper()));
+        if (CreateCompat.realityLine()) reg.addRecipeCategories(new TransmutingCategory(reg.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -78,7 +78,7 @@ public class SpaceJeiPlugin implements IModPlugin {
         info(reg, CreateBlocks.BIOME_PAINTER_ITEM.get().getDefaultInstance(), "biome_painter");
         info(reg, CreateBlocks.MATTER_PRINTER_ITEM.get().getDefaultInstance(), "matter_printer");
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.level != null)
+        if (mc.level != null && CreateCompat.realityLine())
             reg.addRecipes(TRANSMUTING, mc.level.getRecipeManager().getAllRecipesFor(com.infinitystones.tensura.compat.create.reality.TransmutingRecipe.TYPE.get())
                     .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList());
         info(reg, CreateItems.UNWEAVING_CORE.get().getDefaultInstance(), "unweaving_core");
@@ -92,7 +92,17 @@ public class SpaceJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration reg) {
         if (!CreateCompat.isLoaded()) return;
         reg.addRecipeCatalysts(CONDENSING, CreateBlocks.VOID_CONDENSER_ITEM.get(), CreateBlocks.STONE_SOCKET_ITEM.get());
-        reg.addRecipeCatalysts(TRANSMUTING, CreateBlocks.TRANSMUTER_ITEM.get());
+        if (CreateCompat.realityLine()) reg.addRecipeCatalysts(TRANSMUTING, CreateBlocks.TRANSMUTER_ITEM.get());
+    }
+
+    @Override
+    public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime rt) {
+        if (!CreateCompat.isLoaded() || CreateCompat.realityLine()) return;
+        var sec = com.infinitystones.tensura.registry.TabSections.byKey("create_reality");
+        if (sec == null) return;
+        List<ItemStack> hide = sec.ids().stream().map(ResourceLocation::parse).filter(net.minecraft.core.registries.BuiltInRegistries.ITEM::containsKey)
+                .map(id -> new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id))).toList();
+        rt.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, hide);
     }
 
     static final class CondensingCategory implements IRecipeCategory<Condensing> {

@@ -70,6 +70,7 @@ public final class TabSections {
     static void fill(CreativeModeTab.Output out, List<Section> sections) {
         int n = 0, uid = 0;
         for (Section sec : sections) {
+            if (sec.key().equals("create_reality") && !com.infinitystones.tensura.compat.create.CreateCompat.realityLine()) continue;
             List<Item> items = sec.ids().stream().map(ResourceLocation::parse).filter(BuiltInRegistries.ITEM::containsKey).map(BuiltInRegistries.ITEM::get).toList();
             if (items.isEmpty()) continue;
             while (n % 9 != 0) { out.accept(banner("", uid++), CreativeModeTab.TabVisibility.PARENT_TAB_ONLY); n++; }

@@ -24,5 +24,8 @@ public final class CreateCompat {
         return isLoaded() && ModList.get().isLoaded("create_aeronautics");
     }
 
+    /** The Reality machine line is still being finished: public builds keep it out of tabs, JEI, Ponder and recipes; dev builds show it. */
+    public static boolean realityLine() { return Boolean.getBoolean("infinity.dev"); }
+
     private CreateCompat() {}
 }
