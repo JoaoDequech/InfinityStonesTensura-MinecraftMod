@@ -27,6 +27,8 @@ public final class PowerNet {
     public static final int RAINBOW = 1, RAYS = 2, SIMPLE = 4, GLYPHS_ONLY = 8;
     /** NUKE style bit: the full nuclear animation (mushroom cloud, condensation ring, dust wall, ash, delayed sound, white-out). */
     public static final int FULL_NUKE = 1;
+    /** NUKE style bits: CELESTIAL = the cinematic strike (no circles: converging stars, singularity, braided beam); SIX = in the six stone colours. */
+    public static final int CELESTIAL = 2, SIX = 4;
     /** Stone colours in wheel order (mind, power, space, reality, soul, time). */
     public static final int[] STONE_COLORS = {0xF2D02B, 0xA43CE6, 0x2F8CFF, 0xE22B3B, 0xF28A1A, 0x2BD56A};
 
@@ -78,6 +80,11 @@ public final class PowerNet {
     /** The full Celestial Nuke sky sequence; impact at fireTick. Sent far (sky effect visible from 224 blocks). */
     public static void nuke(ServerLevel l, int id, Vec3 sky, Vec3 ground, Vec3 caster, float radius, int fireTick, int life, int color, int accent, boolean full) {
         send(l, ground, 224, msg(NUKE, id, full ? FULL_NUKE : 0, color, accent, life, radius, fireTick, sky, ground, caster, -1));
+    }
+
+    /** Same, with explicit NUKE style bits; sent to everyone within {@code range}. */
+    public static void nuke(ServerLevel l, int id, Vec3 sky, Vec3 ground, Vec3 caster, float radius, int fireTick, int life, int color, int accent, int style, double range) {
+        send(l, ground, range, msg(NUKE, id, style, color, accent, life, radius, fireTick, sky, ground, caster, -1));
     }
 
     /** Layered magic circle in the plane of normal; follows entity (centre = entity pos + a) when given. */

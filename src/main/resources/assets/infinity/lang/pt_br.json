@@ -529,7 +529,7 @@
     "ability.infinity.power_stone.celestial_nuke.setting.1": "Pequena (cratera 8)",
     "ability.infinity.power_stone.celestial_nuke.setting.2": "Média (cratera 14)",
     "ability.infinity.power_stone.celestial_nuke.setting.3": "Grande (cratera 24)",
-    "ability.infinity.power_stone.celestial_nuke.setting.4": "Nuke",
+    "ability.infinity.power_stone.celestial_nuke.setting.4": "Devastação (cratera 40)",
     "ability.infinity.power_stone.cataclysm_forge.title": "Forja de Cataclismos",
     "ability.infinity.power_stone.cataclysm_forge.description": "Esq.: começa a forjar um orbe que absorve o ambiente (até 4 s); esq. de novo: arremessa no ponto mirado. Dir.: cancela. Vira Tempestade, Inferno, Maré, Nevasca ou Terremoto conforme o lugar. scroll: tamanho 1–3.",
     "ability.infinity.power_stone.cataclysm_forge.setting": "Tamanho",
@@ -2154,5 +2154,12 @@
     "subtitles.infinity.fx.dust_away": "Corpo vira pó",
     "subtitles.infinity.fx.hand_creak": "Manopla gigante range",
     "subtitles.infinity.fx.hand_squeeze": "Manopla gigante aperta",
-    "subtitles.infinity.fx.hand_slam": "Punho gigante se fecha"
+    "subtitles.infinity.fx.hand_slam": "Punho gigante se fecha",
+    "ability.infinity.power_stone.celestial_nuke.setting.5": "Nuke (cratera 52)",
+    "ability.infinity.power_stone.celestial_nuke.setting.6": "Bring Them Hell",
+    "infinity.extra.power.nuke.need_complete": "Esta escala precisa da manopla completa",
+    "subtitles.infinity.fx.nuke_charge": "O céu acumula poder",
+    "subtitles.infinity.fx.nuke_implode": "Tudo colapsa num ponto",
+    "subtitles.infinity.fx.nuke_blast": "Detonação colossal",
+    "subtitles.infinity.fx.hell_roar": "O chão se abre para o inferno"
 }

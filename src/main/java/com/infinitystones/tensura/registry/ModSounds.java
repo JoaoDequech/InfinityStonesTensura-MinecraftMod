@@ -37,6 +37,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HAND_CREAK = reg("fx.hand_creak");
     public static final DeferredHolder<SoundEvent, SoundEvent> HAND_SQUEEZE = reg("fx.hand_squeeze");
     public static final DeferredHolder<SoundEvent, SoundEvent> HAND_SLAM = reg("fx.hand_slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_CHARGE = reg("fx.nuke_charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_IMPLODE = reg("fx.nuke_implode");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NUKE_BLAST = reg("fx.nuke_blast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HELL_ROAR = reg("fx.hell_roar");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(InfinityStones.id(name)));

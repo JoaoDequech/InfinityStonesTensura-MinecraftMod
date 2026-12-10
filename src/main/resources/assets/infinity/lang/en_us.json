@@ -144,7 +144,7 @@
     "ability.infinity.power_stone.celestial_nuke.setting.1": "Small (crater 8)",
     "ability.infinity.power_stone.celestial_nuke.setting.2": "Medium (crater 14)",
     "ability.infinity.power_stone.celestial_nuke.setting.3": "Large (crater 24)",
-    "ability.infinity.power_stone.celestial_nuke.setting.4": "Nuke",
+    "ability.infinity.power_stone.celestial_nuke.setting.4": "Devastation (crater 40)",
     "ability.infinity.power_stone.celestial_nuke.title": "Celestial Annihilation",
     "ability.infinity.power_stone.convergence.description": "Conjunction: Power + any other carried stone. Each stone becomes an orb that converges above your head and fires a braided beam at the aim. Damage grows with the stones: 12% of max HP with 2, 18% with 3, 26% with 4, 35% with 5; with all 6 it ignores every resistance.",
     "ability.infinity.power_stone.convergence.title": "Convergence",
@@ -2756,5 +2756,12 @@
     "subtitles.infinity.fx.dust_away": "Body turns to dust",
     "subtitles.infinity.fx.hand_creak": "Giant gauntlet creaks",
     "subtitles.infinity.fx.hand_squeeze": "Giant gauntlet squeezes",
-    "subtitles.infinity.fx.hand_slam": "Giant fist slams shut"
+    "subtitles.infinity.fx.hand_slam": "Giant fist slams shut",
+    "ability.infinity.power_stone.celestial_nuke.setting.5": "Nuke (crater 52)",
+    "ability.infinity.power_stone.celestial_nuke.setting.6": "Bring Them Hell",
+    "infinity.extra.power.nuke.need_complete": "This scale needs the complete gauntlet",
+    "subtitles.infinity.fx.nuke_charge": "The sky gathers power",
+    "subtitles.infinity.fx.nuke_implode": "Everything collapses to a point",
+    "subtitles.infinity.fx.nuke_blast": "Colossal detonation",
+    "subtitles.infinity.fx.hell_roar": "The ground opens into hell"
 }

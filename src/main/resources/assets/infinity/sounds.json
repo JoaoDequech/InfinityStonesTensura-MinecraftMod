@@ -3396,5 +3396,33 @@
       "infinity:fx/hand_slam2"
     ],
     "subtitle": "subtitles.infinity.fx.hand_slam"
+  },
+  "fx.nuke_charge": {
+    "sounds": [
+      "infinity:fx/nuke_charge1",
+      "infinity:fx/nuke_charge2"
+    ],
+    "subtitle": "subtitles.infinity.fx.nuke_charge"
+  },
+  "fx.nuke_implode": {
+    "sounds": [
+      "infinity:fx/nuke_implode1",
+      "infinity:fx/nuke_implode2"
+    ],
+    "subtitle": "subtitles.infinity.fx.nuke_implode"
+  },
+  "fx.nuke_blast": {
+    "sounds": [
+      "infinity:fx/nuke_blast1",
+      "infinity:fx/nuke_blast2"
+    ],
+    "subtitle": "subtitles.infinity.fx.nuke_blast"
+  },
+  "fx.hell_roar": {
+    "sounds": [
+      "infinity:fx/hell_roar1",
+      "infinity:fx/hell_roar2"
+    ],
+    "subtitle": "subtitles.infinity.fx.hell_roar"
   }
 }

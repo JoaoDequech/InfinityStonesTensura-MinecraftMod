@@ -6,8 +6,8 @@
       "title": "@ability.infinity.power_stone.celestial_nuke.title", "description": "@ability.infinity.power_stone.celestial_nuke.description",
       "icon": "minecraft:nether_star", "cost": { "type": "item", "item": "infinity:aspects_of_existance", "amount": 32 }, "parents": ["cosmic_resonance"], "requires_stones": [],
       "activation": "press", "cooldown_ticks": 0, "in_tree": true, "in_bar": true, "gui_position": [0, -4.5], "aim": true,
-      "settings": {"min": 1, "max": 4, "cap1": 2, "step": 1, "default": 1, "label": "ability.infinity.power_stone.celestial_nuke.setting",
-        "values": ["ability.infinity.power_stone.celestial_nuke.setting.1", "ability.infinity.power_stone.celestial_nuke.setting.2", "ability.infinity.power_stone.celestial_nuke.setting.3", "ability.infinity.power_stone.celestial_nuke.setting.4"]},
+      "settings": {"min": 1, "max": 6, "cap1": 2, "step": 1, "default": 1, "label": "ability.infinity.power_stone.celestial_nuke.setting",
+        "values": ["ability.infinity.power_stone.celestial_nuke.setting.1", "ability.infinity.power_stone.celestial_nuke.setting.2", "ability.infinity.power_stone.celestial_nuke.setting.3", "ability.infinity.power_stone.celestial_nuke.setting.4", "ability.infinity.power_stone.celestial_nuke.setting.5", "ability.infinity.power_stone.celestial_nuke.setting.6"]},
       "commands": [], "first_tick_commands": [], "last_tick_commands": []
     },
     {

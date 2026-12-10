@@ -44,7 +44,7 @@ public final class NukeCloud {
         Vec3 B = f.b();
         float R = f.size();
         double dist = mc.player.position().distanceTo(B);
-        if (tt == 0) scheduleSounds(mc, B, R, dist);
+        if (tt == 0) scheduleSounds(mc, B, R, dist, (f.style() & PowerNet.CELESTIAL) != 0);
         if (tt < 0 || tt > TOTAL) return;
         ParticleStatus ps = mc.options.particles().get();
         if (ps == ParticleStatus.MINIMAL || dist > 420) return;
@@ -153,10 +153,11 @@ public final class NukeCloud {
 
     // ---------------------------------------------------------------- sound: delayed by distance
 
-    private static void scheduleSounds(Minecraft mc, Vec3 B, float R, double dist) {
+    private static void scheduleSounds(Minecraft mc, Vec3 B, float R, double dist, boolean celestial) {
         long delay = (long) Math.max(0, (dist - 12) / SOUND_SPEED);
         float vol = (float) Mth.clamp(2.0 + dist / 14.0, 2.0, 40.0); // volume > 1 widens the audible range (16 blocks per 1.0)
         float far = (float) Mth.clamp(1.0 - dist / 520.0, 0.25, 1.0);
+        if (celestial) SOUNDS.add(new Pending(clock + delay, com.infinitystones.tensura.registry.ModSounds.NUKE_BLAST.get(), vol * 0.9F * far + 1F, R > 60 ? 0.8F : 1F, B));
         SOUNDS.add(new Pending(clock + delay, SoundEvents.GENERIC_EXPLODE.value(), vol * 0.7F * far + 1F, 0.45F, B));
         SOUNDS.add(new Pending(clock + delay + 2, SoundEvents.WARDEN_SONIC_BOOM, vol * 0.55F * far + 1F, 0.5F, B));
         SOUNDS.add(new Pending(clock + delay + 6, SoundEvents.LIGHTNING_BOLT_THUNDER, vol * 0.7F * far + 1F, 0.55F, B));
