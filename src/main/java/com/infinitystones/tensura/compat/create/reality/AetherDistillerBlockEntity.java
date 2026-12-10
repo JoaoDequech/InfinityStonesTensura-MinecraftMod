@@ -37,6 +37,8 @@ public class AetherDistillerBlockEntity extends DustMakerBlockEntity {
     @Override protected ChatFormatting nameColour() { return ChatFormatting.RED; }
     @Override protected int[] yields() { return new int[]{REDSTONE_YIELD, RESIDUE_YIELD}; }
     @Override protected void onBatch(ServerLevel sl) {
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, 10, 0.2, 0.05, 0.2, 0.15);
+        sl.sendParticles(net.minecraft.core.particles.ParticleTypes.DRIPPING_LAVA, worldPosition.getX() + 0.5, worldPosition.getY() + 0.95, worldPosition.getZ() + 0.5, 4, 0.2, 0, 0.2, 0);
         sl.playSound(null, worldPosition, RealitySounds.DISTILLER_BATCH.get(), SoundSource.BLOCKS, 0.7F, 0.92F + sl.random.nextFloat() * 0.16F);
     }
 }

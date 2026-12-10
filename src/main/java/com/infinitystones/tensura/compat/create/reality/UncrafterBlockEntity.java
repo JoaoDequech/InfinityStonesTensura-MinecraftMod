@@ -48,7 +48,7 @@ import java.util.List;
 public class UncrafterBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
     public static final int MIN_RPM = 32, WORK = 160, AETHER_MAX = 64, AETHER_COST = 1;
     public static final TagKey<Item> BLACKLIST = TagKey.create(Registries.ITEM, InfinityStones.id("uncraft_blacklist"));
-    static final DustParticleOptions CRIMSON = new DustParticleOptions(new Vector3f(0.89F, 0.17F, 0.23F), 1.0F);
+    public static final DustParticleOptions CRIMSON = new DustParticleOptions(new Vector3f(0.89F, 0.17F, 0.23F), 1.0F);
 
     private ItemStack input = ItemStack.EMPTY;
     /** The job in progress: the item taken apart, and its ingredients in their 3x3 grid places (synced for the animation). */
@@ -183,6 +183,16 @@ public class UncrafterBlockEntity extends KineticBlockEntity implements IHaveGog
     private void shatter() {
         level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 0.8, worldPosition.getZ() + 0.5,
                 RealitySounds.UNCRAFTER_SHATTER.get(), SoundSource.BLOCKS, 0.7F, 1F, false);
+        double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 0.62, z = worldPosition.getZ() + 0.5;
+        if (!job.isEmpty()) for (int i = 0; i < 24; i++) {                // the item splinters into its own pieces
+            double a = level.random.nextDouble() * Math.PI * 2, s = 0.08 + level.random.nextDouble() * 0.12;
+            level.addParticle(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, job),
+                    x, y, z, Math.cos(a) * s, 0.05 + level.random.nextDouble() * 0.18, Math.sin(a) * s);
+        }
+        for (int i = 0; i < 18; i++)
+            level.addParticle(CRIMSON, x + (level.random.nextDouble() - 0.5) * 0.5, y + (level.random.nextDouble() - 0.3) * 0.5,
+                    z + (level.random.nextDouble() - 0.5) * 0.5, 0, 0.02, 0);
+        level.addParticle(net.minecraft.core.particles.ParticleTypes.FLASH, x, y, z, 0, 0, 0);
     }
 
     /** Room in the output for every ingredient of a grid. */

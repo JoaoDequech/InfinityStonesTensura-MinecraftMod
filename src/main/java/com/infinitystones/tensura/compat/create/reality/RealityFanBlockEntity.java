@@ -143,6 +143,12 @@ public class RealityFanBlockEntity extends EncasedFanBlockEntity implements IHav
     @Override
     public void tick() {
         super.tick();
+        if (level != null && level.isClientSide && rewritten() != null && getSpeed() != 0 && level.random.nextInt(3) == 0) {
+            // Aether wisps leak from the four corner tubes while the air is rewritten
+            int c = level.random.nextInt(4);
+            double x = worldPosition.getX() + (c % 2 == 0 ? 0.06 : 0.94), z = worldPosition.getZ() + (c < 2 ? 0.06 : 0.94);
+            level.addParticle(com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity.CRIMSON, x, worldPosition.getY() + 0.1 + level.random.nextDouble() * 0.8, z, 0, 0.02, 0);
+        }
         if (level == null || level.isClientSide) return;
         if (level.getGameTime() % 20 == 0) {
             boolean s = SocketIndex.powered(level, worldPosition, Stone.REALITY);
