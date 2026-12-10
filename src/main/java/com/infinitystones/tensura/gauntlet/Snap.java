@@ -48,7 +48,6 @@ import java.util.UUID;
 public final class Snap {
     static final ResourceKey<Level> SOULWORLD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse("infinity:soulworld"));
     static final String SNAPPED = "infinity_snapped";
-    private static final Vector3f WHITE = new Vector3f(0.92F, 0.9F, 0.85F);
 
     public static boolean snap(ServerPlayer p) {
         if (!GauntletPowers.ready(p, true)) return false;
@@ -83,45 +82,91 @@ public final class Snap {
     }
 
     private static void start(ServerPlayer p, List<Entity> victims, String doneKey) {
-        Collections.shuffle(victims);
         ServerLevel l = p.serverLevel();
-        Fx.at(l, ParticleTypes.FLASH, p.position().add(0, 1, 0), 1, 0, 0);
-        Fx.at(l, ParticleTypes.FIREWORK, p.position().add(0, 1, 0), 100, 0.3, 0.25);
+        Vec3 at = p.position().add(0, 1, 0);
+        // the release: a white wave of all six stones rolls out from the caster (no damage, no block touched)
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flashAround(l, at, 96, 0xFFFFFF, 0.55F, 6);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(l, at, WAVE_RADIUS, 0xFFFFFFFF, WAVE_TICKS);
+        int k = 0;
+        for (com.infinitystones.tensura.skill.Stone s : com.infinitystones.tensura.skill.Stone.values())
+            com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(l, at, WAVE_RADIUS * (0.55F + 0.07F * k++), s.color(), WAVE_TICKS - 4 + k);
         GauntletPowers.global(p, SoundEvents.FIREWORK_ROCKET_BLAST, 0.7F, 2F);
         GauntletPowers.global(p, SoundEvents.WITHER_SPAWN, 0.5F, 1F);
         GauntletPowers.global(p, SoundEvents.TRIDENT_THUNDER.value(), 0.6F, 0F);
         GauntletPowers.burn(p);
-        Effects.add(new Dust(l, p.getUUID(), victims, doneKey));
+        // victims near the caster go as the wave reaches them; the rest of the world right after it passes
+        Collections.shuffle(victims);
+        double speed = WAVE_RADIUS / (double) WAVE_TICKS;
+        List<Victim> order = new ArrayList<>(victims.size());
+        for (Entity e : victims) {
+            int delay = e.level() == l ? (int) Math.min(WAVE_TICKS + 10, e.position().distanceTo(p.position()) / speed) : WAVE_TICKS + 10;
+            order.add(new Victim(e, delay));
+        }
+        order.sort(java.util.Comparator.comparingInt(Victim::delay));
+        Vec3 look = p.getLookAngle();
+        Effects.add(new Dust(l, p.getUUID(), order, doneKey, (float) look.x, (float) look.z));
     }
 
-    /** Turns the victims to dust a few at a time (all gone in ~5 s), archiving each one. */
+    static final float WAVE_RADIUS = 48F;
+    static final int WAVE_TICKS = 32, FADE_TICKS = 50;
+
+    record Victim(Entity e, int delay) {}
+
+    /**
+     * Each victim freezes and turns to dust in the wind ({@code WheelPayloads.DustAway}, drawn by the client) for
+     * {@link #FADE_TICKS}, then is archived (players: sent to the Soulworld). AI/gravity/invulnerability are restored
+     * before archiving so a creature brought back is normal again.
+     */
     static final class Dust extends Effects.Effect {
-        final List<Entity> queue; final String doneKey; final int perTick; int gone;
-        Dust(ServerLevel l, UUID owner, List<Entity> queue, String doneKey) {
+        final List<Victim> queue; final String doneKey; final int perTick; final float wx, wz; int gone, next;
+        final List<Fading> fading = new ArrayList<>();
+        record Fading(Entity e, int startAge, boolean noAi, boolean noGravity, boolean invulnerable) {}
+
+        Dust(ServerLevel l, UUID owner, List<Victim> queue, String doneKey, float wx, float wz) {
             super(l, owner, 0);
-            this.queue = queue; this.doneKey = doneKey; this.perTick = Math.max(1, queue.size() / 100 + 1);
+            this.queue = queue; this.doneKey = doneKey; this.perTick = Math.max(2, queue.size() / 80 + 2);
+            double len = Math.sqrt(wx * wx + wz * wz);
+            this.wx = len < 1e-3 ? 1 : (float) (wx / len); this.wz = len < 1e-3 ? 0 : (float) (wz / len);
         }
 
         @Override protected void tick() {
-            if (age < 20) return; // the snap echoes first
-            SnapArchive archive = SnapArchive.get(level.getServer());
-            for (int i = 0; i < perTick && !queue.isEmpty(); i++) {
-                Entity e = queue.remove(queue.size() - 1);
-                if (!e.isAlive() || e.isRemoved()) continue;
+            int since = age - 6; // a beat after the flash, the wave starts eating
+            for (int n = 0; n < perTick * 3 && next < queue.size() && queue.get(next).delay() <= since; n++) begin(queue.get(next++).e());
+            SnapArchive archive = null;
+            for (java.util.Iterator<Fading> it = fading.iterator(); it.hasNext(); ) {
+                Fading f = it.next();
+                Entity e = f.e();
+                if (!e.isAlive() || e.isRemoved()) { it.remove(); continue; }
+                if (!(e instanceof Player)) e.setDeltaMovement(Vec3.ZERO);
+                if (age - f.startAge() < FADE_TICKS) continue;
+                it.remove();
+                if (e instanceof Mob m) m.setNoAi(f.noAi());
+                e.setNoGravity(f.noGravity());
+                e.setInvulnerable(f.invulnerable());
                 ServerLevel el = (ServerLevel) e.level();
                 Vec3 c = e.position().add(0, e.getBbHeight() / 2, 0);
-                el.sendParticles(new net.minecraft.core.particles.DustParticleOptions(WHITE, 1.4F), c.x, c.y, c.z, 30, e.getBbWidth() * 0.5, e.getBbHeight() * 0.4, e.getBbWidth() * 0.5, 0.02);
-                el.sendParticles(ParticleTypes.ASH, c.x, c.y, c.z, 20, 0.4, 0.5, 0.4, 0.02);
-                if (gone % 8 == 0) Fx.sound(el, c, SoundEvents.SAND_BREAK, 0.4F, 0.6F);
+                if (gone % 6 == 0) Fx.sound(el, c, SoundEvents.SAND_BREAK, 0.4F, 0.6F);
                 if (e instanceof ServerPlayer victim) sendAway(victim, owner);
-                else archive(archive, e, owner);
+                else { if (archive == null) archive = SnapArchive.get(level.getServer()); archive(archive, e, owner); }
                 gone++;
             }
-            if (queue.isEmpty()) {
+            if (next >= queue.size() && fading.isEmpty()) {
                 ServerPlayer o = ownerPlayer();
                 if (o != null) Fx.bar(o, doneKey, gone);
                 kill();
             }
+        }
+
+        private void begin(Entity e) {
+            if (!e.isAlive() || e.isRemoved()) return;
+            fading.add(new Fading(e, age, e instanceof Mob m && m.isNoAi(), e.isNoGravity(), e.isInvulnerable()));
+            if (e instanceof Mob m) { m.setNoAi(true); m.setTarget(null); }
+            if (e instanceof ServerPlayer sp) sp.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, FADE_TICKS + 5, 6, false, false));
+            e.setNoGravity(true);
+            e.setInvulnerable(true);
+            e.setDeltaMovement(Vec3.ZERO);
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(e,
+                    new com.infinitystones.tensura.wheel.WheelPayloads.DustAway(e.getId(), FADE_TICKS, wx, wz));
         }
     }
 

@@ -54,7 +54,9 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
     /** Draws the gauntlet in model space (0..1 block, fingers +Y, back of the hand +Z). */
     public static void render(PoseStack pose, MultiBufferSource buf, int light, int overlay, @Nullable Player holder, ItemDisplayContext ctx) {
         VertexConsumer vc = buf.getBuffer(Sheets.translucentItemSheet());
-        GlowFx.renderModel(GlowFx.baked("item/gauntlet/base"), pose, vc, light, overlay, 1F, 1F, 1F, 1F);
+        float curl = holder == null ? 0F : GauntletPose.curl(holder);
+        if (curl < 0.01F) GlowFx.renderModel(GlowFx.baked("item/gauntlet/base"), pose, vc, light, overlay, 1F, 1F, 1F, 1F);
+        else fist(pose, vc, light, overlay, curl);
         int mask = holder == null ? 0 : mask(holder);
         boolean world = GlowFx.inWorld(ctx);
         float time = GlowFx.seconds();
@@ -85,6 +87,46 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
             float p = GlowFx.pulse(1.4F, 0);
             GlowFx.billboard(pose, buf, GlowFx.HALO, world, 0.5F, 0.55F, 0.6F, 0.7F + 0.08F * p, GlowFx.GOLD, (0.16F + 0.14F * p) * gui, 0);
         }
+    }
+
+    private static final String[] FINGERS = {"soul", "reality", "space", "power"}; // little finger .. index (x 5, 7, 9, 11 px)
+
+    /**
+     * The gauntlet split into palm + finger segments (notes/tools/gauntlet_split.py), each segment turned about its
+     * joint: fingers curl toward the palm (-Z) little finger first, the thumb folds across them. curl 0..1.
+     */
+    private static void fist(PoseStack pose, VertexConsumer vc, int light, int overlay, float curl) {
+        GlowFx.renderModel(GlowFx.baked("item/gauntlet/palm"), pose, vc, light, overlay, 1F, 1F, 1F, 1F);
+        for (int i = 0; i < FINGERS.length; i++) {
+            float c = Mth.clamp((curl - 0.05F * i) / 0.85F, 0F, 1F);
+            float x = (5 + 2 * i) / 16F;
+            pose.pushPose();
+            joint(pose, x, 11F / 16F, 8.25F / 16F, com.mojang.math.Axis.XP.rotationDegrees(-80F * c));
+            segment(pose, vc, light, overlay, FINGERS[i] + "_1");
+            joint(pose, x, 14F / 16F, 8.25F / 16F, com.mojang.math.Axis.XP.rotationDegrees(-95F * c));
+            segment(pose, vc, light, overlay, FINGERS[i] + "_2");
+            joint(pose, x, 15.85F / 16F, 7.48F / 16F, com.mojang.math.Axis.XP.rotationDegrees(-70F * c));
+            segment(pose, vc, light, overlay, FINGERS[i] + "_3");
+            pose.popPose();
+        }
+        float t = Mth.clamp((curl - 0.25F) / 0.75F, 0F, 1F); // the thumb closes last, over the fingers
+        pose.pushPose();
+        joint(pose, 12F / 16F, 4.5F / 16F, 8.25F / 16F, com.mojang.math.Axis.YP.rotationDegrees(75F * t));
+        joint(pose, 12F / 16F, 4.5F / 16F, 8.25F / 16F, com.mojang.math.Axis.ZP.rotationDegrees(40F * t));
+        segment(pose, vc, light, overlay, "thumb_1");
+        joint(pose, 14.45F / 16F, 7.81F / 16F, 8.25F / 16F, com.mojang.math.Axis.ZP.rotationDegrees(40F * t));
+        segment(pose, vc, light, overlay, "thumb_2");
+        pose.popPose();
+    }
+
+    private static void joint(PoseStack pose, float x, float y, float z, org.joml.Quaternionf q) {
+        pose.translate(x, y, z);
+        pose.mulPose(q);
+        pose.translate(-x, -y, -z);
+    }
+
+    private static void segment(PoseStack pose, VertexConsumer vc, int light, int overlay, String name) {
+        GlowFx.renderModel(GlowFx.baked("item/gauntlet/seg_" + name), pose, vc, light, overlay, 1F, 1F, 1F, 1F);
     }
 
     // --------------------------------------------------------------- which stones the wearer carries (cached per tick)

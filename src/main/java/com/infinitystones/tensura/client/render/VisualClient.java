@@ -29,6 +29,11 @@ public final class VisualClient {
             event.register(GlowFx.model("item/gauntlet/gem_" + s.key));
         }
         event.register(GlowFx.model("item/gauntlet/base"));
+        event.register(GlowFx.model("item/gauntlet/palm"));
+        for (String f : new String[]{"soul", "reality", "space", "power"})
+            for (int n = 1; n <= 3; n++) event.register(GlowFx.model("item/gauntlet/seg_" + f + "_" + n));
+        event.register(GlowFx.model("item/gauntlet/seg_thumb_1"));
+        event.register(GlowFx.model("item/gauntlet/seg_thumb_2"));
         event.register(GlowFx.model("item/base/eye_of_agamotto"));
         for (String carrier : VisualLayout.CARRIERS.keySet()) event.register(GlowFx.model("item/base/" + carrier));
     }

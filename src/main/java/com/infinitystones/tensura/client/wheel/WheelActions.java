@@ -65,6 +65,8 @@ public final class WheelActions {
             PacketDistributor.sendToServer(new WheelPayloads.Use(stone, nodeId, 2));
             return Outcome.STAY_OPEN;
         }
+        // the Snap is held and released with the attack button (fist closes, release snaps, right click cancels)
+        if (n.id().equals("gauntlet_snap")) { com.infinitystones.tensura.client.render.SnapCharge.arm(stone, nodeId); return Outcome.CLOSE; }
         if (AbilityMeta.needsAim(n)) { AimMode.start(stone, nodeId, alt); return Outcome.CLOSE; }
         PacketDistributor.sendToServer(new WheelPayloads.Use(stone, nodeId, alt ? 2 : 0));
         com.infinitystones.tensura.client.render.GauntletFx.pulse(stone);

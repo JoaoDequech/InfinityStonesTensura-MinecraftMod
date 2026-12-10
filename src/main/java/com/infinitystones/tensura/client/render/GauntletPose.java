@@ -1,0 +1,81 @@
+package com.infinitystones.tensura.client.render;
+
+import com.infinitystones.tensura.skill.Stone;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * How closed the gauntlet's fist is (0 open .. 1 fist) for any player, plus the tiny six-colour motes that orbit the
+ * hand while the Snap charges. The local player's charge comes from {@link SnapCharge}; other players' from the
+ * server relay ({@link #remoteCharge}).
+ */
+public final class GauntletPose {
+    /** Time to close the fist while charging the Snap. */
+    public static final long CHARGE_MS = 1200;
+    private static final Map<Integer, Long> REMOTE = new HashMap<>();
+    private static final RandomSource RNG = RandomSource.create();
+
+    public static void remoteCharge(int entity, boolean on) {
+        if (on) { if (REMOTE.size() > 64) REMOTE.clear(); REMOTE.put(entity, Util.getMillis()); }
+        else REMOTE.remove(entity);
+    }
+
+    /** 0..1 Snap charge of this player (0 when not charging). */
+    public static float charge(Player p) {
+        if (p == Minecraft.getInstance().player) return SnapCharge.progress();
+        Long at = REMOTE.get(p.getId());
+        return at == null ? 0 : Mth.clamp((Util.getMillis() - at) / (float) CHARGE_MS, 0, 1);
+    }
+
+    /** Fist closure: the Snap charge, else a short half-clench on every cast. */
+    public static float curl(Player p) {
+        float c = charge(p);
+        if (c > 0) return ease(c);
+        float t = GauntletFx.elapsed(p);
+        return t >= 0 && t < 0.5F ? 0.45F * Mth.sin(t / 0.5F * Mth.PI) : 0;
+    }
+
+    private static float ease(float x) { return x < 0.5F ? 2 * x * x : 1 - (float) Math.pow(-2 * x + 2, 2) / 2; }
+
+    /** Called every client tick: motes around every charging gauntlet in view (few, small: never clutter the screen). */
+    static void tickMotes() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || mc.isPaused()) return;
+        for (Player p : mc.level.players()) {
+            float c = charge(p);
+            if (c <= 0 || p.isInvisible()) continue;
+            if (RNG.nextFloat() > 0.35F + 0.65F * c) continue;
+            Vec3 h = hand(p, p == mc.player && mc.options.getCameraType().isFirstPerson());
+            Stone s = Stone.values()[RNG.nextInt(Stone.values().length)];
+            RelicParticles.Mote m = new RelicParticles.Mote(mc.level, h.x, h.y - 0.05, h.z, s.color(), RelicParticles.sprite("stone_mote"), true);
+            m.rise = 0.004F + 0.006F * c;
+            mc.particleEngine.add(m);
+        }
+    }
+
+    /** Where the gauntlet hand is in the world (first person: in front of the camera, low on the gauntlet side). */
+    static Vec3 hand(Player p, boolean firstPerson) {
+        boolean main = p.getMainHandItem().is(com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get());
+        HumanoidArm arm = main ? p.getMainArm() : p.getMainArm().getOpposite();
+        float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        if (firstPerson) {
+            Vec3 look = p.getViewVector(pt);
+            Vec3 side = look.cross(new Vec3(0, 1, 0)).normalize().scale(arm == HumanoidArm.RIGHT ? 0.32 : -0.32);
+            return p.getEyePosition(pt).add(look.scale(0.6)).add(side).add(0, -0.3, 0);
+        }
+        float yaw = Mth.lerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD;
+        double sx = (arm == HumanoidArm.RIGHT ? -0.38 : 0.38);
+        Vec3 base = p.getPosition(pt);
+        return new Vec3(base.x + Math.cos(yaw) * sx, base.y + 0.75, base.z + Math.sin(yaw) * sx);
+    }
+
+    private GauntletPose() {}
+}

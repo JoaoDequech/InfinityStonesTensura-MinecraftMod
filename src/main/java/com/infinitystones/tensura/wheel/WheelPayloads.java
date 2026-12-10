@@ -257,6 +257,12 @@ public final class WheelPayloads {
                     net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(sp, new Cast(sp.getId(), msg.stone()));
             }
         }));
+        r.playToServer(Charge.TYPE, Charge.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp)
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(sp, new ChargeRelay(sp.getId(), msg.on()));
+        }));
+        r.playToClient(ChargeRelay.TYPE, ChargeRelay.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.GauntletPose.remoteCharge(msg.entity(), msg.on())));
+        r.playToClient(DustAway.TYPE, DustAway.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.DustFx.start(msg.entity(), msg.ticks(), msg.wx(), msg.wz())));
         r.playToClient(Cast.TYPE, Cast.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.GauntletFx.remote(msg.entity(), msg.stone())));
         r.playToClient(State.TYPE, State.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> WheelClientState.accept(msg)));
     }
@@ -267,6 +273,29 @@ public final class WheelPayloads {
         public static final StreamCodec<FriendlyByteBuf, Cast> CODEC = StreamCodec.of((b, m) -> { b.writeVarInt(m.entity); b.writeVarInt(m.stone); },
                 b -> new Cast(b.readVarInt(), b.readVarInt()));
         @Override public Type<Cast> type() { return TYPE; }
+    }
+
+    /** Client -> server: my Snap charge started/stopped (relayed to onlookers as {@link ChargeRelay}). */
+    public record Charge(boolean on) implements CustomPacketPayload {
+        public static final Type<Charge> TYPE = new Type<>(com.infinitystones.tensura.InfinityStones.id("gauntlet_charge"));
+        public static final StreamCodec<FriendlyByteBuf, Charge> CODEC = StreamCodec.of((b, m) -> b.writeBoolean(m.on), b -> new Charge(b.readBoolean()));
+        @Override public Type<Charge> type() { return TYPE; }
+    }
+
+    public record ChargeRelay(int entity, boolean on) implements CustomPacketPayload {
+        public static final Type<ChargeRelay> TYPE = new Type<>(com.infinitystones.tensura.InfinityStones.id("gauntlet_charge_relay"));
+        public static final StreamCodec<FriendlyByteBuf, ChargeRelay> CODEC = StreamCodec.of((b, m) -> { b.writeVarInt(m.entity); b.writeBoolean(m.on); },
+                b -> new ChargeRelay(b.readVarInt(), b.readBoolean()));
+        @Override public Type<ChargeRelay> type() { return TYPE; }
+    }
+
+    /** Server -> client: this entity dusts away over {@code ticks}, blown toward (wx, wz). */
+    public record DustAway(int entity, int ticks, float wx, float wz) implements CustomPacketPayload {
+        public static final Type<DustAway> TYPE = new Type<>(com.infinitystones.tensura.InfinityStones.id("snap_dust"));
+        public static final StreamCodec<FriendlyByteBuf, DustAway> CODEC = StreamCodec.of(
+                (b, m) -> { b.writeVarInt(m.entity); b.writeVarInt(m.ticks); b.writeFloat(m.wx); b.writeFloat(m.wz); },
+                b -> new DustAway(b.readVarInt(), b.readVarInt(), b.readFloat(), b.readFloat()));
+        @Override public Type<DustAway> type() { return TYPE; }
     }
 
     private WheelPayloads() {}
