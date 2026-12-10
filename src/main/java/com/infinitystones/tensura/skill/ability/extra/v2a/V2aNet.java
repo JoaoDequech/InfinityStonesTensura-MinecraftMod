@@ -66,6 +66,15 @@ public final class V2aNet {
      public static final StreamCodec<ByteBuf, Input> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Input::action, Input::new);
      @Override public Type<Input> type() { return TYPE; }
     }
+    /** Reality Hold state for the caster and onlookers: grip -1 (torn open) .. 1 (crushed shut); phase 1 hold, 2 burst, 3 implode, 0 gone. */
+    public record Hold(int caster, int target, float grip, int phase, int age) implements CustomPacketPayload {
+        public static final Type<Hold> TYPE = new Type<>(InfinityStones.id("v2a_hold"));
+        public static final StreamCodec<ByteBuf, Hold> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Hold::caster, ByteBufCodecs.VAR_INT, Hold::target, ByteBufCodecs.FLOAT, Hold::grip,
+                ByteBufCodecs.VAR_INT, Hold::phase, ByteBufCodecs.VAR_INT, Hold::age, Hold::new);
+        @Override public Type<Hold> type() { return TYPE; }
+    }
+
     /** Gore burst of an executed body (entity id = the client entity whose texture the pieces use). */
     public record Gore(int entity, double x, double y, double z, float w, float h) implements CustomPacketPayload {
         public static final Type<Gore> TYPE = new Type<>(InfinityStones.id("v2a_hand_gore"));
@@ -102,12 +111,14 @@ public final class V2aNet {
                 (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.ability.extra.v2a.client.V2aClient.accept(msg)));
         r.playToClient(Lock.TYPE, Lock.CODEC,
                 (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.ability.extra.v2a.client.HandClient.lock(msg)));
+        r.playToClient(Hold.TYPE, Hold.CODEC,
+                (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.ability.extra.v2a.client.HoldClient.accept(msg)));
         r.playToClient(Gore.TYPE, Gore.CODEC,
                 (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.ability.extra.v2a.client.HandClient.gore(msg)));
         r.playToClient(Targets.TYPE, Targets.CODEC,
                 (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.skill.ability.extra.v2a.client.HandClient.targets(msg)));
         r.playToServer(Input.TYPE, Input.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
-         if (ctx.player() instanceof ServerPlayer sp) CreatorHand.input(sp, msg.action());
+         if (ctx.player() instanceof ServerPlayer sp && !RealityHold.input(sp, msg.action())) CreatorHand.input(sp, msg.action());
         }));
         r.playToServer(Pick.TYPE, Pick.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) CreatorHand.pick(sp, msg.id());

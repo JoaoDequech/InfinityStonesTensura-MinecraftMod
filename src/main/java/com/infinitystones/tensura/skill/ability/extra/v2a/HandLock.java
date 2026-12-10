@@ -36,7 +36,7 @@ final class HandLock {
         sp.setSprinting(false);
     }
 
-    private static boolean held(net.minecraft.world.entity.Entity e) { return e instanceof ServerPlayer && CreatorHand.isHeld(e); }
+    private static boolean held(net.minecraft.world.entity.Entity e) { return e instanceof ServerPlayer && (CreatorHand.isHeld(e) || RealityHold.isHeld(e)); }
 
     @SubscribeEvent
     public static void loggedIn(PlayerEvent.PlayerLoggedInEvent e) {

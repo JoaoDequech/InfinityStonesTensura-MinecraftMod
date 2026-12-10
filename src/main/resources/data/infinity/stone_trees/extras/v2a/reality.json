@@ -1,0 +1,38 @@
+{
+  "nodes": [
+    {
+      "id": "reality_hold",
+      "tier": 2,
+      "original_type": "infinity:reality_hold",
+      "title": "@ability.infinity.reality_stone.reality_hold.title",
+      "description": "@ability.infinity.reality_stone.reality_hold.description",
+      "icon": "minecraft:redstone_block",
+      "cost": {
+        "type": "item",
+        "item": "infinity:aspects_of_existance",
+        "amount": 20
+      },
+      "parents": [],
+      "requires_stones": [
+        "infinity:mind_stone",
+        "infinity:power_stone_passive",
+        "infinity:soul_stone",
+        "infinity:space_stone",
+        "infinity:time_stone"
+      ],
+      "activation": "press",
+      "cooldown_ticks": 0,
+      "in_tree": true,
+      "in_bar": true,
+      "gui_position": [
+        -5,
+        -4
+      ],
+      "page": 2,
+      "aim": true,
+      "commands": [],
+      "first_tick_commands": [],
+      "last_tick_commands": []
+    }
+  ]
+}

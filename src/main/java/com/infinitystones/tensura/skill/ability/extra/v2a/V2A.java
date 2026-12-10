@@ -10,6 +10,7 @@ public final class V2A {
         r.accept("infinity:sculptor_hands", SculptorHands.INSTANCE);
         r.accept("infinity:gauntlet_wish", GauntletWish.INSTANCE);
         r.accept("infinity:creator_hand", CreatorHand.INSTANCE);
+        r.accept("infinity:reality_hold", RealityHold.INSTANCE);
     }
 
     private V2A() {}

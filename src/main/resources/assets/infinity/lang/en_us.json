@@ -2773,5 +2773,15 @@
     "infinity.v2a.hand.key.force": "Force",
     "infinity.v2a.hand.key.height": "Height",
     "ability.infinity.soul_stone.gauntlet_veil.title": "Gauntlet Veil",
-    "ability.infinity.soul_stone.gauntlet_veil.description": "Toggle. Your worn Infinity Gauntlet stops showing on your arm, in first and third person, for everyone. Its powers keep working; switch it off to show it again."
+    "ability.infinity.soul_stone.gauntlet_veil.description": "Toggle. Your worn Infinity Gauntlet stops showing on your arm, in first and third person, for everyone. Its powers keep working; switch it off to show it again.",
+    "ability.infinity.reality_stone.reality_hold.title": "Reality Hold",
+    "ability.infinity.reality_stone.reality_hold.description": "Aim at any living being: reality tears it to you and it hangs in the air in front of you inside a thin red bubble. Scroll up to press the bubble in, scroll down to pull it apart; the pressure hurts. Hold either end for a second: fully closed it implodes, fully open it bursts. Right click to let go.",
+    "infinity.v2a.hold.title": "Reality Hold",
+    "infinity.v2a.hold.grip": "Grip",
+    "infinity.v2a.hold.crush": "Crush",
+    "infinity.v2a.hold.tear": "Tear",
+    "infinity.v2a.hold.key.press": "Press / pull",
+    "infinity.v2a.hold.key.release": "Let go",
+    "infinity.v2a.hold.finish.crush": "IMPLODE",
+    "infinity.v2a.hold.finish.tear": "BURST"
 }

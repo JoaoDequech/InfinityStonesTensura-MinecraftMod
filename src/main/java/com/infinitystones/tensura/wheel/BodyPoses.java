@@ -11,7 +11,7 @@ import java.util.Locale;
  * "pose_ticks" in its tree JSON; otherwise the pose is guessed from the node (aim flag, channel, words in its id).
  */
 public final class BodyPoses {
-    public static final int NONE = 0, AIM = 1, SKY = 2, SLAM = 3, SELF = 4, PUSH = 5, CONJURE = 6, CALL = 7, RAISE = 8;
+    public static final int NONE = 0, AIM = 1, SKY = 2, SLAM = 3, SELF = 4, PUSH = 5, CONJURE = 6, CALL = 7, RAISE = 8, GRASP = 9;
     /** ticks = -1: held until the channel stops. */
     public record Pose(int kind, int ticks) {}
 
@@ -58,7 +58,7 @@ public final class BodyPoses {
     static {
         // utility switches: no gesture at all
         by(NONE, "gauntlet_snap", "passive", "un-passive", "size_toggle", "save_block_on", "Save Block Off", "effects", "flight_toggle",
-                "radiation_texture_toggle", "screen_toggle", "daylight_cycle_toggle", "teleport_gui", "black_hole_off", "reset_time_speed", "gauntlet_veil");
+                "radiation_texture_toggle", "screen_toggle", "daylight_cycle_toggle", "teleport_gui", "black_hole_off", "reset_time_speed", "gauntlet_veil", "reality_hold");
         by(CALL, "meteor_gate", "meteor_storm", "celestial_annihilation_aim");
         by(RAISE, "debris_orbit");
         by(AIM, "portal_gun", "prism_barrage", "power_blast", "synaptic_cascade", "terror_projection", "soul_severance", "spatial_exchange",

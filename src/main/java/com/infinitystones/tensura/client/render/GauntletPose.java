@@ -65,6 +65,8 @@ public final class GauntletPose {
 
     /** Fist closure: the Snap charge, else a short half-clench on every cast. */
     public static float curl(Player p) {
+        float h = com.infinitystones.tensura.skill.ability.extra.v2a.client.HoldClient.curl(p);
+        if (h >= 0) return h;
         float c = charge(p);
         if (c > 0) return ease(c);
         float t = GauntletFx.elapsed(p);

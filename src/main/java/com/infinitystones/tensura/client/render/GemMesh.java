@@ -14,7 +14,7 @@ import org.joml.Vector3f;
 
 /**
  * Real faceted stones drawn as triangles: every stone has its own cut (Power oval brilliant, Space chamfered cube,
- * Reality teardrop, Soul round brilliant, Mind marquise, Time hexagonal crystal). A translucent shell is shaded per
+ * Reality oval brilliant, Soul round brilliant, Mind marquise, Time round brilliant: rounded cuts, so the six sit together). A translucent shell is shaded per
  * facet against a slowly orbiting light (so facets flash as it turns), each facet twinkles on its own beat, and an
  * additive core glows through. Unit size: the stone spans about -1..1 on every axis around the origin.
  */
@@ -26,13 +26,13 @@ public final class GemMesh {
     private static final float[][][] RINGS = {
             {{0.42F, 0.50F, 0}, {0.18F, 0.88F, 1}, {0.04F, 1F, 0}, {-0.04F, 1F, 0}, {-0.35F, 0.62F, 1}, {-0.86F, 0, 0}}, // power
             {{0.80F, 0.56F, 0}, {0.62F, 0.96F, 0}, {0F, 0.84F, 1}, {-0.62F, 0.96F, 0}, {-0.80F, 0.56F, 0}},            // space
-            {{1F, 0, 0}, {0.62F, 0.30F, 1}, {0.22F, 0.58F, 0}, {-0.16F, 0.66F, 1}, {-0.50F, 0.50F, 0}, {-0.72F, 0.24F, 1}}, // reality
+            {{0.38F, 0.50F, 0}, {0.17F, 0.87F, 1}, {0.05F, 1F, 0}, {-0.03F, 1F, 0}, {-0.37F, 0.56F, 1}, {-0.82F, 0, 0}},   // reality (round brilliant, same family as the others)
             {{0.36F, 0.52F, 0}, {0.16F, 0.86F, 1}, {0.05F, 1F, 0}, {-0.03F, 1F, 0}, {-0.38F, 0.55F, 1}, {-0.80F, 0, 0}},   // soul
             {{0.40F, 0.46F, 0}, {0.18F, 0.86F, 1}, {0.05F, 1F, 0}, {-0.03F, 1F, 0}, {-0.36F, 0.55F, 1}, {-0.78F, 0, 0}},   // mind
-            {{1F, 0, 0}, {0.58F, 0.50F, 0}, {-0.58F, 0.50F, 0}, {-1F, 0, 0}},                                            // time
+            {{0.40F, 0.48F, 0}, {0.18F, 0.86F, 1}, {0.05F, 1F, 0}, {-0.03F, 1F, 0}, {-0.36F, 0.56F, 1}, {-0.80F, 0, 0}},   // time (round brilliant)
     };
     private static final float[][] SHAPE = { // sides, sx, sz, rot
-            {8, 1F, 0.82F, 0}, {4, 1F, 1F, 0.5F}, {10, 0.9F, 0.9F, 0}, {12, 1F, 1F, 0}, {8, 0.55F, 1F, 0}, {6, 1F, 1F, 0}};
+            {8, 1F, 0.82F, 0}, {4, 1F, 1F, 0.5F}, {10, 1F, 0.86F, 0}, {12, 1F, 1F, 0}, {8, 0.55F, 1F, 0}, {10, 0.92F, 1F, 0}};
     private static final float[][] MESHES = new float[6][];
 
     static {

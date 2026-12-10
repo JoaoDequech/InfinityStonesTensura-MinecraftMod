@@ -142,6 +142,12 @@ public abstract class HumanoidModelMixin {
                 set(arm, w, (x + shake) * D, -side * 4F * D, side * (k < 0.45F ? 14F : 4F) * D);
                 set(other, w * 0.8F, (k < 0.45F ? -30F : -55F) * D, side * 20F * D, -side * 18F * D);
             }
+            case 9 -> { // GRASP: arm locked out at the captive (hung in front, above the eyes), trembling with the grip
+                float gp = Math.abs(com.infinitystones.tensura.skill.ability.extra.v2a.client.HoldClient.gripOf(id));
+                float tr = Mth.sin(t * 47F) * (0.6F + 3.2F * gp * gp) * D;
+                set(arm, w, aimX - 14F * D + tr, aimY, side * 4F * D);
+                set(other, w * 0.85F, -0.35F, side * 0.4F, -side * 0.15F);
+            }
             case 8 -> { // RAISE: palms turned up low in front, a slow heavy lift as if pulling something out of the ground
                 float len = Math.max(0.8F, com.infinitystones.tensura.client.render.BodyPoseClient.length(id)), k = Mth.clamp(t / (len * 0.7F), 0, 1);
                 float strain = Mth.sin(t * 38F) * 1.6F * (1 - k);

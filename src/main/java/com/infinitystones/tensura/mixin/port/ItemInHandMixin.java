@@ -128,6 +128,13 @@ public abstract class ItemInHandMixin {
                 ps.translate((-s * 0.08F * e1 + shake) * w, (y + shake) * w, (-0.05F - 0.25F * e2) * w);
                 ps.mulPose(Axis.XP.rotationDegrees((45F * e1 - 75F * e2) * w));
             }
+            case 9 -> { // GRASP: hand out toward the captive, palm to it, shaking harder the harder it squeezes
+                float g = Math.abs(com.infinitystones.tensura.skill.ability.extra.v2a.client.HoldClient.gripOf(id));
+                float tr = Mth.sin(t * 47F) * (0.002F + 0.012F * g * g);
+                ps.translate((-s * 0.16F + tr) * w, (0.24F + tr) * w, -0.34F * w);
+                ps.mulPose(Axis.XP.rotationDegrees(24F * w));
+                ps.mulPose(Axis.YP.rotationDegrees(-s * 8F * w));
+            }
             case 8 -> { // RAISE: palm rolled up, starting low, slowly lifting with strain
                 float len = Math.max(0.8F, BodyPoseClient.length(id)), k = Mth.clamp(t / (len * 0.7F), 0, 1), e = sm(k);
                 float strain = Mth.sin(t * 38F) * 0.006F * (1 - k);

@@ -2171,5 +2171,15 @@
     "infinity.v2a.hand.key.force": "Força",
     "infinity.v2a.hand.key.height": "Altura",
     "ability.infinity.soul_stone.gauntlet_veil.title": "Véu da Manopla",
-    "ability.infinity.soul_stone.gauntlet_veil.description": "Alternar. A Manopla do Infinito que você usa some do seu braço, em primeira e terceira pessoa, para todos. Os poderes continuam funcionando; desligue para mostrar de novo."
+    "ability.infinity.soul_stone.gauntlet_veil.description": "Alternar. A Manopla do Infinito que você usa some do seu braço, em primeira e terceira pessoa, para todos. Os poderes continuam funcionando; desligue para mostrar de novo.",
+    "ability.infinity.reality_stone.reality_hold.title": "Domínio da Realidade",
+    "ability.infinity.reality_stone.reality_hold.description": "Mire em qualquer ser vivo: a realidade o arranca até você e ele fica suspenso à sua frente numa bolha vermelha fina. Role para cima para apertar a bolha, para baixo para esticá-la; a pressão machuca. Segure qualquer ponta por um segundo: toda fechada ele implode, toda aberta ele estoura. Botão direito solta.",
+    "infinity.v2a.hold.title": "Domínio da Realidade",
+    "infinity.v2a.hold.grip": "Pressão",
+    "infinity.v2a.hold.crush": "Esmagar",
+    "infinity.v2a.hold.tear": "Rasgar",
+    "infinity.v2a.hold.key.press": "Apertar / esticar",
+    "infinity.v2a.hold.key.release": "Soltar",
+    "infinity.v2a.hold.finish.crush": "IMPLODIR",
+    "infinity.v2a.hold.finish.tear": "ESTOURAR"
 }
