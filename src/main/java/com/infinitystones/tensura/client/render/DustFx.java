@@ -71,13 +71,17 @@ public final class DustFx {
             if (p > 0.85F) n *= 3; // the last of the body blows away
             for (int i = 0; i < n; i++) {
                 // flakes peel off a band that climbs from the feet to the head
-                double y = b.minY + h * Mth.clamp(p * 1.15 - RNG.nextDouble() * 0.35, 0, 1);
+                double y = b.minY + h * Mth.clamp(p * 1.25 - 0.12 + (RNG.nextDouble() - 0.5) * 0.3, 0, 1); // on the crumbling line
                 double x = b.minX + RNG.nextDouble() * w, z = b.minZ + RNG.nextDouble() * b.getZsize();
                 int col = f.colors[RNG.nextInt(f.colors.length)];
                 RelicParticles.Mote m = new RelicParticles.Mote(mc.level, x, y, z, col, RelicParticles.sprite("stone_mote"), false);
                 double gust = 0.05 + RNG.nextDouble() * 0.09;
                 m.rise = 0.006F + RNG.nextFloat() * 0.01F;
-                mc.particleEngine.add(m.push(f.wx * gust + RNG.nextGaussian() * 0.01, 0.01 + RNG.nextDouble() * 0.02, f.wz * gust + RNG.nextGaussian() * 0.01));
+                // the wind, plus a slow curl around the body so the ash spirals off instead of sliding away in a sheet
+                double cx = b.getCenter().x, cz = b.getCenter().z, tx = -(z - cz), tz = x - cx, tl = Math.max(0.1, Math.hypot(tx, tz));
+                double curl = 0.03 + 0.03 * p;
+                mc.particleEngine.add(m.push(f.wx * gust + tx / tl * curl + RNG.nextGaussian() * 0.01, 0.01 + RNG.nextDouble() * 0.025,
+                        f.wz * gust + tz / tl * curl + RNG.nextGaussian() * 0.01));
             }
             // a few glowing embers at the crumbling edge, drifting further than the ash
             if (RNG.nextFloat() < 0.5F) {
@@ -98,14 +102,19 @@ public final class DustFx {
         if (f == null) return;
         float p = progress(f, e.getPartialTick());
         e.setCanceled(true);
-        if (p >= 0.9F) return;
+        if (p >= 0.98F) return;
         LivingEntity ent = e.getEntity();
         drawing = true;
         try {
             float yaw = Mth.rotLerp(e.getPartialTick(), ent.yRotO, ent.getYRot());
             @SuppressWarnings("unchecked")
             var r = (net.minecraft.client.renderer.entity.LivingEntityRenderer<LivingEntity, ?>) e.getRenderer();
-            r.render(ent, yaw, e.getPartialTick(), e.getPoseStack(), tinted(e.getMultiBufferSource(), Math.min(1F, p * 1.3F)), e.getPackedLight());
+            AABB b = ent.getBoundingBox();
+            double camY = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().y;
+            // the line where the body crumbles climbs from the feet to the head, ragged (each quad has its own threshold)
+            float line = (float) (b.minY - camY + b.getYsize() * (p * 1.25F - 0.12F));
+            r.render(ent, yaw, e.getPartialTick(), e.getPoseStack(),
+                    crumbling(e.getMultiBufferSource(), Math.min(1F, p * 1.3F), line, (float) b.getYsize() * 0.3F), e.getPackedLight());
         } finally {
             drawing = false;
         }
@@ -115,11 +124,41 @@ public final class DustFx {
     public static void logout(ClientPlayerNetworkEvent.LoggingOut e) { FADING.clear(); }
 
     /** A buffer source whose vertex colours drift toward dark ash grey by k (0..1). */
-    private static MultiBufferSource tinted(MultiBufferSource src, float k) {
-        return type -> new Tint(src.getBuffer(type), k);
+    private static MultiBufferSource crumbling(MultiBufferSource src, float k, float line, float ragged) {
+        return type -> new Tint(src.getBuffer(type), k, line, ragged, new float[44], new int[16], new int[1]);
     }
 
-    private record Tint(VertexConsumer d, float k) implements VertexConsumer {
+    /**
+     * Greys the colours toward ash and, for whole model quads (the bulk call every ModelPart uses), drops the quads
+     * under a ragged line so the body falls apart in small pieces; the quads right on the line glow like embers.
+     * Vertex positions here are camera-relative world coordinates, so {@code line} is too.
+     */
+    private record Tint(VertexConsumer d, float k, float line, float ragged, float[] f, int[] iv, int[] n) implements VertexConsumer {
+        @Override
+        public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            int i = n[0];
+            float[] q = f; int o = i * 11;
+            q[o] = x; q[o + 1] = y; q[o + 2] = z; q[o + 3] = u; q[o + 4] = v; q[o + 5] = nx; q[o + 6] = ny; q[o + 7] = nz;
+            iv[i * 4] = color; iv[i * 4 + 1] = overlay; iv[i * 4 + 2] = light;
+            if (++n[0] < 4) return;
+            n[0] = 0;
+            float cx = (q[0] + q[11] + q[22] + q[33]) / 4, cy = (q[1] + q[12] + q[23] + q[34]) / 4, cz = (q[2] + q[13] + q[24] + q[35]) / 4;
+            int h = Mth.murmurHash3Mixer(Float.floatToIntBits(Math.round(cx * 8) / 8F) * 31 + Float.floatToIntBits(Math.round(cz * 8) / 8F) * 17
+                    + Float.floatToIntBits(Math.round(cy * 8) / 8F));
+            float cut = line + ((h & 1023) / 1023F - 0.5F) * ragged;
+            if (cy < cut) return;                                   // this piece has already blown away
+            boolean edge = cy < cut + ragged * 0.25F;
+            for (int j = 0; j < 4; j++) {
+                int c = iv[j * 4];
+                int a = c >>> 24, r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+                float grey = (r * 0.3F + g * 0.59F + b * 0.11F) * (1 - 0.6F * k);
+                int nr = (int) Mth.lerp(k, r, grey), ng = (int) Mth.lerp(k, g, grey * 0.95F), nb = (int) Mth.lerp(k, b, grey * 0.9F);
+                int lt = iv[j * 4 + 2];
+                if (edge) { nr = 255; ng = 170; nb = 90; lt = 0xF000F0; } // ember rim
+                int p = j * 11;
+                d.addVertex(q[p], q[p + 1], q[p + 2], (a << 24) | (nr << 16) | (ng << 8) | nb, q[p + 3], q[p + 4], iv[j * 4 + 1], lt, q[p + 5], q[p + 6], q[p + 7]);
+            }
+        }
         @Override public VertexConsumer addVertex(float x, float y, float z) { d.addVertex(x, y, z); return this; }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) {
             float grey = (r * 0.3F + g * 0.59F + b * 0.11F) * (1 - 0.6F * k);

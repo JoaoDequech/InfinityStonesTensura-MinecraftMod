@@ -27,10 +27,15 @@ public final class GauntletPowers {
     private static final String BURN = "infinity_gauntlet_burn_until";
     public static final long BURN_TICKS = 24000;
 
-    /** @param original true for the six original powers (blocked while burned). */
+    /** Needs the complete gauntlet. The burn of a Snap only blocks the next Snap/Purge ({@link #snapReady}), never the other powers. */
     public static boolean ready(ServerPlayer p, boolean original) {
-        if (!GauntletStones.wearsComplete(p)) return Fx.fail(p, "infinity.gauntlet.need_complete");
-        if (original && burnLeft(p) > 0) {
+        return GauntletStones.wearsComplete(p) || Fx.fail(p, "infinity.gauntlet.need_complete");
+    }
+
+    /** Snap and Purge: the complete gauntlet and an arm healed from the last snap. */
+    public static boolean snapReady(ServerPlayer p) {
+        if (!ready(p, true)) return false;
+        if (burnLeft(p) > 0) {
             p.displayClientMessage(Component.translatable("infinity.gauntlet.burned", burnLeft(p) / 1200 + 1).withStyle(ChatFormatting.DARK_RED), true);
             return false;
         }

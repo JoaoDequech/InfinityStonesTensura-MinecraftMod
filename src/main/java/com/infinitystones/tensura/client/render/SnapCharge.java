@@ -74,6 +74,7 @@ public final class SnapCharge {
         GauntletFx.pulse(Stone.SOUL.ordinal());
         GauntletFx.flareAll(); // every stone blazes at once
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) GauntletPose.snapped(mc.player.getId());
         if (mc.player != null) GauntletPose.burst(mc.player, mc.options.getCameraType().isFirstPerson());
     }
 

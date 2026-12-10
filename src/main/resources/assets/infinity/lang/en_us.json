@@ -1440,7 +1440,7 @@
     "infinity.fear.watch.pov": "Watching through %s's eyes",
     "infinity.fear.watch.replay": "▶ REPLAY",
     "infinity.gauntlet.burn_healed": "Your arm has healed",
-    "infinity.gauntlet.burn_start": "The power burned your arm: the original gauntlet powers return in one Minecraft day (20 min).",
+    "infinity.gauntlet.burn_start": "The power burned your arm: you can't snap again for one Minecraft day (20 min). Your other gauntlet powers still work.",
     "infinity.gauntlet.burned": "Your arm is still burned (%s min)",
     "infinity.gauntlet.complete": "Gauntlet complete — the gauntlet powers have awakened",
     "infinity.gauntlet.convergence.on": "Eternity's Convergence",

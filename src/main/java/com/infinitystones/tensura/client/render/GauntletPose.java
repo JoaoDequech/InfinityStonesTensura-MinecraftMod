@@ -23,9 +23,37 @@ public final class GauntletPose {
     private static final Map<Integer, Long> REMOTE = new HashMap<>();
     private static final RandomSource RNG = RandomSource.create();
 
+    private static final Map<Integer, Long> SNAPPED = new HashMap<>();
+    /** How long the arm stays up after the snap before it eases down. */
+    private static final float HOLD_S = 0.9F, DOWN_S = 0.45F;
+
     public static void remoteCharge(int entity, boolean on) {
-        if (on) { if (REMOTE.size() > 64) REMOTE.clear(); REMOTE.put(entity, Util.getMillis()); }
-        else REMOTE.remove(entity);
+        if (on) { if (REMOTE.size() > 64) REMOTE.clear(); REMOTE.put(entity, Util.getMillis()); return; }
+        Long at = REMOTE.remove(entity);
+        if (at != null && Util.getMillis() - at >= CHARGE_MS) snapped(entity); // released fully charged: it snapped
+    }
+
+    /** The player just snapped: the arm stays up a moment. */
+    public static void snapped(int entity) {
+        if (SNAPPED.size() > 64) SNAPPED.clear();
+        SNAPPED.put(entity, Util.getMillis());
+    }
+
+    /** Seconds since this player snapped, or -1. */
+    public static float sinceSnap(Player p) {
+        Long at = SNAPPED.get(p.getId());
+        if (at == null) return -1;
+        float s = (Util.getMillis() - at) / 1000F;
+        return s > HOLD_S + DOWN_S ? -1 : s;
+    }
+
+    /** 0..1 how far the arm is raised into the Snap pose (raises over the first part of the charge, holds after the snap). */
+    public static float raise(Player p) {
+        float c = charge(p);
+        if (c > 0) return ease(Mth.clamp(c * 2.2F, 0, 1));
+        float s = sinceSnap(p);
+        if (s < 0) return 0;
+        return s < HOLD_S ? 1 : 1 - ease((s - HOLD_S) / DOWN_S);
     }
 
     /** 0..1 Snap charge of this player (0 when not charging). */

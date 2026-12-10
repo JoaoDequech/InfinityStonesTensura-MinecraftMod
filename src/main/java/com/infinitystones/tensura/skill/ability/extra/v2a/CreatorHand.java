@@ -175,7 +175,9 @@ public final class CreatorHand implements Ability {
     private static final class Session implements Tasks.Task {
         final ServerPlayer p; final ServerLevel l; final Vec3 ground;
         /** Where the closed fist's hollow sits, in hand sizes: in front of the knuckles (palm side) and a little up. */
-        static final double HOLLOW_FWD = 0.75, HOLLOW_UP = 0.4;
+        static final double HOLLOW_FWD = 0.66, HOLLOW_UP = 0.34; // measured on the rig: phalanges 14/11/9 px curled 90/188/270 deg
+        /** Ticks before the fist closes during which the prey is drawn up into the open palm. */
+        static final int LIFT_TICKS = 24;
         final LivingEntity single;
         final int id = V2aNet.newId();
         final int[] circles = new int[8];
@@ -190,8 +192,9 @@ public final class CreatorHand implements Ability {
         Session(ServerPlayer p, ServerLevel l, Vec3 aimGround, LivingEntity single) {
             this.p = p; this.l = l; this.single = single;
             // the fist is sized to its prey so the fingers really close around it (chicken: small hand; Warden: huge)
+            // always a giant hand; it grows with big prey so the hollow of the fist (about 3x5 px of the model) still holds it
             this.s = single == null ? 9F
-                    : Mth.clamp(Math.max(single.getBbHeight() * 1.5F, single.getBbWidth() * 1.7F), 3.2F, 16F);
+                    : Mth.clamp(Math.max(single.getBbHeight() * 4.5F, single.getBbWidth() * 6.5F), 8F, 20F);
             Vec3 ground = aimGround;
             this.rc = 3.4F * s;
             this.shotYaw = p.getYRot();
@@ -276,7 +279,7 @@ public final class CreatorHand implements Ability {
             if (age > 0 && age < V2aAnim.G_DESC_TICKS) {
                 Vec3 h = new Vec3(ground.x, yb(), ground.z);
                 FxNet.pillar(l, 0, h, 0.35F * s, 18F, Bits.GOLD, 3);
-                if (age % 2 == 0) l.sendParticles(Fx.dust(Bits.GOLD, 2.6F), h.x, h.y + 2, h.z, 10, s * 0.5, 2, s * 0.5, 0);
+                if (age % 3 == 0) l.sendParticles(Fx.dust(Bits.GOLD, 1.6F), h.x, h.y + 2, h.z, 5, s * 0.4, 2, s * 0.4, 0);
                 // the stones leave light trails as the hand comes down
                 for (int i = 0; i < 6; i++) {
                     double ang6 = Math.toRadians(60 * i + age * 6);
@@ -285,7 +288,7 @@ public final class CreatorHand implements Ability {
                 for (int i = 0; i < 6; i++) {
                     if (age == (i + 1) * V2aAnim.G_DESC_TICKS / 8) {
                         Fx.sound(l, ground, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.6F, 0.6F + 0.14F * i);
-                        FxNet.flare(l, new Vec3(h.x, h.y + 1.2 * s, h.z), s * 0.7F, PowerNet.STONE_COLORS[i], 8);
+                        FxNet.flare(l, new Vec3(h.x, h.y + 1.2 * s, h.z), s * 0.3F, PowerNet.STONE_COLORS[i], 8);
                     }
                 }
                 if (age == 8) Bits.farSound(l, ground, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6F, 0.5F, 140);
@@ -300,13 +303,13 @@ public final class CreatorHand implements Ability {
             }
             int closeAt = V2aAnim.G_DESC_TICKS + V2aAnim.G_OPEN_TICKS;
             int closedAt = closeAt + V2aAnim.G_CLOSE_TICKS;
+            if (age == closeAt - LIFT_TICKS && single == null) capture();
             if (age == closeAt) {
-                if (single == null) capture();
                 setState(V2aAnim.G_CLOSE, hoverY, V2aAnim.G_CLOSE_TICKS, 1200);
                 Bits.farSound(l, ground, com.infinitystones.tensura.registry.ModSounds.HAND_CREAK.get(), 1F, 1.15F - Math.min(0.4F, s * 0.025F), 140);
                 FxNet.shake(l, ground, 90, 1.2F, 10);
                 groundDust(1F);
-                FxNet.flashAround(l, ground, AREA + 6, Bits.GOLD, 0.5F, 10);
+                FxNet.flashAround(l, ground, AREA + 6, Bits.GOLD, 0.18F, 8);
             }
             if (age == closedAt - 5) { // the fingers slam shut on the prey
                 Bits.farSound(l, centre(), com.infinitystones.tensura.registry.ModSounds.HAND_SLAM.get(), 1F, 1.1F - Math.min(0.35F, s * 0.022F), 160);
@@ -342,10 +345,10 @@ public final class CreatorHand implements Ability {
             net.minecraft.world.level.block.state.BlockState bs = l.getBlockState(bp);
             if (bs.isAir()) return;
             var opt = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, bs);
-            int n = (int) (36 * k);
+            int n = (int) (16 * k);
             for (int i = 0; i < n; i++) {
                 double a = i * Math.PI * 2 / n, r = s * (0.6 + 0.5 * l.random.nextDouble());
-                l.sendParticles(opt, ground.x + Math.cos(a) * r, ground.y + 0.2, ground.z + Math.sin(a) * r, 3, 0.3, 0.1, 0.3, 0.15);
+                l.sendParticles(opt, ground.x + Math.cos(a) * r, ground.y + 0.2, ground.z + Math.sin(a) * r, 2, 0.3, 0.1, 0.3, 0.05);
             }
             l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, ground.x, ground.y + 0.3, ground.z, (int) (14 * k), s * 0.5, 0.1, s * 0.5, 0.01);
         }
@@ -371,16 +374,16 @@ public final class CreatorHand implements Ability {
                             && Math.hypot(e.getX() - ground.x, e.getZ() - ground.z) <= AREA);
             int n = Math.min(found.size(), 64);
             for (int i = 0; i < n; i++) {
-                double ang = i * 2.399963, rr = 0.24 * s * Math.sqrt((i + 0.5) / n);
-                take(found.get(i), new Vec3(Math.cos(ang) * rr, (l.random.nextDouble() - 0.5) * 0.15 * s, Math.sin(ang) * rr));
+                double ang = i * 2.399963, rr = 0.1 * s * Math.sqrt((i + 0.5) / n);
+                take(found.get(i), new Vec3(Math.cos(ang) * rr, (l.random.nextDouble() - 0.5) * 0.08 * s, Math.sin(ang) * rr));
             }
             syncLocks();
         }
 
         private void holdAll(int closeAt) {
             Vec3 c = centre();
-            boolean frozen = age < closeAt;
-            boolean closing = age < closeAt + V2aAnim.G_CLOSE_TICKS + 4;
+            int liftAt = closeAt - LIFT_TICKS;
+            boolean frozen = age < liftAt;
             for (Iterator<Cap> it = caps.iterator(); it.hasNext(); ) {
                 Cap cap = it.next();
                 LivingEntity e = cap.e;
@@ -393,11 +396,17 @@ public final class CreatorHand implements Ability {
                 }
                 Vec3 tc = c.add(cap.off);
                 Vec3 feet = tc.subtract(0, e.getBbHeight() * 0.5, 0);
-                double d = e.position().distanceTo(feet);
-                // once closed, the prey is pinned in the hollow (strong or AI-driven mobs can't wander out of the palm)
-                if (!closing && d > 0.25) { Bits.place(e, feet); e.fallDistance = 0; }
-                else if (d < 0.35) { Move.set(e, Vec3.ZERO); e.fallDistance = 0; }
-                else Move.steer(e, tc, 0.28, 0.9);
+                e.fallDistance = 0;
+                if (age < closeAt) { // drawn up into the open palm, so the fingers close over it
+                    float k = V2aAnim.ease((age - liftAt) / (float) LIFT_TICKS);
+                    Bits.place(e, cap.at.lerp(feet, k));
+                    Move.set(e, Vec3.ZERO);
+                    if (age % 2 == 0) l.sendParticles(Fx.dust(Bits.GOLD, 1.2F), tc.x, tc.y, tc.z, 3, e.getBbWidth() * 0.6, e.getBbHeight() * 0.5, e.getBbWidth() * 0.6, 0);
+                    continue;
+                }
+                // in the fist: pinned to the hollow (strong or AI-driven mobs can't wander out of the palm)
+                if (e.position().distanceToSqr(feet) > 0.0625) Bits.place(e, feet);
+                Move.set(e, Vec3.ZERO);
             }
         }
 
@@ -433,7 +442,7 @@ public final class CreatorHand implements Ability {
             int lv = level();
             float k = Mth.clamp(lv / 10F, 0.1F, 1F);
             FxNet.shake(l, c, 100, 1.4F + 3F * k, 10);
-            FxNet.flare(l, c, s * (1.4F + 1.2F * k), 0xFFFFFF, 8);
+            FxNet.flare(l, c, s * (0.5F + 0.4F * k), Bits.GOLD, 8); // gold and small: a white flare at the camera washes the screen out
             FxNet.shockwave(l, new Vec3(ground.x, c.y, ground.z), s * (1.6F + 1.4F * k), Bits.GOLD, 14);
             Bits.farSound(l, c, SoundEvents.ANVIL_LAND, 0.6F, 0.4F + 0.05F * lv, 110);
             Bits.farSound(l, c, com.infinitystones.tensura.registry.ModSounds.HAND_SQUEEZE.get(), 1F, 1.05F - 0.03F * lv, 110);

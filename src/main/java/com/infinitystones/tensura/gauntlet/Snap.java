@@ -50,7 +50,7 @@ public final class Snap {
     static final String SNAPPED = "infinity_snapped";
 
     public static boolean snap(ServerPlayer p) {
-        if (!GauntletPowers.ready(p, true)) return false;
+        if (!GauntletPowers.snapReady(p)) return false;
         List<Entity> victims = new ArrayList<>();
         for (ServerLevel l : p.server.getAllLevels()) {
             for (Entity e : l.getAllEntities()) {
@@ -63,7 +63,7 @@ public final class Snap {
     }
 
     public static boolean purge(ServerPlayer p) {
-        if (!GauntletPowers.ready(p, true)) return false;
+        if (!GauntletPowers.snapReady(p)) return false;
         List<Entity> victims = new ArrayList<>();
         for (ServerLevel l : p.server.getAllLevels())
             for (Entity e : l.getAllEntities()) if (e instanceof Enemy && !(e instanceof Player) && snappable(p, e)) victims.add(e);

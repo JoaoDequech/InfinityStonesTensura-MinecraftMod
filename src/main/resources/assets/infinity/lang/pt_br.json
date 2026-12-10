@@ -819,7 +819,7 @@
     "infinity.gauntlet.complete": "Manopla completa — os poderes da Manopla despertaram",
     "infinity.gauntlet.need_complete": "Precisa de uma Manopla com as seis joias, carregada ou equipada",
     "infinity.gauntlet.burned": "Seu braço ainda está queimado (%s min)",
-    "infinity.gauntlet.burn_start": "O poder queimou seu braço: os poderes originais da Manopla voltam em um dia de Minecraft (20 min).",
+    "infinity.gauntlet.burn_start": "O poder queimou seu braço: você não pode estalar de novo por um dia de Minecraft (20 min). Os outros poderes da manopla continuam funcionando.",
     "infinity.gauntlet.burn_healed": "Seu braço se recuperou",
     "infinity.gauntlet.snap.done": "%s criaturas viraram pó",
     "infinity.gauntlet.snap.you": "Você virou pó… e acordou no Mundo das Almas.",

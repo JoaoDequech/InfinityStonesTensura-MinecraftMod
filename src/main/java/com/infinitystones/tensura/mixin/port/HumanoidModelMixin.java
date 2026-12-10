@@ -24,6 +24,7 @@ public abstract class HumanoidModelMixin {
         Minecraft mc = Minecraft.getInstance();
         if (entity == mc.player && mc.options.getCameraType().isFirstPerson()) return;
         infinity$castGesture((HumanoidModel<?>) (Object) this, (Player) entity, yaw, pitch);
+        infinity$snapPose((HumanoidModel<?>) (Object) this, (Player) entity);
         float t = PortVisuals.tpose(entity, mc.getTimer().getGameTimeDeltaPartialTick(false));
         if (t <= 0F) return;
         float c1 = 1.70158F, c3 = c1 + 1F, x = t - 1F;
@@ -57,6 +58,27 @@ public abstract class HumanoidModelMixin {
         arm.zRot = Mth.lerp(w, arm.zRot, 0F);
         other.xRot = Mth.lerp(w * 0.6F, other.xRot, -0.35F);
         other.zRot = Mth.lerp(w * 0.6F, other.zRot, (right ? -1 : 1) * 0.25F);
+    }
+
+    /**
+     * The Snap: the gauntlet arm rises straight up, fist high beside the head, the other arm low and braced; at the
+     * snap a small flick of the wrist, then the arm stays up for a beat and eases down.
+     */
+    private static void infinity$snapPose(HumanoidModel<?> m, Player p) {
+        float w = com.infinitystones.tensura.client.render.GauntletPose.raise(p);
+        if (w <= 0) return;
+        boolean held = p.getMainHandItem().is(com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get());
+        boolean right = (held ? p.getMainArm() : p.getMainArm().getOpposite()) == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        ModelPart arm = right ? m.rightArm : m.leftArm, other = right ? m.leftArm : m.rightArm;
+        float side = right ? 1 : -1;
+        float s = com.infinitystones.tensura.client.render.GauntletPose.sinceSnap(p);
+        float flick = s >= 0 && s < 0.25F ? Mth.sin(s / 0.25F * Mth.PI) * 9F : 0F;           // the snap kicks the fist
+        float tremble = com.infinitystones.tensura.client.render.GauntletPose.charge(p) >= 1F ? Mth.sin(p.tickCount * 2.1F) * 1.2F : 0F;
+        arm.xRot = Mth.lerp(w, arm.xRot, (-172F + flick + tremble) * Mth.DEG_TO_RAD);
+        arm.yRot = Mth.lerp(w, arm.yRot, -side * 8F * Mth.DEG_TO_RAD);
+        arm.zRot = Mth.lerp(w, arm.zRot, side * 10F * Mth.DEG_TO_RAD);
+        other.xRot = Mth.lerp(w * 0.7F, other.xRot, 0.15F);
+        other.zRot = Mth.lerp(w * 0.7F, other.zRot, -side * 0.12F);
     }
 
     private static void pose(ModelPart p, float a, float xDeg, float yDeg, float zDeg, float px, float py, float pz) {
