@@ -13,6 +13,7 @@
   ],
   "client": [
     "HumanoidModelMixin",
+    "ItemInHandMixin",
     "GlowMixin"
   ],
   "injectors": {
