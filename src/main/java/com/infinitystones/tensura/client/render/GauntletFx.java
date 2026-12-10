@@ -31,6 +31,12 @@ public final class GauntletFx {
         CastFx.cast(Stone.values()[stoneOrdinal]);
     }
 
+    /** All six sockets flash together (the Snap), without the per-stone sparks and screen glow. */
+    public static void flareAll() {
+        long now = Util.getMillis();
+        java.util.Arrays.fill(PULSED_AT, now);
+    }
+
     /** 1 right after a pulse, easing to 0 over {@link #DURATION_MS}. */
     public static float strength(int stoneOrdinal) { return shape(stoneOrdinal, PULSED_AT[stoneOrdinal]); }
 

@@ -90,9 +90,12 @@ public final class Snap {
         int k = 0;
         for (com.infinitystones.tensura.skill.Stone s : com.infinitystones.tensura.skill.Stone.values())
             com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(l, at, WAVE_RADIUS * (0.55F + 0.07F * k++), s.color(), WAVE_TICKS - 4 + k);
-        GauntletPowers.global(p, SoundEvents.FIREWORK_ROCKET_BLAST, 0.7F, 2F);
-        GauntletPowers.global(p, SoundEvents.WITHER_SPAWN, 0.5F, 1F);
-        GauntletPowers.global(p, SoundEvents.TRIDENT_THUNDER.value(), 0.6F, 0F);
+        // the snap: a dry crack and a cosmic boom heard by everyone, then the wave rolling out
+        GauntletPowers.global(p, com.infinitystones.tensura.registry.ModSounds.SNAP_CLICK.get(), 1F, 1F);
+        GauntletPowers.global(p, com.infinitystones.tensura.registry.ModSounds.SNAP_WAVE.get(), 0.8F, 1F);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shake(l, at, 96, 1.6F, 18);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flare(l, at.add(0, 0.2, 0), 3.5F, 0xFFFFFF, 14);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, at.x, at.y, at.z, 60, 0.4, 0.5, 0.4, 0.35);
         GauntletPowers.burn(p);
         // victims near the caster go as the wave reaches them; the rest of the world right after it passes
         Collections.shuffle(victims);
@@ -145,7 +148,6 @@ public final class Snap {
                 e.setInvulnerable(f.invulnerable());
                 ServerLevel el = (ServerLevel) e.level();
                 Vec3 c = e.position().add(0, e.getBbHeight() / 2, 0);
-                if (gone % 6 == 0) Fx.sound(el, c, SoundEvents.SAND_BREAK, 0.4F, 0.6F);
                 if (e instanceof ServerPlayer victim) sendAway(victim, owner);
                 else { if (archive == null) archive = SnapArchive.get(level.getServer()); archive(archive, e, owner); }
                 gone++;
@@ -165,6 +167,8 @@ public final class Snap {
             e.setNoGravity(true);
             e.setInvulnerable(true);
             e.setDeltaMovement(Vec3.ZERO);
+            if (fading.size() % 3 == 1) // not every body, or a big snap becomes noise
+                e.level().playSound(null, e.getX(), e.getY(), e.getZ(), com.infinitystones.tensura.registry.ModSounds.DUST_AWAY.get(), net.minecraft.sounds.SoundSource.HOSTILE, 0.7F, 0.9F + e.getRandom().nextFloat() * 0.25F);
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(e,
                     new com.infinitystones.tensura.wheel.WheelPayloads.DustAway(e.getId(), FADE_TICKS, wx, wz));
         }

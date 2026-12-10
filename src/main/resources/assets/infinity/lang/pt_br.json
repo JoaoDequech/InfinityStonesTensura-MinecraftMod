@@ -2147,5 +2147,12 @@
     "infinity.genesis_grove.goggles.adjacent": "Sem inventários escolhidos: a colheita vai para os encostados",
     "infinity.genesis_grove.goggles.targets": "Envia a colheita para %s inventários escolhidos",
     "infinity.biome_painter.goggles.hint": "Escolha o bioma no slot de filtro (face norte/sul)",
-    "infinity.illusion_projector.goggles.hint": "Escolha a aparência no slot de filtro (laterais)"
+    "infinity.illusion_projector.goggles.hint": "Escolha a aparência no slot de filtro (laterais)",
+    "subtitles.infinity.fx.snap_charge": "Manopla carregando",
+    "subtitles.infinity.fx.snap_click": "Estalo",
+    "subtitles.infinity.fx.snap_wave": "Onda das seis joias",
+    "subtitles.infinity.fx.dust_away": "Corpo vira pó",
+    "subtitles.infinity.fx.hand_creak": "Manopla gigante range",
+    "subtitles.infinity.fx.hand_squeeze": "Manopla gigante aperta",
+    "subtitles.infinity.fx.hand_slam": "Punho gigante se fecha"
 }

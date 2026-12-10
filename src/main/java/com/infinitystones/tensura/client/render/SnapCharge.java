@@ -72,6 +72,9 @@ public final class SnapCharge {
         if (a == null) return;
         PacketDistributor.sendToServer(new WheelPayloads.Use(a.stone(), a.node(), 0));
         GauntletFx.pulse(Stone.SOUL.ordinal());
+        GauntletFx.flareAll(); // every stone blazes at once
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) GauntletPose.burst(mc.player, mc.options.getCameraType().isFirstPerson());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -86,7 +89,6 @@ public final class SnapCharge {
             charging = true;
             chargeAt = Util.getMillis();
             PacketDistributor.sendToServer(new WheelPayloads.Charge(true));
-            ui(SoundEvents.BEACON_AMBIENT, 1.6F, 0.5F);
         }
     }
 

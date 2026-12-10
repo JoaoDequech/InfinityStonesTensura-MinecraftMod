@@ -3346,5 +3346,55 @@
       "infinity:machine/matter_printer_scan1"
     ],
     "subtitle": "subtitles.infinity.machine.matter_printer_scan"
+  },
+  "fx.snap_charge": {
+    "sounds": [
+      "infinity:fx/snap_charge1",
+      "infinity:fx/snap_charge2"
+    ],
+    "subtitle": "subtitles.infinity.fx.snap_charge"
+  },
+  "fx.snap_click": {
+    "sounds": [
+      "infinity:fx/snap_click1",
+      "infinity:fx/snap_click2"
+    ],
+    "subtitle": "subtitles.infinity.fx.snap_click"
+  },
+  "fx.snap_wave": {
+    "sounds": [
+      "infinity:fx/snap_wave1",
+      "infinity:fx/snap_wave2"
+    ],
+    "subtitle": "subtitles.infinity.fx.snap_wave"
+  },
+  "fx.dust_away": {
+    "sounds": [
+      "infinity:fx/dust_away1",
+      "infinity:fx/dust_away2",
+      "infinity:fx/dust_away3"
+    ],
+    "subtitle": "subtitles.infinity.fx.dust_away"
+  },
+  "fx.hand_creak": {
+    "sounds": [
+      "infinity:fx/hand_creak1",
+      "infinity:fx/hand_creak2"
+    ],
+    "subtitle": "subtitles.infinity.fx.hand_creak"
+  },
+  "fx.hand_squeeze": {
+    "sounds": [
+      "infinity:fx/hand_squeeze1",
+      "infinity:fx/hand_squeeze2"
+    ],
+    "subtitle": "subtitles.infinity.fx.hand_squeeze"
+  },
+  "fx.hand_slam": {
+    "sounds": [
+      "infinity:fx/hand_slam1",
+      "infinity:fx/hand_slam2"
+    ],
+    "subtitle": "subtitles.infinity.fx.hand_slam"
   }
 }

@@ -58,6 +58,26 @@ public final class GauntletPose {
             RelicParticles.Mote m = new RelicParticles.Mote(mc.level, h.x, h.y - 0.05, h.z, s.color(), RelicParticles.sprite("stone_mote"), true);
             m.rise = 0.004F + 0.006F * c;
             mc.particleEngine.add(m);
+            if (c >= 1F) { // fully charged: the fist crackles with all six colours, a tight spark ring
+                Stone k = Stone.values()[(int) (mc.level.getGameTime() % 6)];
+                double a = mc.level.getGameTime() * 0.7;
+                RelicParticles.Mote sp = new RelicParticles.Mote(mc.level, h.x + Math.cos(a) * 0.18, h.y, h.z + Math.sin(a) * 0.18,
+                        k.color(), RelicParticles.sprite("stone_spark"), false);
+                mc.particleEngine.add(sp.push(Math.cos(a) * 0.02, 0.01, Math.sin(a) * 0.02));
+            }
+        }
+    }
+
+    /** The snap: a burst of six-colour sparks out of the fist, then white light. */
+    static void burst(Player p, boolean firstPerson) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        Vec3 h = hand(p, firstPerson);
+        for (int i = 0; i < 48; i++) {
+            Stone k = Stone.values()[i % 6];
+            double th = RNG.nextDouble() * Mth.TWO_PI, ph = (RNG.nextDouble() - 0.3) * Mth.PI * 0.5, v = 0.12 + RNG.nextDouble() * 0.22;
+            RelicParticles.Mote sp = new RelicParticles.Mote(mc.level, h.x, h.y, h.z, k.color(), RelicParticles.sprite(i % 3 == 0 ? "stone_mote" : "stone_spark"), false);
+            mc.particleEngine.add(sp.push(Math.cos(th) * Math.cos(ph) * v, Math.sin(ph) * v + 0.04, Math.sin(th) * Math.cos(ph) * v));
         }
     }
 

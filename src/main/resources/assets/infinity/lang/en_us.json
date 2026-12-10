@@ -2749,5 +2749,12 @@
     "infinity.genesis_grove.goggles.adjacent": "No picked inventories: harvest goes to touching ones",
     "infinity.genesis_grove.goggles.targets": "Sends harvest to %s picked inventories",
     "infinity.biome_painter.goggles.hint": "Set a biome in the filter slot (north/south face)",
-    "infinity.illusion_projector.goggles.hint": "Set the look in the filter slot (side faces)"
+    "infinity.illusion_projector.goggles.hint": "Set the look in the filter slot (side faces)",
+    "subtitles.infinity.fx.snap_charge": "Gauntlet charges",
+    "subtitles.infinity.fx.snap_click": "Snap",
+    "subtitles.infinity.fx.snap_wave": "Wave of the six stones",
+    "subtitles.infinity.fx.dust_away": "Body turns to dust",
+    "subtitles.infinity.fx.hand_creak": "Giant gauntlet creaks",
+    "subtitles.infinity.fx.hand_squeeze": "Giant gauntlet squeezes",
+    "subtitles.infinity.fx.hand_slam": "Giant fist slams shut"
 }

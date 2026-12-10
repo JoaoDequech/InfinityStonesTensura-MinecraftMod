@@ -258,8 +258,10 @@ public final class WheelPayloads {
             }
         }));
         r.playToServer(Charge.TYPE, Charge.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer sp)
+            if (ctx.player() instanceof ServerPlayer sp) {
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(sp, new ChargeRelay(sp.getId(), msg.on()));
+                if (msg.on()) sp.level().playSound(null, sp.getX(), sp.getY() + 1, sp.getZ(), com.infinitystones.tensura.registry.ModSounds.SNAP_CHARGE.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 1F);
+            }
         }));
         r.playToClient(ChargeRelay.TYPE, ChargeRelay.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.GauntletPose.remoteCharge(msg.entity(), msg.on())));
         r.playToClient(DustAway.TYPE, DustAway.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.DustFx.start(msg.entity(), msg.ticks(), msg.wx(), msg.wz())));

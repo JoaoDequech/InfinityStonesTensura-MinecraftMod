@@ -277,6 +277,11 @@ public final class CreatorHand implements Ability {
                 Vec3 h = new Vec3(ground.x, yb(), ground.z);
                 FxNet.pillar(l, 0, h, 0.35F * s, 18F, Bits.GOLD, 3);
                 if (age % 2 == 0) l.sendParticles(Fx.dust(Bits.GOLD, 2.6F), h.x, h.y + 2, h.z, 10, s * 0.5, 2, s * 0.5, 0);
+                // the stones leave light trails as the hand comes down
+                for (int i = 0; i < 6; i++) {
+                    double ang6 = Math.toRadians(60 * i + age * 6);
+                    l.sendParticles(Fx.dust(PowerNet.STONE_COLORS[i], 1.6F + 0.02F * s), h.x + Math.cos(ang6) * 0.45 * s, h.y + 1.1 * s, h.z + Math.sin(ang6) * 0.45 * s, 2, 0.1, 0.4, 0.1, 0);
+                }
                 for (int i = 0; i < 6; i++) {
                     if (age == (i + 1) * V2aAnim.G_DESC_TICKS / 8) {
                         Fx.sound(l, ground, SoundEvents.NOTE_BLOCK_CHIME.value(), 0.6F, 0.6F + 0.14F * i);
@@ -298,10 +303,16 @@ public final class CreatorHand implements Ability {
             if (age == closeAt) {
                 if (single == null) capture();
                 setState(V2aAnim.G_CLOSE, hoverY, V2aAnim.G_CLOSE_TICKS, 1200);
-                Bits.farSound(l, ground, SoundEvents.ANVIL_LAND, 0.6F, 0.5F, 140);
-                Bits.farSound(l, ground, SoundEvents.IRON_GOLEM_ATTACK, 0.7F, 0.5F, 140);
-                FxNet.shake(l, ground, 90, 2.4F, 16);
+                Bits.farSound(l, ground, com.infinitystones.tensura.registry.ModSounds.HAND_CREAK.get(), 1F, 1.15F - Math.min(0.4F, s * 0.025F), 140);
+                FxNet.shake(l, ground, 90, 1.2F, 10);
+                groundDust(1F);
                 FxNet.flashAround(l, ground, AREA + 6, Bits.GOLD, 0.5F, 10);
+            }
+            if (age == closedAt - 5) { // the fingers slam shut on the prey
+                Bits.farSound(l, centre(), com.infinitystones.tensura.registry.ModSounds.HAND_SLAM.get(), 1F, 1.1F - Math.min(0.35F, s * 0.022F), 160);
+                FxNet.shake(l, ground, 90, 2.6F, 16);
+                FxNet.burst(l, centre(), 0.6F * s, Bits.GOLD, 26);
+                groundDust(0.6F);
             }
             if (age == closedAt) {
                 if (caps.isEmpty()) { release(); return true; }
@@ -323,6 +334,20 @@ public final class CreatorHand implements Ability {
             int lv = level();
             if (age % 20 == 0 || lv != lastLevel) { lastLevel = lv; syncLocks(); }
             return true;
+        }
+
+        /** Dust and grit thrown up off the ground around the hand (block particles of what it stands on). */
+        private void groundDust(float k) {
+            BlockPos bp = BlockPos.containing(ground.x, ground.y - 0.5, ground.z);
+            net.minecraft.world.level.block.state.BlockState bs = l.getBlockState(bp);
+            if (bs.isAir()) return;
+            var opt = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, bs);
+            int n = (int) (36 * k);
+            for (int i = 0; i < n; i++) {
+                double a = i * Math.PI * 2 / n, r = s * (0.6 + 0.5 * l.random.nextDouble());
+                l.sendParticles(opt, ground.x + Math.cos(a) * r, ground.y + 0.2, ground.z + Math.sin(a) * r, 3, 0.3, 0.1, 0.3, 0.15);
+            }
+            l.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, ground.x, ground.y + 0.3, ground.z, (int) (14 * k), s * 0.5, 0.1, s * 0.5, 0.01);
         }
 
         private void sparkle(float k) {
@@ -411,7 +436,10 @@ public final class CreatorHand implements Ability {
             FxNet.flare(l, c, s * (1.4F + 1.2F * k), 0xFFFFFF, 8);
             FxNet.shockwave(l, new Vec3(ground.x, c.y, ground.z), s * (1.6F + 1.4F * k), Bits.GOLD, 14);
             Bits.farSound(l, c, SoundEvents.ANVIL_LAND, 0.6F, 0.4F + 0.05F * lv, 110);
-            Bits.farSound(l, c, SoundEvents.IRON_GOLEM_DAMAGE, 0.8F, 0.5F, 110);
+            Bits.farSound(l, c, com.infinitystones.tensura.registry.ModSounds.HAND_SQUEEZE.get(), 1F, 1.05F - 0.03F * lv, 110);
+            // sparks spit out between the fingers, more as the force rises
+            l.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 10 + 6 * lv, 0.45 * s, 0.35 * s, 0.45 * s, 0.4);
+            l.sendParticles(Fx.dust(Bits.GOLD, 2.4F), c.x, c.y, c.z, 8 + 3 * lv, 0.5 * s, 0.4 * s, 0.5 * s, 0);
             Bits.farSound(l, c, SoundEvents.WARDEN_ATTACK_IMPACT, 0.5F, 0.6F, 110);
             float amount = pct(lv) * (chain ? 0.5F : 1F);
             for (Cap cap : new ArrayList<>(caps)) {
@@ -431,7 +459,8 @@ public final class CreatorHand implements Ability {
             FxNet.shockwave(l, new Vec3(ground.x, c.y, ground.z), s * 4F, Bits.GOLD, 18);
             Bits.farSound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 0.7F, 0.45F, 140);
             Bits.farSound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 0.6F, 0.7F, 140);
-            Bits.farSound(l, c, SoundEvents.IRON_GOLEM_DAMAGE, 0.7F, 0.4F, 140);
+            Bits.farSound(l, c, com.infinitystones.tensura.registry.ModSounds.HAND_SLAM.get(), 1F, 0.7F, 160);
+            FxNet.shockwave(l, c, s * 2.6F, 0x9A0E0E, 16);
             for (Iterator<Cap> it = caps.iterator(); it.hasNext(); ) {
                 Cap cap = it.next();
                 LivingEntity e = cap.e;
@@ -449,6 +478,11 @@ public final class CreatorHand implements Ability {
             V2aNet.Gore g = new V2aNet.Gore(e.getId(), c.x, c.y, c.z, (float) bb.getXsize(), (float) bb.getYsize());
             for (ServerPlayer sp : l.players())
                 if (sp == p || sp == e || sp.position().distanceToSqr(c) < 192 * 192) PacketDistributor.sendToPlayer(sp, g);
+            // a red mist bursting out between the fingers on every side
+            double w = Math.max(0.6, bb.getXsize()), hh = Math.max(0.8, bb.getYsize());
+            l.sendParticles(Fx.dust(0x8A0A0A, 2.2F), c.x, c.y, c.z, 70, w, hh * 0.6, w, 0.05);
+            l.sendParticles(Fx.dust(0x4A0303, 1.6F), c.x, c.y, c.z, 40, w * 1.4, hh, w * 1.4, 0.02);
+            FxNet.burst(l, c.subtract(0, 1.2, 0), (float) (w * 2.5), 0x9A0E0E, 24);
         }
 
         private void drop(Cap cap) {

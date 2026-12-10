@@ -298,12 +298,20 @@ public final class V2aClient {
         float curl, sq = 0F, spread = 0.2F, shake = 0F, breathe = 1F;
         switch (st) {
             case V2aAnim.G_DESC -> { curl = 0F; spread = 0.5F + 0.3F * V2aAnim.ease(tt / Math.max(1F, m.dur())); }
-            case V2aAnim.G_OPEN -> { curl = 0F; spread = 0.8F + 0.2F * V2aAnim.ease(tt / Math.max(1F, m.dur())); }
-            case V2aAnim.G_CLOSE -> {
+            case V2aAnim.G_OPEN -> { // anticipation: the fingers stretch back and fan wide before the grab
+                float k = V2aAnim.ease(tt / Math.max(1F, m.dur()));
+                curl = 0F;
+                spread = 0.8F + 0.25F * k;
+                sq = -1.6F * k; // negative squeeze bends every joint backwards
+            }
+            case V2aAnim.G_CLOSE -> { // a slow first curl, then the fist snaps shut and bites down
                 float k = Mth.clamp(tt / V2aAnim.G_CLOSE_TICKS, 0F, 1F);
-                curl = V2aAnim.ease(k);
-                spread = 1F - 0.8F * curl;
-                sq = 1.1F * Mth.sin((float) Math.PI * Mth.clamp((k - 0.6F) / 0.4F, 0F, 1F));
+                if (k < 0.45F) curl = 0.28F * V2aAnim.ease(k / 0.45F);
+                else { float q = 1F - (k - 0.45F) / 0.55F; curl = 0.28F + 0.72F * (1F - q * q * q); }
+                spread = 1.05F - 0.85F * curl;
+                float bite = Mth.sin((float) Math.PI * Mth.clamp((k - 0.62F) / 0.38F, 0F, 1F));
+                sq = -1.6F * (1F - Mth.clamp(k / 0.45F, 0F, 1F)) + 1.5F * bite;
+                shake = 0.025F * bite;
             }
             case V2aAnim.G_RISE -> { curl = 1F; sq = 0.25F; }
             case V2aAnim.G_HOLD -> {
@@ -329,7 +337,8 @@ public final class V2aClient {
             case V2aAnim.G_RELEASE -> {
                 float k = V2aAnim.ease(tt / 16F);
                 curl = 1F - k;
-                spread = 0.2F + 0.6F * k;
+                spread = 0.2F + 0.7F * k;
+                sq = -1.2F * Mth.sin((float) Math.PI * Mth.clamp(tt / 16F, 0F, 1F)); // the fingers fling open
             }
             default -> curl = 0F;
         }

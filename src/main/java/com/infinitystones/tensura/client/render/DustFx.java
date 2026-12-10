@@ -79,6 +79,14 @@ public final class DustFx {
                 m.rise = 0.006F + RNG.nextFloat() * 0.01F;
                 mc.particleEngine.add(m.push(f.wx * gust + RNG.nextGaussian() * 0.01, 0.01 + RNG.nextDouble() * 0.02, f.wz * gust + RNG.nextGaussian() * 0.01));
             }
+            // a few glowing embers at the crumbling edge, drifting further than the ash
+            if (RNG.nextFloat() < 0.5F) {
+                double y = b.minY + h * Mth.clamp(p * 1.15, 0, 1);
+                RelicParticles.Mote em = new RelicParticles.Mote(mc.level, b.minX + RNG.nextDouble() * w, y, b.minZ + RNG.nextDouble() * b.getZsize(),
+                        0xFFC27A, RelicParticles.sprite("stone_spark"), false);
+                em.rise = 0.012F;
+                mc.particleEngine.add(em.push(f.wx * 0.16, 0.02, f.wz * 0.16));
+            }
         }
     }
 
