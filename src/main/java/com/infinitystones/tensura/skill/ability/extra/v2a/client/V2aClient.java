@@ -351,8 +351,6 @@ public final class V2aClient {
             oz = Math.cos(t * 3.7) * shake * s0;
         }
         float armLen = (float) Math.max(0, (yC - (yb + 1.3 * s)) / s); // palm-down claw: the wrist sits 1.6 lower
-        if (pass == 0 && Boolean.getBoolean("infinity.dev") && i.age % 10 == 0 && pt < 0.2F)
-            org.slf4j.LoggerFactory.getLogger("HANDDBG").info("client st={} x={} z={} yb={} yC={} s0={} f={} s={} yaw={}", st, m.x(), m.z(), yb, yC, s0, f, s, m.yaw());
         float pulse = pulse(t, 0.45F);
         ps.pushPose();
         ps.translate(m.x() + ox, yb, m.z() + oz);

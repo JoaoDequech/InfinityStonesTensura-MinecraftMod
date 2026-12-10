@@ -392,8 +392,6 @@ public final class CreatorHand implements Ability {
 
         private void holdAll(int closeAt) {
             Vec3 c = centre();
-            if (Boolean.getBoolean("infinity.dev") && age % 10 == 0)
-                for (Cap cp : caps) org.slf4j.LoggerFactory.getLogger("HANDDBG").info("server age={} st={} ground={} centre={} prey={} s={}", age, state, ground, c, cp.e.position(), s);
             int liftAt = closeAt - LIFT_TICKS;
             boolean frozen = age < liftAt;
             for (Iterator<Cap> it = caps.iterator(); it.hasNext(); ) {

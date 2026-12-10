@@ -64,9 +64,10 @@ public abstract class ItemInHandMixin {
             // the gauntlet on that arm, fitted like GauntletLayer
             ps.pushPose();
             r.getModel().translateToHand(arm, ps);
-            ps.translate((right ? -1F : 1F) / 16F, 13.8F / 16F, 0F);
+            // bigger than the third-person fit: on screen the cuff must swallow the forearm, not sit on the fingertips
+            ps.translate((right ? -1F : 1F) / 16F, 13.5F / 16F, 0F);
             ps.mulPose(Axis.YP.rotationDegrees(right ? 180F : 90F));
-            ps.scale(0.6F, 0.52F, 1.15F);
+            ps.scale(0.8F, 0.95F, 1.45F);
             ps.translate(-0.5F, -17.3F / 16F, -8.125F / 16F);
             com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, buf, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, p,
                     right ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
