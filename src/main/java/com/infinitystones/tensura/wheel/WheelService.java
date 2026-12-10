@@ -92,10 +92,11 @@ public final class WheelService {
         if (!borrowed && !node.upper()) spendMagicule(p);
         if (!AbilityMeta.isSwitch(node)) stopHold(p, null); // flipping a switch never interrupts a channel
         switch (node.activation()) {
-            case PASSIVE -> { NodeEffects.use(p, node, false); castFx(p, stone); }
+            case PASSIVE -> { NodeEffects.use(p, node, false); castFx(p, stone); pose(p, node); }
             case PRESS, TOGGLE -> {
                 if (NodeEffects.use(p, node, alt)) {
                     castFx(p, stone);
+                    pose(p, node);
                     if (borrowed) chargeShard(p, node);
                     else if (!dev) com.infinitystones.tensura.residue.Residues.onPowerUsed(p, stone);
                 }
@@ -103,6 +104,7 @@ public final class WheelService {
             case HOLD -> {
                 NodeEffects.use(p, node, alt);
                 castFx(p, stone);
+                pose(p, node);
                 if (borrowed) chargeShard(p, node);
                 else if (!dev) com.infinitystones.tensura.residue.Residues.onPowerUsed(p, stone);
                 HOLDING.put(p.getUUID(), node);
@@ -228,9 +230,21 @@ public final class WheelService {
         if (held == null || (only != null && !held.modeId().equals(only.modeId()))) return;
         HOLDING.remove(p.getUUID());
         HOLD_TICKS.remove(p.getUUID());
+        endPose(p);
         NodeEffects.releaseHold(p, held);
         startCooldown(p, held);
         sync(p, true);
+    }
+
+    /** The caster's body follows the power (everyone tracking them sees it, the caster too in third person). */
+    private static void pose(ServerPlayer p, StoneTree.Node node) {
+        BodyPoses.Pose b = BodyPoses.of(node);
+        if (b.kind() == BodyPoses.NONE) return;
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new WheelPayloads.BodyPose(p.getId(), b.kind(), b.ticks()));
+    }
+
+    private static void endPose(ServerPlayer p) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new WheelPayloads.BodyPose(p.getId(), BodyPoses.NONE, 0));
     }
 
     /** Small burst in the stone's colour at the caster's hand, so everyone nearby sees which stone was used. */

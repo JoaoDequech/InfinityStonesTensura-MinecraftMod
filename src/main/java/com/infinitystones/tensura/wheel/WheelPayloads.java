@@ -265,8 +265,17 @@ public final class WheelPayloads {
         }));
         r.playToClient(ChargeRelay.TYPE, ChargeRelay.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.GauntletPose.remoteCharge(msg.entity(), msg.on())));
         r.playToClient(DustAway.TYPE, DustAway.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.DustFx.start(msg.entity(), msg.ticks(), msg.wx(), msg.wz())));
+        r.playToClient(BodyPose.TYPE, BodyPose.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.BodyPoseClient.set(msg.entity(), msg.kind(), msg.ticks())));
         r.playToClient(Cast.TYPE, Cast.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.GauntletFx.remote(msg.entity(), msg.stone())));
         r.playToClient(State.TYPE, State.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> WheelClientState.accept(msg)));
+    }
+
+    /** Server -> client (caster and onlookers): body pose of a power (kind from {@link BodyPoses}; ticks -1 = until a NONE arrives). */
+    public record BodyPose(int entity, int kind, int ticks) implements CustomPacketPayload {
+        public static final Type<BodyPose> TYPE = new Type<>(com.infinitystones.tensura.InfinityStones.id("body_pose"));
+        public static final StreamCodec<FriendlyByteBuf, BodyPose> CODEC = StreamCodec.of((b, m) -> { b.writeVarInt(m.entity); b.writeVarInt(m.kind); b.writeVarInt(m.ticks); },
+                b -> new BodyPose(b.readVarInt(), b.readVarInt(), b.readVarInt()));
+        @Override public Type<BodyPose> type() { return TYPE; }
     }
 
     /** Relay of a player's cast to everyone tracking them: their gauntlet socket flashes and their arm gestures. */

@@ -24,6 +24,7 @@ public abstract class HumanoidModelMixin {
         Minecraft mc = Minecraft.getInstance();
         if (entity == mc.player && mc.options.getCameraType().isFirstPerson()) return;
         infinity$castGesture((HumanoidModel<?>) (Object) this, (Player) entity, yaw, pitch);
+        infinity$bodyPose((HumanoidModel<?>) (Object) this, (Player) entity, yaw, pitch);
         infinity$snapPose((HumanoidModel<?>) (Object) this, (Player) entity);
         float t = PortVisuals.tpose(entity, mc.getTimer().getGameTimeDeltaPartialTick(false));
         if (t <= 0F) return;
@@ -79,6 +80,69 @@ public abstract class HumanoidModelMixin {
         arm.zRot = Mth.lerp(w, arm.zRot, side * 10F * Mth.DEG_TO_RAD);
         other.xRot = Mth.lerp(w * 0.7F, other.xRot, 0.15F);
         other.zRot = Mth.lerp(w * 0.7F, other.zRot, -side * 0.12F);
+    }
+
+    /**
+     * The body follows the power being used (BodyPoses): AIM = casting arm points along the gaze and trembles a little
+     * while a channel runs, the other arm braces; SKY = both arms up, palms open, swaying; SLAM = arm rises then smashes
+     * down; SELF = hands drawn in to the chest; PUSH = both palms thrust forward; CONJURE = cupped hands in front, bobbing.
+     */
+    private static void infinity$bodyPose(HumanoidModel<?> m, Player p, float yaw, float pitch) {
+        int id = p.getId();
+        int kind = com.infinitystones.tensura.client.render.BodyPoseClient.kind(id);
+        if (kind == 0) return;
+        float w = com.infinitystones.tensura.client.render.BodyPoseClient.weight(id);
+        if (w <= 0) return;
+        float t = com.infinitystones.tensura.client.render.BodyPoseClient.age(id);
+        // the gauntlet arm casts (same arm the gauntlet is drawn on); without a gauntlet, the main arm
+        var g = com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get();
+        boolean gauntlet = !p.getMainHandItem().is(g) && (p.getOffhandItem().is(g) || com.infinitystones.tensura.skill.CuriosCompat.has(p, s -> s.is(g)));
+        boolean right = (gauntlet ? p.getMainArm().getOpposite() : p.getMainArm()) == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        ModelPart arm = right ? m.rightArm : m.leftArm, other = right ? m.leftArm : m.rightArm;
+        float side = right ? 1 : -1, D = Mth.DEG_TO_RAD;
+        float aimX = (-90F + pitch) * D, aimY = (yaw * 0.6F - side * 4F) * D;
+        switch (kind) {
+            case 1 -> { // AIM
+                float tr = com.infinitystones.tensura.client.render.BodyPoseClient.length(id) < 0 ? Mth.sin(t * 40F) * 0.9F * D : 0;
+                set(arm, w, aimX + tr, aimY, 0);
+                set(other, w * 0.8F, -0.45F, side * 0.35F, -side * 0.1F);
+            }
+            case 2 -> { // SKY
+                float sway = Mth.sin(t * 2.2F) * 4F * D;
+                set(arm, w, -168F * D + sway, -side * 6F * D, side * 22F * D);
+                set(other, w, -168F * D - sway, side * 6F * D, -side * 22F * D);
+            }
+            case 3 -> { // SLAM: wind-up over the top, then down hard
+                float len = Math.max(0.5F, com.infinitystones.tensura.client.render.BodyPoseClient.length(id));
+                float k = t / len;
+                float x = k < 0.35F ? Mth.lerp(k / 0.35F, -60F, -175F) : k < 0.5F ? Mth.lerp((k - 0.35F) / 0.15F, -175F, -35F) : -35F;
+                set(arm, w, x * D, -side * 5F * D, side * 8F * D);
+                set(other, w * 0.7F, -0.3F, 0, -side * 0.25F);
+            }
+            case 4 -> { // SELF
+                float b = Mth.sin(t * 3F) * 3F * D;
+                set(arm, w, -55F * D + b, -side * 38F * D, 0);
+                set(other, w, -55F * D - b, side * 38F * D, 0);
+            }
+            case 5 -> { // PUSH
+                float k = Mth.clamp(t / 0.22F, 0, 1);
+                float thrust = (1 - (1 - k) * (1 - k)) * 1F;
+                set(arm, w, aimX * thrust + -0.3F * (1 - thrust), -side * 10F * D, 0);
+                set(other, w, aimX * thrust + -0.3F * (1 - thrust), side * 10F * D, 0);
+            }
+            case 6 -> { // CONJURE
+                float b = Mth.sin(t * 2.6F) * 5F * D;
+                set(arm, w, -62F * D + b, -side * 24F * D, 0);
+                set(other, w, -62F * D + b, side * 24F * D, 0);
+            }
+            default -> { }
+        }
+    }
+
+    private static void set(ModelPart p, float w, float x, float y, float z) {
+        p.xRot = Mth.lerp(w, p.xRot, x);
+        p.yRot = Mth.lerp(w, p.yRot, y);
+        p.zRot = Mth.lerp(w, p.zRot, z);
     }
 
     private static void pose(ModelPart p, float a, float xDeg, float yDeg, float zDeg, float px, float py, float pz) {
