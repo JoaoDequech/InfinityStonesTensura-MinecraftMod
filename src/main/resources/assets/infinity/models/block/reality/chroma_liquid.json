@@ -1,0 +1,39 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "lq": "infinity:block/reality/chroma_liquid",
+    "particle": "infinity:block/reality/chroma_liquid"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        3.5,
+        2
+      ],
+      "to": [
+        14,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#lq"
+        },
+        "south": {
+          "texture": "#lq"
+        },
+        "east": {
+          "texture": "#lq"
+        },
+        "west": {
+          "texture": "#lq"
+        },
+        "up": {
+          "texture": "#lq"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

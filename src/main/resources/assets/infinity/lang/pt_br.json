@@ -2031,5 +2031,15 @@
     "infinity.ponder.uncrafter.text_3": "O item gira cada vez mais rápido, quebra num clarão carmesim e os ingredientes se desfiam numa grade fantasma, cada um no seu lugar da receita",
     "infinity.ponder.uncrafter.text_4": "Ele sempre consome a saída inteira da receita (4 tábuas devolvem 1 tronco) e recusa itens danificados, encantados, nomeados ou cheios",
     "infinity.ponder.uncrafter.text_5": "Pegue as peças à mão ou puxe com funis. Agache com a mão vazia para pegar o item de volta",
-    "infinity.ponder.uncrafter.text_6": "Uma Joia da Realidade por perto faz ele rodar sem rotação e sem Aether"
+    "infinity.ponder.uncrafter.text_6": "Uma Joia da Realidade por perto faz ele rodar sem rotação e sem Aether",
+    "block.infinity.rewrite_press": "Prensa da Reescrita",
+    "infinity.rewrite_press.direction": "Sentido da reescrita",
+    "infinity.rewrite_press.forward": "Para frente",
+    "infinity.rewrite_press.backward": "Para trás",
+    "subtitles.infinity.machine.rewrite_press_stamp": "Prensa da Reescrita carimba",
+    "block.infinity.chroma_mixer": "Misturador Cromático",
+    "infinity.chroma_mixer.goggles.dye": "Corante: %s x%s",
+    "infinity.chroma_mixer.goggles.cannot": "Isto não existe nessa cor",
+    "subtitles.infinity.machine.chroma_mixer_loop": "Misturador Cromático mexe",
+    "subtitles.infinity.machine.chroma_mixer_done": "A cor pega"
 }

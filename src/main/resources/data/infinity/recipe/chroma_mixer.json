@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "infinity:crimson_sheet"
+    },
+    "W": {
+      "item": "create:whisk"
+    },
+    "P": {
+      "item": "infinity:aether_pane"
+    },
+    "B": {
+      "item": "create:basin"
+    },
+    "C": {
+      "item": "infinity:crimson_casing"
+    },
+    "M": {
+      "item": "infinity:reality_mechanism"
+    }
+  },
+  "pattern": [
+    "SWS",
+    "PBP",
+    "CMC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "infinity:chroma_mixer"
+  },
+  "show_notification": true
+}

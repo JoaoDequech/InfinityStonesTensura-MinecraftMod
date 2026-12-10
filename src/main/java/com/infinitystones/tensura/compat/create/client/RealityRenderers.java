@@ -3,6 +3,8 @@ package com.infinitystones.tensura.compat.create.client;
 import com.infinitystones.tensura.compat.create.reality.AetherDistillerBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.RewritePressBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
@@ -223,6 +225,83 @@ public final class RealityRenderers {
             ms.scale(scale, scale, scale);
             ir.renderStatic(st, ItemDisplayContext.FIXED, light, overlay, ms, buf, level, 0);
             ms.popPose();
+        }
+    }
+
+    /** Rewrite Press: Create's shaft and stroke, our crimson head; the rune under it flares as it meets the item. */
+    public static final class Press extends SafeBlockEntityRenderer<RewritePressBlockEntity> {
+        public Press(BlockEntityRendererProvider.Context c) {}
+
+        @Override
+        protected void renderSafe(RewritePressBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            BlockState state = be.getBlockState();
+            var vb = buf.getBuffer(RenderType.solid());
+            KineticBlockEntityRenderer.standardKineticRotationTransform(
+                    CachedBuffers.block(KineticBlockEntityRenderer.shaft(KineticBlockEntityRenderer.getRotationAxisOf(be))), be, light).renderInto(ms, vb);
+            float off = be.getPressingBehaviour().getRenderedHeadOffset(pt);
+            Direction facing = state.getValue(com.simibubi.create.content.kinetics.base.HorizontalKineticBlock.HORIZONTAL_FACING);
+            float hit = Mth.clamp((off - 0.75F) / 0.25F, 0, 1);              // 1 when the head is at the bottom of its stroke
+            CachedBuffers.partialFacing(SpacePartials.PRESS_HEAD, state, facing).translate(0, -off, 0)
+                    .light(hit > 0 ? SpaceRenderers.glow(light) : light).renderInto(ms, buf.getBuffer(RenderType.cutoutMipped()));
+            if (hit > 0.05F && be.getLevel() != null) {
+                var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+                Vec3 at = new Vec3(0.5, -off + 0.02, 0.5);
+                var vc = buf.getBuffer(RenderType.lightning());
+                SocketLinkFx.flare(vc, ms.last().pose(), at, cam.getLeftVector(), cam.getUpVector(), 0.25F + 0.35F * hit, CRIMSON, 0.7F * hit);
+            }
+        }
+    }
+
+    /** Chroma Mixer: the whisk turns, the vat takes the dye's colour, the stack swims in it and changes colour halfway. */
+    public static final class Chroma extends SafeBlockEntityRenderer<ChromaMixerBlockEntity> {
+        public Chroma(BlockEntityRendererProvider.Context c) {}
+
+        @Override
+        protected void renderSafe(ChromaMixerBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            var level = be.getLevel();
+            if (level == null) return;
+            float rpm = be.getSpeed() != 0 ? be.getSpeed() : be.socketPowered() ? 48 : 0;
+            CachedBuffers.partial(SpacePartials.CHROMA_WHISK, be.getBlockState()).center().rotateY(SpaceRenderers.angle(be, rpm, pt)).uncenter()
+                    .light(light).renderInto(ms, buf.getBuffer(RenderType.solid()));
+            var colour = ChromaMixerBlockEntity.colourOf(be.dye());
+            int rgb = colour == null ? 0xC8C8D0 : colour.getTextureDiffuseColor() & 0xFFFFFF;
+            float t = level.getGameTime() + pt;
+            float p = be.phase(pt);
+            if (colour != null || !be.input().isEmpty() || !be.output().isEmpty())
+                CachedBuffers.partial(SpacePartials.CHROMA_LIQUID, be.getBlockState())
+                        .color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, 255)
+                        .light(SpaceRenderers.glow(light)).renderInto(ms, buf.getBuffer(RenderType.translucent()));
+            var shown = !be.output().isEmpty() ? be.output() : p > 0.5F ? ChromaMixerBlockEntity.recolour(be.input(), colour) : be.input();
+            if (!shown.isEmpty()) {
+                ms.pushPose();
+                ms.translate(0.5, 0.42 + Mth.sin(t * 0.12F) * 0.03, 0.5);
+                ms.mulPose(com.mojang.math.Axis.YP.rotationDegrees(t * (p >= 0 ? 8 : 1.5F)));
+                ms.scale(0.42F, 0.42F, 0.42F);
+                Minecraft.getInstance().getItemRenderer().renderStatic(shown, ItemDisplayContext.FIXED, light, overlay, ms, buf, level, 0);
+                ms.popPose();
+            }
+            if (p >= 0) {
+                Hum.ensure(be.getBlockPos(), RealitySounds.CHROMA_LOOP.get(), 0.4F, b -> b instanceof ChromaMixerBlockEntity c && c.running());
+                var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+                Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+                var vc = buf.getBuffer(RenderType.lightning());
+                org.joml.Matrix4f m = ms.last().pose();
+                for (int k = 0; k < 3; k++) {
+                    Vec3 prev = null;
+                    for (int i = 0; i <= 16; i++) {
+                        double u = i / 16.0;
+                        double a = k * Math.PI * 2 / 3 + u * Math.PI * 2.5 + t * 0.25;
+                        double r = 0.18 + 0.2 * u;
+                        Vec3 q = new Vec3(0.5 + Math.cos(a) * r, 0.25 + u * 0.32, 0.5 + Math.sin(a) * r);
+                        if (prev != null) {
+                            float f = (float) Math.min(1, Math.min(u, 1 - u) * 5);
+                            SocketLinkFx.ribbon(vc, m, camLocal, prev, q, 0.02F, rgb, 0.55F * f);
+                            SocketLinkFx.ribbon(vc, m, camLocal, prev, q, 0.007F, CRIMSON, 0.6F * f);
+                        }
+                        prev = q;
+                    }
+                }
+            }
         }
     }
 

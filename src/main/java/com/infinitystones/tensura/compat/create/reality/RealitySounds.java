@@ -18,6 +18,9 @@ public final class RealitySounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> UNCRAFTER_START = reg("machine.uncrafter_start");
     public static final DeferredHolder<SoundEvent, SoundEvent> UNCRAFTER_SHATTER = reg("machine.uncrafter_shatter");
     public static final DeferredHolder<SoundEvent, SoundEvent> UNCRAFTER_DONE = reg("machine.uncrafter_done");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRESS_STAMP = reg("machine.rewrite_press_stamp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHROMA_LOOP = reg("machine.chroma_mixer_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CHROMA_DONE = reg("machine.chroma_mixer_done");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String id) {
         return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(InfinityStones.id(id)));

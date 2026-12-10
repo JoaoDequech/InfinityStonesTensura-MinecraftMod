@@ -44,6 +44,18 @@ public final class CreateMachineBlockEntities {
                     CreateBlocks.AETHER_DISTILLER.get()).build(null));
 
     @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity>> CHROMA_MIXER =
+            BLOCK_ENTITY_TYPES.register("chroma_mixer", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity(CreateMachineBlockEntities.CHROMA_MIXER.get(), pos, state),
+                    CreateBlocks.CHROMA_MIXER.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.RewritePressBlockEntity>> REWRITE_PRESS =
+            BLOCK_ENTITY_TYPES.register("rewrite_press", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.RewritePressBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.RewritePressBlockEntity(CreateMachineBlockEntities.REWRITE_PRESS.get(), pos, state),
+                    CreateBlocks.REWRITE_PRESS.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
     public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity>> UNCRAFTER =
             BLOCK_ENTITY_TYPES.register("uncrafter", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity>of(
                     (pos, state) -> new com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity(CreateMachineBlockEntities.UNCRAFTER.get(), pos, state),

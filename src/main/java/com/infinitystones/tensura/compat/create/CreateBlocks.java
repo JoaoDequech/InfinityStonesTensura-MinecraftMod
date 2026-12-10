@@ -79,6 +79,14 @@ public final class CreateBlocks {
             () -> new com.infinitystones.tensura.compat.create.reality.UncrafterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 6)));
     public static final DeferredItem<BlockItem> UNCRAFTER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("uncrafter", UNCRAFTER);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.RewritePressBlock> REWRITE_PRESS = BLOCKS.register("rewrite_press",
+            () -> new com.infinitystones.tensura.compat.create.reality.RewritePressBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 3)));
+    public static final DeferredItem<BlockItem> REWRITE_PRESS_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("rewrite_press", REWRITE_PRESS);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.ChromaMixerBlock> CHROMA_MIXER = BLOCKS.register("chroma_mixer",
+            () -> new com.infinitystones.tensura.compat.create.reality.ChromaMixerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 5)));
+    public static final DeferredItem<BlockItem> CHROMA_MIXER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("chroma_mixer", CHROMA_MIXER);
     public static final DeferredBlock<Block> CRIMSON_CASING = BLOCKS.registerSimpleBlock("crimson_casing",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(2.0F, 6.0F));
     public static final DeferredItem<BlockItem> CRIMSON_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("crimson_casing", CRIMSON_CASING);

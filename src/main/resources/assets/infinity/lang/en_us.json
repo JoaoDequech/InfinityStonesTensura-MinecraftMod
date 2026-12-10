@@ -2564,5 +2564,17 @@
     "infinity.ponder.uncrafter.text_3": "The item spins up, breaks in a crimson flash, and its ingredients unravel into a ghost crafting grid, each in its recipe place",
     "infinity.ponder.uncrafter.text_4": "It always takes the whole output of the recipe (4 planks give 1 log), and refuses damaged, enchanted, named or filled items",
     "infinity.ponder.uncrafter.text_5": "Take the parts by hand, or pull them out with funnels. Sneak with an empty hand to take the item back",
-    "infinity.ponder.uncrafter.text_6": "A Reality Stone seated nearby runs it with no rotation and no Aether"
+    "infinity.ponder.uncrafter.text_6": "A Reality Stone seated nearby runs it with no rotation and no Aether",
+    "block.infinity.rewrite_press": "Rewrite Press",
+    "infinity.rewrite_press.direction": "Rewrite direction",
+    "infinity.rewrite_press.forward": "Forwards",
+    "infinity.rewrite_press.backward": "Backwards",
+    "subtitles.infinity.machine.rewrite_press_stamp": "Rewrite Press stamps",
+    "infinity.jei.info.rewrite_press": "A Create press that re-styles matter instead of pressing it. Over a depot, a belt or items on the floor it stamps the whole stack one step along its family: stone, deepslate, blackstone; granite, diorite, andesite; the copper ages; the eight woods (logs, planks, slabs, stairs, fences, leaves); sand and red sand; and more. Pick forwards or backwards with a wrench on its side. 1 Aether Dust pays for 8 stamps; a seated Reality Stone nearby pays for all.",
+    "block.infinity.chroma_mixer": "Chroma Mixer",
+    "infinity.chroma_mixer.goggles.dye": "Dye: %s x%s",
+    "infinity.chroma_mixer.goggles.cannot": "This has no version in that colour",
+    "subtitles.infinity.machine.chroma_mixer_loop": "Chroma Mixer stirs",
+    "subtitles.infinity.machine.chroma_mixer_done": "Colour takes",
+    "infinity.jei.info.chroma_mixer": "Recolours a whole stack of anything that comes in colours (wool, glass, concrete, terracotta, beds, candles, banners, shulker boxes, and other mods' coloured blocks) for one dye and one Aether Dust. Plain glass, panes, terracotta, candles and shulker boxes take the colour too; contents and names are kept. Put the dye and the stack in by hand or with funnels; needs 32 RPM from above, or a seated Reality Stone nearby."
 }

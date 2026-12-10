@@ -3197,5 +3197,26 @@
       "infinity:machine/uncrafter_done2"
     ],
     "subtitle": "subtitles.infinity.machine.uncrafter_done"
+  },
+  "machine.rewrite_press_stamp": {
+    "sounds": [
+      "infinity:machine/rewrite_press_stamp1",
+      "infinity:machine/rewrite_press_stamp2",
+      "infinity:machine/rewrite_press_stamp3"
+    ],
+    "subtitle": "subtitles.infinity.machine.rewrite_press_stamp"
+  },
+  "machine.chroma_mixer_loop": {
+    "sounds": [
+      "infinity:machine/chroma_mixer_loop1"
+    ],
+    "subtitle": "subtitles.infinity.machine.chroma_mixer_loop"
+  },
+  "machine.chroma_mixer_done": {
+    "sounds": [
+      "infinity:machine/chroma_mixer_done1",
+      "infinity:machine/chroma_mixer_done2"
+    ],
+    "subtitle": "subtitles.infinity.machine.chroma_mixer_done"
   }
 }
