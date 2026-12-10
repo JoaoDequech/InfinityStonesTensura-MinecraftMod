@@ -2057,5 +2057,8 @@
     "subtitles.infinity.machine.phase_chute_pass": "Item atravessa a parede",
     "infinity.fear.ui.hud.unlimited": "Sem limites (sem objetivo, sem piedade)",
     "infinity.fear.exit_open": "Todos os selos queimam. A saída se abriu: CORRA!",
-    "infinity.fear.exit_run": "A saída: %s blocos"
+    "infinity.fear.exit_run": "A saída: %s blocos",
+    "subtitles.infinity.machine.phase_chute_arrive": "Item sai da parede",
+    "subtitles.infinity.machine.chroma_mixer_pour": "Misturador Cromático enchido",
+    "subtitles.infinity.machine.form_lathe_clamp": "Torno das Formas prende"
 }

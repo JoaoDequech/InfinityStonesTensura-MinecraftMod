@@ -43,6 +43,17 @@ public final class RealityRenderers {
     private static final float DEG = (float) (Math.PI / 180);
     static final int CRIMSON = 0xE22B3B, PALE = 0xFF9AA2;
 
+    /** A flat ring of light around {@code c} in the plane spanned by {@code u} and {@code v} (unit vectors). */
+    static void ring(com.mojang.blaze3d.vertex.VertexConsumer vc, org.joml.Matrix4f m, Vec3 cam, Vec3 c, Vec3 u, Vec3 v, double r, float w, int rgb, float a, double spin) {
+        Vec3 prev = null;
+        for (int i = 0; i <= 28; i++) {
+            double t = spin + i * Math.PI * 2 / 28;
+            Vec3 q = c.add(u.scale(Math.cos(t) * r)).add(v.scale(Math.sin(t) * r));
+            if (prev != null) SocketLinkFx.ribbon(vc, m, cam, prev, q, w, rgb, a);
+            prev = q;
+        }
+    }
+
     public static final class Distiller extends SafeBlockEntityRenderer<AetherDistillerBlockEntity> {
         private static final Map<AetherDistillerBlockEntity, float[]> DIAL = new WeakHashMap<>();
 
@@ -250,6 +261,10 @@ public final class RealityRenderers {
                 Vec3 at = new Vec3(0.5, -off + 0.02, 0.5);
                 var vc = buf.getBuffer(RenderType.lightning());
                 SocketLinkFx.flare(vc, ms.last().pose(), at, cam.getLeftVector(), cam.getUpVector(), 0.25F + 0.35F * hit, CRIMSON, 0.7F * hit);
+                Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+                double rr = 0.2 + 0.45 * hit;
+                ring(vc, ms.last().pose(), camLocal, at, new Vec3(1, 0, 0), new Vec3(0, 0, 1), rr, 0.02F, CRIMSON, 0.6F * hit, 0);
+                ring(vc, ms.last().pose(), camLocal, at, new Vec3(1, 0, 0), new Vec3(0, 0, 1), rr * 0.6, 0.008F, PALE, 0.8F * hit, 0);
             }
         }
     }
@@ -271,6 +286,7 @@ public final class RealityRenderers {
             float p = be.phase(pt);
             if (colour != null || !be.input().isEmpty() || !be.output().isEmpty())
                 CachedBuffers.partial(SpacePartials.CHROMA_LIQUID, be.getBlockState())
+                        .translate(0.5F, 0.22F, 0.5F).scale(1F, p >= 0 ? 1F + 0.1F * Mth.sin(t * 0.35F) : 1F, 1F).translate(-0.5F, -0.22F, -0.5F)
                         .color((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, 255)
                         .light(SpaceRenderers.glow(light)).renderInto(ms, buf.getBuffer(RenderType.translucent()));
             var shown = !be.output().isEmpty() ? be.output() : p > 0.5F ? ChromaMixerBlockEntity.recolour(be.input(), colour) : be.input();
@@ -284,6 +300,13 @@ public final class RealityRenderers {
             }
             if (p >= 0) {
                 Hum.ensure(be.getBlockPos(), RealitySounds.CHROMA_LOOP.get(), 0.4F, b -> b instanceof ChromaMixerBlockEntity c && c.running());
+                var bp = be.getBlockPos();
+                if (level.random.nextInt(3) == 0) {   // dye drips from the whisk collar, bubbles rise through the vat
+                    var dust = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(((rgb >> 16) & 255) / 255F, ((rgb >> 8) & 255) / 255F, (rgb & 255) / 255F), 1.1F);
+                    level.addParticle(dust, bp.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.15, bp.getY() + 0.7, bp.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.15, 0, -0.05, 0);
+                }
+                if (level.random.nextInt(4) == 0)
+                    level.addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP, bp.getX() + 0.2 + level.random.nextDouble() * 0.6, bp.getY() + 0.58, bp.getZ() + 0.2 + level.random.nextDouble() * 0.6, 0, 0.02, 0);
                 var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
                 Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
                 var vc = buf.getBuffer(RenderType.lightning());
@@ -320,9 +343,15 @@ public final class RealityRenderers {
             var vb = buf.getBuffer(RenderType.cutoutMipped());
             CachedBuffers.partial(SpacePartials.LATHE_TABLE, be.getBlockState()).center().rotateY(table).uncenter().light(light).renderInto(ms, vb);
             float p = be.phase(pt);
+            // the arm swings the blade down into the block and back while it cuts (pivot on the gantry crossbar)
+            float swing = p >= 0 ? -14F * Mth.sin(Math.min(1F, p * 1.25F) * Mth.PI) : 0F;
+            float py = 21 / 16F, pz = 13.5F / 16F, hy = 14.5F / 16F, hz = 0.5F;
+            CachedBuffers.partial(SpacePartials.LATHE_ARM, be.getBlockState())
+                    .translate(0, py, pz).rotateXDegrees(swing).translate(0, -py, -pz)
+                    .light(light).renderInto(ms, vb);
             CachedBuffers.partial(SpacePartials.LATHE_BLADE, be.getBlockState())
-                    .translate(0, p >= 0 ? -0.06F * Mth.sin(p * Mth.PI) : 0, 0)
-                    .rotateCentered(SpaceRenderers.angle(be, rpm * 3, pt), Direction.EAST)
+                    .translate(0, py, pz).rotateXDegrees(swing).translate(0, -py, -pz)
+                    .translate(0, hy, hz).rotateX(SpaceRenderers.angle(be, rpm * 3, pt)).translate(0, -hy, -hz)
                     .light(p >= 0 ? SpaceRenderers.glow(light) : light).renderInto(ms, vb);
             var shown = !be.input().isEmpty() ? (p > 0.5F ? be.preview() : be.input()) : be.output();
             if (!shown.isEmpty()) {
@@ -340,12 +369,17 @@ public final class RealityRenderers {
                 var vc = buf.getBuffer(RenderType.lightning());
                 org.joml.Matrix4f m = ms.last().pose();
                 // the cut line: a thin crimson plane of light sweeping across the block as it is shaped
-                double z = 0.25 + 0.5 * p;
-                SocketLinkFx.ribbon(vc, m, camLocal, new Vec3(0.22, 0.95, z), new Vec3(0.78, 0.95, z), 0.012F, CRIMSON, 0.85F);
-                SocketLinkFx.ribbon(vc, m, camLocal, new Vec3(0.22, 0.95, z), new Vec3(0.78, 0.95, z), 0.04F, CRIMSON, 0.25F);
-                if (level.random.nextInt(3) == 0)
-                    level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + 1.05,
-                            be.getBlockPos().getZ() + 0.35, (level.random.nextDouble() - 0.5) * 0.2, 0.08, -0.12);
+                double z = 0.25 + 0.5 * p, y = 0.84;
+                SocketLinkFx.ribbon(vc, m, camLocal, new Vec3(0.22, y, z), new Vec3(0.78, y, z), 0.012F, CRIMSON, 0.85F);
+                SocketLinkFx.ribbon(vc, m, camLocal, new Vec3(0.22, y, z), new Vec3(0.78, y, z), 0.04F, CRIMSON, 0.25F);
+                // the contact point glows where the blade bites
+                SocketLinkFx.flare(vc, m, new Vec3(0.5, y + 0.06, z), cam.getLeftVector(), cam.getUpVector(), 0.14F + 0.05F * Mth.sin((level.getGameTime() + pt) * 1.7F), CRIMSON, 0.8F);
+                if (level.random.nextInt(2) == 0)
+                    level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + 0.9,
+                            be.getBlockPos().getZ() + z, (level.random.nextDouble() - 0.5) * 0.25, 0.1, -0.15);
+                if (level.random.nextInt(4) == 0 && !shown.isEmpty())
+                    level.addParticle(new net.minecraft.core.particles.ItemParticleOption(net.minecraft.core.particles.ParticleTypes.ITEM, shown), be.getBlockPos().getX() + 0.5,
+                            be.getBlockPos().getY() + 0.88, be.getBlockPos().getZ() + z, (level.random.nextDouble() - 0.5) * 0.15, 0.12, 0.08);
             }
         }
     }
@@ -359,8 +393,25 @@ public final class RealityRenderers {
         @Override
         protected void renderSafe(PhaseChuteBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
             float f = be.flight(pt);
-            if (f < 0 || be.lastSent().isEmpty() || be.getLevel() == null) return;
             Direction d = be.facing();
+            if (be.getLevel() != null) {
+                Vec3 n = Vec3.atLowerCornerOf(d.getNormal());
+                Vec3 u = Math.abs(n.y) > 0.5 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0), v = n.cross(u);
+                Vec3 face = new Vec3(0.5, 0.5, 0.5).add(n.scale(0.52));
+                var cam0 = Minecraft.getInstance().gameRenderer.getMainCamera();
+                Vec3 cl = cam0.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+                float tt = be.getLevel().getGameTime() + pt;
+                var vc0 = buf.getBuffer(RenderType.lightning());
+                float busy = f >= 0 ? 1 - f : 0;
+                ring(vc0, ms.last().pose(), cl, face, u, v, 0.36 + 0.02 * Mth.sin(tt * 0.15F), 0.012F, CRIMSON, 0.25F + 0.5F * busy, tt * 0.05);
+                if (busy > 0) {
+                    ring(vc0, ms.last().pose(), cl, face.add(n.scale(0.08)), u, v, 0.26, 0.015F, PALE, 0.7F * busy, -tt * 0.2);
+                    ring(vc0, ms.last().pose(), cl, face.add(n.scale(0.16)), u, v, 0.18, 0.01F, CRIMSON, 0.8F * busy, tt * 0.3);
+                    Vec3 land = new Vec3(0.5, 0.5, 0.5).add(n.scale(be.distance()));
+                    if (f > 0.7F) ring(vc0, ms.last().pose(), cl, land, u, v, 0.15 + (f - 0.7) * 1.6, 0.02F, CRIMSON, (1 - f) * 2.5F, 0);
+                }
+            }
+            if (f < 0 || be.lastSent().isEmpty() || be.getLevel() == null) return;
             Vec3 dir = Vec3.atLowerCornerOf(d.getNormal());
             Vec3 start = new Vec3(0.5, 0.5, 0.5).add(dir.scale(0.5)), end = new Vec3(0.5, 0.5, 0.5).add(dir.scale(be.distance()));
             float e = 1 - (1 - f) * (1 - f);                              // ease out: leaps in, settles at the far side

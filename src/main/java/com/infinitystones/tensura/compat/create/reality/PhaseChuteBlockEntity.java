@@ -97,6 +97,12 @@ public class PhaseChuteBlockEntity extends SmartBlockEntity implements IHaveGogg
         if (level instanceof ServerLevel sl) {
             sl.playSound(null, worldPosition, RealitySounds.PHASE_PASS.get(), SoundSource.BLOCKS, 0.4F, 0.9F + sl.random.nextFloat() * 0.25F);
             sl.sendParticles(UncrafterBlockEntity.CRIMSON, to.getX() + 0.5, to.getY() + 0.5, to.getZ() + 0.5, 8, 0.2, 0.2, 0.2, 0.02);
+            BlockPos far = to;   // the far side hears it land a beat later, as the ghost arrives
+            com.infinitystones.tensura.skill.ability.extra.Tasks.add(age -> {
+                if (age < 12) return true;
+                sl.playSound(null, far, RealitySounds.PHASE_ARRIVE.get(), SoundSource.BLOCKS, 0.45F, 0.9F + sl.random.nextFloat() * 0.2F);
+                return false;
+            });
         }
         setChanged(); sendData();
     }

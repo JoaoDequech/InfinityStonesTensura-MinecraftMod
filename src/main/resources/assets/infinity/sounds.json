@@ -3240,5 +3240,26 @@
       "infinity:machine/phase_chute_pass3"
     ],
     "subtitle": "subtitles.infinity.machine.phase_chute_pass"
+  },
+  "machine.phase_chute_arrive": {
+    "sounds": [
+      "infinity:machine/phase_chute_arrive1",
+      "infinity:machine/phase_chute_arrive2"
+    ],
+    "subtitle": "subtitles.infinity.machine.phase_chute_arrive"
+  },
+  "machine.chroma_mixer_pour": {
+    "sounds": [
+      "infinity:machine/chroma_mixer_pour1",
+      "infinity:machine/chroma_mixer_pour2"
+    ],
+    "subtitle": "subtitles.infinity.machine.chroma_mixer_pour"
+  },
+  "machine.form_lathe_clamp": {
+    "sounds": [
+      "infinity:machine/form_lathe_clamp1",
+      "infinity:machine/form_lathe_clamp2"
+    ],
+    "subtitle": "subtitles.infinity.machine.form_lathe_clamp"
   }
 }

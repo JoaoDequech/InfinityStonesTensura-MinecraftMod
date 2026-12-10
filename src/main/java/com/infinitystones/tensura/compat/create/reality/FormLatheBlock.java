@@ -30,7 +30,7 @@ public class FormLatheBlock extends KineticBlock implements IBE<FormLatheBlockEn
     @Override
     protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(level.getBlockEntity(pos) instanceof FormLatheBlockEntity be) || !be.accepts(held)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide) { be.insert(held); level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.5F, 0.9F); }
+        if (!level.isClientSide) { be.insert(held); level.playSound(null, pos, RealitySounds.LATHE_CLAMP.get(), SoundSource.BLOCKS, 0.6F, 1F); }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 

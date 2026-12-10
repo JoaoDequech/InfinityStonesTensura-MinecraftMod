@@ -2617,5 +2617,8 @@
     "infinity.ponder.phase_chute.text_4": "A Reality Stone seated nearby pays for all of it",
     "infinity.fear.ui.hud.unlimited": "No limits (no objective, no mercy)",
     "infinity.fear.exit_open": "Every seal burns. The way out is open: RUN!",
-    "infinity.fear.exit_run": "The way out: %s blocks"
+    "infinity.fear.exit_run": "The way out: %s blocks",
+    "subtitles.infinity.machine.phase_chute_arrive": "Item steps out of the wall",
+    "subtitles.infinity.machine.chroma_mixer_pour": "Chroma Mixer filled",
+    "subtitles.infinity.machine.form_lathe_clamp": "Form Lathe clamps"
 }

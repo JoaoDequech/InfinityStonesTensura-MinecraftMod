@@ -2,20 +2,19 @@
   "parent": "block/block",
   "textures": {
     "bl": "infinity:block/reality/lathe_blade",
-    "bc": "create:block/brass_casing",
-    "particle": "create:block/brass_casing"
+    "particle": "infinity:block/reality/lathe_blade"
   },
   "elements": [
     {
       "from": [
-        7.75,
-        11,
-        4
+        7.7,
+        10,
+        3.5
       ],
       "to": [
-        8.25,
+        8.3,
         19,
-        12
+        12.5
       ],
       "faces": {
         "east": {
@@ -35,38 +34,6 @@
             16,
             16
           ]
-        }
-      }
-    },
-    {
-      "from": [
-        7,
-        14.5,
-        8
-      ],
-      "to": [
-        9,
-        15.5,
-        13.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#bc"
-        },
-        "south": {
-          "texture": "#bc"
-        },
-        "east": {
-          "texture": "#bc"
-        },
-        "west": {
-          "texture": "#bc"
-        },
-        "up": {
-          "texture": "#bc"
-        },
-        "down": {
-          "texture": "#bc"
         }
       }
     }
