@@ -93,9 +93,7 @@ public final class MeteorGate implements Ability {
     }
 
     private static void impact(ServerPlayer p, ServerLevel l, Vec3 c) {
-        FxNet.shake(l, c, 28, 2.4F, 14);
-        FxNet.shockwave(l, c.add(0, 0.15, 0), 5, 0xFF5A1E, 16);
-        FxNet.flare(l, c.add(0, 0.8, 0), 5, PowerUtil.COLOR, 10);
+        Impact.ground(l, c, 1F, 0xFF5A1E, PowerUtil.COLOR);
         Fx.far(l, ParticleTypes.EXPLOSION, c.add(0, 0.5, 0), 6, 1.2, 0, 120);
         Fx.far(l, ParticleTypes.LAVA, c.add(0, 0.5, 0), 14, 1, 0.3, 120);
         Fx.far(l, ParticleTypes.FLAME, c.add(0, 0.5, 0), 40, 1.5, 0.1, 120);

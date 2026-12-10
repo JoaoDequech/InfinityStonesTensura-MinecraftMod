@@ -128,6 +128,8 @@ public final class Mirage implements Ability {
         FxNet.beam(l, p.getEyePosition().add(0, -0.3, 0), mid, c, 0.12F, 10);
         FxNet.panel(l, FxNet.newId(), mid, Vec3.atLowerCornerOf(face.getNormal()), size / 2F + 0.2F, c, 18);
         FxNet.flare(l, mid, 1.6F, c, 10);
+        FxNet.aether(l, FxNet.newId(), mid, size / 2F + 0.6F, c, 24, -1);
+        FxNet.shockwave(l, mid, size / 2F + 1.2F, c, 10);
         for (BlockPos pos : added) {
             Vec3 v = Vec3.atCenterOf(pos);
             Fx.at(l, Fx.dust(Stone.REALITY, 1F), v, 4, 0.4, 0);

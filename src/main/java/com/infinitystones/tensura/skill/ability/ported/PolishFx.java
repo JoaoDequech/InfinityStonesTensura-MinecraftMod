@@ -81,6 +81,7 @@ public final class PolishFx {
                 case "time.fast_forward" -> forwardStart(p, n);
                 case "time.projectile_stop" -> stopperStart(p);
                 case "mind.intangibility" -> phaseStart(p);
+                case "reality.invisibility" -> refraction(p, true);
                 default -> { }
             }
         } catch (RuntimeException ex) { fail(ex); }
@@ -101,6 +102,7 @@ public final class PolishFx {
     public static void stop(ServerPlayer p, StoneTree.Node n) {
         try {
             switch (n.modeId()) {
+                case "reality.invisibility" -> refraction(p, false);
                 case "time.time_freeze" -> freezeStop(p);
                 case "time.fast_forward" -> forwardStop(p);
                 case "time.projectile_stop" -> stopperStop(p);
@@ -861,4 +863,15 @@ public final class PolishFx {
     }
 
     private PolishFx() {}
+
+    /** Invisibility: the light bends round the body as it fades out (or folds back in), seen by everyone nearby. */
+    private static void refraction(ServerPlayer p, boolean out) {
+        ServerLevel l = p.serverLevel();
+        net.minecraft.world.phys.Vec3 at = p.position(), chest = at.add(0, p.getBbHeight() * 0.55, 0);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(l, at.add(0, 0.08, 0), out ? 2.4F : 1.8F, 0xE22B3B, 10);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.spiral(l, at, p.getBbWidth() + 0.35F, out ? p.getBbHeight() + 0.4F : -(p.getBbHeight() + 0.4F), 0xFFB4B8, 14, -1);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flare(l, chest, out ? 1.3F : 1.7F, 0xFFFFFF, 5);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, chest.x, chest.y, chest.z, 16, 0.3, 0.6, 0.3, out ? 0.02 : 0.1);
+        l.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.AMETHYST_CLUSTER_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 0.4F, out ? 1.6F : 1.2F);
+    }
 }

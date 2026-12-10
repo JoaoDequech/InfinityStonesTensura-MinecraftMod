@@ -119,6 +119,10 @@ public final class SeasonInAMoment implements Ported {
                 : phase == 2 ? SoundEvents.GRASS_BREAK : SoundEvents.SNOW_BREAK;
         PortFx.sound(s.level, c, sound, 0.7F, 0.85F + phase * 0.2F);
         s.level.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 1D, c.z, 16, 2.5D, 0.75D, 2.5D, 0.04D);
+        int tint = (TINTS[phase] < 0 ? s.rgb : TINTS[phase]) & 0xFFFFFF;
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(s.level, c.add(0, 0.1, 0), 9F, tint, 22);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.clock(s.level, 0, c.add(0, 0.06, 0), 4.5F, tint, 40, phase % 2 == 0 ? 6F : -6F);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flare(s.level, c.add(0, 1.2, 0), 2.4F, tint, 10);
     }
 
     private static void render(Season s) {

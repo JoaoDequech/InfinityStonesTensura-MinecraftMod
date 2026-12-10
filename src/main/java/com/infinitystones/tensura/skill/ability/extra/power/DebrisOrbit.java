@@ -148,6 +148,12 @@ public final class DebrisOrbit implements Ability {
                     l.sendParticles(Fx.dust(Stone.POWER, 2F), at.x, at.y, at.z, 12, 0.4, 0.4, 0.4, 0.05);
                     Fx.sound(l, at, SoundEvents.GENERIC_EXPLODE, 0.35F, 1.4F);
                     FxNet.shockwave(l, at, 2.2F, PowerUtil.COLOR, 10);
+                    FxNet.flare(l, at, 1.6F, PowerUtil.HOT, 6);
+                    FxNet.shake(l, at, 8, 0.4F, 5);
+                    for (int k = 0; k < 4; k++) {
+                        double an = l.random.nextDouble() * Math.PI * 2;
+                        PowerUtil.debris(l, at, pc.st, new Vec3(Math.cos(an) * 0.25, 0.35 + l.random.nextDouble() * 0.3, Math.sin(an) * 0.25), 0.22F, 18, 0);
+                    }
                 }
                 @Override public void end() { Displays.remove(pc.d); }
             });

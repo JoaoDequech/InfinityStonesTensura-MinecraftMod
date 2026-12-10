@@ -76,6 +76,9 @@ public final class LapseField implements Ability {
         TimeNet.lapse(l, f.id, c, RADIUS, f.fast ? n : -n, 40);
         FxNet.shockwave(l, c.add(0, 0.1, 0), RADIUS * 1.4F, Stone.TIME.color(), 18);
         FxNet.pillar(l, 0, c, 0.3F, 6, Stone.TIME.color(), 20);
+        FxNet.clock(l, 0, c.add(0, 0.05, 0), RADIUS * 0.8F, Stone.TIME.color(), 30, f.fast ? 12F : -3F);
+        FxNet.gyro(l, 0, c.add(0, 1.4, 0), 1.2F, Stone.TIME.color(), 30, -1);
+        FxNet.flare(l, c.add(0, 1.4, 0), 2.2F, Stone.TIME.color(), 8);
         Fx.sound(l, c, SoundEvents.BELL_BLOCK, 0.5F, f.fast ? 1.8F : 0.5F);
         Fx.sound(l, c, f.fast ? SoundEvents.BEACON_POWER_SELECT : SoundEvents.BEACON_DEACTIVATE, 0.6F, f.fast ? 1.6F : 0.6F);
         scanMachines(f);

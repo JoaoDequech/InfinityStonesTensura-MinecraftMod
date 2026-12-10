@@ -41,6 +41,14 @@ public final class SeismicWave implements Ability {
         Fx.sound(l, o, SoundEvents.WARDEN_ATTACK_IMPACT, 0.7F, 0.5F);
         Fx.sound(l, o, SoundEvents.DRIPSTONE_BLOCK_BREAK, 0.7F, 0.5F);
         Set<Integer> hit = new HashSet<>();
+        // the slam: a star of glowing cracks runs out from the feet and a flash of heat at the point of impact
+        FxNet.flare(l, o.add(0, 0.3, 0), 2.2F, PowerUtil.HOT, 8);
+        for (int k = 0; k < 7; k++) {
+            double an = Math.PI * 2 * k / 7 + l.random.nextDouble() * 0.4;
+            double len = 2.2 + l.random.nextDouble() * 1.6;
+            Vec3 tip = Ground.below(l, o.add(Math.cos(an) * len, 2, Math.sin(an) * len), 5);
+            FxNet.beam(l, o.add(0, 0.07, 0), tip.add(0, 0.07, 0), PowerUtil.HOT, 0.16F, 40);
+        }
         if (!alt) {
             Vec3 look = p.getLookAngle();
             Vec3 dir = new Vec3(look.x, 0, look.z);
@@ -68,6 +76,7 @@ public final class SeismicWave implements Ability {
                     e.setDeltaMovement(e.getDeltaMovement().add(d.x * 0.3, 1.05, d.z * 0.3));
                     e.hurtMarked = true;
                 }
+                if (dist >= range) erupt(l, c);
                 return dist < range;
             });
         } else {
@@ -92,6 +101,21 @@ public final class SeismicWave implements Ability {
             });
         }
         return true;
+    }
+
+    /** The wave ends in an eruption: a burst of ground, a column of heat, a ring and a short quake. */
+    private static void erupt(ServerLevel l, Vec3 c) {
+        for (int k = 0; k < 6; k++) {
+            double an = Math.PI * 2 * k / 6;
+            crest(l, c.add(Math.cos(an) * 1.2, 0, Math.sin(an) * 1.2), 1.1F, 1.0);
+        }
+        crest(l, c, 1.6F, 1.3);
+        FxNet.pillar(l, 0, c, 1.1F, 6F, PowerUtil.HOT, 14);
+        FxNet.shockwave(l, c.add(0, 0.1, 0), 4.5F, PowerUtil.COLOR, 14);
+        FxNet.flare(l, c.add(0, 1, 0), 3F, PowerUtil.HOT, 10);
+        FxNet.shake(l, c, 16, 1.2F, 10);
+        Fx.sound(l, c, SoundEvents.GENERIC_EXPLODE.value(), 0.6F, 0.6F);
+        Fx.sound(l, c, SoundEvents.WARDEN_SONIC_BOOM, 0.35F, 1.4F);
     }
 
     /** A block copy of the ground jumps up and falls back (visual), real block dust, grass and leaves pop. */
