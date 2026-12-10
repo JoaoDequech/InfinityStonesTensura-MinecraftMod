@@ -32,13 +32,49 @@ public final class GauntletFx {
     }
 
     /** 1 right after a pulse, easing to 0 over {@link #DURATION_MS}. */
-    public static float strength(int stoneOrdinal) {
-        long at = PULSED_AT[stoneOrdinal];
+    public static float strength(int stoneOrdinal) { return shape(stoneOrdinal, PULSED_AT[stoneOrdinal]); }
+
+    /** Same, for any player: the local one, or one whose cast the server relayed ({@link #remote}). */
+    public static float strength(net.minecraft.world.entity.player.Player p, int stoneOrdinal) {
+        if (p == Minecraft.getInstance().player) return strength(stoneOrdinal);
+        long[] at = OTHERS.get(p.getId());
+        return at == null ? 0 : shape(stoneOrdinal, at[stoneOrdinal]);
+    }
+
+    /** -1 or 0..1 progress of a player's latest cast (drives the third-person cast gesture for everyone). */
+    public static float elapsed(net.minecraft.world.entity.player.Player p) {
+        if (p == Minecraft.getInstance().player) return elapsed();
+        long[] at = OTHERS.get(p.getId());
+        return at == null ? -1 : progress(at);
+    }
+
+    /** Another player cast a power (server relay): their socket flashes and their arm makes the cast gesture. */
+    public static void remote(int entity, int stoneOrdinal) {
+        if (stoneOrdinal < 0 || stoneOrdinal >= PULSED_AT.length) return;
+        if (OTHERS.size() > 64) OTHERS.clear(); // shortcut: crude cap, fine for a server's worth of players
+        OTHERS.computeIfAbsent(entity, k -> new long[PULSED_AT.length])[stoneOrdinal] = Util.getMillis();
+    }
+
+    private static final java.util.Map<Integer, long[]> OTHERS = new java.util.HashMap<>();
+
+    /**
+     * Each stone flashes in its own rhythm so you can tell which one fired from across the room:
+     * Mind twinkles, Power throbs hard, Space ripples, Reality glitches, Soul breathes in, Time ticks.
+     */
+    private static float shape(int stone, long at) {
         if (at == 0) return 0;
         float t = (Util.getMillis() - at) / (float) DURATION_MS;
         if (t >= 1 || t < 0) return 0;
-        float k = 1 - t;
-        return k * k;
+        float k = (1 - t) * (1 - t);
+        return switch (stone) {
+            case 0 -> k * (0.55F + 0.45F * net.minecraft.util.Mth.sin(t * 70F));
+            case 1 -> t < 0.12F ? 1F : k * (0.5F + 0.5F * Math.abs(net.minecraft.util.Mth.sin(t * 16F)));
+            case 2 -> k * (0.75F + 0.25F * net.minecraft.util.Mth.sin(t * 24F));
+            case 3 -> ((int) (t * 28F)) % 3 == 0 ? k * 0.2F : k;
+            case 4 -> net.minecraft.util.Mth.sin((float) Math.PI * t) * (1 - t * 0.5F);
+            case 5 -> ((int) (t * 8F)) % 2 == 0 ? k : k * 0.35F;
+            default -> k;
+        };
     }
 
     /** Strongest active pulse (drives the first-person kick). */
@@ -50,8 +86,12 @@ public final class GauntletFx {
 
     /** 0..1 progress of the most recent pulse, or -1 when none is running (drives the third-person cast gesture). */
     public static float elapsed() {
+        return progress(PULSED_AT);
+    }
+
+    private static float progress(long[] pulses) {
         long last = 0;
-        for (long at : PULSED_AT) last = Math.max(last, at);
+        for (long at : pulses) last = Math.max(last, at);
         if (last == 0) return -1;
         float t = (Util.getMillis() - last) / (float) DURATION_MS;
         return t < 0 || t >= 1 ? -1 : t;

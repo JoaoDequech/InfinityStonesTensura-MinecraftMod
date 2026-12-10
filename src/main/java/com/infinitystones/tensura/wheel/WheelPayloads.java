@@ -250,9 +250,23 @@ public final class WheelPayloads {
             if (ctx.player() instanceof ServerPlayer sp) WheelService.handleSetting(sp, msg.stone(), msg.node(), msg.delta());
         }));
         r.playToServer(Use.TYPE, Use.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer sp) WheelService.handleUse(sp, msg.stone(), msg.node(), msg.phase());
+            if (ctx.player() instanceof ServerPlayer sp) {
+                WheelService.handleUse(sp, msg.stone(), msg.node(), msg.phase());
+                // shortcut: relays the attempt even if a cooldown refuses it; only cosmetic for onlookers
+                if (msg.phase() != 1 && msg.stone() >= 0 && msg.stone() < 6)
+                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(sp, new Cast(sp.getId(), msg.stone()));
+            }
         }));
+        r.playToClient(Cast.TYPE, Cast.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.GauntletFx.remote(msg.entity(), msg.stone())));
         r.playToClient(State.TYPE, State.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> WheelClientState.accept(msg)));
+    }
+
+    /** Relay of a player's cast to everyone tracking them: their gauntlet socket flashes and their arm gestures. */
+    public record Cast(int entity, int stone) implements CustomPacketPayload {
+        public static final Type<Cast> TYPE = new Type<>(com.infinitystones.tensura.InfinityStones.id("gauntlet_cast"));
+        public static final StreamCodec<FriendlyByteBuf, Cast> CODEC = StreamCodec.of((b, m) -> { b.writeVarInt(m.entity); b.writeVarInt(m.stone); },
+                b -> new Cast(b.readVarInt(), b.readVarInt()));
+        @Override public Type<Cast> type() { return TYPE; }
     }
 
     private WheelPayloads() {}

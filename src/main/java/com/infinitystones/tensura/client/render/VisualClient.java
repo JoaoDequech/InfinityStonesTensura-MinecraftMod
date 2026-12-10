@@ -55,6 +55,23 @@ public final class VisualClient {
         }
     }
 
+    /**
+     * Accessories (wispforest) draws its own small copy of anything worn in its slots; the gauntlet already has its
+     * arm layer, so turn that copy off. Reflection: Accessories is optional.
+     */
+    @SubscribeEvent
+    public static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("accessories")) return;
+        event.enqueueWork(() -> {
+            try {
+                Class.forName("io.wispforest.accessories.api.client.AccessoriesRendererRegistry")
+                        .getMethod("registerNoRenderer", net.minecraft.world.item.Item.class).invoke(null, ModItems.INFINITY_GAUNTLET.get());
+            } catch (ReflectiveOperationException | LinkageError e) {
+                InfinityStones.LOGGER.warn("Could not hide the Accessories copy of the gauntlet: {}", e.toString());
+            }
+        });
+    }
+
     /** The renderer is created lazily: Minecraft's dispatchers don't exist yet while extensions are registered. */
     private static IClientItemExtensions extension(Supplier<BlockEntityWithoutLevelRenderer> factory) {
         return new IClientItemExtensions() {

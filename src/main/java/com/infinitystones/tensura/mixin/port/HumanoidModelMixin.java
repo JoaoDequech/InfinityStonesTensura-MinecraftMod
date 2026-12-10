@@ -23,7 +23,7 @@ public abstract class HumanoidModelMixin {
         if (!(entity instanceof Player)) return;
         Minecraft mc = Minecraft.getInstance();
         if (entity == mc.player && mc.options.getCameraType().isFirstPerson()) return;
-        if (entity == mc.player) infinity$castGesture((HumanoidModel<?>) (Object) this, (Player) entity, yaw, pitch);
+        infinity$castGesture((HumanoidModel<?>) (Object) this, (Player) entity, yaw, pitch);
         float t = PortVisuals.tpose(entity, mc.getTimer().getGameTimeDeltaPartialTick(false));
         if (t <= 0F) return;
         float c1 = 1.70158F, c3 = c1 + 1F, x = t - 1F;
@@ -37,10 +37,10 @@ public abstract class HumanoidModelMixin {
 
     /**
      * Cast gesture while a power pulse runs (GauntletFx): the gauntlet arm draws back, thrusts toward the aim with a
-     * small overshoot, holds, then eases home; the other arm braces. Local player in third person.
+     * small overshoot, holds, then eases home; the other arm braces. Every player in third person (others via the server relay).
      */
     private static void infinity$castGesture(HumanoidModel<?> m, Player p, float yaw, float pitch) {
-        float t = com.infinitystones.tensura.client.render.GauntletFx.elapsed();
+        float t = com.infinitystones.tensura.client.render.GauntletFx.elapsed(p);
         if (t < 0) return;
         boolean held = p.getMainHandItem().is(com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get());
         boolean right = (held ? p.getMainArm() : p.getMainArm().getOpposite()) == net.minecraft.world.entity.HumanoidArm.RIGHT;

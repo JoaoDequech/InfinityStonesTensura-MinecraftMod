@@ -59,9 +59,8 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
         boolean world = GlowFx.inWorld(ctx);
         float time = GlowFx.seconds();
         float gui = ctx == ItemDisplayContext.GUI ? 0.7F : 1F;
-        boolean live = holder != null && holder == Minecraft.getInstance().player;
         for (Stone s : Stone.values()) {
-            float boost = live ? GauntletFx.strength(s.ordinal()) : 0F;
+            float boost = holder == null ? 0F : GauntletFx.strength(holder, s.ordinal());
             boolean lit = (mask & (1 << s.ordinal())) != 0 || boost > 0;
             float[] c = VisualLayout.GAUNTLET_SOCKETS.get(s.key);
             if (c != null) { // faceted stone set in its socket, crown facing out of the hand
