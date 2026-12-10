@@ -4,7 +4,8 @@
   "package": "com.infinitystones.tensura.mixin.v2a",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "CameraMixin"
+    "CameraMixin",
+    "LimbPullMixin"
   ],
   "injectors": {
     "defaultRequire": 0

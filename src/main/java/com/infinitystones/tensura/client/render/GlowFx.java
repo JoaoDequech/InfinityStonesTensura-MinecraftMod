@@ -25,7 +25,9 @@ import org.joml.Vector3f;
 public final class GlowFx {
     public static final ResourceLocation HALO = InfinityStones.id("textures/render/halo.png");
     public static final ResourceLocation FLARE = InfinityStones.id("textures/render/flare.png");
-    public static final ResourceLocation RUNE_RING = InfinityStones.id("textures/render/rune_ring.png");
+    public static final ResourceLocation RUNE_RING = InfinityStones.id("textures/render/rune_ring.png"); // rituals and decor only
+    /** Clean cinematic energy ring for ability effects (no runes: the user wants film-style power, not Tensura script). */
+    public static final ResourceLocation SHOCK_RING = InfinityStones.id("textures/render/shock_ring.png");
     public static final int FULL = LightTexture.FULL_BRIGHT;
     /** Colour used for the gauntlet / gold relics. */
     public static final int GOLD = 0xFFFFC64A;

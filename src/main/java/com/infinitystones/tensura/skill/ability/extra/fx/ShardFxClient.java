@@ -337,11 +337,11 @@ public final class ShardFxClient {
                 float rk = t < CONDENSE ? ease((t - FORM + 2) / 8F) : k;
                 ps.pushPose();
                 ps.translate(c.x, c.y, c.z);
-                GlowFx.groundQuad(ps, buf, GlowFx.RUNE_RING, 0.62F * rk, stone, 0.95F * fade, spin * 0.6F);
+                GlowFx.groundQuad(ps, buf, GlowFx.SHOCK_RING, 0.62F * rk, stone, 0.95F * fade, spin * 0.6F);
                 ps.pushPose();
                 ps.mulPose(Axis.XP.rotationDegrees(55F));
                 ps.mulPose(Axis.YP.rotationDegrees(spin * 25F));
-                GlowFx.groundQuad(ps, buf, GlowFx.RUNE_RING, 0.46F * rk, lerpRgb(stone, 0xFFFFFF, 0.5F), 0.8F * fade, -spin);
+                GlowFx.groundQuad(ps, buf, GlowFx.SHOCK_RING, 0.46F * rk, lerpRgb(stone, 0xFFFFFF, 0.5F), 0.8F * fade, -spin);
                 ps.popPose();
                 ps.popPose();
             }

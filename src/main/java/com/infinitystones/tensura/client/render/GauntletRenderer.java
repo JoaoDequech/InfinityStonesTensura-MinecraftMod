@@ -81,7 +81,7 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
                 float flare = Math.max(p > 0.6F ? (p - 0.6F) * 1.2F : 0F, boost * 1.3F);
                 if (flare > 0) GlowFx.billboard(pose, buf, GlowFx.FLARE, world, c[0], c[1], c[2] + 0.04F, size * (1.8F + 4F * boost), s.color(), flare * gui, time * 0.5F + s.ordinal() + boost * 2F);
                 if (boost > 0.05F) // expanding shock ring
-                    GlowFx.billboard(pose, buf, GlowFx.RUNE_RING, world, c[0], c[1], c[2] + 0.05F, size * (2F + 7F * (1 - boost)), s.color(), boost * 0.8F * gui, time);
+                    GlowFx.billboard(pose, buf, GlowFx.SHOCK_RING, world, c[0], c[1], c[2] + 0.05F, size * (2F + 7F * (1 - boost)), s.color(), boost * 0.8F * gui, time);
             }
         }
         if (holder != null && ctx != ItemDisplayContext.GUI) GauntletAura.draw(pose, buf, holder, world);

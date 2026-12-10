@@ -22,7 +22,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Layered, rotating magic circles (rings, rune bands, star polygons, tick marks, rays, stacked tiers) drawn with
+ * Layered energy circles in the film style (hot rim with bloom, ripples, comet arcs, light streaks, stacked tiers) drawn with
  * additive glow in a stone's colours. Used by every ported power through {@link FxNet} (server → all nearby players)
  * and directly by the beam renderer. Pure geometry: no textures, a few thousand quads at most per circle.
  */
@@ -113,61 +113,48 @@ public final class MagicCircles {
         }
     }
 
+    /** Film-style energy layer (no glyphs, stars or ticks): a hot rim with bloom, ripples, comet arcs and light streaks. */
     private static void layer(VertexConsumer vc, Matrix4f m, Vec3 c, Vec3 u, Vec3 v, float R, int rgb, int rgb2, float a,
                               float time, int seed, int style, boolean main) {
-        float rot = time * 0.6F, rotB = -time * 0.9F, rotC = time * 1.4F;
         float lw = Math.max(0.03F, R * 0.012F);
-        // outer double ring
-        ring(vc, m, c, u, v, R, lw * 1.6F, rgb, a);
-        ring(vc, m, c, u, v, R * 0.94F, lw, rgb2, a * 0.85F);
-        // rune band: blocky glyph segments between two rings (pseudo-random per seed)
-        RandomSource r = RandomSource.create(seed);
-        int runes = 36;
-        for (int k = 0; k < runes; k++) {
-            float a0 = rot + (float) (Math.PI * 2 * k / runes);
-            float span = (float) (Math.PI * 2 / runes) * (0.35F + r.nextFloat() * 0.5F);
-            float rIn = R * (0.80F + r.nextFloat() * 0.04F), rOut = R * (0.86F + r.nextFloat() * 0.05F);
-            arc(vc, m, c, u, v, rIn, rOut, a0, a0 + span, rgb, a * (0.6F + 0.4F * r.nextFloat()));
-            if (r.nextInt(3) == 0) { // a little stroke inside the glyph
-                float mid = a0 + span * 0.5F;
-                line(vc, m, c, u, v, polar(c, u, v, R * 0.78F, mid), polar(c, u, v, R * 0.70F, mid), lw, rgb2, a * 0.8F);
+        int hot = mix(rgb, 0xFFFFFF, 0.55F);
+        // rim: white-hot core inside two soft bloom bands
+        ring(vc, m, c, u, v, R, lw * 1.3F, hot, a);
+        ring(vc, m, c, u, v, R, lw * 4.5F, rgb, a * 0.22F);
+        ring(vc, m, c, u, v, R, lw * 10F, rgb, a * 0.07F);
+        // two ripples running outward from the centre
+        for (int k = 0; k < 2; k++) {
+            float f = (time * 0.35F + k * 0.5F + seed * 0.013F) % 1F;
+            ring(vc, m, c, u, v, R * (0.15F + 0.8F * f), lw * (1.2F - 0.6F * f), k == 0 ? rgb2 : rgb, a * 0.55F * (1 - f));
+        }
+        // comet arcs riding just inside the rim, tapered tails
+        int comets = 3 + (seed & 1);
+        for (int k = 0; k < comets; k++) {
+            float head = time * 1.7F + (float) (Math.PI * 2 * k / comets);
+            for (int q = 0; q < 10; q++) {
+                float f0 = q / 10F, a1 = head - 1.2F * q / 10F, a0 = head - 1.2F * (q + 1) / 10F;
+                float half = lw * (1.6F - 1.2F * f0);
+                arc(vc, m, c, u, v, R * 0.88F - half, R * 0.88F + half, a0, a1, q == 0 ? 0xFFFFFF : hot, a * (1 - f0) * 0.85F);
             }
         }
-        ring(vc, m, c, u, v, R * 0.76F, lw, rgb, a * 0.9F);
-        // star polygon (hexagram or heptagram) rotating the other way
-        boolean hepta = (style & 8) != 0;
-        int pts = hepta ? 7 : 6, step = hepta ? 3 : 2;
-        for (int k = 0; k < pts; k++) {
-            Vec3 p0 = polar(c, u, v, R * 0.74F, rotB + (float) (Math.PI * 2 * k / pts));
-            Vec3 p1 = polar(c, u, v, R * 0.74F, rotB + (float) (Math.PI * 2 * ((k + step) % pts) / pts));
-            line(vc, m, c, u, v, p0, p1, lw * 1.3F, rgb2, a);
-        }
-        // inner ring with tick marks
-        ring(vc, m, c, u, v, R * 0.46F, lw, rgb, a);
-        for (int k = 0; k < 24; k++) {
-            float ang = rotC + (float) (Math.PI * 2 * k / 24);
-            float len = k % 3 == 0 ? 0.10F : 0.05F;
-            line(vc, m, c, u, v, polar(c, u, v, R * 0.46F, ang), polar(c, u, v, R * (0.46F + len), ang), lw * 0.8F, rgb2, a * 0.9F);
-        }
-        // core: small square glyph + ring
-        ring(vc, m, c, u, v, R * 0.2F, lw, rgb2, a);
-        for (int k = 0; k < 4; k++) {
-            Vec3 p0 = polar(c, u, v, R * 0.3F, -rotC + (float) (Math.PI / 2 * k));
-            Vec3 p1 = polar(c, u, v, R * 0.3F, -rotC + (float) (Math.PI / 2 * (k + 1)));
-            line(vc, m, c, u, v, p0, p1, lw, rgb, a);
-        }
-        disc(vc, m, c, u, v, R * 0.2F, rgb2, a * 0.35F);
-        // outward rays (the "sun" spikes of the reference)
+        // soft core glow
+        if (main) { disc(vc, m, c, u, v, R * 0.18F, hot, a * 0.3F); disc(vc, m, c, u, v, R * 0.42F, rgb, a * 0.07F); }
+        // light streaks shooting off the rim (replaces the old sun spikes)
         if (main && (style & 4) != 0) {
-            for (int k = 0; k < 12; k++) {
-                float ang = rot * 0.5F + (float) (Math.PI * 2 * k / 12);
-                float len = 1.25F + 0.35F * Mth.sin(time * 3 + k);
-                for (int s = 0; s < 4; s++) { // blocky dashed spike
-                    float f0 = 1.02F + (len - 1.02F) * s / 4F, f1 = f0 + (len - 1.02F) / 6F;
-                    line(vc, m, c, u, v, polar(c, u, v, R * f0, ang), polar(c, u, v, R * f1, ang), lw * (2.2F - s * 0.4F), s % 2 == 0 ? rgb : rgb2, a * (1 - s * 0.2F));
+            for (int k = 0; k < 14; k++) {
+                float ang = time * 0.3F + (float) (Math.PI * 2 * k / 14) + 0.2F * Mth.sin(k * 3.1F);
+                float len = 1.3F + 0.4F * Mth.sin(time * 3 + k * 1.7F);
+                for (int s = 0; s < 3; s++) {
+                    float f0 = 1.02F + (len - 1.02F) * s / 3F, f1 = 1.02F + (len - 1.02F) * (s + 1) / 3F;
+                    line(vc, m, c, u, v, polar(c, u, v, R * f0, ang), polar(c, u, v, R * f1, ang), lw * (1.8F - s * 0.55F), s == 0 ? hot : rgb, a * (0.8F - s * 0.25F));
                 }
             }
         }
+    }
+
+    private static int mix(int a, int b, float t) {
+        int r = (int) Mth.lerp(t, (a >> 16) & 255, (b >> 16) & 255), g = (int) Mth.lerp(t, (a >> 8) & 255, (b >> 8) & 255), bl = (int) Mth.lerp(t, a & 255, b & 255);
+        return (r << 16) | (g << 8) | bl;
     }
 
     private static Vec3 polar(Vec3 c, Vec3 u, Vec3 v, float r, float ang) {

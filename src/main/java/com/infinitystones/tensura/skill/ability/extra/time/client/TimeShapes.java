@@ -19,8 +19,8 @@ final class TimeShapes {
         float r = f.size() * (1 - (1 - grow) * (1 - grow) * (1 - grow));
         int col = f.color(), light = TDraw.lighten(col, 0.5F);
         if (textured) {
-            TimeClient.ground(ps, buf, GlowFx.RUNE_RING, c.add(0, 0.05, 0), r, col, a * 0.9F, time * 0.08F);
-            TimeClient.ground(ps, buf, GlowFx.RUNE_RING, c.add(0, 0.07, 0), r * 0.55F, col, a * 0.8F, -time * 0.15F);
+            TimeClient.ground(ps, buf, GlowFx.SHOCK_RING, c.add(0, 0.05, 0), r, col, a * 0.9F, time * 0.08F);
+            TimeClient.ground(ps, buf, GlowFx.SHOCK_RING, c.add(0, 0.07, 0), r * 0.55F, col, a * 0.8F, -time * 0.15F);
             TimeClient.ground(ps, buf, GlowFx.HALO, c.add(0, 0.04, 0), r * 1.4F, col, a * 0.4F, 0);
             TimeClient.flare(ps, buf, c.add(0, r, 0), 1.6F, col, a * 0.7F, time * 0.3F);
             return;
@@ -175,7 +175,7 @@ final class TimeShapes {
         float rate = fast ? 0.6F * k : 0.6F / k;
         int col = f.color(), light = TDraw.lighten(col, 0.5F);
         if (textured) {
-            TimeClient.ground(ps, buf, GlowFx.RUNE_RING, c, r, col, a * 0.85F, time * 0.15F * (fast ? k : 1 / k));
+            TimeClient.ground(ps, buf, GlowFx.SHOCK_RING, c, r, col, a * 0.85F, time * 0.15F * (fast ? k : 1 / k));
             TimeClient.ground(ps, buf, GlowFx.HALO, c, r * 1.3F, col, a * 0.35F, 0);
             return;
         }
@@ -222,7 +222,7 @@ final class TimeShapes {
         int col = aging ? TDraw.mix(f.color(), 0xC8A060, 0.35F) : f.color();
         float al = a * (1 - prog * 0.7F);
         if (textured) {
-            TimeClient.ground(ps, buf, GlowFx.RUNE_RING, c.add(0, 0.05, 0), r, col, al, (aging ? 1 : -1) * time * 0.8F);
+            TimeClient.ground(ps, buf, GlowFx.SHOCK_RING, c.add(0, 0.05, 0), r, col, al, (aging ? 1 : -1) * time * 0.8F);
             TimeClient.flare(ps, buf, c.add(0, 1.2, 0), 2.5F * (1 - prog), col, al, time);
             return;
         }
@@ -272,8 +272,8 @@ final class TimeShapes {
         float r = 0.5F + f.size() * ease;
         float al = a * (1 - prog * 0.8F);
         if (textured) {
-            TimeClient.ground(ps, buf, GlowFx.RUNE_RING, c.add(0, 0.06, 0), r, TimeClient.GREEN, al, -time * 0.5F);
-            TimeClient.ground(ps, buf, GlowFx.RUNE_RING, c.add(0, 0.08, 0), r * 0.9F, TimeClient.RED, al * 0.8F, time * 0.7F);
+            TimeClient.ground(ps, buf, GlowFx.SHOCK_RING, c.add(0, 0.06, 0), r, TimeClient.GREEN, al, -time * 0.5F);
+            TimeClient.ground(ps, buf, GlowFx.SHOCK_RING, c.add(0, 0.08, 0), r * 0.9F, TimeClient.RED, al * 0.8F, time * 0.7F);
             return;
         }
         d.ring(c.add(0, 0.1, 0), r, 0.5F * (1 - prog) + 0.08F, TimeClient.GREEN, al, 0);

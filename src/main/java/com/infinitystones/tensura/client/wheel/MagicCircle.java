@@ -126,51 +126,22 @@ public final class MagicCircle {
         s.ring(r * 1.0F, r * 1.0F + w * 1.6F, 0, Mth.TWO_PI, withA(hot, a));
         s.ring(r * 0.955F, r * 0.955F + w, 0, Mth.TWO_PI, withA(col, a * 3 / 4));
         s.ring(r * 1.0F + w * 1.6F, r * 1.09F, 0, Mth.TWO_PI, withA(col, a / 7));
-        // 2. rune band: dashes of varying length, slow rotation
-        float spin = t * 0.45F;
-        for (int i = 0; i < 40; i++) {
-            float a0 = spin + i * Mth.TWO_PI / 40, len = (0.25F + 0.55F * hash(i)) * Mth.TWO_PI / 40;
-            float rin = r * (0.84F + 0.03F * hash(i * 7 + 3)), rout = r * 0.92F;
-            s.ring(rin, rout, a0, a0 + len, withA(i % 5 == 0 ? white : col, a * (i % 5 == 0 ? 1 : 3) / 4 / (i % 5 == 0 ? 1 : 1)));
-        }
-        s.ring(r * 0.82F, r * 0.82F + w * 0.8F, 0, Mth.TWO_PI, withA(col, a * 2 / 3));
-        // 3. counter-rotating hexagram
-        float hs = -t * 0.3F;
-        for (int k = 0; k < 2; k++) {
-            float base = hs + k * Mth.PI / 3;
-            for (int j = 0; j < 3; j++) {
-                float p = base + j * Mth.TWO_PI / 3, q = base + (j + 1) * Mth.TWO_PI / 3;
-                s.line(cos(p) * r * 0.8F, sin(p) * r * 0.8F, cos(q) * r * 0.8F, sin(q) * r * 0.8F, w, withA(hot, a * 4 / 5));
+        // 2. cinematic energy, no script: a ripple running outward, three comet arcs riding the rim, a hot core
+        float rip = (t * 0.7F) % 1F;
+        s.ring(r * (0.25F + 0.7F * rip), r * (0.25F + 0.7F * rip) + w * 0.9F, 0, Mth.TWO_PI, withA(hot, (int) (a * 0.55F * (1 - rip))));
+        float rip2 = (t * 0.7F + 0.5F) % 1F;
+        s.ring(r * (0.25F + 0.7F * rip2), r * (0.25F + 0.7F * rip2) + w * 0.6F, 0, Mth.TWO_PI, withA(col, (int) (a * 0.4F * (1 - rip2))));
+        for (int k = 0; k < 3; k++) {
+            float head = t * 2.2F + k * Mth.TWO_PI / 3;
+            for (int q = 0; q < 10; q++) { // tapered tail: thinner and fainter behind the head
+                float f0 = q / 10F, a0 = head - 1.1F * (q + 1) / 10F, a1 = head - 1.1F * q / 10F;
+                float half = w * (1.4F - 1.1F * f0);
+                s.ring(r * 0.9F - half, r * 0.9F + half, a0, a1, withA(q == 0 ? white : hot, (int) (a * (1 - f0) * 0.9F)));
             }
         }
-        // 4. six orbiting sigils (small rings with a dot), on the hexagram tips' circle
-        for (int j = 0; j < 6; j++) {
-            float p = hs + j * Mth.TWO_PI / 6;
-            float cx = cos(p) * r * 0.8F, cy = sin(p) * r * 0.8F, sr = r * 0.085F;
-            s.ringAt(cx, cy, sr, sr + w, withA(white, a));
-            s.ringAt(cx, cy, 0, sr * 0.4F, withA(hot, a * 3 / 4));
-        }
-        // 5. spokes + inner ring, rotating the other way, with tick marks
-        float is = t * 0.9F;
-        for (int j = 0; j < 12; j++) {
-            float p = is + j * Mth.TWO_PI / 12;
-            float r0 = r * 0.42F, r1 = r * (j % 2 == 0 ? 0.62F : 0.52F);
-            s.line(cos(p) * r0, sin(p) * r0, cos(p) * r1, sin(p) * r1, w * 0.8F, withA(col, a * 2 / 3));
-        }
-        s.ring(r * 0.4F, r * 0.4F + w * 1.2F, 0, Mth.TWO_PI, withA(hot, a));
-        for (int j = 0; j < 24; j++) {
-            float p = -is * 0.5F + j * Mth.TWO_PI / 24;
-            s.ring(r * 0.31F, r * 0.36F, p, p + 0.08F, withA(col, a * 3 / 4));
-        }
-        // 6. core: inner square (rotating) + pulsing glow
-        float cs = t * 1.4F, cr = r * 0.22F;
-        for (int j = 0; j < 4; j++) {
-            float p = cs + j * Mth.HALF_PI, q = p + Mth.HALF_PI;
-            s.line(cos(p) * cr, sin(p) * cr, cos(q) * cr, sin(q) * cr, w * 0.8F, withA(hot, a * 3 / 4));
-        }
         float pulse = 0.6F + 0.4F * Mth.sin(t * 6);
-        s.ringAt(0, 0, 0, r * 0.12F, withA(white, (int) (a * 0.5F * pulse)));
-        s.ringAt(0, 0, r * 0.12F, r * 0.3F, withA(col, (int) (a * 0.15F * pulse)));
+        s.ringAt(0, 0, 0, r * 0.1F, withA(white, (int) (a * 0.45F * pulse)));
+        s.ringAt(0, 0, r * 0.1F, r * 0.32F, withA(col, (int) (a * 0.12F * pulse)));
     }
 
     /** Writes triangles either in the HUD plane or lying flat in the world. */

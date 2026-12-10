@@ -22,6 +22,9 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelPart;
+import java.util.List;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 
@@ -116,15 +119,15 @@ public final class HoldClient {
             sx = sy = sz = base;
         } else if (s.phase == 2) { // burst: swells out on every side
             float k = 1 - (1 - f) * (1 - f);
-            sx = sz = 1.45F + 0.9F * k + 0.08F * Mth.sin(t * 9F);
-            sy = 1.3F + 0.6F * k + 0.08F * Mth.sin(t * 8F + 1);
+            sx = sz = 1.08F + 0.15F * k + 0.04F * Mth.sin(t * 9F);
+            sy = 1.05F + 0.1F * k;
         } else if (g >= 0) { // pressed in from every side, a little more from the top
-            sx = sz = 1 - 0.55F * g;
-            sy = (1 - 0.55F * g) * (1 - 0.1F * g);
-        } else { // pulled apart
+            sx = sz = 1 - 0.35F * g;
+            sy = (1 - 0.35F * g) * (1 - 0.1F * g);
+        } else { // pulled apart: the limbs do the stretching (see limbs), the body only strains a little
             float k = -g;
-            sx = sz = 1 + 0.45F * k + 0.05F * k * Mth.sin(t * 2.6F);
-            sy = 1 + 0.3F * k + 0.05F * k * Mth.sin(t * 2.3F + 1);
+            sx = sz = 1 + 0.06F * k + 0.03F * k * Mth.sin(t * 2.6F);
+            sy = 1 + 0.04F * k;
         }
         float shake = s.phase == 3 ? 0.06F : s.phase == 2 ? 0.05F : 0.03F * Math.abs(g) * Math.abs(g);
         PoseStack ps = e.getPoseStack();
@@ -136,7 +139,92 @@ public final class HoldClient {
 
     @SubscribeEvent
     public static void bodyPost(RenderLivingEvent.Post<?, ?> e) {
-        if (BY_TARGET.containsKey(e.getEntity().getId())) e.getPoseStack().popPose();
+        if (!BY_TARGET.containsKey(e.getEntity().getId())) return;
+        e.getPoseStack().popPose();
+        SAVED.forEach((part, v) -> { part.x = v[0]; part.y = v[1]; part.z = v[2]; part.xRot = v[3]; part.yRot = v[4]; part.zRot = v[5]; part.xScale = v[6]; part.yScale = v[7]; part.zScale = v[8]; });
+        SAVED.clear();
+    }
+
+    // ================================================================== limbs pulled apart / crushed together
+
+    private static final Map<ModelPart, float[]> SAVED = new java.util.IdentityHashMap<>();
+    private static final Map<EntityModel<?>, List<ModelPart>> LIMBS = new java.util.WeakHashMap<>();
+
+    /**
+     * Called right after the model is posed (LimbPullMixin): each top-level part is moved along the line from the body's
+     * centre through its pivot, as if horses were tearing it four ways (tear) or a fist were folding it in (crush).
+     */
+    public static void limbs(net.minecraft.world.entity.LivingEntity ent, EntityModel<?> model, float pt) {
+        St s = BY_TARGET.get(ent.getId());
+        if (s == null) return;
+        List<ModelPart> parts = LIMBS.computeIfAbsent(model, HoldClient::topParts);
+        if (parts.size() < 2) return;
+        float g = grip(s, pt), f = finish(s), t = ent.tickCount + pt;
+        float cx = 0, cy = 0, cz = 0;
+        for (ModelPart p : parts) { cx += p.x; cy += p.y; cz += p.z; }
+        cx /= parts.size(); cy /= parts.size(); cz /= parts.size();
+        ModelPart torso = null; float best = Float.MAX_VALUE;
+        for (ModelPart p : parts) {
+            float d = (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy) + (p.z - cz) * (p.z - cz);
+            if (d < best) { best = d; torso = p; }
+        }
+        float tear = s.phase == 2 ? 1 + 3.5F * f * f : s.phase == 3 ? 0 : Math.max(0, -g);
+        float crush = s.phase == 3 ? 1 : s.phase == 2 ? 0 : Math.max(0, g);
+        float suck = s.phase == 3 ? f : 0;
+        int i = 0;
+        for (ModelPart p : parts) {
+            SAVED.put(p, new float[]{p.x, p.y, p.z, p.xRot, p.yRot, p.zRot, p.xScale, p.yScale, p.zScale});
+            float dx = p.x - cx, dy = p.y - cy, dz = p.z - cz;
+            float len = Mth.sqrt(dx * dx + dy * dy + dz * dz);
+            i++;
+            if (p == torso) { // the trunk is stretched between the limbs, and wrung when crushed
+                p.xScale *= 1 + 0.25F * tear - 0.2F * crush; p.zScale *= 1 + 0.25F * tear - 0.2F * crush; p.yScale *= 1 + 0.3F * tear - 0.15F * crush;
+                p.zRot += 0.25F * crush * Mth.sin(t * 2F);
+                continue;
+            }
+            if (len < 0.01F) continue;
+            float nx = dx / len, ny = dy / len, nz = dz / len;
+            float jerk = 0.5F * tear * Mth.sin(t * 23F + i * 1.9F); // the rope snapping taut and slack
+            float out = 13F * (float) Math.pow(Math.min(tear, 1), 1.3) + 12F * Math.max(0, tear - 1) + jerk
+                    - len * (0.45F * crush + 0.55F * suck);
+            p.x += nx * out; p.y += ny * out; p.z += nz * out;
+            // limbs lengthen along their own bone and thin out when pulled; fold and crumple when crushed
+            // each limb swings round to point along its rope (sideways and fore/aft), like a horse dragging it off
+            float swing = 1.25F * Math.min(tear, 1);
+            float hx = Mth.sqrt(nx * nx + nz * nz) < 0.01F ? 0 : nx / Mth.sqrt(nx * nx + nz * nz), hz = Mth.sqrt(nx * nx + nz * nz) < 0.01F ? 0 : nz / Mth.sqrt(nx * nx + nz * nz);
+            if (ny > -0.5F) { p.zRot += -hx * swing; p.xRot += hz * swing; } // limbs hanging down; the head is just dragged ahead
+            p.yScale *= 1 + 0.55F * Math.min(tear, 1.5F) - 0.25F * crush;
+            p.xScale *= 1 - 0.3F * Math.min(tear, 1) - 0.2F * crush;
+            p.zScale *= 1 - 0.3F * Math.min(tear, 1) - 0.2F * crush;
+            p.xRot += crush * 0.9F * Mth.sin(i * 2.3F) + 0.15F * crush * Mth.sin(t * 3F + i);
+            p.zRot += crush * 0.7F * Mth.cos(i * 1.7F);
+        }
+    }
+
+    /** The model's top-level parts (fields that are not inside another field); a lone root is opened up one level. */
+    private static List<ModelPart> topParts(EntityModel<?> m) {
+        List<ModelPart> all = new java.util.ArrayList<>();
+        for (Class<?> c = m.getClass(); c != null && c != Object.class; c = c.getSuperclass())
+            for (java.lang.reflect.Field fd : c.getDeclaredFields()) {
+                if (fd.getType() != ModelPart.class || java.lang.reflect.Modifier.isStatic(fd.getModifiers())) continue;
+                try { fd.setAccessible(true); Object o = fd.get(m); if (o instanceof ModelPart mp && !all.contains(mp)) all.add(mp); }
+                catch (Throwable ignored) {}
+            }
+        List<ModelPart> top = direct(all);
+        while (top.size() == 1) {
+            List<ModelPart> kids = top.get(0).getAllParts().skip(1).toList();
+            if (kids.isEmpty()) break;
+            top = direct(new java.util.ArrayList<>(kids));
+        }
+        return top;
+    }
+
+    private static List<ModelPart> direct(List<ModelPart> parts) {
+        java.util.Set<ModelPart> inner = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (ModelPart p : parts) p.getAllParts().skip(1).forEach(inner::add);
+        List<ModelPart> out = new java.util.ArrayList<>();
+        for (ModelPart p : parts) if (!inner.contains(p)) out.add(p);
+        return out;
     }
 
     // ================================================================== bubble + threads
@@ -167,7 +255,7 @@ public final class HoldClient {
             else if (s.phase == 2) { r *= 1.3F + 1.4F * f; fade = 1 - f; }
             else if (g >= 0) r *= 1 - 0.35F * g; else r *= 1 - 0.3F * g;
             float press = Math.abs(g);
-            sphere(vc, m, c, r, time, 0.05F + 0.06F * press, 0.32F + 0.3F * press, fade, press);
+            sphere(vc, m, c, r, time, 0.012F + 0.02F * press, 0.1F + 0.16F * press, fade, press);
             float born = (net.minecraft.Util.getMillis() - s.bornAt) / 1000F;
             if (s.from != null && born < 0.6F) { // yank: a torn streak from where it stood, and a snap ring where it lands
                 float k = born / 0.6F;
@@ -177,7 +265,21 @@ public final class HoldClient {
                 }
                 ring(vc, m, c, r * (1 + 2.5F * k), 0.06F * (1 - k), 1F, 0.3F, 0.35F, 0.9F * (1 - k), time);
             }
-            if (s.phase != 1) { // the finish: a red shock ring and a white-hot core flash
+            if (s.phase == 3) { // implode: everything rushes IN — rings collapse, streaks converge, a speck burns hotter
+                float big = size * 3F;
+                for (int k = 0; k < 3; k++) {
+                    float kk = ((f * 1.6F + k / 3F) % 1F);
+                    ring(vc, m, c, big * (1 - kk) + 0.05F, 0.05F * (1 - kk) + 0.01F, 1F, 0.2F, 0.25F, 0.8F * kk, time + k * 30);
+                }
+                for (int i = 0; i < 16; i++) {
+                    float a = i * 2.39996F, el = Mth.sin(i * 1.3F) * 0.9F;
+                    Vec3 dir = new Vec3(Mth.cos(a) * Mth.cos(el), Mth.sin(el), Mth.sin(a) * Mth.cos(el));
+                    float head = big * (1 - ((f * 2F + i * 0.13F) % 1F));
+                    ribbon(vc, m, c.add(dir.scale(head + 0.6F)), c.add(dir.scale(head)), 0.025F, 1F, 0.35F, 0.4F, 0.7F, c);
+                }
+                sphere(vc, m, c, 0.06F + 0.1F * f, time, 0.9F, 0, 1, 0);
+                if (f > 0.92F) sphere(vc, m, c, size * 1.4F * (f - 0.92F) / 0.08F, time, 0.6F, 0, 1, 0); // the pop
+            } else if (s.phase == 2) { // burst: everything blows OUT — a wide shock ring, a second one, a white-hot flash
                 ring(vc, m, c, r * (1 + 9F * f), 0.12F * (1 - f) + 0.02F, 1F, 0.15F, 0.2F, 1F - f, time);
                 ring(vc, m, c, r * (0.6F + 5F * f), 0.05F * (1 - f), 1F, 0.8F, 0.8F, 0.8F * (1 - f), time + 40);
                 sphere(vc, m, c, size * (0.3F + 1.2F * f), time, 0.5F * (1 - f) * (1 - f), 0, 1, 0);

@@ -156,6 +156,11 @@ public final class RealityHold implements Ability {
             phaseAge++;
             if (e.isAlive() && !e.isRemoved()) Bits.place(e, anchor());
             sync();
+            if (phaseAge == 1) { // wind-up: implode sucks in rising, burst groans as it is pulled taut
+                Vec3 c0 = e.getBoundingBox().getCenter();
+                if (phase == 3) { Bits.farSound(l, c0, SoundEvents.WARDEN_SONIC_CHARGE, 1F, 1.6F, 100); Bits.farSound(l, c0, SoundEvents.ENDERMAN_TELEPORT, 0.8F, 0.5F, 80); }
+                else { Bits.farSound(l, c0, SoundEvents.ANVIL_LAND, 0.5F, 0.5F, 80); Bits.farSound(l, c0, SoundEvents.WARDEN_HEARTBEAT, 1F, 1.4F, 80); }
+            }
             if (phaseAge == FINISH_ANIM) {
                 AABB bb = e.getBoundingBox();
                 Vec3 c = bb.getCenter();
@@ -167,6 +172,17 @@ public final class RealityHold implements Ability {
                 l.sendParticles(Fx.dust(0x9A0A0A, 2.4F), c.x, c.y, c.z, (int) (60 + 60 * spread), w * spread, h * 0.6 * spread, w * spread, phase == 3 ? 0.35 : 0.15);
                 l.sendParticles(Fx.dust(0x420202, 1.8F), c.x, c.y, c.z, 50, w * 1.6 * spread, h * spread, w * 1.6 * spread, 0.05);
                 l.sendParticles(ParticleTypes.DAMAGE_INDICATOR, c.x, c.y, c.z, 12, w * 0.5, h * 0.4, w * 0.5, 0.2);
+                var red = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState());
+                var rnd = l.random;
+                if (phase == 3) { // one tight jet straight up that rains back down
+                    for (int i = 0; i < 70; i++)
+                        l.sendParticles(red, c.x, c.y, c.z, 0, (rnd.nextFloat() - 0.5) * 0.25, 0.9 + rnd.nextFloat() * 0.8, (rnd.nextFloat() - 0.5) * 0.25, 1);
+                } else { // a flat ring of gore thrown far on every side
+                    for (int i = 0; i < 90; i++) {
+                        double a = rnd.nextDouble() * Math.PI * 2, v = 0.6 + rnd.nextDouble() * 0.9;
+                        l.sendParticles(red, c.x, c.y, c.z, 0, Math.cos(a) * v, 0.15 + rnd.nextDouble() * 0.35, Math.sin(a) * v, 1);
+                    }
+                }
                 if (phase == 3) {
                     l.sendParticles(ParticleTypes.FLASH, c.x, c.y, c.z, 1, 0, 0, 0, 0);
                     Bits.farSound(l, c, SoundEvents.SLIME_BLOCK_BREAK, 1F, 0.5F, 120);

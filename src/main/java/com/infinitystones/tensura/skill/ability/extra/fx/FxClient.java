@@ -240,15 +240,15 @@ public final class FxClient {
                 float grow = Mth.clamp(age / 8F, 0, 1);
                 float r = f.size() * (1 - (1 - grow) * (1 - grow));
                 if (!textured) d.dome(A, r, a, time);
-                else d.ground(ps, buf, GlowFx.RUNE_RING, A.add(0, 0.06, 0), r, c, a * 0.8F, time * 0.6F);
+                else d.ground(ps, buf, GlowFx.SHOCK_RING, A.add(0, 0.06, 0), r, c, a * 0.8F, time * 0.6F);
             }
             case FxNet.RUNES -> {
                 float grow = Mth.clamp(age / 10F, 0, 1);
                 float r = f.size() * (1 - (1 - grow) * (1 - grow));
                 float spin = time * 0.5F * (f.extra() == 0 ? 1 : f.extra());
                 if (textured) {
-                    d.ground(ps, buf, GlowFx.RUNE_RING, A.add(0, 0.04, 0), r, c, a, spin);
-                    d.ground(ps, buf, GlowFx.RUNE_RING, A.add(0, 0.06, 0), r * 0.62F, c, a * 0.9F, -spin * 1.7F);
+                    d.ground(ps, buf, GlowFx.SHOCK_RING, A.add(0, 0.04, 0), r, c, a, spin);
+                    d.ground(ps, buf, GlowFx.SHOCK_RING, A.add(0, 0.06, 0), r * 0.62F, c, a * 0.9F, -spin * 1.7F);
                     d.ground(ps, buf, GlowFx.HALO, A.add(0, 0.03, 0), r * 1.3F, c, a * 0.35F, 0);
                 } else {
                     d.ring(A.add(0, 0.07, 0), r, 0.07F, a * 0.9F, 0);
@@ -300,14 +300,14 @@ public final class FxClient {
             }
             case FxNet.PILLAR -> {
                 if (!textured) d.pillar(A, f.size(), f.extra(), a, time);
-                else d.ground(ps, buf, GlowFx.RUNE_RING, A.add(0, 0.05, 0), f.size() * 3.2F, c, a, time * 0.8F);
+                else d.ground(ps, buf, GlowFx.SHOCK_RING, A.add(0, 0.05, 0), f.size() * 3.2F, c, a, time * 0.8F);
             }
             case FxNet.TUNNEL -> { if (!textured) d.tunnel(A, B, f.size(), a, prog, time); }
             case FxNet.PANEL -> { if (!textured) d.panel(A, B, f.size(), a, time); }
             case FxNet.CLOCK -> {
                 float grow = Mth.clamp(age / 10F, 0, 1);
                 float r = f.size() * (1 - (1 - grow) * (1 - grow));
-                if (textured) d.ground(ps, buf, GlowFx.RUNE_RING, A.add(0, 0.04, 0), r, c, a * 0.85F, time * 0.2F * Math.signum(f.extra() == 0 ? 1 : f.extra()));
+                if (textured) d.ground(ps, buf, GlowFx.SHOCK_RING, A.add(0, 0.04, 0), r, c, a * 0.85F, time * 0.2F * Math.signum(f.extra() == 0 ? 1 : f.extra()));
                 else d.clock(A.add(0, 0.08, 0), r, a, time * (f.extra() == 0 ? 1 : f.extra()));
             }
             case FxNet.SPIRAL -> {
