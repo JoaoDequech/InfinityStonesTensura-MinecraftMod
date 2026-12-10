@@ -44,6 +44,12 @@ public final class CreateMachineBlockEntities {
                     CreateBlocks.AETHER_DISTILLER.get()).build(null));
 
     @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.GenesisGroveBlockEntity>> GENESIS_GROVE =
+            BLOCK_ENTITY_TYPES.register("genesis_grove", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.GenesisGroveBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.GenesisGroveBlockEntity(CreateMachineBlockEntities.GENESIS_GROVE.get(), pos, state),
+                    CreateBlocks.GENESIS_GROVE.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
     public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity>> TRANSMUTER =
             BLOCK_ENTITY_TYPES.register("transmuter", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity>of(
                     (pos, state) -> new com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity(CreateMachineBlockEntities.TRANSMUTER.get(), pos, state),

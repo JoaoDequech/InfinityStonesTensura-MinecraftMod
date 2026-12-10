@@ -2632,5 +2632,16 @@
     "infinity.ponder.transmuter.text_1": "The Transmuter rewrites worthless matter into useful matter, a whole batch at a time",
     "infinity.ponder.transmuter.text_2": "It needs 64 RPM from below and a lot of stress. Its rings rise, and the matter dissolves and re-forms",
     "infinity.ponder.transmuter.text_3": "16 cobblestone and 2 Aether Dust make a raw iron. Every recipe and its cost is listed in JEI",
-    "infinity.ponder.transmuter.text_4": "A Reality Stone seated nearby pays for all of it"
+    "infinity.ponder.transmuter.text_4": "A Reality Stone seated nearby pays for all of it",
+    "block.infinity.genesis_grove": "Genesis Grove",
+    "infinity.genesis_grove.goggles.area": "Area: %1$sx%1$s",
+    "subtitles.infinity.machine.genesis_grove_loop": "Genesis Grove breathes",
+    "subtitles.infinity.machine.genesis_grove_pulse": "Growth pulse",
+    "infinity.jei.info.genesis_grove": "Every few seconds it sends a pulse of growth over the plants around it (9x9, one layer up and down): crops ripen, saplings become trees, mushrooms and berries grow, like bone meal applied once at 32 RPM, twice at 64 and three times at 128. Pulses that find nothing to grow cost nothing. It acts as the player who placed it, so land claims that guard bone meal keep it out of other people's land. 1 Aether Dust feeds 4 pulses; a seated Reality Stone nearby feeds all. Pair it with Create's harvesters to collect.",
+    "infinity.ponder.genesis_grove.header": "Growing a field in seconds",
+    "infinity.ponder.genesis_grove.text_1": "The Genesis Grove sends pulses of growth over the plants around it, 9 by 9",
+    "infinity.ponder.genesis_grove.text_2": "Each pulse works like bone meal: once at 32 RPM, twice at 64, three times at 128",
+    "infinity.ponder.genesis_grove.text_3": "Pulses that find nothing to grow cost nothing. 1 Aether Dust feeds 4 pulses",
+    "infinity.ponder.genesis_grove.text_4": "It acts as the player who placed it, so land claims keep it out of other people's land",
+    "infinity.ponder.genesis_grove.text_5": "A Reality Stone seated nearby pays for all of it"
 }

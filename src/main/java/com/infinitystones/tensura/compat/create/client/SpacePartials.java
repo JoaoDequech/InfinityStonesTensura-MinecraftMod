@@ -8,7 +8,7 @@ public final class SpacePartials {
     public static final PartialModel[] VAULT_LOCK = new PartialModel[3], VAULT_DIAL = new PartialModel[3];
     public static PartialModel EMITTER, ROTOR, DUST, NEEDLE, IRIS, CLAW, RING;
     /** Reality line (same baking path). */
-    public static PartialModel DISTILLER_ROTOR, DISTILLER_HAZE, DISTILLER_NEEDLE, FAN_PROPELLER, UNCRAFTER_RING, UNCRAFTER_ARMS, PRESS_HEAD, CHROMA_WHISK, CHROMA_LIQUID, LATHE_TABLE, LATHE_ARM, LATHE_BLADE, TRANSMUTER_RING_A, TRANSMUTER_RING_B;
+    public static PartialModel DISTILLER_ROTOR, DISTILLER_HAZE, DISTILLER_NEEDLE, FAN_PROPELLER, UNCRAFTER_RING, UNCRAFTER_ARMS, PRESS_HEAD, CHROMA_WHISK, CHROMA_LIQUID, LATHE_TABLE, LATHE_ARM, LATHE_BLADE, TRANSMUTER_RING_A, TRANSMUTER_RING_B, GROVE_BLOOM;
 
     public static void init() {
         EMITTER = PartialModel.of(InfinityStones.id("block/space/ring_emitter"));
@@ -28,6 +28,7 @@ public final class SpacePartials {
         CHROMA_WHISK = PartialModel.of(InfinityStones.id("block/reality/chroma_whisk"));
         CHROMA_LIQUID = PartialModel.of(InfinityStones.id("block/reality/chroma_liquid"));
         LATHE_TABLE = PartialModel.of(InfinityStones.id("block/reality/lathe_table"));
+        GROVE_BLOOM = PartialModel.of(InfinityStones.id("block/reality/grove_bloom"));
         TRANSMUTER_RING_A = PartialModel.of(InfinityStones.id("block/reality/transmuter_ring_a"));
         TRANSMUTER_RING_B = PartialModel.of(InfinityStones.id("block/reality/transmuter_ring_b"));
         LATHE_ARM = PartialModel.of(InfinityStones.id("block/reality/lathe_arm"));

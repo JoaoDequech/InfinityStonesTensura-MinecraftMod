@@ -99,6 +99,10 @@ public final class CreateBlocks {
             () -> new com.infinitystones.tensura.compat.create.reality.TransmuterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .sound(SoundType.METAL).strength(4.0F, 8.0F).noOcclusion().lightLevel(s -> 8)));
     public static final DeferredItem<BlockItem> TRANSMUTER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("transmuter", TRANSMUTER);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.GenesisGroveBlock> GENESIS_GROVE = BLOCKS.register("genesis_grove",
+            () -> new com.infinitystones.tensura.compat.create.reality.GenesisGroveBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 9)));
+    public static final DeferredItem<BlockItem> GENESIS_GROVE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("genesis_grove", GENESIS_GROVE);
     public static final DeferredBlock<Block> CRIMSON_CASING = BLOCKS.registerSimpleBlock("crimson_casing",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(2.0F, 6.0F));
     public static final DeferredItem<BlockItem> CRIMSON_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("crimson_casing", CRIMSON_CASING);

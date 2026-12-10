@@ -73,6 +73,8 @@ public final class CreateRegistrar {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.FORM_LATHE.get(), (be, side) -> be.handler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.PHASE_CHUTE.get(), (be, side) -> be.handler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.TRANSMUTER.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.GENESIS_GROVE.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.GENESIS_GROVE.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.TRANSMUTER.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.FORM_LATHE.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.CHROMA_MIXER.get(), (be, side) -> be.tank);

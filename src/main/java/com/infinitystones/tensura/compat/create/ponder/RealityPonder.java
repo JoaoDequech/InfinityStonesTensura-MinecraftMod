@@ -11,6 +11,7 @@ import com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.GenesisGroveBlockEntity;
 import com.infinitystones.tensura.compat.create.space.DustMakerBlockEntity;
 import com.infinitystones.tensura.compat.create.space.StoneSocketBlockEntity;
 import com.infinitystones.tensura.registry.ModItems;
@@ -44,6 +45,7 @@ public class RealityPonder implements PonderPlugin {
         helper.addStoryBoard(CreateBlocks.FORM_LATHE.getId(), "reality/form_lathe", RealityPonder::lathe);
         helper.addStoryBoard(CreateBlocks.PHASE_CHUTE.getId(), "reality/phase_chute", RealityPonder::chute);
         helper.addStoryBoard(CreateBlocks.TRANSMUTER.getId(), "reality/transmuter", RealityPonder::transmuter);
+        helper.addStoryBoard(CreateBlocks.GENESIS_GROVE.getId(), "reality/genesis_grove", RealityPonder::grove);
     }
 
     private static CompoundTag stack(ResourceLocation id) {
@@ -390,5 +392,40 @@ public class RealityPonder implements PonderPlugin {
         scene.idle(90);
         scene.world().setKineticSpeed(drive, 0);
         socketEnding(scene, util, sock, () -> scene.world().modifyBlockEntityNBT(sel, TransmuterBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void grove(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("genesis_grove", "Growing a field in seconds");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        BlockPos motor = util.grid().at(3, 0, 3), grove = util.grid().at(3, 1, 3), sock = util.grid().at(6, 1, 6);
+        Selection sel = util.select().position(grove), drive = util.select().position(motor).add(sel);
+        Selection crops = util.select().fromTo(1, 1, 1, 5, 1, 5).substract(sel).substract(util.select().position(sock));
+        scene.idle(10);
+        scene.world().showSection(sel, Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(crops, Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(70).text("The Genesis Grove sends pulses of growth over the plants around it, 9 by 9")
+                .pointAt(util.vector().topOf(grove)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.world().modifyBlockEntityNBT(sel, GenesisGroveBlockEntity.class, n -> n.putInt("Aether", 16));
+        scene.world().setKineticSpeed(drive, 64);
+        scene.overlay().showText(70).text("Each pulse works like bone meal: once at 32 RPM, twice at 64, three times at 128")
+                .pointAt(util.vector().blockSurface(grove, Direction.DOWN)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+        for (int age = 2; age <= 7; age += 2) {
+            scene.idle(25);
+            scene.world().setBlocks(crops, net.minecraft.world.level.block.Blocks.WHEAT.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE, Math.min(7, age + 1)), true);
+        }
+        scene.idle(20);
+        scene.overlay().showText(80).text("Pulses that find nothing to grow cost nothing. 1 Aether Dust feeds 4 pulses")
+                .pointAt(util.vector().topOf(grove)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
+        scene.idle(90);
+        scene.overlay().showText(80).text("It acts as the player who placed it, so land claims keep it out of other people's land")
+                .pointAt(util.vector().topOf(grove)).placeNearTarget().attachKeyFrame();
+        scene.idle(90);
+        scene.world().setKineticSpeed(drive, 0);
+        socketEnding(scene, util, sock, () -> scene.world().modifyBlockEntityNBT(sel, GenesisGroveBlockEntity.class, n -> n.putBoolean("Socket", true)));
     }
 }

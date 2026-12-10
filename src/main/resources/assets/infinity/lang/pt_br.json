@@ -2066,5 +2066,9 @@
     "infinity.jei.transmuting": "Transmutação",
     "infinity.jei.transmuting.aether": "%s Pó de Aether",
     "subtitles.infinity.machine.transmuter_loop": "Transmutador zumbe",
-    "subtitles.infinity.machine.transmuter_done": "Matéria reescrita"
+    "subtitles.infinity.machine.transmuter_done": "Matéria reescrita",
+    "block.infinity.genesis_grove": "Bosque Gênesis",
+    "infinity.genesis_grove.goggles.area": "Área: %1$sx%1$s",
+    "subtitles.infinity.machine.genesis_grove_loop": "Bosque Gênesis respira",
+    "subtitles.infinity.machine.genesis_grove_pulse": "Pulso de crescimento"
 }

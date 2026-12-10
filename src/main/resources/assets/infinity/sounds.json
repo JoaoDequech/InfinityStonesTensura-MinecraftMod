@@ -3274,5 +3274,18 @@
       "infinity:machine/transmuter_done2"
     ],
     "subtitle": "subtitles.infinity.machine.transmuter_done"
+  },
+  "machine.genesis_grove_loop": {
+    "sounds": [
+      "infinity:machine/genesis_grove_loop1"
+    ],
+    "subtitle": "subtitles.infinity.machine.genesis_grove_loop"
+  },
+  "machine.genesis_grove_pulse": {
+    "sounds": [
+      "infinity:machine/genesis_grove_pulse1",
+      "infinity:machine/genesis_grove_pulse2"
+    ],
+    "subtitle": "subtitles.infinity.machine.genesis_grove_pulse"
   }
 }

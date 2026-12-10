@@ -29,6 +29,8 @@ public final class RealitySounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LATHE_CLAMP = reg("machine.form_lathe_clamp");
     public static final DeferredHolder<SoundEvent, SoundEvent> TRANSMUTER_LOOP = reg("machine.transmuter_loop");
     public static final DeferredHolder<SoundEvent, SoundEvent> TRANSMUTER_DONE = reg("machine.transmuter_done");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GROVE_LOOP = reg("machine.genesis_grove_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GROVE_PULSE = reg("machine.genesis_grove_pulse");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String id) {
         return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(InfinityStones.id(id)));

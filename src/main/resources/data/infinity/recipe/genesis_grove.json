@@ -1,0 +1,44 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "infinity:crimson_sheet"
+    },
+    "L": {
+      "item": "infinity:reality_lens"
+    },
+    "C": {
+      "item": "infinity:crimson_casing"
+    },
+    "B": {
+      "item": "minecraft:flowering_azalea"
+    },
+    "M": {
+      "item": "infinity:reality_mechanism"
+    },
+    "G": {
+      "item": "minecraft:glow_berries"
+    },
+    "F": {
+      "item": "minecraft:bone_block"
+    }
+  },
+  "pattern": [
+    " GLG ",
+    "SFBFS",
+    "SCMCS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "infinity:genesis_grove"
+  },
+  "show_notification": true
+}

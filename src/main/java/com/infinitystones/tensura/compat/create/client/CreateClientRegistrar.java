@@ -42,6 +42,7 @@ public final class CreateClientRegistrar {
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.FORM_LATHE.get(), RealityRenderers.Lathe::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.PHASE_CHUTE.get(), RealityRenderers.Chute::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.TRANSMUTER.get(), RealityRenderers.Transmuter::new);
+        event.registerBlockEntityRenderer(CreateMachineBlockEntities.GENESIS_GROVE.get(), RealityRenderers.Grove::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.FOLD_CONTROLLER.get(), SpaceRenderers.Controller::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.STONE_SOCKET.get(), SpaceRenderers.Socket::new);
         event.registerBlockEntityRenderer(CreateMachineBlockEntities.FOLD_PORT.get(), SpaceRenderers.Port::new);

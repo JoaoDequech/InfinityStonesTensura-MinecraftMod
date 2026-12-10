@@ -8,6 +8,7 @@ import com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.GenesisGroveBlockEntity;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
@@ -497,6 +498,49 @@ public final class RealityRenderers {
             float burst = 1 - Math.min(1F, Math.abs(p - 0.52F) * 12F);       // the moment of rewriting: a white-hot flash
             SocketLinkFx.flare(vc, m, core, cam.getLeftVector(), cam.getUpVector(), 0.2F + 0.15F * pull + 0.6F * burst, burst > 0 ? 0xFFE4E6 : CRIMSON, 0.45F + 0.5F * burst);
             if (burst > 0) ring(vc, m, camLocal, core, new Vec3(1, 0, 0), new Vec3(0, 0, 1), 0.2 + 0.6 * (1 - burst), 0.03F, CRIMSON, burst, 0);
+        }
+    }
+
+    /** Genesis Grove: the crystal bloom breathes and turns; every growth pulse sends a crimson wave out over its whole area. */
+    public static final class Grove extends SafeBlockEntityRenderer<GenesisGroveBlockEntity> {
+        public Grove(BlockEntityRendererProvider.Context c) {}
+
+        @Override public boolean shouldRenderOffScreen(GenesisGroveBlockEntity be) { return true; }
+
+        @Override
+        protected void renderSafe(GenesisGroveBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            var level = be.getLevel();
+            if (level == null) return;
+            float t = level.getGameTime() + pt;
+            boolean on = be.running();
+            float since = be.sincePulse() + pt;
+            float kick = since < 12 ? 1 - since / 12F : 0;                       // the bloom flares on each pulse
+            float breathe = 1F + (on ? 0.06F * Mth.sin(t * 0.12F) : 0) + 0.25F * kick;
+            float by = 15.5F / 16F;
+            CachedBuffers.partial(SpacePartials.GROVE_BLOOM, be.getBlockState())
+                    .translate(0.5F, by + (on ? 0.03F * Mth.sin(t * 0.08F) : 0), 0.5F).rotateYDegrees(t * (on ? 2.5F : 0.4F)).scale(breathe).translate(-0.5F, -by, -0.5F)
+                    .light(on ? SpaceRenderers.glow(light) : light).renderInto(ms, buf.getBuffer(RenderType.cutoutMipped()));
+            if (!on && kick <= 0) return;
+            if (on) Hum.ensure(be.getBlockPos(), RealitySounds.GROVE_LOOP.get(), 0.35F, b -> b instanceof GenesisGroveBlockEntity g && g.running());
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+            var vc = buf.getBuffer(RenderType.lightning());
+            org.joml.Matrix4f m = ms.last().pose();
+            Vec3 bloom = new Vec3(0.5, by, 0.5);
+            SocketLinkFx.flare(vc, m, bloom, cam.getLeftVector(), cam.getUpVector(), 0.3F + 0.5F * kick, CRIMSON, 0.4F + 0.5F * kick);
+            // the wave: a ring sweeping out to the edge of the area over 30 ticks, fading as it goes
+            if (since < 30) {
+                float w = since / 30F;
+                double r = 0.4 + w * (GenesisGroveBlockEntity.RADIUS + 0.5);
+                ring(vc, m, camLocal, new Vec3(0.5, 0.15, 0.5), new Vec3(1, 0, 0), new Vec3(0, 0, 1), r, 0.06F, CRIMSON, 0.55F * (1 - w), 0);
+                ring(vc, m, camLocal, new Vec3(0.5, 0.15, 0.5), new Vec3(1, 0, 0), new Vec3(0, 0, 1), r * 0.92, 0.02F, PALE, 0.7F * (1 - w), 0);
+            }
+            // slow motes rising from the planter while it works
+            if (on && level.random.nextInt(3) == 0) {
+                var bp = be.getBlockPos();
+                double a = level.random.nextDouble() * Math.PI * 2, rr = 0.5 + level.random.nextDouble() * GenesisGroveBlockEntity.RADIUS;
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR, bp.getX() + 0.5 + Math.cos(a) * rr, bp.getY() + 0.3, bp.getZ() + 0.5 + Math.sin(a) * rr, 0, 0.02, 0);
+            }
         }
     }
 
