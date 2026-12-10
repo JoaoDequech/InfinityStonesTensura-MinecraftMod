@@ -2763,5 +2763,7 @@
     "subtitles.infinity.fx.nuke_charge": "The sky gathers power",
     "subtitles.infinity.fx.nuke_implode": "Everything collapses to a point",
     "subtitles.infinity.fx.nuke_blast": "Colossal detonation",
-    "subtitles.infinity.fx.hell_roar": "The ground opens into hell"
+    "subtitles.infinity.fx.hell_roar": "The ground opens into hell",
+    "infinity.gauntlet.gems.deposit": "Store residue",
+    "infinity.gauntlet.gems.withdraw": "Take residue"
 }

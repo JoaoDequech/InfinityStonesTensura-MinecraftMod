@@ -44,12 +44,15 @@ public final class GauntletGemsScreen extends Screen {
 
     @Override protected void init() {
         cx = width / 2;
-        ringR = Mth.clamp((height - 128) / 2F, 38F, 74F);
+        ringR = Mth.clamp((height - 172) / 2F, 34F, 74F); // room for two button rows
         sockR = Mth.clamp(ringR * 0.22F, 11F, 16F);
-        cy = height / 2 - 8;
+        cy = height / 2 - 22;
         int by = (int) (cy + ringR + sockR + 30);
         addRenderableWidget(new GoldButton(cx - 124, by, 118, 18, Component.translatable("infinity.gauntlet.gems.insert_all"), b -> request(GauntletGems.INSERT_ALL, 0)));
         addRenderableWidget(new GoldButton(cx + 6, by, 118, 18, Component.translatable("infinity.gauntlet.gems.remove_all"), b -> request(GauntletGems.REMOVE_ALL, 0)));
+        // residue bank: every stone keeps its residue inside itself (Residues vault)
+        addRenderableWidget(new GoldButton(cx - 124, by + 22, 118, 18, Component.translatable("infinity.gauntlet.gems.deposit"), b -> residue(com.infinitystones.tensura.residue.Residues.DEPOSIT_ALL)));
+        addRenderableWidget(new GoldButton(cx + 6, by + 22, 118, 18, Component.translatable("infinity.gauntlet.gems.withdraw"), b -> residue(com.infinitystones.tensura.residue.Residues.TAKE_ALL)));
         if (seen == null && minecraft != null && minecraft.player != null) { // best guess until the server answers
             int mask = GauntletStones.carriedMask(minecraft.player);
             GauntletGems.client = new GauntletGems.State(mask >= 0, Math.max(0, mask), 0, 0);
@@ -76,6 +79,14 @@ public final class GauntletGemsScreen extends Screen {
         PacketDistributor.sendToServer(new GauntletGems.Request(action, socket));
         if (action != GauntletGems.REFRESH && minecraft != null)
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F, 0.9F));
+    }
+
+    private void residue(int action) {
+        GauntletGems.State st = GauntletGems.client;
+        for (Stone s : Stone.values()) if (bit(st.sockets() | st.loose(), s)) // only stones you have, so no 'nothing here' spam
+            PacketDistributor.sendToServer(new com.infinitystones.tensura.wheel.WheelPayloads.ResidueAction(s.ordinal(), action));
+        for (Stone s : Stone.values()) changedAt[s.ordinal()] = System.currentTimeMillis();
+        if (minecraft != null) minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_RESONATE, action == com.infinitystones.tensura.residue.Residues.DEPOSIT_ALL ? 0.8F : 1.3F, 0.9F));
     }
 
     private float sx(int i) { return cx + Mth.cos(angle(i)) * ringR; }
@@ -212,6 +223,30 @@ public final class GauntletGemsScreen extends Screen {
         GemMesh.draw(pose, g.bufferSource(), s, size, lit * rv, flash);
         pose.popPose();
         g.flush();
+
+        // banked residue: motes of it circling inside the socket, more motes the more it holds, and the amount
+        int stored = minecraft == null || minecraft.player == null ? 0 : com.infinitystones.tensura.residue.Residues.stored(minecraft.player, s);
+        if (stored > 0) {
+            int motes = Math.min(6, 1 + (int) (Math.log10(stored) * 2));
+            ItemStack mote = com.infinitystones.tensura.residue.Residues.stack(s, 1);
+            float orbit = r * 0.78F, t0 = (now % 5000) / 5000F * Mth.TWO_PI * (i % 2 == 0 ? 1 : -1);
+            for (int k = 0; k < motes; k++) {
+                float a0 = t0 + k * Mth.TWO_PI / motes;
+                float mxp = x + Mth.cos(a0) * orbit, myp = y + Mth.sin(a0) * orbit * 0.55F;
+                float sc = 0.32F + 0.08F * Mth.sin(a0);
+                g.pose().pushPose();
+                g.pose().translate(mxp, myp, Mth.sin(a0) > 0 ? 260 : 150); // in front of / behind the gem
+                g.pose().scale(sc, sc, sc);
+                g.renderItem(mote, -8, -8);
+                g.pose().popPose();
+            }
+            String n = stored >= 10000 ? (stored / 1000) + "k" : String.valueOf(stored);
+            g.pose().pushPose();
+            g.pose().translate(x, y + r * 0.55F, 300);
+            g.pose().scale(0.6F, 0.6F, 1);
+            g.drawCenteredString(font, n, 0, 0, alpha(c, 255 * rv));
+            g.pose().popPose();
+        }
 
         // name outside the ring, small, anchored away from the centre
         float a = angle(i), lr = ringR + r + 9;

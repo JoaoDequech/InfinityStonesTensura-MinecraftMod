@@ -86,9 +86,7 @@ public final class Residues {
 
     /** The real stone or an artifact holding it (mini gems are not carriers, so they never earn residue). */
     private static boolean carriesReal(Player p, Stone s) {
-        var items = s.carriers();
-        for (ItemStack st : p.getInventory().items) if (!st.isEmpty() && items.contains(st.getItem())) return true;
-        return items.contains(p.getOffhandItem().getItem());
+        return s.ownedBy(p); // inventory, hands, armour and accessory slots (the gauntlet is usually worn there)
     }
 
     /** Earned residue goes into the stone itself (its vault); a loose drop only if no carrier can hold it. */
@@ -112,7 +110,9 @@ public final class Residues {
         for (ItemStack st : p.getInventory().items) if ((Stone.stackMask(st) & bit) != 0) return st;
         for (ItemStack st : p.getInventory().offhand) if ((Stone.stackMask(st) & bit) != 0) return st;
         for (ItemStack st : p.getInventory().armor) if ((Stone.stackMask(st) & bit) != 0) return st;
-        return ItemStack.EMPTY;
+        ItemStack[] worn = {ItemStack.EMPTY};  // a gauntlet or artifact worn in a Curios / Accessories slot
+        com.infinitystones.tensura.skill.CuriosCompat.forEach(p, st -> { if (worn[0].isEmpty() && (Stone.stackMask(st) & bit) != 0) worn[0] = st; });
+        return worn[0];
     }
 
     public static int stored(ItemStack v, Stone s) {

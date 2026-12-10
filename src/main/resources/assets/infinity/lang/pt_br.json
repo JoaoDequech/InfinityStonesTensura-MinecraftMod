@@ -2161,5 +2161,7 @@
     "subtitles.infinity.fx.nuke_charge": "O céu acumula poder",
     "subtitles.infinity.fx.nuke_implode": "Tudo colapsa num ponto",
     "subtitles.infinity.fx.nuke_blast": "Detonação colossal",
-    "subtitles.infinity.fx.hell_roar": "O chão se abre para o inferno"
+    "subtitles.infinity.fx.hell_roar": "O chão se abre para o inferno",
+    "infinity.gauntlet.gems.deposit": "Guardar resíduos",
+    "infinity.gauntlet.gems.withdraw": "Sacar resíduos"
 }
