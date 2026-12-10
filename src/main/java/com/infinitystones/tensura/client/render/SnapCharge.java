@@ -60,6 +60,13 @@ public final class SnapCharge {
         ui(SoundEvents.AMETHYST_BLOCK_STEP, 0.6F, 0.35F);
     }
 
+    /** A charge relayed by the server; my own id coming back "off" means the server refused the Snap (burned arm). */
+    public static void relay(int entity, boolean on) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && entity == mc.player.getId()) { if (!on) { charging = false; cancel(); } return; }
+        GauntletPose.remoteCharge(entity, on);
+    }
+
     private static void stopCharge() {
         if (charging) PacketDistributor.sendToServer(new WheelPayloads.Charge(false));
         charging = false;
@@ -130,6 +137,30 @@ public final class SnapCharge {
             g.fill(x, y, x + 1, y + 1, (alpha << 24) | (col & 0xFFFFFF));
         }
         if (p >= 1F) g.fill(cx - 1, cy - 1, cx + 1, cy + 1, 0xFFFFFFFF);
+    }
+
+    /** First person, the moment of the snap: a white flash that burns off the screen. */
+    @SubscribeEvent
+    public static void flash(RenderGuiEvent.Post e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !mc.options.getCameraType().isFirstPerson()) return;
+        float s = GauntletPose.sinceSnap(mc.player);
+        if (s < 0 || s > 0.22F) return;
+        float a = (1 - s / 0.22F) * (1 - s / 0.22F) * 0.4F;
+        GuiGraphics g = e.getGuiGraphics();
+        g.fill(0, 0, g.guiWidth(), g.guiHeight(), ((int) (a * 255) << 24) | 0xFFF6E8);
+    }
+
+    /** The snap shakes the view of whoever snapped (short, decaying). */
+    @SubscribeEvent
+    public static void shake(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        float s = GauntletPose.sinceSnap(mc.player);
+        if (s < 0 || s > 0.6F) return;
+        float amp = 2.4F * (1 - s / 0.6F) * (1 - s / 0.6F);
+        e.setRoll(e.getRoll() + amp * Mth.sin(s * 95F));
+        e.setPitch(e.getPitch() + amp * 0.6F * Mth.sin(s * 71F + 1F));
     }
 
     private static void ui(SoundEvent s, float pitch, float vol) {

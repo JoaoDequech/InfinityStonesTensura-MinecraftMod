@@ -91,8 +91,16 @@ public abstract class ItemInHandMixin {
         float s = arm == HumanoidArm.RIGHT ? 1 : -1;
         float raise = GauntletPose.raise(p);
         if (raise > 0) { // the Snap: fist lifted high in front of the face
-            ps.translate(-s * 0.12F * raise, 0.32F * raise, -0.08F * raise);
-            ps.mulPose(Axis.ZP.rotationDegrees(s * 12F * raise));
+            ps.translate(-s * com.infinitystones.tensura.client.LabTune.f("r.x", 0.12F) * raise, com.infinitystones.tensura.client.LabTune.f("r.y", 0.32F) * raise, com.infinitystones.tensura.client.LabTune.f("r.z", -0.08F) * raise);
+            ps.mulPose(Axis.ZP.rotationDegrees(s * com.infinitystones.tensura.client.LabTune.f("r.rz", 12F) * raise));
+            ps.mulPose(Axis.XP.rotationDegrees(com.infinitystones.tensura.client.LabTune.f("r.rx", 0F) * raise));
+            ps.mulPose(Axis.YP.rotationDegrees(s * com.infinitystones.tensura.client.LabTune.f("r.ry", 0F) * raise));
+            float sn = GauntletPose.sinceSnap(p);
+            if (sn >= 0 && sn < 0.3F) { // the snap kicks the fist back toward the eye
+                float kk = (1 - sn / 0.3F) * (1 - sn / 0.3F);
+                ps.translate(0F, 0.03F * kk, 0.09F * kk);
+                ps.mulPose(Axis.XP.rotationDegrees(-14F * kk));
+            }
             return;
         }
         int id = p.getId();

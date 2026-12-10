@@ -93,6 +93,8 @@ public final class Snap {
         // the snap: a dry crack and a cosmic boom heard by everyone, then the wave rolling out
         GauntletPowers.global(p, com.infinitystones.tensura.registry.ModSounds.SNAP_CLICK.get(), 1F, 1F);
         GauntletPowers.global(p, com.infinitystones.tensura.registry.ModSounds.SNAP_WAVE.get(), 0.8F, 1F);
+        GauntletPowers.global(p, SoundEvents.WARDEN_SONIC_BOOM, 0.7F, 0.7F);       // sub boom under the crack
+        GauntletPowers.global(p, SoundEvents.AMETHYST_BLOCK_RESONATE, 1F, 1.5F);   // crystal ring of the six stones
         com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shake(l, at, 96, 1.6F, 18);
         com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flare(l, at.add(0, 0.2, 0), 3.5F, 0xFFFFFF, 14);
         l.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, at.x, at.y, at.z, 60, 0.4, 0.5, 0.4, 0.35);

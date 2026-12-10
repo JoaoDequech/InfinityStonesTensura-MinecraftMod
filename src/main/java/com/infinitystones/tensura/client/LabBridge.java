@@ -152,6 +152,12 @@ public final class LabBridge {
                             waitTicks = mineTicks;
                         } else ok = false;
                     }
+                    case "snaparm" -> com.infinitystones.tensura.client.render.SnapCharge.arm(com.infinitystones.tensura.skill.Stone.SOUL.ordinal(), "gauntlet_snap"); // as picking it on the wheel
+                    case "atk" -> {     // "atk on" presses and holds attack (a real click), "atk off" lets go
+                        boolean on = arg.trim().equals("on");
+                        if (on) net.minecraft.client.KeyMapping.click(mc.options.keyAttack.getKey());
+                        mc.options.keyAttack.setDown(on);
+                    }
                     case "walk" -> mc.options.keyUp.setDown(arg.trim().equals("on"));       // hold W
                     case "back" -> mc.options.keyDown.setDown(arg.trim().equals("on"));     // hold S
                     case "sprint" -> { boolean on = arg.trim().equals("on"); mc.options.keySprint.setDown(on); if (mc.player != null) mc.player.setSprinting(on); }

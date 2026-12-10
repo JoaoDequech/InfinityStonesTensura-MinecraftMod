@@ -45,6 +45,9 @@ public final class GauntletPowers {
     public static long now(ServerPlayer p) { return p.server.overworld().getGameTime(); }
     public static long burnLeft(ServerPlayer p) { return Math.max(0, Rules.data(p).getLong(BURN) - now(p)); }
 
+    /** Dev only (infinity_dev_grant): heal the arm so the Snap can be tested again. */
+    public static void devHeal(ServerPlayer p) { Rules.data(p).remove(BURN); }
+
     public static void burn(ServerPlayer p) {
         Rules.data(p).putLong(BURN, now(p) + BURN_TICKS);
         p.displayClientMessage(Component.translatable("infinity.gauntlet.burn_start").withStyle(ChatFormatting.DARK_RED), false);

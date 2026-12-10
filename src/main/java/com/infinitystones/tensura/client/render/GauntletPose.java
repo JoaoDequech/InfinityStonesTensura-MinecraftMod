@@ -49,6 +49,7 @@ public final class GauntletPose {
 
     /** 0..1 how far the arm is raised into the Snap pose (raises over the first part of the charge, holds after the snap). */
     public static float raise(Player p) {
+        if (com.infinitystones.tensura.client.LabTune.f("hold", 0F) > 0) return 1F;
         float c = charge(p);
         if (c > 0) return ease(Mth.clamp(c * 2.2F, 0, 1));
         float s = sinceSnap(p);
@@ -71,6 +72,24 @@ public final class GauntletPose {
         if (c > 0) return ease(c);
         float t = GauntletFx.elapsed(p);
         return t >= 0 && t < 0.5F ? 0.45F * Mth.sin(t / 0.5F * Mth.PI) : 0;
+    }
+
+    /**
+     * The finger snap, per finger {little, ring, middle, index, thumb} (0 open .. 1 curled), or null when not snapping.
+     * Charging: little and ring fold, index half, the thumb rises to press the middle finger. The snap: in 70 ms the
+     * middle finger slams into the palm while the thumb flicks off it; the hand holds, then opens as the arm comes down.
+     */
+    public static float @org.jetbrains.annotations.Nullable [] snapFingers(Player p) {
+        float c = charge(p);
+        if (c > 0) {
+            float k = ease(c);
+            return new float[]{k, k, 0.5F * k, 0.15F * k, 0.8F * k};
+        }
+        float s = sinceSnap(p);
+        if (s < 0) return null;
+        float q = ease(Mth.clamp(s / 0.07F, 0, 1));
+        float open = s < HOLD_S ? 1 : 1 - ease(Mth.clamp((s - HOLD_S) / DOWN_S, 0, 1));
+        return new float[]{open, open, Mth.lerp(q, 0.5F, 1F) * open, 0.15F * open, Mth.lerp(q, 0.8F, 0F) * open};
     }
 
     private static float ease(float x) { return x < 0.5F ? 2 * x * x : 1 - (float) Math.pow(-2 * x + 2, 2) / 2; }
@@ -103,9 +122,9 @@ public final class GauntletPose {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         Vec3 h = hand(p, firstPerson);
-        for (int i = 0; i < 48; i++) {
+        for (int i = 0; i < 90; i++) {
             Stone k = Stone.values()[i % 6];
-            double th = RNG.nextDouble() * Mth.TWO_PI, ph = (RNG.nextDouble() - 0.3) * Mth.PI * 0.5, v = 0.12 + RNG.nextDouble() * 0.22;
+            double th = RNG.nextDouble() * Mth.TWO_PI, ph = (RNG.nextDouble() - 0.3) * Mth.PI * 0.5, v = 0.18 + RNG.nextDouble() * 0.42;
             RelicParticles.Mote sp = new RelicParticles.Mote(mc.level, h.x, h.y, h.z, k.color(), RelicParticles.sprite(i % 3 == 0 ? "stone_mote" : "stone_spark"), false);
             mc.particleEngine.add(sp.push(Math.cos(th) * Math.cos(ph) * v, Math.sin(ph) * v + 0.04, Math.sin(th) * Math.cos(ph) * v));
         }

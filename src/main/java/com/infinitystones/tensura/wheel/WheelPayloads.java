@@ -259,11 +259,15 @@ public final class WheelPayloads {
         }));
         r.playToServer(Charge.TYPE, Charge.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) {
+                if (msg.on() && !com.infinitystones.tensura.gauntlet.GauntletPowers.snapReady(sp)) { // burned arm: refuse before any show
+                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new ChargeRelay(sp.getId(), false));
+                    return;
+                }
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(sp, new ChargeRelay(sp.getId(), msg.on()));
                 if (msg.on()) sp.level().playSound(null, sp.getX(), sp.getY() + 1, sp.getZ(), com.infinitystones.tensura.registry.ModSounds.SNAP_CHARGE.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.9F, 1F);
             }
         }));
-        r.playToClient(ChargeRelay.TYPE, ChargeRelay.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.GauntletPose.remoteCharge(msg.entity(), msg.on())));
+        r.playToClient(ChargeRelay.TYPE, ChargeRelay.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.SnapCharge.relay(msg.entity(), msg.on())));
         r.playToClient(DustAway.TYPE, DustAway.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.DustFx.start(msg.entity(), msg.ticks(), msg.wx(), msg.wz())));
         r.playToClient(BodyPose.TYPE, BodyPose.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.BodyPoseClient.set(msg.entity(), msg.kind(), msg.ticks(), msg.stone(), msg.node())));
         r.playToClient(Veil.TYPE, Veil.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.BodyPoseClient.veil(msg.entity(), msg.hidden())));

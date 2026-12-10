@@ -49,6 +49,7 @@ public final class TreeCommand {
                 .executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     com.infinitystones.tensura.skill.StoneTier.devSetAll(p);
+                    com.infinitystones.tensura.gauntlet.GauntletPowers.devHeal(p);
                     int n = StoneProgress.devGrantAll(p);
                     c.getSource().sendSuccess(() -> Component.literal("dev grant: " + n + " stones"), false);
                     return 1;
