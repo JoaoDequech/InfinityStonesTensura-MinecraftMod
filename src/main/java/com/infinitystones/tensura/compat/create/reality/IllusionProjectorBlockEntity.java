@@ -41,6 +41,8 @@ public class IllusionProjectorBlockEntity extends SmartBlockEntity implements IH
     private boolean socket, wasOn;
     UUID owner;
     public ScrollValueBehaviour size;
+    /** Create filter slot on the two side faces: the ghost block it shows is the wall's look (nothing is consumed). */
+    public com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour look;
 
     public IllusionProjectorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
 
@@ -52,6 +54,11 @@ public class IllusionProjectorBlockEntity extends SmartBlockEntity implements IH
                 .withFormatter(v -> SIZES[v][0] + "x" + SIZES[v][1]);
         size.value = 2;
         behaviours.add(size);
+        look = new com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour(this,
+                new CenteredSideValueBoxTransform((s, d) -> d.getAxis().isHorizontal() && d.getAxis() != s.getValue(HorizontalDirectionalBlock.FACING).getAxis()))
+                .withPredicate(IllusionProjectorBlockEntity::canMimic)
+                .withCallback(st -> setMimic(st.isEmpty() ? Blocks.STONE_BRICKS.defaultBlockState() : ((net.minecraft.world.item.BlockItem) st.getItem()).getBlock().defaultBlockState()));
+        behaviours.add(look);
     }
 
     public BlockState mimic() { return mimic; }
@@ -61,6 +68,12 @@ public class IllusionProjectorBlockEntity extends SmartBlockEntity implements IH
     public boolean active() { return !powered() && (socket || aether > 0); }
     /** 0..1 how much of the wall is drawn (it builds up and dissolves over 20 ticks). */
     public float shown(float pt) { return Math.max(0, Math.min(1, (fade + (active() ? pt : -pt)) / 20F)); }
+
+    /** Full-cube model blocks only: anything else would render oddly on the wall. Empty clears the slot. */
+    public static boolean canMimic(net.minecraft.world.item.ItemStack st) {
+        return st.isEmpty() || st.getItem() instanceof net.minecraft.world.item.BlockItem bi
+                && bi.getBlock().defaultBlockState().getRenderShape() == net.minecraft.world.level.block.RenderShape.MODEL;
+    }
 
     void setMimic(BlockState s) { mimic = s; setChanged(); sendData(); }
 
@@ -119,6 +132,7 @@ public class IllusionProjectorBlockEntity extends SmartBlockEntity implements IH
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         tooltip.add(Component.literal("    ").append(Component.translatable("block.infinity.illusion_projector")).withStyle(ChatFormatting.RED));
         tooltip.add(Component.literal("    ").append(mimic.getBlock().getName()).withStyle(ChatFormatting.GRAY));
+        if (look == null || look.getFilter().isEmpty()) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.illusion_projector.goggles.hint")).withStyle(ChatFormatting.DARK_GRAY));
         if (powered()) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.illusion_projector.goggles.hidden")).withStyle(ChatFormatting.GOLD));
         if (socket) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.socket")).withStyle(ChatFormatting.LIGHT_PURPLE));
         else tooltip.add(Component.literal("    ").append(Component.translatable("infinity.reality_fan.goggles.aether", aether, AETHER_MAX)).withStyle(aether > 0 ? ChatFormatting.RED : ChatFormatting.DARK_RED));

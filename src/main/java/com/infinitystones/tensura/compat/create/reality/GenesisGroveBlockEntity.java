@@ -256,6 +256,8 @@ public class GenesisGroveBlockEntity extends KineticBlockEntity implements IHave
         tooltip.add(Component.literal("    ").append(Component.translatable("infinity.genesis_grove.goggles.area", RADIUS * 2 + 1)).withStyle(ChatFormatting.GRAY));
         if (socket) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.socket")).withStyle(ChatFormatting.LIGHT_PURPLE));
         else tooltip.add(Component.literal("    ").append(Component.translatable("infinity.reality_fan.goggles.aether", aether, AETHER_MAX)).withStyle(aether > 0 ? ChatFormatting.RED : ChatFormatting.DARK_RED));
+        if (targets.isEmpty()) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.genesis_grove.goggles.adjacent")).withStyle(ChatFormatting.DARK_GRAY));
+        else tooltip.add(Component.literal("    ").append(Component.translatable("infinity.genesis_grove.goggles.targets", targets.size())).withStyle(ChatFormatting.GRAY));
         super.addToGoggleTooltip(tooltip, sneaking);
         return true;
     }

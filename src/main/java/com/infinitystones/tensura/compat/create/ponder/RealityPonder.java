@@ -455,7 +455,7 @@ public class RealityPonder implements PonderPlugin {
         scene.overlay().showText(70).text("They look real, but anything walks through them: secret doors and hidden rooms")
                 .pointAt(util.vector().centerOf(3, 2, 4)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
         scene.idle(80);
-        scene.overlay().showText(70).text("Right-click it with a block to pick the look; the wrench panel sets the size")
+        scene.overlay().showText(70).text("Put a block in the filter slot on its side to pick the look; the value panel on its back sets the size")
                 .pointAt(util.vector().topOf(proj)).placeNearTarget().attachKeyFrame();
         scene.idle(80);
         scene.world().showSection(util.select().position(lever), Direction.DOWN);
@@ -513,7 +513,7 @@ public class RealityPonder implements PonderPlugin {
         scene.overlay().showText(80).text("The Biome Painter repaints the biome around it: grass, leaves, water, sky and what spawns")
                 .pointAt(util.vector().topOf(painter)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
-        scene.overlay().showText(80).text("Its owner picks the biome by right-clicking it with a block that stands for one: sand for desert, a cherry sapling for a cherry grove")
+        scene.overlay().showText(80).text("Its owner picks the biome in the filter slot on its north or south face: sand for desert, a cherry sapling for a cherry grove")
                 .pointAt(util.vector().topOf(painter)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
         scene.world().modifyBlockEntityNBT(sel, BiomePainterBlockEntity.class, n -> { n.putString("Biome", "desert"); n.putInt("Aether", 16); n.putInt("Water", 0x32A598); });
         scene.idle(90);

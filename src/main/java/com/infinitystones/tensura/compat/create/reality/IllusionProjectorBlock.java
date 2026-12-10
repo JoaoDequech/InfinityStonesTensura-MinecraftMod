@@ -52,7 +52,7 @@ public class IllusionProjectorBlock extends HorizontalDirectionalBlock implement
                 player.displayClientMessage(Component.translatable("infinity.machine.not_owner"), true);
                 return ItemInteractionResult.FAIL;
             }
-            be.setMimic(bi.getBlock().defaultBlockState());
+            be.look.setFilter(held.copyWithCount(1));   // shows in the Create filter slot and sets the look
             level.playSound(null, pos, RealitySounds.ILLUSION_SHIFT.get(), SoundSource.BLOCKS, 0.6F, 1F);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);

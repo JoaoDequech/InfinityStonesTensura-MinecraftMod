@@ -202,6 +202,7 @@ public class BiomePainterBlockEntity extends KineticBlockEntity implements IHave
         if (index < 0 && !biome.isEmpty()) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.biome_painter.done")).withStyle(ChatFormatting.GREEN));
         if (socket) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.socket")).withStyle(ChatFormatting.LIGHT_PURPLE));
         else tooltip.add(Component.literal("    ").append(Component.translatable("infinity.reality_fan.goggles.aether", aether, AETHER_MAX)).withStyle(aether > 0 ? ChatFormatting.RED : ChatFormatting.DARK_RED));
+        if (biome.isEmpty()) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.biome_painter.goggles.hint")).withStyle(ChatFormatting.DARK_GRAY));
         super.addToGoggleTooltip(tooltip, sneaking);
         return true;
     }

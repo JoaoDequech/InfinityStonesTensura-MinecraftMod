@@ -344,6 +344,7 @@ public final class RealityRenderers {
 
         @Override
         protected void renderSafe(FormLatheBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            SpaceRenderers.shaftBelow(be, ms, buf, light);           // Create's own input shaft, turning in the bottom plate
             var level = be.getLevel();
             if (level == null) return;
             float rpm = be.getSpeed() != 0 ? be.getSpeed() : be.socketPowered() ? 64 : 0;
