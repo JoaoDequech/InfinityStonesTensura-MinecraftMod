@@ -75,7 +75,9 @@
       },
       "commands": [],
       "first_tick_commands": [],
-      "last_tick_commands": []
+      "last_tick_commands": [],
+      "pose": "aim",
+      "pose_ticks": 18
     }
   ]
 }

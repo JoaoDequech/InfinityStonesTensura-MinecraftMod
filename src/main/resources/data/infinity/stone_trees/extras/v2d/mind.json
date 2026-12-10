@@ -11,7 +11,9 @@
         "item": "infinity:aspects_of_existance",
         "amount": 22
       },
-      "parents": ["psychic_dominion"],
+      "parents": [
+        "psychic_dominion"
+      ],
       "requires_stones": [
         "infinity:reality_stone"
       ],
@@ -19,7 +21,10 @@
       "cooldown_ticks": 0,
       "in_tree": true,
       "in_bar": true,
-      "gui_position": [5, 1],
+      "gui_position": [
+        5,
+        1
+      ],
       "page": 2,
       "aim": false,
       "settings": {
@@ -34,7 +39,9 @@
         "duration": "blocos somem em 120 s",
         "area": "até 512 blocos",
         "players": false
-      }
+      },
+      "pose": "none",
+      "pose_ticks": 0
     }
   ]
 }

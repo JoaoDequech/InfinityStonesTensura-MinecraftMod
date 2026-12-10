@@ -34,7 +34,9 @@
         "step": 1,
         "default": 8,
         "label": "infinity.setting.v2d.deja_radius"
-      }
+      },
+      "pose": "aim",
+      "pose_ticks": 18
     }
   ]
 }
