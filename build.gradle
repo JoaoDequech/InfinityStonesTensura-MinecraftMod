@@ -24,6 +24,7 @@ repositories {
     flatDir { dirs 'libs' }
     // Create is an optional integration: compiled against, never bundled
     maven { url = 'https://maven.createmod.net' }
+    maven { url = 'https://maven.blamejared.com' } // JEI API (optional integration)
 }
 
 dependencies {
@@ -31,6 +32,10 @@ dependencies {
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
     compileOnly('com.simibubi.create:create-1.21.1:6.0.10-226:slim') { transitive = false }
     compileOnly('net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1') { transitive = false }
+    compileOnly('dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6') { transitive = false }
+    compileOnly('dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6') { transitive = false }
+    compileOnly('mezz.jei:jei-1.21.1-common-api:19.70.0.469') { transitive = false }
+    compileOnly('mezz.jei:jei-1.21.1-neoforge-api:19.70.0.469') { transitive = false }
 }
 
 tasks.withType(JavaCompile).configureEach {
