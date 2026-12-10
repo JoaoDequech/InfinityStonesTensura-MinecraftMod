@@ -2517,5 +2517,20 @@
     "subtitles.infinity.machine.aether_distiller_feed": "Redstone sizzles",
     "infinity.jei.info.aether_distiller": "Melts redstone into Aether Dust with at least 16 RPM from a shaft below: redstone gives 2, a redstone block 18, a Reality Residue 32. A Reality Stone seated in a Stone Socket nearby runs it with no rotation.",
     "infinity.jei.info.aether_dust": "The Reality line's dust: made by the Aether Distiller, it flows through Create pipes as a crimson stream and feeds every Reality machine.",
-    "infinity.section.create_reality": "Create · Reality Line"
+    "infinity.section.create_reality": "Create · Reality Line",
+    "block.infinity.reality_fan": "Reality Fan",
+    "infinity.reality_fan.mode": "Rewritten air",
+    "infinity.reality_fan.catalyst": "Catalyst",
+    "infinity.reality_fan.none": "None",
+    "infinity.reality_fan.goggles.mode": "Air: %s",
+    "infinity.reality_fan.goggles.catalyst": "Catalyst: %s",
+    "infinity.reality_fan.goggles.aether": "Aether: %s / %s",
+    "infinity.reality_fan.goggles.no_aether": "Out of Aether: blowing plain air",
+    "infinity.reality_fan.type.create.blasting": "Blasting",
+    "infinity.reality_fan.type.create.smoking": "Smoking",
+    "infinity.reality_fan.type.create.splashing": "Washing",
+    "infinity.reality_fan.type.create.haunting": "Haunting",
+    "subtitles.infinity.machine.reality_fan_loop": "Reality Fan rushes",
+    "subtitles.infinity.machine.reality_fan_catalyst": "Catalyst clicks in",
+    "infinity.jei.info.reality_fan": "A Create fan whose air carries any fan processing with no block in front. Pick the processing with a wrench on the side panel, or leave it on Catalyst and right-click a catalyst in: lava bucket (blasting), campfire (smoking), water bucket (washing), soul campfire (haunting), blue ice or sand (add-on processings). Burns 1 Aether Dust every 20 seconds while running; a seated Reality Stone nearby pays for it."
 }

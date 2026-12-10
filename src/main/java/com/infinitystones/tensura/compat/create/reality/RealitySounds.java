@@ -12,6 +12,8 @@ public final class RealitySounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DISTILLER_LOOP = reg("machine.aether_distiller_loop");
     public static final DeferredHolder<SoundEvent, SoundEvent> DISTILLER_BATCH = reg("machine.aether_distiller_batch");
     public static final DeferredHolder<SoundEvent, SoundEvent> DISTILLER_FEED = reg("machine.aether_distiller_feed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAN_LOOP = reg("machine.reality_fan_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAN_CATALYST = reg("machine.reality_fan_catalyst");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String id) {
         return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(InfinityStones.id(id)));

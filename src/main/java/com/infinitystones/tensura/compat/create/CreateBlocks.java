@@ -71,6 +71,10 @@ public final class CreateBlocks {
             () -> new com.infinitystones.tensura.compat.create.reality.AetherDistillerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .sound(SoundType.METAL).strength(3.0F, 8.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 5)));
     public static final DeferredItem<BlockItem> AETHER_DISTILLER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("aether_distiller", AETHER_DISTILLER);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.RealityFanBlock> REALITY_FAN = BLOCKS.register("reality_fan",
+            () -> new com.infinitystones.tensura.compat.create.reality.RealityFanBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(2.5F, 6.0F).noOcclusion().lightLevel(s -> 4)));
+    public static final DeferredItem<BlockItem> REALITY_FAN_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("reality_fan", REALITY_FAN);
     public static final DeferredBlock<Block> CRIMSON_CASING = BLOCKS.registerSimpleBlock("crimson_casing",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(2.0F, 6.0F));
     public static final DeferredItem<BlockItem> CRIMSON_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("crimson_casing", CRIMSON_CASING);

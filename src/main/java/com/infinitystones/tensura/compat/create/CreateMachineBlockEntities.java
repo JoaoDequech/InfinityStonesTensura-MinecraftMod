@@ -44,6 +44,12 @@ public final class CreateMachineBlockEntities {
                     CreateBlocks.AETHER_DISTILLER.get()).build(null));
 
     @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity>> REALITY_FAN =
+            BLOCK_ENTITY_TYPES.register("reality_fan", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity(CreateMachineBlockEntities.REALITY_FAN.get(), pos, state),
+                    CreateBlocks.REALITY_FAN.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
     public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.space.FoldControllerBlockEntity>> FOLD_CONTROLLER =
             BLOCK_ENTITY_TYPES.register("fold_controller", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.space.FoldControllerBlockEntity>of(
                     (pos, state) -> new com.infinitystones.tensura.compat.create.space.FoldControllerBlockEntity(CreateMachineBlockEntities.FOLD_CONTROLLER.get(), pos, state),

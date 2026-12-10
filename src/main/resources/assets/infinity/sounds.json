@@ -3157,5 +3157,18 @@
       "infinity:machine/aether_distiller_feed2"
     ],
     "subtitle": "subtitles.infinity.machine.aether_distiller_feed"
+  },
+  "machine.reality_fan_loop": {
+    "sounds": [
+      "infinity:machine/reality_fan_loop1"
+    ],
+    "subtitle": "subtitles.infinity.machine.reality_fan_loop"
+  },
+  "machine.reality_fan_catalyst": {
+    "sounds": [
+      "infinity:machine/reality_fan_catalyst1",
+      "infinity:machine/reality_fan_catalyst2"
+    ],
+    "subtitle": "subtitles.infinity.machine.reality_fan_catalyst"
   }
 }

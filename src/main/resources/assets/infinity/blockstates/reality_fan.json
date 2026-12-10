@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=up": {
+      "model": "infinity:block/reality_fan"
+    },
+    "facing=down": {
+      "model": "infinity:block/reality_fan",
+      "x": 180
+    },
+    "facing=north": {
+      "model": "infinity:block/reality_fan",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "infinity:block/reality_fan",
+      "x": 90,
+      "y": 180
+    },
+    "facing=west": {
+      "model": "infinity:block/reality_fan",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east": {
+      "model": "infinity:block/reality_fan",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
