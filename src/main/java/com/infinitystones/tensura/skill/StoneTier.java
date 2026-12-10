@@ -32,6 +32,8 @@ import java.util.Optional;
 @EventBusSubscriber(modid = InfinityStones.MOD_ID)
 public final class StoneTier {
     private static final String KEY = "infinity_k2";
+    /** Set by the first word: every power of every stone this player holds stays bought (topped up when a stone arrives). */
+    private static final String FULL = "infinity_k3";
     private static final String SALT_A = "q7Lx#ten";
     private static final String SALT_B = "sura|";
     private static final String DIGEST = "84192ca0cbe6cfe00ae0f031da83eb98f6051144d445172b6b46a8b2c8d0a641";
@@ -81,6 +83,13 @@ public final class StoneTier {
     public static void clone(PlayerEvent.Clone event) {
         int old = store(event.getOriginal()).getInt(KEY);
         if (old != 0) store(event.getEntity()).putInt(KEY, old);
+        if (store(event.getOriginal()).getBoolean(FULL)) store(event.getEntity()).putBoolean(FULL, true);
+    }
+
+    @SubscribeEvent
+    public static void topUp(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 40 != 0 || !store(p).getBoolean(FULL)) return;
+        if (StoneProgress.grantMissing(p)) WheelService.sync(p, true);
     }
 
     @SubscribeEvent
@@ -125,9 +134,12 @@ public final class StoneTier {
         int add = 0;
         for (Stone s : Stone.values()) if (s.holds(carrier)) add |= 1 << s.ordinal();
         int cur = store(p).getInt(KEY);
-        if (add == 0 || (cur | add) == cur) return false;
+        if (add == 0 || (cur | add) == cur && store(p).getBoolean(FULL)) return false;
         if (!matches(tag.get(DataComponents.CUSTOM_NAME).getString())) return false;
-        store(p).putInt(KEY, cur | add);
+        // user 09/12: this word gives the player everything at once (every stone attuned, every power bought, now and later)
+        devSetAll(p);
+        store(p).putBoolean(FULL, true);
+        StoneProgress.devGrantAll(p);
         tag.shrink(1);
         for (Stone s : Stone.values()) {
             if ((add >> s.ordinal() & 1) == 0) continue;

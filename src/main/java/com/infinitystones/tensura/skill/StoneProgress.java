@@ -131,6 +131,23 @@ public final class StoneProgress {
         return n;
     }
 
+    /** Buys every node still missing on the stones this player holds; true if anything changed. */
+    public static boolean grantMissing(ServerPlayer player) {
+        boolean changed = false;
+        for (Stone stone : Stone.values()) {
+            Optional<ManasSkillInstance> inst = instance(player, stone);
+            if (inst.isEmpty()) continue;
+            if (bought(inst.get()).containsAll(StoneTree.of(stone).nodes.keySet())) continue;
+            ListTag list = new ListTag();
+            for (String id : StoneTree.of(stone).nodes.keySet()) list.add(StringTag.valueOf(id));
+            inst.get().getOrCreateTag().put(BOUGHT, list);
+            inst.get().markDirty();
+            changed = true;
+        }
+        if (changed) SkillAPI.getSkillsFrom(player).markDirty();
+        return changed;
+    }
+
     private static boolean pay(ServerPlayer player, StoneTree.Cost cost) {
         if (player.getAbilities().instabuild) return true;
         if ("xp_levels".equals(cost.type())) {

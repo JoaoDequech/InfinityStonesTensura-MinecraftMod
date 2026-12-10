@@ -456,6 +456,7 @@ public final class StoneTreeScreen extends Screen {
             Component label = Component.translatable(st == State.LOCKED ? "infinity.tree.need_parent" : can ? "infinity.tree.unlock" : "infinity.tree.cant_afford")
                     .withStyle(ChatFormatting.BOLD);
             g.drawCenteredString(font, label, buyX + buyW / 2, buyY + 6, enabled ? 0xFFFFFFFF : 0xFF7A7E8C);
+            if (enabled) g.drawCenteredString(font, Component.translatable("infinity.tree.click_again"), buyX + buyW / 2, buyY - 10, 0xFF9AA0B0);
             if (buyPendingAt > 0 && time - buyPendingAt < 1500) g.fill(buyX, buyY + buyH - 2, buyX + (int) (buyW * ((time - buyPendingAt) % 500) / 500F), buyY + buyH, 0xFFFFFFFF);
         }
     }
@@ -485,6 +486,8 @@ public final class StoneTreeScreen extends Screen {
         for (StoneTree.Node n : visibleNodes()) {
             float x = sx(n), y = sy(n), r = NODE_R * zoom;
             if ((mx - x) * (mx - x) + (my - y) * (my - y) <= r * r * 1.3F) {
+                // user 09/12: buy in 2 clicks - the first selects, a second click on the same node unlocks it
+                if (n.id().equals(selected)) { tryBuy(); return true; }
                 selected = n.id(); click(1.7F);
                 for (int i = 0; i < 8; i++) spawn(x, y, (rng.nextFloat() - 0.5F) * 80, (rng.nextFloat() - 0.5F) * 80, 0.4F, 1.2F, stone.color());
                 return true;
