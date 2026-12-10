@@ -2532,5 +2532,17 @@
     "infinity.reality_fan.type.create.haunting": "Haunting",
     "subtitles.infinity.machine.reality_fan_loop": "Reality Fan rushes",
     "subtitles.infinity.machine.reality_fan_catalyst": "Catalyst clicks in",
-    "infinity.jei.info.reality_fan": "A Create fan whose air carries any fan processing with no block in front. Pick the processing with a wrench on the side panel, or leave it on Catalyst and right-click a catalyst in: lava bucket (blasting), campfire (smoking), water bucket (washing), soul campfire (haunting), blue ice or sand (add-on processings). Burns 1 Aether Dust every 20 seconds while running; a seated Reality Stone nearby pays for it."
+    "infinity.jei.info.reality_fan": "A Create fan whose air carries any fan processing with no block in front. Pick the processing with a wrench on the side panel, or leave it on Catalyst and right-click a catalyst in: lava bucket (blasting), campfire (smoking), water bucket (washing), soul campfire (haunting), blue ice or sand (add-on processings). Burns 1 Aether Dust every 20 seconds while running; a seated Reality Stone nearby pays for it.",
+    "infinity.ponder.aether_distiller.header": "Distilling Aether Dust",
+    "infinity.ponder.aether_distiller.text_1": "The Aether Distiller boils redstone and Reality Residue into crimson Aether Dust",
+    "infinity.ponder.aether_distiller.text_2": "It needs at least 16 RPM from a shaft below",
+    "infinity.ponder.aether_distiller.text_3": "Insert by hand or with funnels: redstone gives 2 dust, a block of redstone 18, a Reality Residue 32",
+    "infinity.ponder.aether_distiller.text_4": "The crimson haze rises with the stock. Take the dust by hand, pull it with a funnel, or pump it as a fluid",
+    "infinity.ponder.aether_distiller.text_5": "A Reality Stone seated in a Stone Socket nearby runs it without any rotation",
+    "infinity.ponder.reality_fan.header": "Rewriting the air",
+    "infinity.ponder.reality_fan.text_1": "The Reality Fan is a Create fan that can carry any fan processing, with nothing placed in front of it",
+    "infinity.ponder.reality_fan.text_2": "Rewriting the air burns Aether Dust over time. Feed it by hand, with funnels, or pump it in",
+    "infinity.ponder.reality_fan.text_3": "Right-click a catalyst in: lava for blasting, a campfire for smoking, water for washing, a soul campfire for haunting",
+    "infinity.ponder.reality_fan.text_4": "Or pick the processing with a wrench on the side panel: every fan type of Create and its add-ons is on the list",
+    "infinity.ponder.reality_fan.text_5": "With a Reality Stone seated nearby it never needs Aether. Out of Aether, it is a plain fan again"
 }

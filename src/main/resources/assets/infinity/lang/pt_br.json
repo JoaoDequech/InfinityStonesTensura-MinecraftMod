@@ -2005,5 +2005,17 @@
     "infinity.reality_fan.type.create.blasting": "Fundição",
     "infinity.reality_fan.type.create.smoking": "Defumação",
     "infinity.reality_fan.type.create.splashing": "Lavagem",
-    "infinity.reality_fan.type.create.haunting": "Assombração"
+    "infinity.reality_fan.type.create.haunting": "Assombração",
+    "infinity.ponder.aether_distiller.header": "Destilando Pó de Aether",
+    "infinity.ponder.aether_distiller.text_1": "O Destilador de Aether ferve redstone e Resíduo da Realidade em Pó de Aether carmesim",
+    "infinity.ponder.aether_distiller.text_2": "Ele precisa de pelo menos 16 RPM vindos de um eixo embaixo",
+    "infinity.ponder.aether_distiller.text_3": "Coloque à mão ou com funis: redstone rende 2 de pó, um bloco de redstone 18, um Resíduo da Realidade 32",
+    "infinity.ponder.aether_distiller.text_4": "A névoa carmesim sobe com o estoque. Tire o pó à mão, puxe com um funil ou bombeie como fluido",
+    "infinity.ponder.aether_distiller.text_5": "Uma Joia da Realidade num Soquete por perto faz ele rodar sem rotação",
+    "infinity.ponder.reality_fan.header": "Reescrevendo o ar",
+    "infinity.ponder.reality_fan.text_1": "O Ventilador da Realidade é um ventilador do Create que faz qualquer processamento, sem nada na frente",
+    "infinity.ponder.reality_fan.text_2": "Reescrever o ar gasta Pó de Aether com o tempo. Abasteça à mão, com funis ou bombeando",
+    "infinity.ponder.reality_fan.text_3": "Clique com um catalisador: lava para fundir, fogueira para defumar, água para lavar, fogueira de alma para assombrar",
+    "infinity.ponder.reality_fan.text_4": "Ou escolha o processamento com a chave inglesa no painel lateral: todo tipo de ventilador do Create e dos add-ons aparece",
+    "infinity.ponder.reality_fan.text_5": "Com uma Joia da Realidade por perto ele nunca precisa de Aether. Sem Aether, volta a ser um ventilador comum"
 }
