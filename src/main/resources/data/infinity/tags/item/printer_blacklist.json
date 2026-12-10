@@ -1,0 +1,29 @@
+{
+  "values": [
+    {"id": "#c:ores", "required": false},
+    {"id": "#c:storage_blocks", "required": false},
+    "minecraft:ancient_debris",
+    "minecraft:budding_amethyst",
+    "minecraft:amethyst_block",
+    "minecraft:reinforced_deepslate",
+    "minecraft:bedrock",
+    "minecraft:barrier",
+    "minecraft:light",
+    "minecraft:structure_void",
+    "minecraft:end_portal_frame",
+    "minecraft:dragon_egg",
+    "minecraft:sponge",
+    "minecraft:wet_sponge",
+    "minecraft:glowstone",
+    "minecraft:sea_lantern",
+    "minecraft:shroomlight",
+    "minecraft:ochre_froglight",
+    "minecraft:verdant_froglight",
+    "minecraft:pearlescent_froglight",
+    "minecraft:tnt",
+    "minecraft:wither_skeleton_skull",
+    "minecraft:heavy_core",
+    "minecraft:trial_spawner",
+    "minecraft:vault"
+  ]
+}

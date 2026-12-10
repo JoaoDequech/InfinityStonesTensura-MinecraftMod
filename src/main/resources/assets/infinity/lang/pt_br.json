@@ -2123,5 +2123,18 @@
     "infinity.law.floating_items": "Itens Flutuantes",
     "infinity.law.floating_items.desc": "Itens largados ficam parados no ar.",
     "infinity.law.no_trampling": "Campos Firmes",
-    "infinity.law.no_trampling.desc": "A terra arada não pode ser pisoteada."
+    "infinity.law.no_trampling.desc": "A terra arada não pode ser pisoteada.",
+    "block.infinity.biome_painter": "Pintor de Bioma",
+    "block.infinity.matter_printer": "Impressora de Matéria",
+    "infinity.biome_painter.radius": "Raio",
+    "infinity.biome_painter.none": "Nenhum bioma escolhido",
+    "infinity.biome_painter.done": "Área pintada",
+    "infinity.matter_printer.empty": "Nada escaneado",
+    "infinity.matter_printer.matter": "Matéria: %s",
+    "infinity.matter_printer.refused": "Este bloco não pode ser impresso",
+    "subtitles.infinity.machine.biome_painter_loop": "Pintor de Bioma vibra",
+    "subtitles.infinity.machine.biome_painter_stroke": "Bioma pintado",
+    "subtitles.infinity.machine.matter_printer_loop": "Impressora de Matéria zune",
+    "subtitles.infinity.machine.matter_printer_done": "Cópia impressa",
+    "subtitles.infinity.machine.matter_printer_scan": "Bloco escaneado"
 }

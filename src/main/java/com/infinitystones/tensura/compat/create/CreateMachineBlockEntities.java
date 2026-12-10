@@ -62,6 +62,18 @@ public final class CreateMachineBlockEntities {
                     CreateBlocks.LAW_PYLON.get()).build(null));
 
     @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.BiomePainterBlockEntity>> BIOME_PAINTER =
+            BLOCK_ENTITY_TYPES.register("biome_painter", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.BiomePainterBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.BiomePainterBlockEntity(CreateMachineBlockEntities.BIOME_PAINTER.get(), pos, state),
+                    CreateBlocks.BIOME_PAINTER.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.MatterPrinterBlockEntity>> MATTER_PRINTER =
+            BLOCK_ENTITY_TYPES.register("matter_printer", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.MatterPrinterBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.MatterPrinterBlockEntity(CreateMachineBlockEntities.MATTER_PRINTER.get(), pos, state),
+                    CreateBlocks.MATTER_PRINTER.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
     public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity>> TRANSMUTER =
             BLOCK_ENTITY_TYPES.register("transmuter", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity>of(
                     (pos, state) -> new com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity(CreateMachineBlockEntities.TRANSMUTER.get(), pos, state),

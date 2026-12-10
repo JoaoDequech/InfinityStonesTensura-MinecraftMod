@@ -1,0 +1,124 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "bb": "create:block/brass_block",
+    "bc": "create:block/brass_casing",
+    "ro": "infinity:block/reality/ribbon_blade",
+    "particle": "create:block/brass_casing"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        14,
+        7.25
+      ],
+      "to": [
+        15,
+        15,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bb"
+        },
+        "south": {
+          "texture": "#bb"
+        },
+        "east": {
+          "texture": "#bb"
+        },
+        "west": {
+          "texture": "#bb"
+        },
+        "up": {
+          "texture": "#bb"
+        },
+        "down": {
+          "texture": "#bb"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        12,
+        6.5
+      ],
+      "to": [
+        9.5,
+        15.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bc"
+        },
+        "south": {
+          "texture": "#bc"
+        },
+        "east": {
+          "texture": "#bc"
+        },
+        "west": {
+          "texture": "#bc"
+        },
+        "up": {
+          "texture": "#bc"
+        },
+        "down": {
+          "texture": "#bc"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        10.5,
+        7.25
+      ],
+      "to": [
+        8.75,
+        12,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ro",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "south": {
+          "texture": "#ro",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "east": {
+          "texture": "#ro",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "west": {
+          "texture": "#ro",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        },
+        "down": {
+          "texture": "#ro",
+          "neoforge_data": {
+            "block_light": 12,
+            "sky_light": 0
+          }
+        }
+      }
+    }
+  ]
+}

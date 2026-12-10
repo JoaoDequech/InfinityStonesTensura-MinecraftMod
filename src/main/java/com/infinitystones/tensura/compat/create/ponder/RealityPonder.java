@@ -14,6 +14,8 @@ import com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.GenesisGroveBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.LawPylonBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.BiomePainterBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.MatterPrinterBlockEntity;
 import com.infinitystones.tensura.compat.create.space.DustMakerBlockEntity;
 import com.infinitystones.tensura.compat.create.space.StoneSocketBlockEntity;
 import com.infinitystones.tensura.registry.ModItems;
@@ -50,6 +52,8 @@ public class RealityPonder implements PonderPlugin {
         helper.addStoryBoard(CreateBlocks.GENESIS_GROVE.getId(), "reality/genesis_grove", RealityPonder::grove);
         helper.addStoryBoard(CreateBlocks.ILLUSION_PROJECTOR.getId(), "reality/illusion_projector", RealityPonder::projector);
         helper.addStoryBoard(CreateBlocks.LAW_PYLON.getId(), "reality/law_pylon", RealityPonder::pylon);
+        helper.addStoryBoard(CreateBlocks.BIOME_PAINTER.getId(), "reality/biome_painter", RealityPonder::painter);
+        helper.addStoryBoard(CreateBlocks.MATTER_PRINTER.getId(), "reality/matter_printer", RealityPonder::printer);
     }
 
     private static CompoundTag stack(ResourceLocation id) {
@@ -492,5 +496,76 @@ public class RealityPonder implements PonderPlugin {
                 .pointAt(util.vector().topOf(pylon)).placeNearTarget().attachKeyFrame();
         scene.idle(90);
         socketEnding(scene, util, util.grid().at(8, 1, 8), () -> scene.world().modifyBlockEntityNBT(sel, LawPylonBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void painter(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("biome_painter", "Painting a new biome");
+        scene.configureBasePlate(0, 0, 9);
+        scene.showBasePlate();
+        BlockPos motor = util.grid().at(4, 0, 4), painter = util.grid().at(4, 1, 4);
+        Selection sel = util.select().position(painter), drive = util.select().position(motor).add(sel);
+        Selection ground = util.select().fromTo(0, 1, 0, 8, 1, 8).substract(sel).substract(util.select().position(8, 1, 8));
+        scene.idle(10);
+        scene.world().showSection(ground, Direction.UP);
+        scene.world().showSection(sel, Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(80).text("The Biome Painter repaints the biome around it: grass, leaves, water, sky and what spawns")
+                .pointAt(util.vector().topOf(painter)).placeNearTarget().attachKeyFrame();
+        scene.idle(90);
+        scene.overlay().showText(80).text("Its owner picks the biome by right-clicking it with a block that stands for one: sand for desert, a cherry sapling for a cherry grove")
+                .pointAt(util.vector().topOf(painter)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+        scene.world().modifyBlockEntityNBT(sel, BiomePainterBlockEntity.class, n -> { n.putString("Biome", "desert"); n.putInt("Aether", 16); n.putInt("Water", 0x32A598); });
+        scene.idle(90);
+        scene.world().setKineticSpeed(drive, 64);
+        scene.overlay().showText(80).text("With 64 RPM from below it paints one 4x4 column at a time, spiralling out to the radius on its panel")
+                .pointAt(util.vector().blockSurface(painter, Direction.DOWN)).placeNearTarget().attachKeyFrame();
+        for (int r = 1; r <= 4; r++) {
+            scene.idle(20);
+            scene.world().setBlocks(util.select().fromTo(4 - r, 1, 4 - r, 4 + r, 1, 4 + r).substract(sel).substract(util.select().position(8, 1, 8)),
+                    net.minecraft.world.level.block.Blocks.SAND.defaultBlockState(), false);
+        }
+        scene.idle(20);
+        scene.overlay().showText(80).text("Columns in land claimed by others are skipped. 1 Aether Dust paints 4 columns")
+                .pointAt(util.vector().topOf(painter)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
+        scene.idle(90);
+        scene.world().setKineticSpeed(drive, 0);
+        socketEnding(scene, util, util.grid().at(8, 1, 8), () -> scene.world().modifyBlockEntityNBT(sel, BiomePainterBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void printer(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("matter_printer", "Printing blocks from neutral matter");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        BlockPos motor = util.grid().at(2, 0, 2), printer = util.grid().at(2, 1, 2);
+        Selection sel = util.select().position(printer), drive = util.select().position(motor).add(sel);
+        scene.idle(10);
+        scene.world().showSection(sel, Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showControls(util.vector().topOf(printer), Pointing.DOWN, 40).rightClick().withItem(new ItemStack(Items.BRICKS));
+        scene.overlay().showText(70).text("Right-click a plain block into the Matter Printer to scan it")
+                .pointAt(util.vector().topOf(printer)).placeNearTarget().attachKeyFrame();
+        scene.world().modifyBlockEntityNBT(sel, MatterPrinterBlockEntity.class, n -> n.put("Template", templateTag("minecraft:bricks", 1)));
+        scene.idle(80);
+        scene.overlay().showText(80).text("Feed it neutral matter, like cobblestone or dirt, and Aether Dust: each print turns 1 matter into a copy")
+                .pointAt(util.vector().topOf(printer)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+        scene.world().modifyBlockEntityNBT(sel, MatterPrinterBlockEntity.class, n -> { n.put("Matter", templateTag("minecraft:cobblestone", 32)); n.putInt("Aether", 8); });
+        scene.world().setKineticSpeed(drive, 64);
+        scene.idle(90);
+        scene.overlay().showText(80).text("Common blocks cost 1 Aether per 8 prints; uncommon 1 per print; rare 4")
+                .pointAt(util.vector().topOf(printer)).placeNearTarget().attachKeyFrame();
+        scene.idle(90);
+        scene.overlay().showText(80).text("It refuses ores, storage blocks, blocks with data and other valuables")
+                .pointAt(util.vector().topOf(printer)).placeNearTarget().colored(PonderPalette.RED).attachKeyFrame();
+        scene.idle(90);
+        scene.world().setKineticSpeed(drive, 0);
+        socketEnding(scene, util, util.grid().at(4, 1, 4), () -> scene.world().modifyBlockEntityNBT(sel, MatterPrinterBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    private static net.minecraft.nbt.CompoundTag templateTag(String id, int count) {
+        var t = new net.minecraft.nbt.CompoundTag();
+        t.putString("id", id); t.putInt("count", count);
+        return t;
     }
 }

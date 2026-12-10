@@ -8,7 +8,7 @@ public final class SpacePartials {
     public static final PartialModel[] VAULT_LOCK = new PartialModel[3], VAULT_DIAL = new PartialModel[3];
     public static PartialModel EMITTER, ROTOR, DUST, NEEDLE, IRIS, CLAW, RING;
     /** Reality line (same baking path). */
-    public static PartialModel DISTILLER_ROTOR, DISTILLER_HAZE, DISTILLER_NEEDLE, FAN_PROPELLER, UNCRAFTER_RING, UNCRAFTER_ARMS, PRESS_HEAD, CHROMA_WHISK, CHROMA_LIQUID, LATHE_TABLE, LATHE_ARM, LATHE_BLADE, TRANSMUTER_RING_A, TRANSMUTER_RING_B, GROVE_BLOOM, LAW_CRYSTAL;
+    public static PartialModel DISTILLER_ROTOR, DISTILLER_HAZE, DISTILLER_NEEDLE, FAN_PROPELLER, UNCRAFTER_RING, UNCRAFTER_ARMS, PRESS_HEAD, CHROMA_WHISK, CHROMA_LIQUID, LATHE_TABLE, LATHE_ARM, LATHE_BLADE, TRANSMUTER_RING_A, TRANSMUTER_RING_B, GROVE_BLOOM, LAW_CRYSTAL, PAINTER_GLOBE, PRINTER_HEAD;
 
     public static void init() {
         EMITTER = PartialModel.of(InfinityStones.id("block/space/ring_emitter"));
@@ -28,6 +28,8 @@ public final class SpacePartials {
         CHROMA_WHISK = PartialModel.of(InfinityStones.id("block/reality/chroma_whisk"));
         CHROMA_LIQUID = PartialModel.of(InfinityStones.id("block/reality/chroma_liquid"));
         LATHE_TABLE = PartialModel.of(InfinityStones.id("block/reality/lathe_table"));
+        PAINTER_GLOBE = PartialModel.of(InfinityStones.id("block/reality/painter_globe"));
+        PRINTER_HEAD = PartialModel.of(InfinityStones.id("block/reality/printer_head"));
         LAW_CRYSTAL = PartialModel.of(InfinityStones.id("block/reality/law_crystal"));
         GROVE_BLOOM = PartialModel.of(InfinityStones.id("block/reality/grove_bloom"));
         TRANSMUTER_RING_A = PartialModel.of(InfinityStones.id("block/reality/transmuter_ring_a"));

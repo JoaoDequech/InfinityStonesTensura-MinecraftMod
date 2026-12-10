@@ -75,6 +75,8 @@ public class SpaceJeiPlugin implements IModPlugin {
         info(reg, CreateBlocks.GENESIS_GROVE_ITEM.get().getDefaultInstance(), "genesis_grove");
         info(reg, CreateBlocks.ILLUSION_PROJECTOR_ITEM.get().getDefaultInstance(), "illusion_projector");
         info(reg, CreateBlocks.LAW_PYLON_ITEM.get().getDefaultInstance(), "law_pylon");
+        info(reg, CreateBlocks.BIOME_PAINTER_ITEM.get().getDefaultInstance(), "biome_painter");
+        info(reg, CreateBlocks.MATTER_PRINTER_ITEM.get().getDefaultInstance(), "matter_printer");
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level != null)
             reg.addRecipes(TRANSMUTING, mc.level.getRecipeManager().getAllRecipesFor(com.infinitystones.tensura.compat.create.reality.TransmutingRecipe.TYPE.get())

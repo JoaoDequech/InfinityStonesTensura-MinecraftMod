@@ -11,6 +11,9 @@ public final class ServerRules {
     public static final ModConfigSpec.IntValue LAW_MAX_RADIUS;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> LAW_DISABLED;
     public static final ModConfigSpec.BooleanValue TRANSMUTER;
+    public static final ModConfigSpec.BooleanValue BIOME_PAINTER;
+    public static final ModConfigSpec.IntValue BIOME_MAX_RADIUS;
+    public static final ModConfigSpec.BooleanValue MATTER_PRINTER;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -22,6 +25,13 @@ public final class ServerRules {
         b.pop();
         b.push("transmuter");
         TRANSMUTER = b.comment("Transmuters run their recipes").define("enabled", true);
+        b.pop();
+        b.push("biome_painter");
+        BIOME_PAINTER = b.comment("Biome Painters paint at all").define("enabled", true);
+        BIOME_MAX_RADIUS = b.comment("Largest radius a Biome Painter may paint").defineInRange("max_radius", 16, 4, 48);
+        b.pop();
+        b.push("matter_printer");
+        MATTER_PRINTER = b.comment("Matter Printers print at all (the blocks they refuse: tag infinity:printer_blacklist)").define("enabled", true);
         b.pop();
         SPEC = b.build();
     }
@@ -35,6 +45,16 @@ public final class ServerRules {
     }
     public static boolean transmuter() {
         try { return TRANSMUTER.get(); } catch (IllegalStateException e) { return true; }
+    }
+
+    public static boolean biomePainter() {
+        try { return BIOME_PAINTER.get(); } catch (IllegalStateException e) { return true; }
+    }
+    public static int biomeMaxRadius() {
+        try { return BIOME_MAX_RADIUS.get(); } catch (IllegalStateException e) { return 16; }
+    }
+    public static boolean matterPrinter() {
+        try { return MATTER_PRINTER.get(); } catch (IllegalStateException e) { return true; }
     }
 
     private ServerRules() {}

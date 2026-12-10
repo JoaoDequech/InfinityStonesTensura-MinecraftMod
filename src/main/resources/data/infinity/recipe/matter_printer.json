@@ -1,0 +1,48 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "infinity:crimson_sheet"
+    },
+    "L": {
+      "item": "infinity:reality_lens"
+    },
+    "C": {
+      "item": "infinity:crimson_casing"
+    },
+    "D": {
+      "item": "create:deployer"
+    },
+    "M": {
+      "item": "infinity:reality_mechanism"
+    },
+    "U": {
+      "item": "infinity:unweaving_core"
+    },
+    "P": {
+      "item": "infinity:aether_pane"
+    },
+    "E": {
+      "item": "minecraft:echo_shard"
+    }
+  },
+  "pattern": [
+    "SPDPS",
+    "SLELS",
+    "SUMUS",
+    "SCCCS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "infinity:matter_printer"
+  },
+  "show_notification": true
+}

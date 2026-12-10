@@ -111,6 +111,14 @@ public final class CreateBlocks {
             () -> new com.infinitystones.tensura.compat.create.reality.LawPylonBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .sound(SoundType.AMETHYST).strength(4.0F, 9.0F).noOcclusion().lightLevel(s -> 11)));
     public static final DeferredItem<BlockItem> LAW_PYLON_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("law_pylon", LAW_PYLON);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.BiomePainterBlock> BIOME_PAINTER = BLOCKS.register("biome_painter",
+            () -> new com.infinitystones.tensura.compat.create.reality.BiomePainterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 9)));
+    public static final DeferredItem<BlockItem> BIOME_PAINTER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("biome_painter", BIOME_PAINTER);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.MatterPrinterBlock> MATTER_PRINTER = BLOCKS.register("matter_printer",
+            () -> new com.infinitystones.tensura.compat.create.reality.MatterPrinterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 7)));
+    public static final DeferredItem<BlockItem> MATTER_PRINTER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("matter_printer", MATTER_PRINTER);
     public static final DeferredBlock<Block> CRIMSON_CASING = BLOCKS.registerSimpleBlock("crimson_casing",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(2.0F, 6.0F));
     public static final DeferredItem<BlockItem> CRIMSON_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("crimson_casing", CRIMSON_CASING);

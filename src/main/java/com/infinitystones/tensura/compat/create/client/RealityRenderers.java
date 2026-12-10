@@ -11,6 +11,8 @@ import com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.GenesisGroveBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.LawPylonBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.BiomePainterBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.MatterPrinterBlockEntity;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
@@ -35,6 +37,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -629,6 +632,90 @@ public final class RealityRenderers {
             ring(vc, m, camLocal, new Vec3(0.5, ry, 0.5), new Vec3(1, 0, 0), new Vec3(0, 0, 1), 0.42, 0.025F, CRIMSON, 0.5F * Mth.sin(((t * 0.01F) % 1F) * Mth.PI), t * 2);
             // a thin beam up from the crystal, the law going out
             SocketLinkFx.ribbon(vc, m, camLocal, crystal, crystal.add(0, 3 + 0.4 * Mth.sin(t * 0.05F), 0), 0.03F, CRIMSON, 0.25F);
+        }
+    }
+
+    /** Biome Painter: the globe turns; each stroke throws an arc of the biome's colour out to the column it paints. */
+    public static final class Painter extends SafeBlockEntityRenderer<BiomePainterBlockEntity> {
+        public Painter(BlockEntityRendererProvider.Context c) {}
+
+        @Override public boolean shouldRenderOffScreen(BiomePainterBlockEntity be) { return true; }
+        @Override public int getViewDistance() { return 96; }
+
+        @Override
+        protected void renderSafe(BiomePainterBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            var level = be.getLevel();
+            if (level == null) return;
+            float t = level.getGameTime() + pt;
+            boolean on = be.running();
+            float since = be.sinceStroke() + pt, kick = since < 10 ? 1 - since / 10F : 0;
+            float gy = 11.5F / 16F;
+            CachedBuffers.partial(SpacePartials.PAINTER_GLOBE, be.getBlockState())
+                    .translate(0.5F, gy, 0.5F).rotateYDegrees(t * (on ? 3F + 12F * kick : 0.3F)).rotateZDegrees(12).scale(1 + 0.08F * kick).translate(-0.5F, -gy, -0.5F)
+                    .light(on ? SpaceRenderers.glow(light) : light).renderInto(ms, buf.getBuffer(RenderType.cutoutMipped()));
+            if (!on) return;
+            Hum.ensure(be.getBlockPos(), RealitySounds.PAINTER_LOOP.get(), 0.3F, b -> b instanceof BiomePainterBlockEntity p && p.running());
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+            var vc = buf.getBuffer(RenderType.lightning());
+            org.joml.Matrix4f m = ms.last().pose();
+            Vec3 globe = new Vec3(0.5, gy, 0.5);
+            SocketLinkFx.flare(vc, m, globe, cam.getLeftVector(), cam.getUpVector(), 0.3F + 0.4F * kick, be.color(), 0.35F + 0.4F * kick);
+            BlockPos br = be.brush();
+            if (br == null || since > 24) return;
+            Vec3 end = Vec3.atCenterOf(br).subtract(Vec3.atLowerCornerOf(be.getBlockPos())).add(0, 0.6, 0);
+            float a = 0.7F * (1 - since / 24F);
+            // an arc: a few straight pieces through a raised midpoint, the stroke flying out
+            Vec3 prev = globe;
+            double lift = 2 + end.horizontalDistance() * 0.25;
+            for (int i = 1; i <= 8; i++) {
+                double k = i / 8.0;
+                Vec3 p = globe.lerp(end, k).add(0, Math.sin(k * Math.PI) * lift, 0);
+                SocketLinkFx.ribbon(vc, m, camLocal, prev, p, 0.06F, be.color(), a);
+                SocketLinkFx.ribbon(vc, m, camLocal, prev, p, 0.02F, CRIMSON, a);
+                prev = p;
+            }
+            ring(vc, m, camLocal, end.add(0, -0.4, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1), 0.5 + since * 0.08, 0.05F, be.color(), a, t * 3);
+        }
+    }
+
+    /** Matter Printer: the head rasters over the bed, a crimson beam lays the copy down layer by layer. */
+    public static final class Printer extends SafeBlockEntityRenderer<MatterPrinterBlockEntity> {
+        public Printer(BlockEntityRendererProvider.Context c) {}
+
+        @Override
+        protected void renderSafe(MatterPrinterBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            var level = be.getLevel();
+            if (level == null) return;
+            float t = level.getGameTime() + pt, p = be.phase(pt);
+            boolean on = p >= 0;
+            float hx = on ? 0.22F * Mth.sin(t * 0.55F) : 0, hz = on ? 0.22F * Mth.sin(t * 0.13F) : 0;
+            float hy = on ? -0.3F * (1 - p) : 0;                                 // the head climbs as the copy grows
+            CachedBuffers.partial(SpacePartials.PRINTER_HEAD, be.getBlockState())
+                    .translate(0, hy, hz).light(light).renderInto(ms, buf.getBuffer(RenderType.cutoutMipped()));
+            ItemStack shown = on ? be.template() : be.output();
+            if (shown.getItem() instanceof net.minecraft.world.item.BlockItem bi) {
+                float grow = on ? p : 1;
+                ms.pushPose();
+                ms.translate(0.5, 6.5 / 16, 0.5);
+                ms.scale(0.42F, 0.42F * Math.max(0.02F, grow), 0.42F);
+                ms.translate(-0.5, 0, -0.5);
+                Minecraft.getInstance().getBlockRenderer().renderSingleBlock(bi.getBlock().defaultBlockState(), ms, buf, light, OverlayTexture.NO_OVERLAY);
+                ms.popPose();
+            }
+            if (!on) return;
+            Hum.ensure(be.getBlockPos(), RealitySounds.PRINTER_LOOP.get(), 0.3F, b -> b instanceof MatterPrinterBlockEntity m && m.phase(0) >= 0);
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+            var vc = buf.getBuffer(RenderType.lightning());
+            org.joml.Matrix4f m = ms.last().pose();
+            Vec3 tip = new Vec3(0.5 + hx * 0, 10.5 / 16 + hy, 0.5 + hz);
+            Vec3 spot = new Vec3(0.5 + hx * 0.8, 6.5 / 16 + 0.42 * p, 0.5 + hz * 0.8);
+            SocketLinkFx.ribbon(vc, m, camLocal, tip, spot, 0.025F, CRIMSON, 0.85F);
+            SocketLinkFx.flare(vc, m, spot, cam.getLeftVector(), cam.getUpVector(), 0.12F, CRIMSON, 0.8F);
+            SocketLinkFx.ribbon(vc, m, camLocal, new Vec3(0.29, 6.5 / 16 + 0.42 * p, 0.5 + hz * 0.8), new Vec3(0.71, 6.5 / 16 + 0.42 * p, 0.5 + hz * 0.8), 0.01F, PALE, 0.5F);
+            if (level.random.nextInt(3) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                    be.getBlockPos().getX() + spot.x, be.getBlockPos().getY() + spot.y, be.getBlockPos().getZ() + spot.z, 0, 0.02, 0);
         }
     }
 

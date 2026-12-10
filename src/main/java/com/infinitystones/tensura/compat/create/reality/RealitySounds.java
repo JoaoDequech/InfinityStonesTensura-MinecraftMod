@@ -35,6 +35,11 @@ public final class RealitySounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LAW_LOOP = reg("machine.law_pylon_loop");
     public static final DeferredHolder<SoundEvent, SoundEvent> LAW_DECREE = reg("machine.law_pylon_decree");
     public static final DeferredHolder<SoundEvent, SoundEvent> LAW_FADE = reg("machine.law_pylon_fade");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAINTER_LOOP = reg("machine.biome_painter_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAINTER_STROKE = reg("machine.biome_painter_stroke");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRINTER_LOOP = reg("machine.matter_printer_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRINTER_DONE = reg("machine.matter_printer_done");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PRINTER_SCAN = reg("machine.matter_printer_scan");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String id) {
         return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(InfinityStones.id(id)));

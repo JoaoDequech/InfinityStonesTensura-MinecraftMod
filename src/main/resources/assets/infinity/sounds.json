@@ -3313,5 +3313,38 @@
       "infinity:machine/law_pylon_fade1"
     ],
     "subtitle": "subtitles.infinity.machine.law_pylon_fade"
+  },
+  "machine.biome_painter_loop": {
+    "sounds": [
+      "infinity:machine/biome_painter_loop1"
+    ],
+    "subtitle": "subtitles.infinity.machine.biome_painter_loop"
+  },
+  "machine.biome_painter_stroke": {
+    "sounds": [
+      "infinity:machine/biome_painter_stroke1",
+      "infinity:machine/biome_painter_stroke2",
+      "infinity:machine/biome_painter_stroke3"
+    ],
+    "subtitle": "subtitles.infinity.machine.biome_painter_stroke"
+  },
+  "machine.matter_printer_loop": {
+    "sounds": [
+      "infinity:machine/matter_printer_loop1"
+    ],
+    "subtitle": "subtitles.infinity.machine.matter_printer_loop"
+  },
+  "machine.matter_printer_done": {
+    "sounds": [
+      "infinity:machine/matter_printer_done1",
+      "infinity:machine/matter_printer_done2"
+    ],
+    "subtitle": "subtitles.infinity.machine.matter_printer_done"
+  },
+  "machine.matter_printer_scan": {
+    "sounds": [
+      "infinity:machine/matter_printer_scan1"
+    ],
+    "subtitle": "subtitles.infinity.machine.matter_printer_scan"
   }
 }
