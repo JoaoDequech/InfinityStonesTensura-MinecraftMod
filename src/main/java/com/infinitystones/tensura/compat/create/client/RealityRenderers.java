@@ -5,6 +5,8 @@ import com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.RewritePressBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
@@ -302,6 +304,83 @@ public final class RealityRenderers {
                     }
                 }
             }
+        }
+    }
+
+    /** Form Lathe: the table turns with the shaft, the crimson blade spins fast, the block on it shows the shape it becomes. */
+    public static final class Lathe extends SafeBlockEntityRenderer<FormLatheBlockEntity> {
+        public Lathe(BlockEntityRendererProvider.Context c) {}
+
+        @Override
+        protected void renderSafe(FormLatheBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            var level = be.getLevel();
+            if (level == null) return;
+            float rpm = be.getSpeed() != 0 ? be.getSpeed() : be.socketPowered() ? 64 : 0;
+            float table = SpaceRenderers.angle(be, rpm * 0.25F, pt);
+            var vb = buf.getBuffer(RenderType.cutoutMipped());
+            CachedBuffers.partial(SpacePartials.LATHE_TABLE, be.getBlockState()).center().rotateY(table).uncenter().light(light).renderInto(ms, vb);
+            float p = be.phase(pt);
+            CachedBuffers.partial(SpacePartials.LATHE_BLADE, be.getBlockState())
+                    .translate(0, p >= 0 ? -0.06F * Mth.sin(p * Mth.PI) : 0, 0)
+                    .rotateCentered(SpaceRenderers.angle(be, rpm * 3, pt), Direction.EAST)
+                    .light(p >= 0 ? SpaceRenderers.glow(light) : light).renderInto(ms, vb);
+            var shown = !be.input().isEmpty() ? (p > 0.5F ? be.preview() : be.input()) : be.output();
+            if (!shown.isEmpty()) {
+                ms.pushPose();
+                ms.translate(0.5, 0.86, 0.5);
+                ms.mulPose(com.mojang.math.Axis.YP.rotation(table));
+                ms.scale(0.4F, 0.4F, 0.4F);
+                Minecraft.getInstance().getItemRenderer().renderStatic(shown, ItemDisplayContext.FIXED, light, overlay, ms, buf, level, 0);
+                ms.popPose();
+            }
+            if (p >= 0) {
+                Hum.ensure(be.getBlockPos(), RealitySounds.LATHE_LOOP.get(), 0.35F, b -> b instanceof FormLatheBlockEntity f && f.running());
+                var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+                Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+                var vc = buf.getBuffer(RenderType.lightning());
+                org.joml.Matrix4f m = ms.last().pose();
+                // the cut line: a thin crimson plane of light sweeping across the block as it is shaped
+                double z = 0.25 + 0.5 * p;
+                SocketLinkFx.ribbon(vc, m, camLocal, new Vec3(0.22, 0.95, z), new Vec3(0.78, 0.95, z), 0.012F, CRIMSON, 0.85F);
+                SocketLinkFx.ribbon(vc, m, camLocal, new Vec3(0.22, 0.95, z), new Vec3(0.78, 0.95, z), 0.04F, CRIMSON, 0.25F);
+                if (level.random.nextInt(3) == 0)
+                    level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, be.getBlockPos().getX() + 0.5, be.getBlockPos().getY() + 1.05,
+                            be.getBlockPos().getZ() + 0.35, (level.random.nextDouble() - 0.5) * 0.2, 0.08, -0.12);
+            }
+        }
+    }
+
+    /** Phase Chute: the last item sent glides through the wall as a ghost, trailing a crimson thread to where it lands. */
+    public static final class Chute extends SafeBlockEntityRenderer<PhaseChuteBlockEntity> {
+        public Chute(BlockEntityRendererProvider.Context c) {}
+
+        @Override public boolean shouldRenderOffScreen(PhaseChuteBlockEntity be) { return true; }
+
+        @Override
+        protected void renderSafe(PhaseChuteBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            float f = be.flight(pt);
+            if (f < 0 || be.lastSent().isEmpty() || be.getLevel() == null) return;
+            Direction d = be.facing();
+            Vec3 dir = Vec3.atLowerCornerOf(d.getNormal());
+            Vec3 start = new Vec3(0.5, 0.5, 0.5).add(dir.scale(0.5)), end = new Vec3(0.5, 0.5, 0.5).add(dir.scale(be.distance()));
+            float e = 1 - (1 - f) * (1 - f);                              // ease out: leaps in, settles at the far side
+            Vec3 at = start.lerp(end, e);
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+            var vc = buf.getBuffer(RenderType.lightning());
+            org.joml.Matrix4f m = ms.last().pose();
+            float fade = Math.min(1, (1 - f) * 4);
+            SocketLinkFx.ribbon(vc, m, camLocal, start, at, 0.05F, CRIMSON, 0.22F * fade);
+            SocketLinkFx.ribbon(vc, m, camLocal, start, at, 0.012F, 0xFFD0D0, 0.7F * fade);
+            SocketLinkFx.flare(vc, m, at, cam.getLeftVector(), cam.getUpVector(), 0.32F, CRIMSON, 0.5F * fade);
+            ms.pushPose();
+            ms.translate(at.x, at.y, at.z);
+            ms.mulPose(com.mojang.math.Axis.YP.rotationDegrees((be.getLevel().getGameTime() + pt) * 12));
+            ms.scale(0.4F, 0.4F, 0.4F);
+            // ghostly: drawn through a translucent entity buffer so it reads as passing through the stone
+            Minecraft.getInstance().getItemRenderer().renderStatic(be.lastSent(), ItemDisplayContext.FIXED, SpaceRenderers.glow(light), overlay, ms,
+                    t -> buf.getBuffer(RenderType.entityTranslucentEmissive(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)), be.getLevel(), 0);
+            ms.popPose();
         }
     }
 

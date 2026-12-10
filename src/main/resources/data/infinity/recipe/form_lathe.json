@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "infinity:crimson_sheet"
+    },
+    "L": {
+      "item": "infinity:reality_lens"
+    },
+    "C": {
+      "item": "infinity:crimson_casing"
+    },
+    "W": {
+      "item": "create:mechanical_saw"
+    },
+    "M": {
+      "item": "infinity:reality_mechanism"
+    },
+    "T": {
+      "item": "create:turntable"
+    }
+  },
+  "pattern": [
+    "SLS",
+    "WTW",
+    "CMC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "infinity:form_lathe"
+  },
+  "show_notification": true
+}

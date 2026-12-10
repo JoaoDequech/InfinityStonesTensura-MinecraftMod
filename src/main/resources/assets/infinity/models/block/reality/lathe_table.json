@@ -1,0 +1,81 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "bb": "create:block/brass_block",
+    "cc": "infinity:block/crimson_casing",
+    "ro": "infinity:block/reality/ribbon_blade",
+    "particle": "create:block/brass_block"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        10,
+        3
+      ],
+      "to": [
+        13,
+        10.75,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cc",
+          "uv": [
+            3,
+            0,
+            13,
+            1
+          ]
+        },
+        "south": {
+          "texture": "#cc",
+          "uv": [
+            3,
+            0,
+            13,
+            1
+          ]
+        },
+        "east": {
+          "texture": "#cc",
+          "uv": [
+            3,
+            0,
+            13,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#cc",
+          "uv": [
+            3,
+            0,
+            13,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#bb"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        10.75,
+        2.5
+      ],
+      "to": [
+        8.5,
+        11,
+        13.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#ro"
+        }
+      }
+    }
+  ]
+}

@@ -3218,5 +3218,27 @@
       "infinity:machine/chroma_mixer_done2"
     ],
     "subtitle": "subtitles.infinity.machine.chroma_mixer_done"
+  },
+  "machine.form_lathe_loop": {
+    "sounds": [
+      "infinity:machine/form_lathe_loop1"
+    ],
+    "subtitle": "subtitles.infinity.machine.form_lathe_loop"
+  },
+  "machine.form_lathe_cut": {
+    "sounds": [
+      "infinity:machine/form_lathe_cut1",
+      "infinity:machine/form_lathe_cut2",
+      "infinity:machine/form_lathe_cut3"
+    ],
+    "subtitle": "subtitles.infinity.machine.form_lathe_cut"
+  },
+  "machine.phase_chute_pass": {
+    "sounds": [
+      "infinity:machine/phase_chute_pass1",
+      "infinity:machine/phase_chute_pass2",
+      "infinity:machine/phase_chute_pass3"
+    ],
+    "subtitle": "subtitles.infinity.machine.phase_chute_pass"
   }
 }

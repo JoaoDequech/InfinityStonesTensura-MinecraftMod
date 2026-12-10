@@ -44,6 +44,18 @@ public final class CreateMachineBlockEntities {
                     CreateBlocks.AETHER_DISTILLER.get()).build(null));
 
     @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity>> PHASE_CHUTE =
+            BLOCK_ENTITY_TYPES.register("phase_chute", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity(CreateMachineBlockEntities.PHASE_CHUTE.get(), pos, state),
+                    CreateBlocks.PHASE_CHUTE.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity>> FORM_LATHE =
+            BLOCK_ENTITY_TYPES.register("form_lathe", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity(CreateMachineBlockEntities.FORM_LATHE.get(), pos, state),
+                    CreateBlocks.FORM_LATHE.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
     public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity>> CHROMA_MIXER =
             BLOCK_ENTITY_TYPES.register("chroma_mixer", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity>of(
                     (pos, state) -> new com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity(CreateMachineBlockEntities.CHROMA_MIXER.get(), pos, state),

@@ -66,6 +66,8 @@ public class SpaceJeiPlugin implements IModPlugin {
         info(reg, CreateBlocks.UNCRAFTER_ITEM.get().getDefaultInstance(), "uncrafter");
         info(reg, CreateBlocks.REWRITE_PRESS_ITEM.get().getDefaultInstance(), "rewrite_press");
         info(reg, CreateBlocks.CHROMA_MIXER_ITEM.get().getDefaultInstance(), "chroma_mixer");
+        info(reg, CreateBlocks.FORM_LATHE_ITEM.get().getDefaultInstance(), "form_lathe");
+        info(reg, CreateBlocks.PHASE_CHUTE_ITEM.get().getDefaultInstance(), "phase_chute");
         info(reg, CreateItems.UNWEAVING_CORE.get().getDefaultInstance(), "unweaving_core");
     }
 

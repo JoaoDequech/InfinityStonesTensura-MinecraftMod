@@ -2041,5 +2041,18 @@
     "infinity.chroma_mixer.goggles.dye": "Corante: %s x%s",
     "infinity.chroma_mixer.goggles.cannot": "Isto não existe nessa cor",
     "subtitles.infinity.machine.chroma_mixer_loop": "Misturador Cromático mexe",
-    "subtitles.infinity.machine.chroma_mixer_done": "A cor pega"
+    "subtitles.infinity.machine.chroma_mixer_done": "A cor pega",
+    "block.infinity.form_lathe": "Torno das Formas",
+    "infinity.form_lathe.shape": "Forma",
+    "infinity.form_lathe.shape.slab": "Laje",
+    "infinity.form_lathe.shape.stairs": "Escada",
+    "infinity.form_lathe.shape.wall": "Muro",
+    "infinity.form_lathe.shape.fence": "Cerca",
+    "infinity.form_lathe.shape.button": "Botão",
+    "infinity.form_lathe.shape.pressure_plate": "Placa de Pressão",
+    "infinity.form_lathe.goggles.no_shape": "Este bloco não tem essa forma",
+    "subtitles.infinity.machine.form_lathe_loop": "Torno das Formas gira",
+    "subtitles.infinity.machine.form_lathe_cut": "Torno das Formas corta",
+    "block.infinity.phase_chute": "Calha de Fase",
+    "subtitles.infinity.machine.phase_chute_pass": "Item atravessa a parede"
 }

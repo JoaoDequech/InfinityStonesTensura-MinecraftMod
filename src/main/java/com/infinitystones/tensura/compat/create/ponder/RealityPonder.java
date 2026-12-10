@@ -6,6 +6,10 @@ import com.infinitystones.tensura.compat.create.CreateItems;
 import com.infinitystones.tensura.compat.create.reality.AetherDistillerBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.RewritePressBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity;
 import com.infinitystones.tensura.compat.create.space.DustMakerBlockEntity;
 import com.infinitystones.tensura.compat.create.space.StoneSocketBlockEntity;
 import com.infinitystones.tensura.registry.ModItems;
@@ -21,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -33,6 +38,10 @@ public class RealityPonder implements PonderPlugin {
         helper.addStoryBoard(CreateBlocks.AETHER_DISTILLER.getId(), "reality/aether_distiller", RealityPonder::distiller);
         helper.addStoryBoard(CreateBlocks.REALITY_FAN.getId(), "reality/reality_fan", RealityPonder::fan);
         helper.addStoryBoard(CreateBlocks.UNCRAFTER.getId(), "reality/uncrafter", RealityPonder::uncrafter);
+        helper.addStoryBoard(CreateBlocks.REWRITE_PRESS.getId(), "reality/rewrite_press", RealityPonder::press);
+        helper.addStoryBoard(CreateBlocks.CHROMA_MIXER.getId(), "reality/chroma_mixer", RealityPonder::chroma);
+        helper.addStoryBoard(CreateBlocks.FORM_LATHE.getId(), "reality/form_lathe", RealityPonder::lathe);
+        helper.addStoryBoard(CreateBlocks.PHASE_CHUTE.getId(), "reality/phase_chute", RealityPonder::chute);
     }
 
     private static CompoundTag stack(ResourceLocation id) {
@@ -189,5 +198,163 @@ public class RealityPonder implements PonderPlugin {
                 .pointAt(util.vector().topOf(sock)).placeNearTarget().colored(PonderPalette.GREEN).attachKeyFrame();
         scene.idle(80);
         scene.markAsFinished();
+    }
+
+    private static CompoundTag stack(String id, int n) { CompoundTag t = stack(ResourceLocation.withDefaultNamespace(id)); t.putInt("count", n); return t; }
+
+    private static void socketEnding(CreateSceneBuilder scene, SceneBuildingUtil util, BlockPos sock, Runnable powered) {
+        scene.world().showSection(util.select().position(sock), Direction.DOWN);
+        scene.world().modifyBlockEntityNBT(util.select().position(sock), StoneSocketBlockEntity.class, n -> n.put("Stone", realityStone()));
+        powered.run();
+        scene.overlay().showText(70).text("A Reality Stone seated nearby pays for all of it")
+                .pointAt(util.vector().topOf(sock)).placeNearTarget().colored(PonderPalette.GREEN).attachKeyFrame();
+        scene.idle(80);
+        scene.markAsFinished();
+    }
+
+    static void press(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("rewrite_press", "Rewriting matter");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        BlockPos motor = util.grid().at(1, 3, 2), press = util.grid().at(2, 3, 2), depot = util.grid().at(2, 1, 2), sock = util.grid().at(4, 1, 2);
+        Selection sel = util.select().position(press), drive = util.select().position(motor).add(sel);
+        scene.idle(10);
+        scene.world().showSection(util.select().position(depot), Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(drive, Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(70).text("The Rewrite Press stamps blocks into their look-alikes instead of pressing them")
+                .pointAt(util.vector().topOf(press)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.world().modifyBlockEntityNBT(sel, RewritePressBlockEntity.class, n -> n.putInt("Aether", 16));
+        scene.world().setKineticSpeed(drive, 64);
+        scene.effects().rotationSpeedIndicator(motor);
+        String[][] steps = {{"stone", "deepslate"}, {"deepslate", "blackstone"}, {"oak_log", "spruce_log"}};
+        for (int i = 0; i < steps.length; i++) {
+            ItemStack in = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(steps[i][0])), 16);
+            ItemStack out = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(steps[i][1])), 16);
+            scene.world().createItemOnBeltLike(depot, Direction.UP, in);
+            if (i == 0) scene.overlay().showText(70).text("Whole stacks on a depot, a belt or the floor go one step along their family with every stamp")
+                    .pointAt(util.vector().topOf(depot)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+            scene.idle(10);
+            scene.world().modifyBlockEntity(press, RewritePressBlockEntity.class, be -> be.getPressingBehaviour().start(com.simibubi.create.content.kinetics.press.PressingBehaviour.Mode.BELT));
+            scene.idle(20);
+            scene.world().removeItemsFromBelt(depot);
+            scene.world().createItemOnBeltLike(depot, Direction.UP, out);
+            scene.idle(i == 0 ? 60 : 30);
+        }
+        scene.world().removeItemsFromBelt(depot);
+        scene.overlay().showText(80).text("Every family is a loop and every step can be undone: pick forwards or backwards with a wrench on its side")
+                .pointAt(util.vector().blockSurface(press, Direction.SOUTH)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
+        scene.idle(90);
+        scene.overlay().showText(60).text("1 Aether Dust pays for 8 stamps")
+                .pointAt(util.vector().topOf(press)).placeNearTarget().attachKeyFrame();
+        scene.idle(70);
+        socketEnding(scene, util, sock, () -> scene.world().modifyBlockEntityNBT(sel, RewritePressBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void chroma(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("chroma_mixer", "Recolouring in bulk");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        BlockPos motor = util.grid().at(2, 2, 2), mixer = util.grid().at(2, 1, 2), sock = util.grid().at(4, 1, 2);
+        Selection sel = util.select().position(mixer), drive = util.select().position(motor).add(sel);
+        scene.idle(10);
+        scene.world().showSection(sel, Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(util.select().position(motor), Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(70).text("The Chroma Mixer recolours a whole stack of anything that comes in colours")
+                .pointAt(util.vector().blockSurface(mixer, Direction.WEST)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showControls(util.vector().topOf(mixer), Pointing.DOWN, 40).rightClick().withItem(new ItemStack(Items.RED_DYE));
+        scene.world().modifyBlockEntityNBT(sel, ChromaMixerBlockEntity.class, n -> { n.put("Dye", stack("red_dye", 4)); n.putInt("Aether", 8); });
+        scene.idle(30);
+        scene.overlay().showControls(util.vector().topOf(mixer), Pointing.DOWN, 40).rightClick().withItem(new ItemStack(Items.WHITE_WOOL, 64));
+        scene.world().modifyBlockEntityNBT(sel, ChromaMixerBlockEntity.class, n -> n.put("Input", stack("white_wool", 64)));
+        scene.overlay().showText(70).text("One dye and one Aether Dust turn the whole stack, wool, glass, concrete, beds or shulker boxes alike")
+                .pointAt(util.vector().topOf(mixer)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+        scene.idle(40);
+        scene.world().setKineticSpeed(drive, 64);
+        scene.effects().rotationSpeedIndicator(motor);
+        scene.idle(70);
+        scene.world().setKineticSpeed(drive, 0);
+        scene.world().modifyBlockEntityNBT(sel, ChromaMixerBlockEntity.class, n -> { n.remove("Input"); n.put("Output", stack("red_wool", 64)); n.put("Dye", stack("red_dye", 3)); n.putInt("Progress", 0); });
+        scene.overlay().showText(80).text("Names and contents are kept. Take the result by hand or pull it out with a funnel")
+                .pointAt(util.vector().topOf(mixer)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
+        scene.idle(90);
+        scene.overlay().showText(60).text("It needs 32 RPM from above")
+                .pointAt(util.vector().topOf(motor)).placeNearTarget().attachKeyFrame();
+        scene.idle(70);
+        socketEnding(scene, util, sock, () -> scene.world().modifyBlockEntityNBT(sel, ChromaMixerBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void lathe(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("form_lathe", "Cutting any block into shapes");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        BlockPos motor = util.grid().at(2, 1, 2), lathe = util.grid().at(2, 2, 2), sock = util.grid().at(4, 1, 2);
+        Selection sel = util.select().position(lathe), drive = util.select().position(motor).add(sel);
+        scene.idle(10);
+        scene.world().showSection(util.select().position(motor), Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(sel, Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(70).text("The Form Lathe cuts full blocks into their slabs, stairs, walls, fences, buttons or pressure plates")
+                .pointAt(util.vector().topOf(lathe)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showControls(util.vector().topOf(lathe), Pointing.DOWN, 40).rightClick().withItem(new ItemStack(Items.STONE_BRICKS, 16));
+        scene.world().modifyBlockEntityNBT(sel, FormLatheBlockEntity.class, n -> { n.put("Input", stack("stone_bricks", 16)); n.putInt("Aether", 8); });
+        scene.world().setKineticSpeed(drive, 64);
+        scene.effects().rotationSpeedIndicator(motor);
+        scene.overlay().showText(80).text("It finds the shape by name, so blocks from other mods work even without a stonecutter recipe")
+                .pointAt(util.vector().topOf(lathe)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+        scene.idle(90);
+        scene.overlay().showText(70).text("Pick the shape with a wrench on its side. A block gives 2 slabs, or 1 of any other shape")
+                .pointAt(util.vector().blockSurface(lathe, Direction.NORTH)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showText(60).text("It needs 32 RPM from below; 1 Aether Dust pays for 16 cuts")
+                .pointAt(util.vector().blockSurface(lathe, Direction.DOWN)).placeNearTarget().attachKeyFrame();
+        scene.idle(70);
+        scene.world().setKineticSpeed(drive, 0);
+        socketEnding(scene, util, sock, () -> scene.world().modifyBlockEntityNBT(sel, FormLatheBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void chute(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("phase_chute", "Sending items through walls");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        BlockPos chute = util.grid().at(1, 1, 2), chest = util.grid().at(4, 1, 2), sock = util.grid().at(1, 1, 4);
+        Selection sel = util.select().position(chute), wall = util.select().fromTo(2, 1, 1, 3, 3, 3);
+        scene.idle(10);
+        scene.world().showSection(wall, Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(util.select().position(chest), Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(sel, Direction.EAST);
+        scene.idle(15);
+        scene.overlay().showText(70).text("The Phase Chute faces into a wall and sends items through it, up to 8 blocks deep")
+                .pointAt(util.vector().blockSurface(chute, Direction.WEST)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        Item[] sent = {Items.IRON_INGOT, Items.REDSTONE, Items.COPPER_INGOT};
+        for (int i = 0; i < sent.length; i++) {
+            ItemStack st = new ItemStack(sent[i]);
+            scene.world().modifyBlockEntityNBT(sel, PhaseChuteBlockEntity.class, n -> {
+                n.put("Last", stack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem())));
+                n.putInt("Distance", 3);
+                n.putInt("Flight", 16);
+            });
+            if (i == 0) scene.overlay().showText(70).text("They come out in the first inventory behind the wall, or drop into the first open space past it")
+                    .pointAt(util.vector().topOf(chest)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
+            scene.idle(i == 0 ? 80 : 25);
+        }
+        scene.overlay().showText(70).text("Feed it by hand, funnel, chute or belt. 1 Aether Dust carries 64 items")
+                .pointAt(util.vector().topOf(chute)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+        scene.idle(80);
+        socketEnding(scene, util, sock, () -> scene.world().modifyBlockEntityNBT(sel, PhaseChuteBlockEntity.class, n -> n.putBoolean("Socket", true)));
     }
 }

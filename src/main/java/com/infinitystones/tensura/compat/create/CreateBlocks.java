@@ -87,6 +87,14 @@ public final class CreateBlocks {
             () -> new com.infinitystones.tensura.compat.create.reality.ChromaMixerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 5)));
     public static final DeferredItem<BlockItem> CHROMA_MIXER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("chroma_mixer", CHROMA_MIXER);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.FormLatheBlock> FORM_LATHE = BLOCKS.register("form_lathe",
+            () -> new com.infinitystones.tensura.compat.create.reality.FormLatheBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 3)));
+    public static final DeferredItem<BlockItem> FORM_LATHE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("form_lathe", FORM_LATHE);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.PhaseChuteBlock> PHASE_CHUTE = BLOCKS.register("phase_chute",
+            () -> new com.infinitystones.tensura.compat.create.reality.PhaseChuteBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 6)));
+    public static final DeferredItem<BlockItem> PHASE_CHUTE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("phase_chute", PHASE_CHUTE);
     public static final DeferredBlock<Block> CRIMSON_CASING = BLOCKS.registerSimpleBlock("crimson_casing",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(2.0F, 6.0F));
     public static final DeferredItem<BlockItem> CRIMSON_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("crimson_casing", CRIMSON_CASING);
