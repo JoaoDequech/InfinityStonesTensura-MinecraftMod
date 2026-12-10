@@ -146,7 +146,7 @@ public final class SnapCharge {
         if (mc.player == null || !mc.options.getCameraType().isFirstPerson()) return;
         float s = GauntletPose.sinceSnap(mc.player);
         if (s < 0 || s > 0.22F) return;
-        float a = (1 - s / 0.22F) * (1 - s / 0.22F) * 0.4F;
+        float a = (1 - s / 0.22F) * (1 - s / 0.22F) * 0.25F;
         GuiGraphics g = e.getGuiGraphics();
         g.fill(0, 0, g.guiWidth(), g.guiHeight(), ((int) (a * 255) << 24) | 0xFFF6E8);
     }

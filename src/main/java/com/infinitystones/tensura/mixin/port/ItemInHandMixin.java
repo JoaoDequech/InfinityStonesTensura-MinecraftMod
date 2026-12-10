@@ -82,8 +82,11 @@ public abstract class ItemInHandMixin {
             ps.mulPose(Axis.YP.rotationDegrees(right ? 180F : 90F));
             ps.scale(0.8F, 0.95F, 1.45F);
             ps.translate(-0.5F, -17.3F / 16F, -8.125F / 16F);
-            com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, buf, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, p,
-                    right ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+            com.infinitystones.tensura.client.render.GauntletRenderer.onScreen = true;
+            try {
+                com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, buf, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, p,
+                        right ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+            } finally { com.infinitystones.tensura.client.render.GauntletRenderer.onScreen = false; }
             ps.popPose();
         }
         ps.popPose();

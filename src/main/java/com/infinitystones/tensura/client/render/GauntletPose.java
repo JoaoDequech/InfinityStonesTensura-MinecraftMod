@@ -83,13 +83,13 @@ public final class GauntletPose {
         float c = charge(p);
         if (c > 0) {
             float k = ease(c);
-            return new float[]{k, k, 0.5F * k, 0.15F * k, 0.8F * k};
+            return new float[]{k, k, 0.25F * k, 0.35F * k, 0.95F * k}; // middle finger up against the thumb: its fall reads from behind
         }
         float s = sinceSnap(p);
         if (s < 0) return null;
         float q = ease(Mth.clamp(s / 0.07F, 0, 1));
         float open = s < HOLD_S ? 1 : 1 - ease(Mth.clamp((s - HOLD_S) / DOWN_S, 0, 1));
-        return new float[]{open, open, Mth.lerp(q, 0.5F, 1F) * open, 0.15F * open, Mth.lerp(q, 0.8F, 0F) * open};
+        return new float[]{open, open, Mth.lerp(q, 0.25F, 1F) * open, 0.35F * open, Mth.lerp(q, 0.95F, 0F) * open};
     }
 
     private static float ease(float x) { return x < 0.5F ? 2 * x * x : 1 - (float) Math.pow(-2 * x + 2, 2) / 2; }
@@ -124,7 +124,7 @@ public final class GauntletPose {
         Vec3 h = hand(p, firstPerson);
         for (int i = 0; i < 90; i++) {
             Stone k = Stone.values()[i % 6];
-            double th = RNG.nextDouble() * Mth.TWO_PI, ph = (RNG.nextDouble() - 0.3) * Mth.PI * 0.5, v = 0.18 + RNG.nextDouble() * 0.42;
+            double th = RNG.nextDouble() * Mth.TWO_PI, ph = (RNG.nextDouble() - 0.3) * Mth.PI * 0.5, v = firstPerson ? 0.08 + RNG.nextDouble() * 0.22 : 0.18 + RNG.nextDouble() * 0.42;
             RelicParticles.Mote sp = new RelicParticles.Mote(mc.level, h.x, h.y, h.z, k.color(), RelicParticles.sprite(i % 3 == 0 ? "stone_mote" : "stone_spark"), false);
             mc.particleEngine.add(sp.push(Math.cos(th) * Math.cos(ph) * v, Math.sin(ph) * v + 0.04, Math.sin(th) * Math.cos(ph) * v));
         }
@@ -137,8 +137,9 @@ public final class GauntletPose {
         float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         if (firstPerson) {
             Vec3 look = p.getViewVector(pt);
-            Vec3 side = look.cross(new Vec3(0, 1, 0)).normalize().scale(arm == HumanoidArm.RIGHT ? 0.32 : -0.32);
-            return p.getEyePosition(pt).add(look.scale(0.6)).add(side).add(0, -0.3, 0);
+            // the raised fist (upright, left of centre); a little further than the model so the sparks stay fine, not chunky
+            Vec3 side = look.cross(new Vec3(0, 1, 0)).normalize().scale(arm == HumanoidArm.RIGHT ? 0.3 : -0.3);
+            return p.getEyePosition(pt).add(look.scale(1.3)).add(side).add(0, 0.05, 0);
         }
         float yaw = Mth.lerp(pt, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD;
         double sx = (arm == HumanoidArm.RIGHT ? -0.38 : 0.38);

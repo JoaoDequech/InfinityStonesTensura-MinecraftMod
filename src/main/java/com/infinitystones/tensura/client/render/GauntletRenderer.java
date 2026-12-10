@@ -98,28 +98,33 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
      * The snap leaving the fingertips (where thumb and middle finger met): a white-hot core, a six-colour starburst,
      * staggered shock rings in the stones' colours. Drawn in the gauntlet's own space, so first and third person match.
      */
+    /** Set by the first-person arm while it draws: the burst is scaled for a fist right in front of the eye. */
+    public static boolean onScreen;
+
     private static void snapBurst(PoseStack pose, MultiBufferSource buf, Player holder, boolean world, float time) {
         float s = GauntletPose.sinceSnap(holder);
         if (s < 0 || s > 1.1F) return;
         float x = 0.56F, y = 0.98F, z = 0.62F;
+        // on screen the fist sits half a block from the eye: full-size flares would white the whole view and hide the snap
+        float k = onScreen ? com.infinitystones.tensura.client.LabTune.f("b.k", 0.32F) : 1F, ki = onScreen ? com.infinitystones.tensura.client.LabTune.f("b.ki", 0.7F) : 1F;
         float grow = 1 - (float) Math.pow(1 - Mth.clamp(s / 0.18F, 0, 1), 3);
         float fade = 1 - Mth.clamp(s / 1.1F, 0, 1);
         float core = Mth.clamp(1 - s / 0.3F, 0, 1);
         if (core > 0) {
-            GlowFx.billboard(pose, buf, GlowFx.HALO, world, x, y, z, 0.3F + 1.1F * grow, 0xFFFFFFFF, 1.3F * core * core, 0);
-            GlowFx.billboard(pose, buf, GlowFx.FLARE, world, x, y, z, 0.5F + 3F * grow, 0xFFFFF4E0, 1.2F * core, time * 2F);
+            GlowFx.billboard(pose, buf, GlowFx.HALO, world, x, y, z, (0.3F + 1.1F * grow) * k, 0xFFFFFFFF, 1.3F * ki * core * core, 0);
+            GlowFx.billboard(pose, buf, GlowFx.FLARE, world, x, y, z, (0.5F + 3F * grow) * k, 0xFFFFF4E0, 1.2F * ki * core, time * 2F);
         }
         Stone[] st = Stone.values();
         for (int i = 0; i < st.length; i++) {
             float spin = i * 1.047F + s * (i % 2 == 0 ? 2.2F : -2.2F);
-            GlowFx.billboard(pose, buf, GlowFx.FLARE, world, x, y, z, (0.5F + 3.6F * grow) * (0.8F + 0.08F * i), st[i].color(), 1.2F * fade * fade, spin);
+            GlowFx.billboard(pose, buf, GlowFx.FLARE, world, x, y, z, (0.5F + 3.6F * grow) * (0.8F + 0.08F * i) * k, st[i].color(), 1.2F * ki * fade * fade, spin);
         }
         for (int j = 0; j < 3; j++) {
             float sj = s - j * 0.09F;
             if (sj <= 0) continue;
             float a = 1 - Mth.clamp(sj / 0.75F, 0, 1);
             if (a <= 0) continue;
-            GlowFx.billboard(pose, buf, GlowFx.SHOCK_RING, world, x, y, z, 0.3F + 6.5F * (float) Math.pow(sj, 0.6), j == 0 ? 0xFFFFFFFF : st[(j * 2 + 1) % 6].color(), 1.1F * a, time);
+            GlowFx.billboard(pose, buf, GlowFx.SHOCK_RING, world, x, y, z, (0.3F + 6.5F * (float) Math.pow(sj, 0.6)) * (onScreen ? 0.6F : 1F), j == 0 ? 0xFFFFFFFF : st[(j * 2 + 1) % 6].color(), 1.1F * a, time);
         }
     }
 

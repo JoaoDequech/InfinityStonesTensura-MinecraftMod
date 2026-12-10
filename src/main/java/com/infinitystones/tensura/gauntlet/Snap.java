@@ -85,11 +85,13 @@ public final class Snap {
         ServerLevel l = p.serverLevel();
         Vec3 at = p.position().add(0, 1, 0);
         // the release: a white wave of all six stones rolls out from the caster (no damage, no block touched)
-        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flashAround(l, at, 96, 0xFFFFFF, 0.55F, 6);
-        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(l, at, WAVE_RADIUS, 0xFFFFFFFF, WAVE_TICKS);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.flashAround(l, at, 96, 0xFFFFFF, 0.3F, 4); // short: the fist and its burst must stay readable
+        // the rings roll along the ground: at chest height they sat just under the caster's eye and filled the screen white
+        Vec3 feet = p.position().add(0, 0.05, 0);
+        com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(l, feet, WAVE_RADIUS, 0xFFFFFFFF, WAVE_TICKS);
         int k = 0;
         for (com.infinitystones.tensura.skill.Stone s : com.infinitystones.tensura.skill.Stone.values())
-            com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(l, at, WAVE_RADIUS * (0.55F + 0.07F * k++), s.color(), WAVE_TICKS - 4 + k);
+            com.infinitystones.tensura.skill.ability.extra.fx.FxNet.shockwave(l, feet, WAVE_RADIUS * (0.55F + 0.07F * k++), s.color(), WAVE_TICKS - 4 + k);
         // the snap: a dry crack and a cosmic boom heard by everyone, then the wave rolling out
         GauntletPowers.global(p, com.infinitystones.tensura.registry.ModSounds.SNAP_CLICK.get(), 1F, 1F);
         GauntletPowers.global(p, com.infinitystones.tensura.registry.ModSounds.SNAP_WAVE.get(), 0.8F, 1F);
