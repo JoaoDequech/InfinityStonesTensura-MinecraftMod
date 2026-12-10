@@ -46,9 +46,21 @@ public final class BodyPoses {
     }
 
     /** Hand-picked where the words in the id mislead (the Snap has its own pose, see the client SnapCharge). */
-    private static final java.util.Map<String, Integer> BY_ID = java.util.Map.of(
-            "gauntlet_snap", NONE, "portal_gun", AIM, "prism_barrage", AIM, "power_blast", AIM, "gravity_hammer", SLAM,
-            "reality_shatter", PUSH, "projectile_stop", PUSH, "creator_hand", SKY);
+    private static final java.util.Map<String, Integer> BY_ID = new java.util.HashMap<>();
+    private static void by(int kind, String... ids) { for (String id : ids) BY_ID.put(id, kind); }
+    static {
+        // utility switches: no gesture at all
+        by(NONE, "gauntlet_snap", "passive", "un-passive", "size_toggle", "save_block_on", "Save Block Off", "effects", "flight_toggle",
+                "radiation_texture_toggle", "screen_toggle", "daylight_cycle_toggle", "teleport_gui", "black_hole_off", "reset_time_speed");
+        by(AIM, "portal_gun", "prism_barrage", "power_blast", "synaptic_cascade", "terror_projection", "soul_severance", "spatial_exchange",
+                "spatial_banishment", "event_horizon", "reality_confiscation", "teleport", "puppet_strings", "gauntlet_dominion", "phantasm",
+                "gauntlet_execution", "reaper", "scene_anchor", "wisp_guide");
+        by(SKY, "creator_hand", "black_hole_on", "temporal_cataclysm", "time_freeze", "gauntlet_purge", "gauntlet_wish", "spiritual_gathering",
+                "gauntlet_convergence", "alternate_timeline", "paint_world", "gauntlet_undo_death");
+        by(SLAM, "gravity_hammer");
+        by(PUSH, "reality_shatter", "projectile_stop", "gauntlet_stop");
+        by(CONJURE, "creation_chest", "enchanter", "reincarnate_pet", "time_clones", "restoration", "gauntlet_return");
+    }
 
     private static int guess(StoneTree.Node n) {
         Integer fixed = BY_ID.get(n.id());
