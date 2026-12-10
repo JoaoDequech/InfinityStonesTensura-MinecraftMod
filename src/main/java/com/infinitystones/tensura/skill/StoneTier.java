@@ -162,6 +162,7 @@ public final class StoneTier {
         GauntletStones.setSockets(gauntlet, six);
         tag.shrink(1);
         devSetAll(p);
+        store(p).putBoolean(FULL, true); // keeps buying every node as each stone's skill appears (was: only the first one)
         StoneProgress.devGrantAll(p);
         // the stone skills arrive a moment after the gauntlet is worn: grant again once they exist
         p.server.tell(new net.minecraft.server.TickTask(p.server.getTickCount() + 40, () -> { if (p.isAlive()) { StoneProgress.devGrantAll(p); WheelService.sync(p, true); } }));
