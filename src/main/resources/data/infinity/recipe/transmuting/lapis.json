@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "infinity:transmuting",
+  "ingredient": {
+    "item": "minecraft:gravel"
+  },
+  "count": 32,
+  "result": {
+    "id": "minecraft:lapis_lazuli",
+    "count": 2
+  },
+  "aether": 2,
+  "time": 220
+}

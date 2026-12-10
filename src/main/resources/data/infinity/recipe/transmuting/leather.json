@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "infinity:transmuting",
+  "ingredient": {
+    "item": "minecraft:rotten_flesh"
+  },
+  "count": 8,
+  "result": {
+    "id": "minecraft:leather",
+    "count": 1
+  },
+  "aether": 1,
+  "time": 140
+}

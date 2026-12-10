@@ -44,6 +44,12 @@ public final class CreateMachineBlockEntities {
                     CreateBlocks.AETHER_DISTILLER.get()).build(null));
 
     @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity>> TRANSMUTER =
+            BLOCK_ENTITY_TYPES.register("transmuter", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity(CreateMachineBlockEntities.TRANSMUTER.get(), pos, state),
+                    CreateBlocks.TRANSMUTER.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
     public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity>> PHASE_CHUTE =
             BLOCK_ENTITY_TYPES.register("phase_chute", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity>of(
                     (pos, state) -> new com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity(CreateMachineBlockEntities.PHASE_CHUTE.get(), pos, state),

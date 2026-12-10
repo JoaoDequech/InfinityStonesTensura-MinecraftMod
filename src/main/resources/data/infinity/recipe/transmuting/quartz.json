@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "infinity:transmuting",
+  "ingredient": {
+    "item": "minecraft:netherrack"
+  },
+  "count": 32,
+  "result": {
+    "id": "minecraft:quartz",
+    "count": 4
+  },
+  "aether": 1,
+  "time": 180
+}

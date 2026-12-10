@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "infinity:transmuting",
+  "ingredient": {
+    "item": "minecraft:cobbled_deepslate"
+  },
+  "count": 32,
+  "result": {
+    "id": "minecraft:raw_gold",
+    "count": 1
+  },
+  "aether": 3,
+  "time": 260
+}

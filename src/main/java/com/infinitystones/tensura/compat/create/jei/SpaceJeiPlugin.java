@@ -36,6 +36,8 @@ public class SpaceJeiPlugin implements IModPlugin {
     record Condensing(ItemStack input, int dust) {}
 
     static final RecipeType<Condensing> CONDENSING = RecipeType.create(InfinityStones.MOD_ID, "void_condensing", Condensing.class);
+    static final RecipeType<com.infinitystones.tensura.compat.create.reality.TransmutingRecipe> TRANSMUTING =
+            RecipeType.create(InfinityStones.MOD_ID, "transmuting", com.infinitystones.tensura.compat.create.reality.TransmutingRecipe.class);
 
     @Override public ResourceLocation getPluginUid() { return InfinityStones.id("space_line"); }
 
@@ -43,6 +45,7 @@ public class SpaceJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration reg) {
         if (!CreateCompat.isLoaded()) return;
         reg.addRecipeCategories(new CondensingCategory(reg.getJeiHelpers().getGuiHelper()));
+        reg.addRecipeCategories(new TransmutingCategory(reg.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -68,6 +71,11 @@ public class SpaceJeiPlugin implements IModPlugin {
         info(reg, CreateBlocks.CHROMA_MIXER_ITEM.get().getDefaultInstance(), "chroma_mixer");
         info(reg, CreateBlocks.FORM_LATHE_ITEM.get().getDefaultInstance(), "form_lathe");
         info(reg, CreateBlocks.PHASE_CHUTE_ITEM.get().getDefaultInstance(), "phase_chute");
+        info(reg, CreateBlocks.TRANSMUTER_ITEM.get().getDefaultInstance(), "transmuter");
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level != null)
+            reg.addRecipes(TRANSMUTING, mc.level.getRecipeManager().getAllRecipesFor(com.infinitystones.tensura.compat.create.reality.TransmutingRecipe.TYPE.get())
+                    .stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList());
         info(reg, CreateItems.UNWEAVING_CORE.get().getDefaultInstance(), "unweaving_core");
     }
 
@@ -79,6 +87,7 @@ public class SpaceJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration reg) {
         if (!CreateCompat.isLoaded()) return;
         reg.addRecipeCatalysts(CONDENSING, CreateBlocks.VOID_CONDENSER_ITEM.get(), CreateBlocks.STONE_SOCKET_ITEM.get());
+        reg.addRecipeCatalysts(TRANSMUTING, CreateBlocks.TRANSMUTER_ITEM.get());
     }
 
     static final class CondensingCategory implements IRecipeCategory<Condensing> {
@@ -102,6 +111,31 @@ public class SpaceJeiPlugin implements IModPlugin {
         public void createRecipeExtras(IRecipeExtrasBuilder b, Condensing r, IFocusGroup focus) {
             b.addAnimatedRecipeArrow(VoidCondenserBlockEntity.WORK / 8, 50, 6);
             b.addText(Component.translatable("infinity.jei.min_rpm", VoidCondenserBlockEntity.MIN_RPM).withStyle(ChatFormatting.DARK_GRAY), 2, 30, 116, 12);
+        }
+    }
+
+    static final class TransmutingCategory implements IRecipeCategory<com.infinitystones.tensura.compat.create.reality.TransmutingRecipe> {
+        private final IDrawable icon;
+
+        TransmutingCategory(IGuiHelper gui) { icon = gui.createDrawableItemLike(CreateBlocks.TRANSMUTER_ITEM.get()); }
+
+        @Override public RecipeType<com.infinitystones.tensura.compat.create.reality.TransmutingRecipe> getRecipeType() { return TRANSMUTING; }
+        @Override public Component getTitle() { return Component.translatable("infinity.jei.transmuting"); }
+        @Override public IDrawable getIcon() { return icon; }
+        @Override public int getWidth() { return 120; }
+        @Override public int getHeight() { return 44; }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder b, com.infinitystones.tensura.compat.create.reality.TransmutingRecipe r, IFocusGroup focus) {
+            b.addInputSlot(10, 6).setStandardSlotBackground().addItemStacks(java.util.Arrays.stream(r.ingredient().getItems()).map(s -> s.copyWithCount(r.count())).toList());
+            b.addOutputSlot(90, 6).setStandardSlotBackground().addItemStack(r.result());
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder b, com.infinitystones.tensura.compat.create.reality.TransmutingRecipe r, IFocusGroup focus) {
+            b.addAnimatedRecipeArrow(r.time() / 2, 50, 6);
+            b.addText(Component.translatable("infinity.jei.transmuting.aether", r.aether()).withStyle(ChatFormatting.DARK_RED), 2, 26, 116, 10);
+            b.addText(Component.translatable("infinity.jei.min_rpm", com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity.MIN_RPM).withStyle(ChatFormatting.DARK_GRAY), 2, 34, 116, 10);
         }
     }
 }

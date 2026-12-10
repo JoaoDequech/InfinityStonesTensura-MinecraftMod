@@ -51,7 +51,7 @@ public final class TabSections {
                     "mind_residue", "time_residue")),
             s("create_space", 0x2F8CFF, "infinity:fold_controller", ids("void_dust", "void_condenser", "fold_casing", "fold_controller",
                     "fold_port", "fold_card", "stone_socket", "space_tank", "space_tank_horizontal", "space_vault", "space_vault_vertical")),
-            s("create_reality", 0xE22B3B, "infinity:aether_distiller", ids("aether_dust", "aether_distiller", "reality_fan", "uncrafter", "unweaving_core", "rewrite_press", "chroma_mixer", "form_lathe", "phase_chute", "crimson_alloy", "crimson_sheet",
+            s("create_reality", 0xE22B3B, "infinity:aether_distiller", ids("aether_dust", "aether_distiller", "reality_fan", "uncrafter", "unweaving_core", "rewrite_press", "chroma_mixer", "form_lathe", "phase_chute", "transmuter", "crimson_alloy", "crimson_sheet",
                     "aether_pane", "reality_lens", "reality_mechanism", "crimson_casing")));
 
     private static final Map<String, Section> BY_KEY = new HashMap<>();

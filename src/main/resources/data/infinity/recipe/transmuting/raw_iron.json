@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "infinity:transmuting",
+  "ingredient": {
+    "item": "minecraft:cobblestone"
+  },
+  "count": 16,
+  "result": {
+    "id": "minecraft:raw_iron",
+    "count": 1
+  },
+  "aether": 2,
+  "time": 200
+}

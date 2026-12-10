@@ -10,6 +10,7 @@ import com.infinitystones.tensura.compat.create.reality.RewritePressBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity;
 import com.infinitystones.tensura.compat.create.space.DustMakerBlockEntity;
 import com.infinitystones.tensura.compat.create.space.StoneSocketBlockEntity;
 import com.infinitystones.tensura.registry.ModItems;
@@ -42,6 +43,7 @@ public class RealityPonder implements PonderPlugin {
         helper.addStoryBoard(CreateBlocks.CHROMA_MIXER.getId(), "reality/chroma_mixer", RealityPonder::chroma);
         helper.addStoryBoard(CreateBlocks.FORM_LATHE.getId(), "reality/form_lathe", RealityPonder::lathe);
         helper.addStoryBoard(CreateBlocks.PHASE_CHUTE.getId(), "reality/phase_chute", RealityPonder::chute);
+        helper.addStoryBoard(CreateBlocks.TRANSMUTER.getId(), "reality/transmuter", RealityPonder::transmuter);
     }
 
     private static CompoundTag stack(ResourceLocation id) {
@@ -356,5 +358,37 @@ public class RealityPonder implements PonderPlugin {
                 .pointAt(util.vector().topOf(chute)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
         scene.idle(80);
         socketEnding(scene, util, sock, () -> scene.world().modifyBlockEntityNBT(sel, PhaseChuteBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void transmuter(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("transmuter", "Rewriting worthless matter");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        BlockPos motor = util.grid().at(2, 1, 2), vat = util.grid().at(2, 2, 2), sock = util.grid().at(4, 1, 2);
+        Selection sel = util.select().position(vat), drive = util.select().position(motor).add(sel);
+        scene.idle(10);
+        scene.world().showSection(util.select().position(motor), Direction.DOWN);
+        scene.idle(5);
+        scene.world().showSection(sel, Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(70).text("The Transmuter rewrites worthless matter into useful matter, a whole batch at a time")
+                .pointAt(util.vector().topOf(vat)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showControls(util.vector().topOf(vat), Pointing.DOWN, 40).rightClick().withItem(new ItemStack(Items.COBBLESTONE, 64));
+        scene.world().modifyBlockEntityNBT(sel, TransmuterBlockEntity.class, n -> { n.put("Input", stack("cobblestone", 64)); n.putInt("Aether", 16); });
+        scene.idle(30);
+        scene.world().setKineticSpeed(drive, 64);
+        scene.effects().rotationSpeedIndicator(motor);
+        scene.world().modifyBlockEntityNBT(sel, TransmuterBlockEntity.class, n -> { n.put("Result", stack("raw_iron", 1)); n.putInt("Time", 200); n.putInt("Progress", 0); });
+        scene.overlay().showText(80).text("It needs 64 RPM from below and a lot of stress. Its rings rise, and the matter dissolves and re-forms")
+                .pointAt(util.vector().blockSurface(vat, Direction.DOWN)).placeNearTarget().colored(PonderPalette.INPUT).attachKeyFrame();
+        scene.idle(110);
+        scene.world().modifyBlockEntityNBT(sel, TransmuterBlockEntity.class, n -> { n.remove("Result"); n.put("Input", stack("cobblestone", 48)); n.put("Output", stack("raw_iron", 1)); n.putInt("Progress", 0); });
+        scene.overlay().showText(80).text("16 cobblestone and 2 Aether Dust make a raw iron. Every recipe and its cost is listed in JEI")
+                .pointAt(util.vector().topOf(vat)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
+        scene.idle(90);
+        scene.world().setKineticSpeed(drive, 0);
+        socketEnding(scene, util, sock, () -> scene.world().modifyBlockEntityNBT(sel, TransmuterBlockEntity.class, n -> n.putBoolean("Socket", true)));
     }
 }

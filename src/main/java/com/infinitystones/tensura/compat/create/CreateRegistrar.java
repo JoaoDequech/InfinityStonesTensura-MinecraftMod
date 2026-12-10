@@ -38,6 +38,8 @@ public final class CreateRegistrar {
             StellarCrucibleSounds.SOUNDS.register(modBus);
             com.infinitystones.tensura.compat.create.reality.RealitySounds.SOUNDS.register(modBus);
             InfinityRecipeTypes.register(modBus);
+            com.infinitystones.tensura.compat.create.reality.TransmutingRecipe.TYPES.register(modBus);
+            com.infinitystones.tensura.compat.create.reality.TransmutingRecipe.SERIALIZERS.register(modBus);
             // Register custom advancement triggers for Stellar Crucible
             CriteriaTriggers.register(StellarCrucibleCraftedTrigger.ID.toString(), StellarCrucibleCraftedTrigger.INSTANCE);
             CriteriaTriggers.register(StellarFusionCompletedTrigger.ID.toString(), StellarFusionCompletedTrigger.INSTANCE);
@@ -70,6 +72,8 @@ public final class CreateRegistrar {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.CHROMA_MIXER.get(), (be, side) -> be.handler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.FORM_LATHE.get(), (be, side) -> be.handler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.PHASE_CHUTE.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.TRANSMUTER.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.TRANSMUTER.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.FORM_LATHE.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.CHROMA_MIXER.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.REWRITE_PRESS.get(), (be, side) -> be.tank);

@@ -7,6 +7,7 @@ import com.infinitystones.tensura.compat.create.reality.RewritePressBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.ChromaMixerBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
@@ -432,6 +433,70 @@ public final class RealityRenderers {
             Minecraft.getInstance().getItemRenderer().renderStatic(be.lastSent(), ItemDisplayContext.FIXED, SpaceRenderers.glow(light), overlay, ms,
                     t -> buf.getBuffer(RenderType.entityTranslucentEmissive(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)), be.getLevel(), 0);
             ms.popPose();
+        }
+    }
+
+    /** Transmuter: two crimson rings rise out of the vat and gyre round the matter; it dissolves into ribbons and re-forms as the result. */
+    public static final class Transmuter extends SafeBlockEntityRenderer<TransmuterBlockEntity> {
+        public Transmuter(BlockEntityRendererProvider.Context c) {}
+
+        @Override public boolean shouldRenderOffScreen(TransmuterBlockEntity be) { return true; }
+
+        @Override
+        protected void renderSafe(TransmuterBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            var level = be.getLevel();
+            if (level == null) return;
+            float t = level.getGameTime() + pt;
+            float p = be.phase(pt);
+            float lift = p >= 0 ? Math.min(1F, p * 5F) : 0F;                 // rings rise in the first fifth of the job
+            float spin = t * (p >= 0 ? 6F + 10F * p : 0.6F);
+            var vb = buf.getBuffer(RenderType.cutoutMipped());
+            int glow = SpaceRenderers.glow(light);
+            CachedBuffers.partial(SpacePartials.TRANSMUTER_RING_A, be.getBlockState())
+                    .translate(0, lift * 0.55F, 0).center().rotateYDegrees(spin).rotateXDegrees(18F * lift).rotateZDegrees(8F * lift * Mth.sin(t * 0.05F)).uncenter()
+                    .light(glow).renderInto(ms, vb);
+            CachedBuffers.partial(SpacePartials.TRANSMUTER_RING_B, be.getBlockState())
+                    .translate(0, lift * 0.6F, 0).center().rotateYDegrees(-spin * 1.6F).rotateZDegrees(-32F * lift).uncenter()
+                    .light(glow).renderInto(ms, vb);
+            var in = be.input(); var res = be.shownResult();
+            var shown = p > 0.55F && !res.isEmpty() ? res : !in.isEmpty() ? in : be.output();
+            if (!shown.isEmpty()) {
+                float s = p < 0 ? 0.35F : p < 0.5F ? 0.42F * (1 - p * 1.6F) + 0.06F : p < 0.55F ? 0.08F : 0.08F + 0.38F * Math.min(1F, (p - 0.55F) * 3F);
+                float y = 0.85F + lift * 0.45F + Mth.sin(t * 0.1F) * 0.03F;
+                ms.pushPose();
+                ms.translate(0.5, y, 0.5);
+                ms.mulPose(com.mojang.math.Axis.YP.rotationDegrees(t * (p >= 0 ? 4 + 20 * p : 1.5F)));
+                ms.scale(s, s, s);
+                Minecraft.getInstance().getItemRenderer().renderStatic(shown, ItemDisplayContext.FIXED, p >= 0 ? glow : light, overlay, ms, buf, level, 0);
+                ms.popPose();
+            }
+            if (p < 0) return;
+            Hum.ensure(be.getBlockPos(), RealitySounds.TRANSMUTER_LOOP.get(), 0.5F, b -> b instanceof TransmuterBlockEntity x && x.running());
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+            var vc = buf.getBuffer(RenderType.lightning());
+            org.joml.Matrix4f m = ms.last().pose();
+            Vec3 core = new Vec3(0.5, 0.85 + lift * 0.45, 0.5);
+            // ribbons spiral from the vat surface up into the matter, tighter and brighter as it dissolves
+            float pull = p < 0.5F ? p * 2 : 2 - p * 2;
+            for (int k = 0; k < 4; k++) {
+                Vec3 prev = null;
+                for (int i = 0; i <= 18; i++) {
+                    double u = i / 18.0;
+                    double a = k * Math.PI / 2 + u * Math.PI * 3 + t * 0.2;
+                    double r = 0.42 * (1 - u) + 0.05;
+                    Vec3 q = new Vec3(0.5 + Math.cos(a) * r, 0.7 + u * (core.y - 0.7), 0.5 + Math.sin(a) * r);
+                    if (prev != null) {
+                        float f = (float) Math.min(1, Math.min(u, 1 - u) * 6) * (0.3F + 0.7F * pull);
+                        SocketLinkFx.ribbon(vc, m, camLocal, prev, q, 0.025F, CRIMSON, 0.45F * f);
+                        SocketLinkFx.ribbon(vc, m, camLocal, prev, q, 0.008F, PALE, 0.7F * f);
+                    }
+                    prev = q;
+                }
+            }
+            float burst = 1 - Math.min(1F, Math.abs(p - 0.52F) * 12F);       // the moment of rewriting: a white-hot flash
+            SocketLinkFx.flare(vc, m, core, cam.getLeftVector(), cam.getUpVector(), 0.2F + 0.15F * pull + 0.6F * burst, burst > 0 ? 0xFFE4E6 : CRIMSON, 0.45F + 0.5F * burst);
+            if (burst > 0) ring(vc, m, camLocal, core, new Vec3(1, 0, 0), new Vec3(0, 0, 1), 0.2 + 0.6 * (1 - burst), 0.03F, CRIMSON, burst, 0);
         }
     }
 

@@ -2620,5 +2620,17 @@
     "infinity.fear.exit_run": "The way out: %s blocks",
     "subtitles.infinity.machine.phase_chute_arrive": "Item steps out of the wall",
     "subtitles.infinity.machine.chroma_mixer_pour": "Chroma Mixer filled",
-    "subtitles.infinity.machine.form_lathe_clamp": "Form Lathe clamps"
+    "subtitles.infinity.machine.form_lathe_clamp": "Form Lathe clamps",
+    "block.infinity.transmuter": "Transmuter",
+    "infinity.transmuter.goggles.short": "Not enough of it, or nothing it can become",
+    "infinity.jei.transmuting": "Transmuting",
+    "infinity.jei.transmuting.aether": "%s Aether Dust",
+    "subtitles.infinity.machine.transmuter_loop": "Transmuter hums",
+    "subtitles.infinity.machine.transmuter_done": "Matter rewritten",
+    "infinity.jei.info.transmuter": "An Aether vat that rewrites worthless matter into useful matter: cobblestone into raw iron and copper, deepslate into gold, redstone and (at a steep price) diamond, rotten flesh into leather, and more. Each recipe takes a whole batch and burns Aether Dust; see them in JEI. Needs 64 RPM from below and a lot of stress, or a seated Reality Stone nearby. Datapacks can add their own (type infinity:transmuting).",
+    "infinity.ponder.transmuter.header": "Rewriting worthless matter",
+    "infinity.ponder.transmuter.text_1": "The Transmuter rewrites worthless matter into useful matter, a whole batch at a time",
+    "infinity.ponder.transmuter.text_2": "It needs 64 RPM from below and a lot of stress. Its rings rise, and the matter dissolves and re-forms",
+    "infinity.ponder.transmuter.text_3": "16 cobblestone and 2 Aether Dust make a raw iron. Every recipe and its cost is listed in JEI",
+    "infinity.ponder.transmuter.text_4": "A Reality Stone seated nearby pays for all of it"
 }

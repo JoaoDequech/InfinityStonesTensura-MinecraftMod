@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "infinity:transmuting",
+  "ingredient": {
+    "item": "minecraft:cobbled_deepslate"
+  },
+  "count": 64,
+  "result": {
+    "id": "minecraft:diamond",
+    "count": 1
+  },
+  "aether": 24,
+  "time": 1200
+}

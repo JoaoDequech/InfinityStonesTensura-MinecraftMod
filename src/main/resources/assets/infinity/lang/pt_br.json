@@ -2060,5 +2060,11 @@
     "infinity.fear.exit_run": "A saída: %s blocos",
     "subtitles.infinity.machine.phase_chute_arrive": "Item sai da parede",
     "subtitles.infinity.machine.chroma_mixer_pour": "Misturador Cromático enchido",
-    "subtitles.infinity.machine.form_lathe_clamp": "Torno das Formas prende"
+    "subtitles.infinity.machine.form_lathe_clamp": "Torno das Formas prende",
+    "block.infinity.transmuter": "Transmutador",
+    "infinity.transmuter.goggles.short": "Falta quantidade, ou isto não vira nada",
+    "infinity.jei.transmuting": "Transmutação",
+    "infinity.jei.transmuting.aether": "%s Pó de Aether",
+    "subtitles.infinity.machine.transmuter_loop": "Transmutador zumbe",
+    "subtitles.infinity.machine.transmuter_done": "Matéria reescrita"
 }

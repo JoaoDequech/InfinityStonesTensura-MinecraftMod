@@ -3261,5 +3261,18 @@
       "infinity:machine/form_lathe_clamp2"
     ],
     "subtitle": "subtitles.infinity.machine.form_lathe_clamp"
+  },
+  "machine.transmuter_loop": {
+    "sounds": [
+      "infinity:machine/transmuter_loop1"
+    ],
+    "subtitle": "subtitles.infinity.machine.transmuter_loop"
+  },
+  "machine.transmuter_done": {
+    "sounds": [
+      "infinity:machine/transmuter_done1",
+      "infinity:machine/transmuter_done2"
+    ],
+    "subtitle": "subtitles.infinity.machine.transmuter_done"
   }
 }

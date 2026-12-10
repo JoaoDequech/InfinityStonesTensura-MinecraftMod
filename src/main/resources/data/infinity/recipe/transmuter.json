@@ -1,0 +1,44 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "infinity:crimson_sheet"
+    },
+    "L": {
+      "item": "infinity:reality_lens"
+    },
+    "C": {
+      "item": "infinity:crimson_casing"
+    },
+    "B": {
+      "item": "create:basin"
+    },
+    "M": {
+      "item": "infinity:reality_mechanism"
+    },
+    "U": {
+      "item": "infinity:unweaving_core"
+    },
+    "P": {
+      "item": "infinity:aether_pane"
+    }
+  },
+  "pattern": [
+    " LUL ",
+    "SPBPS",
+    "SCMCS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "infinity:transmuter"
+  },
+  "show_notification": true
+}
