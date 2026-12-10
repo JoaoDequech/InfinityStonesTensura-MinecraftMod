@@ -2136,5 +2136,12 @@
     "subtitles.infinity.machine.biome_painter_stroke": "Bioma pintado",
     "subtitles.infinity.machine.matter_printer_loop": "Impressora de Matéria zune",
     "subtitles.infinity.machine.matter_printer_done": "Cópia impressa",
-    "subtitles.infinity.machine.matter_printer_scan": "Bloco escaneado"
+    "subtitles.infinity.machine.matter_printer_scan": "Bloco escaneado",
+    "infinity.genesis_grove.target_added": "Colheita vai para: %s",
+    "infinity.genesis_grove.target_removed": "Não envia mais para: %s",
+    "infinity.genesis_grove.targets_full": "No máximo %s destinos",
+    "infinity.matter_printer.hint_scan": "Clique direito com um bloco para escanear (ou alimente com funil)",
+    "infinity.matter_printer.hint_take": "Agachado + mão vazia devolve o bloco escaneado",
+    "infinity.genesis_grove.hint_pick": "Com o item do bosque na mão: clique direito em baús ou vaults para escolher destinos",
+    "infinity.genesis_grove.picked": "Destinos escolhidos: %s / %s"
 }

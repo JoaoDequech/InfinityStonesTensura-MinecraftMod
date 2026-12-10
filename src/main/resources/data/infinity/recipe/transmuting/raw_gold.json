@@ -7,7 +7,7 @@
   ],
   "type": "infinity:transmuting",
   "ingredient": {
-    "item": "minecraft:cobbled_deepslate"
+    "item": "minecraft:blackstone"
   },
   "count": 32,
   "result": {

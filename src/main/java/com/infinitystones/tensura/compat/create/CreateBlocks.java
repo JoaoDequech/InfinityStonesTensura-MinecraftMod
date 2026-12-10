@@ -102,7 +102,8 @@ public final class CreateBlocks {
     public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.GenesisGroveBlock> GENESIS_GROVE = BLOCKS.register("genesis_grove",
             () -> new com.infinitystones.tensura.compat.create.reality.GenesisGroveBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 9)));
-    public static final DeferredItem<BlockItem> GENESIS_GROVE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("genesis_grove", GENESIS_GROVE);
+    public static final DeferredItem<BlockItem> GENESIS_GROVE_ITEM = BLOCK_ITEMS.register("genesis_grove",
+            () -> new com.infinitystones.tensura.compat.create.reality.GenesisGroveItem(GENESIS_GROVE.get(), new net.minecraft.world.item.Item.Properties()));
     public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlock> ILLUSION_PROJECTOR = BLOCKS.register("illusion_projector",
             () -> new com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 5)));

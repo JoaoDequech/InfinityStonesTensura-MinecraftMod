@@ -30,6 +30,8 @@ public class GenesisGroveBlock extends KineticBlock implements IBE<GenesisGroveB
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (placer instanceof Player p) withBlockEntityDo(level, pos, be -> be.setOwner(p.getUUID(), p.getGameProfile().getName()));
+        var picks = GenesisGroveItem.targets(stack).stream().filter(t -> t.closerThan(pos, GenesisGroveItem.RANGE)).toList();
+        if (!picks.isEmpty()) withBlockEntityDo(level, pos, be -> be.setTargets(picks));
     }
 
     @Override
@@ -43,6 +45,7 @@ public class GenesisGroveBlock extends KineticBlock implements IBE<GenesisGroveB
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock())) withBlockEntityDo(level, pos, be -> {
             if (be.aether() > 0) Block.popResource(level, pos, new ItemStack(CreateItems.AETHER_DUST.get(), be.aether()));
+            be.harvest().forEach(h -> Block.popResource(level, pos, h.copy()));
         });
         super.onRemove(state, level, pos, newState, moved);
     }

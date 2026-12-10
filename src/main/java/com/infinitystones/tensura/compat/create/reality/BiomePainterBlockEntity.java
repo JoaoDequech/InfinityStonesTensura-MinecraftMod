@@ -69,6 +69,10 @@ public class BiomePainterBlockEntity extends KineticBlockEntity implements IHave
     private UUID owner;
     private String ownerName = "";
     public ScrollValueBehaviour radius;
+    /** The biome pick, Create style: a filter slot on the north and south faces (sand = desert, cherry sapling = cherry grove...). */
+    public com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour palette;
+
+    private final it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap claims = new it.unimi.dsi.fastutil.longs.Long2BooleanOpenHashMap();
 
     public BiomePainterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) { super(type, pos, state); }
 
@@ -76,10 +80,15 @@ public class BiomePainterBlockEntity extends KineticBlockEntity implements IHave
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
         super.addBehaviours(behaviours);
         radius = new ScrollValueBehaviour(Component.translatable("infinity.biome_painter.radius"), this,
-                new CenteredSideValueBoxTransform((s, d) -> d.getAxis().isHorizontal()))
+                new CenteredSideValueBoxTransform((s, d) -> d.getAxis() == net.minecraft.core.Direction.Axis.X))
                 .between(4, 48).withCallback(v -> { index = 0; setChanged(); });
         radius.value = 8;
         behaviours.add(radius);
+        palette = new com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour(this,
+                new CenteredSideValueBoxTransform((s, d) -> d.getAxis() == net.minecraft.core.Direction.Axis.Z))
+                .withPredicate(st -> st.isEmpty() || PALETTE.containsKey(st.getItem()))
+                .withCallback(st -> { String id = st.isEmpty() ? null : PALETTE.get(st.getItem()); if (id == null) { biome = ""; index = -1; setChanged(); sendData(); } else setBiome(id, null); });
+        behaviours.add(palette);
     }
 
     void setOwner(UUID id, String name) { owner = id; ownerName = name; setChanged(); }
@@ -138,7 +147,6 @@ public class BiomePainterBlockEntity extends KineticBlockEntity implements IHave
         if (holder.isEmpty()) { index = -1; return; }
         var target = holder.get();
         List<int[]> cols = spiral();
-        var fake = FakePlayerFactory.get(sl, new GameProfile(owner == null ? UUID.nameUUIDFromBytes("infinity_painter".getBytes()) : owner, ownerName.isEmpty() ? "[Biome Painter]" : ownerName));
         int cx = (worldPosition.getX() >> 2) << 2, cz = (worldPosition.getZ() >> 2) << 2;
         while (index < cols.size()) {
             int[] c = cols.get(index++);
@@ -146,8 +154,8 @@ public class BiomePainterBlockEntity extends KineticBlockEntity implements IHave
             BlockPos probe = new BlockPos(x + 2, worldPosition.getY(), z + 2);
             if (!sl.isLoaded(probe) || sl.getBiome(probe).is(target)) continue;
             BlockPos top = sl.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, probe);
-            var ev = NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(sl, top, sl.getBlockState(top), fake));
-            if (ev.isCanceled()) continue;                                   // claimed by someone else: skip the column
+            // claimed by someone else: skip the column (direct claim lookup; a fake BreakEvent makes other mods act on the block)
+            if (owner != null && !com.infinitystones.tensura.skill.ability.extra.Terrain.may(owner, sl.getServer().getPlayerList().getPlayer(owner), sl, top, claims)) continue;
             int y0 = Math.max(sl.getMinBuildHeight(), worldPosition.getY() - BELOW), y1 = Math.min(sl.getMaxBuildHeight() - 1, Math.max(worldPosition.getY() + ABOVE, top.getY() + 8));
             FillBiomeCommand.fill(sl, new BlockPos(x, y0, z), new BlockPos(x + 3, y1, z + 3), target);
             brush = top.immutable(); lastStroke = sl.getGameTime();

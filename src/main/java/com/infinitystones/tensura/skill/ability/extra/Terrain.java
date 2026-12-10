@@ -59,7 +59,7 @@ public final class Terrain {
     }
 
     /** Same without a player entity (for jobs that outlive a logout): the owner is judged by UUID. */
-    static boolean may(UUID actor, @Nullable ServerPlayer online, ServerLevel level, BlockPos pos, Long2BooleanOpenHashMap claimCache) {
+    public static boolean may(UUID actor, @Nullable ServerPlayer online, ServerLevel level, BlockPos pos, Long2BooleanOpenHashMap claimCache) {
         if (!level.getWorldBorder().isWithinBounds(pos)) return false;
         MinecraftServer server = level.getServer();
         if (online != null ? server.isUnderSpawnProtection(level, pos, online) : underSpawn(server, level, pos)) return false;

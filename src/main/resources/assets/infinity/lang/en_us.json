@@ -2637,11 +2637,11 @@
     "infinity.genesis_grove.goggles.area": "Area: %1$sx%1$s",
     "subtitles.infinity.machine.genesis_grove_loop": "Genesis Grove breathes",
     "subtitles.infinity.machine.genesis_grove_pulse": "Growth pulse",
-    "infinity.jei.info.genesis_grove": "Every few seconds it sends a pulse of growth over the plants around it (9x9, one layer up and down): crops ripen, saplings become trees, mushrooms and berries grow, like bone meal applied once at 32 RPM, twice at 64 and three times at 128. Pulses that find nothing to grow cost nothing. It acts as the player who placed it, so land claims that guard bone meal keep it out of other people's land. 1 Aether Dust feeds 4 pulses; a seated Reality Stone nearby feeds all. Pair it with Create's harvesters to collect.",
+    "infinity.jei.info.genesis_grove": "Every few seconds it sends a pulse over everything that grows around it (9x9, one layer down to two up): crops, saplings into trees, mushrooms, berries, bamboo, sugar cane, cactus, nether wart, chorus and vines all speed up, once at 32 RPM, twice at 64 and three times at 128. Ripe crops are reaped and replanted with the same plant at once; the harvest flies into the grove and goes to the inventories you picked (holding the grove, right-click up to 4 chests, barrels or vaults within 16 blocks before placing it; they glow red), then to any inventory touching it, or waits in its own store. Nothing is ever dropped: when everything is full it stops reaping and only speeds growth. Pulses that find nothing to do cost nothing. It acts as the player who placed it, so land claims keep it out of other people's land. 1 Aether Dust feeds 4 pulses; a seated Reality Stone nearby feeds all.",
     "infinity.ponder.genesis_grove.header": "Growing a field in seconds",
-    "infinity.ponder.genesis_grove.text_1": "The Genesis Grove sends pulses of growth over the plants around it, 9 by 9",
+    "infinity.ponder.genesis_grove.text_1": "The Genesis Grove speeds up everything that grows around it, 9 by 9: crops, trees, cane, cactus and more",
     "infinity.ponder.genesis_grove.text_2": "Each pulse works like bone meal: once at 32 RPM, twice at 64, three times at 128",
-    "infinity.ponder.genesis_grove.text_3": "Pulses that find nothing to grow cost nothing. 1 Aether Dust feeds 4 pulses",
+    "infinity.ponder.genesis_grove.text_3": "Ripe crops are reaped and replanted at once; the harvest goes into any chest or vault touching it",
     "infinity.ponder.genesis_grove.text_4": "It acts as the player who placed it, so land claims keep it out of other people's land",
     "infinity.ponder.genesis_grove.text_5": "A Reality Stone seated nearby pays for all of it",
     "block.infinity.illusion_projector": "Illusion Projector",
@@ -2738,5 +2738,12 @@
     "infinity.ponder.matter_printer.text_2": "Feed it neutral matter, like cobblestone or dirt, and Aether Dust: each print turns 1 matter into a copy",
     "infinity.ponder.matter_printer.text_3": "Common blocks cost 1 Aether per 8 prints; uncommon 1 per print; rare 4",
     "infinity.ponder.matter_printer.text_4": "It refuses ores, storage blocks, blocks with data and other valuables",
-    "infinity.ponder.matter_printer.text_5": "A Reality Stone seated nearby pays for all of it"
+    "infinity.ponder.matter_printer.text_5": "A Reality Stone seated nearby pays for all of it",
+    "infinity.genesis_grove.target_added": "Harvest goes to: %s",
+    "infinity.genesis_grove.target_removed": "No longer sending to: %s",
+    "infinity.genesis_grove.targets_full": "At most %s outputs",
+    "infinity.matter_printer.hint_scan": "Right-click with a block to scan it (or feed it with a funnel)",
+    "infinity.matter_printer.hint_take": "Sneak + empty hand takes the scanned block back",
+    "infinity.genesis_grove.hint_pick": "Holding the grove item: right-click chests or vaults to pick outputs",
+    "infinity.genesis_grove.picked": "Outputs picked: %s / %s"
 }

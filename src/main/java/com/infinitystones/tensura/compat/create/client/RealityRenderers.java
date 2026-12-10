@@ -451,6 +451,7 @@ public final class RealityRenderers {
 
         @Override
         protected void renderSafe(TransmuterBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            SpaceRenderers.shaftBelow(be, ms, buf, light);           // Create's own input shaft, turning in the bottom plate
             var level = be.getLevel();
             if (level == null) return;
             float t = level.getGameTime() + pt;
@@ -515,6 +516,7 @@ public final class RealityRenderers {
 
         @Override
         protected void renderSafe(GenesisGroveBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            SpaceRenderers.shaftBelow(be, ms, buf, light);           // Create's own input shaft, turning in the bottom plate
             var level = be.getLevel();
             if (level == null) return;
             float t = level.getGameTime() + pt;
@@ -526,6 +528,22 @@ public final class RealityRenderers {
             CachedBuffers.partial(SpacePartials.GROVE_BLOOM, be.getBlockState())
                     .translate(0.5F, by + (on ? 0.03F * Mth.sin(t * 0.08F) : 0), 0.5F).rotateYDegrees(t * (on ? 2.5F : 0.4F)).scale(breathe).translate(-0.5F, -by, -0.5F)
                     .light(on ? SpaceRenderers.glow(light) : light).renderInto(ms, buf.getBuffer(RenderType.cutoutMipped()));
+            // the harvest orb: a red spark arcing from the bloom into the inventory that just got the crop (16 ticks)
+            float flew = be.sinceSent(pt);
+            if (be.sentTo() != null && flew < 16) {
+                var cam0 = Minecraft.getInstance().gameRenderer.getMainCamera();
+                Vec3 to = Vec3.atCenterOf(be.sentTo()).subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+                Vec3 from = new Vec3(0.5, by, 0.5);
+                float k = flew / 16F;
+                Vec3 at = from.lerp(to, k).add(0, Math.sin(k * Math.PI) * (0.6 + from.distanceTo(to) * 0.15), 0);
+                var vco = buf.getBuffer(RenderType.lightning());
+                for (int tr = 0; tr < 4; tr++) {      // a short fading tail
+                    float kk = Math.max(0, k - tr * 0.04F);
+                    Vec3 p = from.lerp(to, kk).add(0, Math.sin(kk * Math.PI) * (0.6 + from.distanceTo(to) * 0.15), 0);
+                    SocketLinkFx.flare(vco, ms.last().pose(), p, cam0.getLeftVector(), cam0.getUpVector(), 0.22F - tr * 0.04F, CRIMSON, (1 - k * 0.5F) * (1 - tr * 0.22F));
+                }
+                SocketLinkFx.flare(vco, ms.last().pose(), at, cam0.getLeftVector(), cam0.getUpVector(), 0.12F, PALE, 0.9F);
+            }
             if (!on && kick <= 0) return;
             if (on) Hum.ensure(be.getBlockPos(), RealitySounds.GROVE_LOOP.get(), 0.35F, b -> b instanceof GenesisGroveBlockEntity g && g.running());
             var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
@@ -644,6 +662,7 @@ public final class RealityRenderers {
 
         @Override
         protected void renderSafe(BiomePainterBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            SpaceRenderers.shaftBelow(be, ms, buf, light);           // Create's own input shaft, turning in the bottom plate
             var level = be.getLevel();
             if (level == null) return;
             float t = level.getGameTime() + pt;
@@ -685,6 +704,7 @@ public final class RealityRenderers {
 
         @Override
         protected void renderSafe(MatterPrinterBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            SpaceRenderers.shaftBelow(be, ms, buf, light);           // Create's own input shaft, turning in the bottom plate
             var level = be.getLevel();
             if (level == null) return;
             float t = level.getGameTime() + pt, p = be.phase(pt);

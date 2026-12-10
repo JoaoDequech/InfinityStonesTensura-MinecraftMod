@@ -7,9 +7,9 @@
   ],
   "type": "infinity:transmuting",
   "ingredient": {
-    "item": "minecraft:cobbled_deepslate"
+    "item": "minecraft:obsidian"
   },
-  "count": 64,
+  "count": 32,
   "result": {
     "id": "minecraft:diamond",
     "count": 1

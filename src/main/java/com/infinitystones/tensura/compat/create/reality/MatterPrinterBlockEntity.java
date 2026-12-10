@@ -153,6 +153,10 @@ public class MatterPrinterBlockEntity extends KineticBlockEntity implements IHav
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean sneaking) {
         tooltip.add(Component.literal("    ").append(Component.translatable("block.infinity.matter_printer")).withStyle(ChatFormatting.RED));
         tooltip.add(Component.literal("    ").append(template.isEmpty() ? Component.translatable("infinity.matter_printer.empty") : template.getHoverName()).withStyle(ChatFormatting.GOLD));
+        if (template.isEmpty()) {
+            tooltip.add(Component.literal("    ").append(Component.translatable("infinity.matter_printer.hint_scan")).withStyle(ChatFormatting.DARK_GRAY));
+            tooltip.add(Component.literal("    ").append(Component.translatable("infinity.matter_printer.hint_take")).withStyle(ChatFormatting.DARK_GRAY));
+        }
         if (!matter.isEmpty()) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.matter_printer.matter", matter.getCount())).withStyle(ChatFormatting.GRAY));
         if (socket) tooltip.add(Component.literal("    ").append(Component.translatable("infinity.machine.socket")).withStyle(ChatFormatting.LIGHT_PURPLE));
         else tooltip.add(Component.literal("    ").append(Component.translatable("infinity.reality_fan.goggles.aether", aether, AETHER_MAX)).withStyle(aether > 0 ? ChatFormatting.RED : ChatFormatting.DARK_RED));

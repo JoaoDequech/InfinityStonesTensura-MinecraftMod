@@ -415,7 +415,7 @@ public class RealityPonder implements PonderPlugin {
         scene.idle(5);
         scene.world().showSection(crops, Direction.DOWN);
         scene.idle(15);
-        scene.overlay().showText(70).text("The Genesis Grove sends pulses of growth over the plants around it, 9 by 9")
+        scene.overlay().showText(70).text("The Genesis Grove speeds up everything that grows around it, 9 by 9: crops, trees, cane, cactus and more")
                 .pointAt(util.vector().topOf(grove)).placeNearTarget().attachKeyFrame();
         scene.idle(80);
         scene.world().modifyBlockEntityNBT(sel, GenesisGroveBlockEntity.class, n -> n.putInt("Aether", 16));
@@ -427,7 +427,7 @@ public class RealityPonder implements PonderPlugin {
             scene.world().setBlocks(crops, net.minecraft.world.level.block.Blocks.WHEAT.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE, Math.min(7, age + 1)), true);
         }
         scene.idle(20);
-        scene.overlay().showText(80).text("Pulses that find nothing to grow cost nothing. 1 Aether Dust feeds 4 pulses")
+        scene.overlay().showText(80).text("Ripe crops are reaped and replanted at once; the harvest goes into any chest or vault touching it")
                 .pointAt(util.vector().topOf(grove)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(80).text("It acts as the player who placed it, so land claims keep it out of other people's land")

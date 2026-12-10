@@ -39,7 +39,7 @@ public class BiomePainterBlock extends KineticBlock implements IBE<BiomePainterB
         if (pick != null) {
             if (!level.isClientSide) {
                 if (!be.isOwner(player)) { player.displayClientMessage(net.minecraft.network.chat.Component.translatable("infinity.machine.not_owner"), true); return ItemInteractionResult.FAIL; }
-                be.setBiome(pick, player);
+                be.palette.setFilter(held.copyWithCount(1));                 // same as clicking the filter slot
                 player.displayClientMessage(net.minecraft.network.chat.Component.translatable("biome.minecraft." + pick).withStyle(net.minecraft.ChatFormatting.GOLD), true);
                 level.playSound(null, pos, RealitySounds.PAINTER_STROKE.get(), SoundSource.BLOCKS, 0.8F, 1.3F);
             }
