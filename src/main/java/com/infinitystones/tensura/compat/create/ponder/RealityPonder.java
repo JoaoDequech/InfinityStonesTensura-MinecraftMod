@@ -12,6 +12,8 @@ import com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.GenesisGroveBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.LawPylonBlockEntity;
 import com.infinitystones.tensura.compat.create.space.DustMakerBlockEntity;
 import com.infinitystones.tensura.compat.create.space.StoneSocketBlockEntity;
 import com.infinitystones.tensura.registry.ModItems;
@@ -46,6 +48,8 @@ public class RealityPonder implements PonderPlugin {
         helper.addStoryBoard(CreateBlocks.PHASE_CHUTE.getId(), "reality/phase_chute", RealityPonder::chute);
         helper.addStoryBoard(CreateBlocks.TRANSMUTER.getId(), "reality/transmuter", RealityPonder::transmuter);
         helper.addStoryBoard(CreateBlocks.GENESIS_GROVE.getId(), "reality/genesis_grove", RealityPonder::grove);
+        helper.addStoryBoard(CreateBlocks.ILLUSION_PROJECTOR.getId(), "reality/illusion_projector", RealityPonder::projector);
+        helper.addStoryBoard(CreateBlocks.LAW_PYLON.getId(), "reality/law_pylon", RealityPonder::pylon);
     }
 
     private static CompoundTag stack(ResourceLocation id) {
@@ -427,5 +431,66 @@ public class RealityPonder implements PonderPlugin {
         scene.idle(90);
         scene.world().setKineticSpeed(drive, 0);
         socketEnding(scene, util, sock, () -> scene.world().modifyBlockEntityNBT(sel, GenesisGroveBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void projector(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("illusion_projector", "Walls that are not there");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        BlockPos proj = util.grid().at(3, 1, 5), lever = util.grid().at(4, 1, 5);
+        Selection sel = util.select().position(proj), room = util.select().fromTo(0, 1, 0, 6, 3, 2);
+        scene.idle(10);
+        scene.world().showSection(room, Direction.DOWN);
+        scene.world().showSection(sel, Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(70).text("The Illusion Projector paints a wall of fake blocks in front of it, in empty air only")
+                .pointAt(util.vector().topOf(proj)).placeNearTarget().attachKeyFrame();
+        scene.world().modifyBlockEntityNBT(sel, IllusionProjectorBlockEntity.class, n -> { n.putInt("Aether", 8); n.putInt("ScrollValue", 3); });
+        scene.idle(80);
+        scene.overlay().showText(70).text("They look real, but anything walks through them: secret doors and hidden rooms")
+                .pointAt(util.vector().centerOf(3, 2, 4)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
+        scene.idle(80);
+        scene.overlay().showText(70).text("Right-click it with a block to pick the look; the wrench panel sets the size")
+                .pointAt(util.vector().topOf(proj)).placeNearTarget().attachKeyFrame();
+        scene.idle(80);
+        scene.world().showSection(util.select().position(lever), Direction.DOWN);
+        scene.idle(10);
+        scene.world().toggleRedstonePower(util.select().position(lever));
+        scene.overlay().showText(70).text("A redstone signal hides the wall, so it opens like a door")
+                .pointAt(util.vector().topOf(lever)).placeNearTarget().colored(PonderPalette.RED).attachKeyFrame();
+        scene.idle(80);
+        scene.world().toggleRedstonePower(util.select().position(lever));
+        scene.idle(30);
+        socketEnding(scene, util, util.grid().at(6, 1, 6), () -> scene.world().modifyBlockEntityNBT(sel, IllusionProjectorBlockEntity.class, n -> n.putBoolean("Socket", true)));
+    }
+
+    static void pylon(SceneBuilder b, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(b);
+        scene.title("law_pylon", "Rewriting the rules of an area");
+        scene.configureBasePlate(0, 0, 9);
+        scene.showBasePlate();
+        BlockPos pylon = util.grid().at(4, 1, 4);
+        Selection sel = util.select().position(pylon);
+        scene.idle(10);
+        scene.world().showSection(sel, Direction.DOWN);
+        scene.idle(15);
+        scene.overlay().showText(70).text("The Law Pylon writes one law over a sphere around it")
+                .pointAt(util.vector().topOf(pylon)).placeNearTarget().attachKeyFrame();
+        scene.world().modifyBlockEntityNBT(sel, LawPylonBlockEntity.class, n -> { n.putInt("Aether", 16); n.putString("Law", "flight"); n.putInt("Radius", 4); });
+        scene.idle(80);
+        scene.overlay().showText(90).text("Flight, no damage, no PvP, no fall damage, speed, blindness, no monster spawns, floating items and more")
+                .pointAt(util.vector().topOf(pylon)).placeNearTarget().colored(PonderPalette.OUTPUT).attachKeyFrame();
+        scene.idle(100);
+        scene.overlay().showText(90).text("Its panel picks the law, the radius up to 64 blocks, and who it touches: everyone, everyone but you, or only you")
+                .pointAt(util.vector().topOf(pylon)).placeNearTarget().attachKeyFrame();
+        scene.idle(100);
+        scene.overlay().showText(80).text("Only the player who placed it can open the panel")
+                .pointAt(util.vector().topOf(pylon)).placeNearTarget().colored(PonderPalette.RED).attachKeyFrame();
+        scene.idle(90);
+        scene.overlay().showText(80).text("Bigger areas burn Aether faster, and strong laws twice as fast")
+                .pointAt(util.vector().topOf(pylon)).placeNearTarget().attachKeyFrame();
+        scene.idle(90);
+        socketEnding(scene, util, util.grid().at(8, 1, 8), () -> scene.world().modifyBlockEntityNBT(sel, LawPylonBlockEntity.class, n -> n.putBoolean("Socket", true)));
     }
 }

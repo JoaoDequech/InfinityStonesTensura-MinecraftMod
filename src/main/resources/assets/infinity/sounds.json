@@ -3287,5 +3287,31 @@
       "infinity:machine/genesis_grove_pulse2"
     ],
     "subtitle": "subtitles.infinity.machine.genesis_grove_pulse"
+  },
+  "machine.illusion_projector_shift": {
+    "sounds": [
+      "infinity:machine/illusion_projector_shift1",
+      "infinity:machine/illusion_projector_shift2"
+    ],
+    "subtitle": "subtitles.infinity.machine.illusion_projector_shift"
+  },
+  "machine.law_pylon_loop": {
+    "sounds": [
+      "infinity:machine/law_pylon_loop1"
+    ],
+    "subtitle": "subtitles.infinity.machine.law_pylon_loop"
+  },
+  "machine.law_pylon_decree": {
+    "sounds": [
+      "infinity:machine/law_pylon_decree1",
+      "infinity:machine/law_pylon_decree2"
+    ],
+    "subtitle": "subtitles.infinity.machine.law_pylon_decree"
+  },
+  "machine.law_pylon_fade": {
+    "sounds": [
+      "infinity:machine/law_pylon_fade1"
+    ],
+    "subtitle": "subtitles.infinity.machine.law_pylon_fade"
   }
 }

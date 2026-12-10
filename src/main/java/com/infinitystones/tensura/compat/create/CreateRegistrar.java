@@ -46,6 +46,8 @@ public final class CreateRegistrar {
             StellarCrucibleJEICompat.logStatus();
             // Register ItemHandler capability for Stellar Crucible so hoppers/funnels/belts can interact
             modBus.addListener(CreateRegistrar::registerCapabilities);
+            modBus.addListener(com.infinitystones.tensura.compat.create.reality.LawNet::register);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(com.infinitystones.tensura.compat.create.reality.LawEvents.class);
             modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e) -> e.enqueueWork(com.infinitystones.tensura.compat.create.space.FoldRingTrains::register));
             InfinityStones.LOGGER.info("Create detected: cosmic machines, Stellar Crucible and recipes registered");
         } else {
@@ -74,6 +76,8 @@ public final class CreateRegistrar {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.PHASE_CHUTE.get(), (be, side) -> be.handler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.TRANSMUTER.get(), (be, side) -> be.handler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.GENESIS_GROVE.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.ILLUSION_PROJECTOR.get(), (be, side) -> be.handler);
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CreateMachineBlockEntities.LAW_PYLON.get(), (be, side) -> be.handler);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.GENESIS_GROVE.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.TRANSMUTER.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, CreateMachineBlockEntities.FORM_LATHE.get(), (be, side) -> be.tank);

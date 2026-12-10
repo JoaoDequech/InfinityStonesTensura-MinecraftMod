@@ -50,6 +50,18 @@ public final class CreateMachineBlockEntities {
                     CreateBlocks.GENESIS_GROVE.get()).build(null));
 
     @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlockEntity>> ILLUSION_PROJECTOR =
+            BLOCK_ENTITY_TYPES.register("illusion_projector", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlockEntity(CreateMachineBlockEntities.ILLUSION_PROJECTOR.get(), pos, state),
+                    CreateBlocks.ILLUSION_PROJECTOR.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.LawPylonBlockEntity>> LAW_PYLON =
+            BLOCK_ENTITY_TYPES.register("law_pylon", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.LawPylonBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.LawPylonBlockEntity(CreateMachineBlockEntities.LAW_PYLON.get(), pos, state),
+                    CreateBlocks.LAW_PYLON.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
     public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity>> TRANSMUTER =
             BLOCK_ENTITY_TYPES.register("transmuter", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity>of(
                     (pos, state) -> new com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity(CreateMachineBlockEntities.TRANSMUTER.get(), pos, state),

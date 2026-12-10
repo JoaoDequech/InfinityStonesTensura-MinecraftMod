@@ -31,6 +31,10 @@ public final class RealitySounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TRANSMUTER_DONE = reg("machine.transmuter_done");
     public static final DeferredHolder<SoundEvent, SoundEvent> GROVE_LOOP = reg("machine.genesis_grove_loop");
     public static final DeferredHolder<SoundEvent, SoundEvent> GROVE_PULSE = reg("machine.genesis_grove_pulse");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ILLUSION_SHIFT = reg("machine.illusion_projector_shift");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAW_LOOP = reg("machine.law_pylon_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAW_DECREE = reg("machine.law_pylon_decree");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAW_FADE = reg("machine.law_pylon_fade");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String id) {
         return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(InfinityStones.id(id)));

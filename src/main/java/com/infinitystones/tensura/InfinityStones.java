@@ -19,7 +19,8 @@ public final class InfinityStones {
     public static final String MOD_ID = "infinity";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public InfinityStones(IEventBus modBus) {
+    public InfinityStones(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, com.infinitystones.tensura.config.ServerRules.SPEC);
         com.infinitystones.tensura.registry.ModMaterials.init();
         // Tensura/ManasCore skills register through Architectury's registrar during mod construction.
         com.infinitystones.tensura.skill.InfinitySkills.init();

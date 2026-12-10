@@ -51,7 +51,7 @@ public class TransmuterBlockEntity extends KineticBlockEntity implements IHaveGo
         return level.getRecipeManager().getRecipeFor(TransmutingRecipe.TYPE.get(), new SingleRecipeInput(input), level);
     }
 
-    public boolean running() { return !shownResult.isEmpty() && rpm() >= MIN_RPM; }
+    public boolean running() { return !shownResult.isEmpty() && rpm() >= MIN_RPM && (level == null || level.isClientSide || com.infinitystones.tensura.config.ServerRules.transmuter()); }
     public float phase(float pt) { return running() ? Math.min(1F, (progress + step() * pt) / time) : -1; }
 
     @Override

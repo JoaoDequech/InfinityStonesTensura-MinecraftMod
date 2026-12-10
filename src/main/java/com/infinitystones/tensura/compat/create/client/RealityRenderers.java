@@ -9,6 +9,8 @@ import com.infinitystones.tensura.compat.create.reality.FormLatheBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.PhaseChuteBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.TransmuterBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.GenesisGroveBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.LawPylonBlockEntity;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
@@ -24,6 +26,7 @@ import net.createmod.catnip.render.CachedBuffers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -541,6 +544,91 @@ public final class RealityRenderers {
                 double a = level.random.nextDouble() * Math.PI * 2, rr = 0.5 + level.random.nextDouble() * GenesisGroveBlockEntity.RADIUS;
                 level.addParticle(net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR, bp.getX() + 0.5 + Math.cos(a) * rr, bp.getY() + 0.3, bp.getZ() + 0.5 + Math.sin(a) * rr, 0, 0.02, 0);
             }
+        }
+    }
+
+    /** Illusion Projector: the fake wall builds up row by row behind a crimson scan line, and dissolves the same way. */
+    public static final class Projector extends SafeBlockEntityRenderer<IllusionProjectorBlockEntity> {
+        public Projector(BlockEntityRendererProvider.Context c) {}
+
+        @Override public boolean shouldRenderOffScreen(IllusionProjectorBlockEntity be) { return true; }
+
+        @Override
+        protected void renderSafe(IllusionProjectorBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            var level = be.getLevel();
+            if (level == null) return;
+            float shown = be.shown(pt);
+            if (shown <= 0) return;
+            var cells = be.cells();
+            int top = 0;
+            for (BlockPos c : cells) top = Math.max(top, c.getY() - be.getBlockPos().getY());
+            float scan = shown * (top + 1);                                     // height (in blocks) built so far
+            var br = Minecraft.getInstance().getBlockRenderer();
+            BlockPos origin = be.getBlockPos();
+            for (BlockPos c : cells) {
+                if (!level.getBlockState(c).isAir()) continue;                  // never over real blocks
+                float dy = c.getY() - origin.getY();
+                if (dy >= scan) continue;
+                ms.pushPose();
+                ms.translate(c.getX() - origin.getX(), dy, c.getZ() - origin.getZ());
+                float grow = Math.min(1, scan - dy);                            // the row being built rises out of a sliver
+                if (grow < 1) { ms.translate(0, 0, 0); ms.scale(1, grow, 1); }
+                br.renderSingleBlock(be.mimic(), ms, buf, net.minecraft.client.renderer.LevelRenderer.getLightColor(level, c), OverlayTexture.NO_OVERLAY);
+                ms.popPose();
+            }
+            if (shown >= 1) return;
+            // the scan line and the beam from the lens while it builds or dissolves
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(origin));
+            var vc = buf.getBuffer(RenderType.lightning());
+            org.joml.Matrix4f m = ms.last().pose();
+            var f = be.facing();
+            Vec3 lens = new Vec3(0.5 + f.getStepX() * 0.5, 6.5 / 16, 0.5 + f.getStepZ() * 0.5);
+            BlockPos a = cells.get(0), b = cells.get(cells.size() - 1);
+            double x0 = Math.min(a.getX(), b.getX()) - origin.getX(), x1 = Math.max(a.getX(), b.getX()) + 1 - origin.getX();
+            double z0 = Math.min(a.getZ(), b.getZ()) - origin.getZ(), z1 = Math.max(a.getZ(), b.getZ()) + 1 - origin.getZ();
+            double zMid = (z0 + z1) / 2, xMid = (x0 + x1) / 2;
+            boolean alongX = f.getAxis() == net.minecraft.core.Direction.Axis.Z;
+            Vec3 l = alongX ? new Vec3(x0, scan, zMid) : new Vec3(xMid, scan, z0), r = alongX ? new Vec3(x1, scan, zMid) : new Vec3(xMid, scan, z1);
+            float al = 0.7F * (1 - Math.abs(shown - 0.5F));
+            SocketLinkFx.ribbon(vc, m, camLocal, l, r, 0.05F, CRIMSON, al);
+            SocketLinkFx.ribbon(vc, m, camLocal, lens, l, 0.02F, CRIMSON, al * 0.5F);
+            SocketLinkFx.ribbon(vc, m, camLocal, lens, r, 0.02F, CRIMSON, al * 0.5F);
+            SocketLinkFx.flare(vc, m, lens, cam.getLeftVector(), cam.getUpVector(), 0.25F, CRIMSON, al);
+        }
+    }
+
+    /** Law Pylon: the crystal floats and turns over its prongs, a slow ring of light circles the column, the area shell motes. */
+    public static final class Pylon extends SafeBlockEntityRenderer<LawPylonBlockEntity> {
+        public Pylon(BlockEntityRendererProvider.Context c) {}
+
+        @Override public boolean shouldRenderOffScreen(LawPylonBlockEntity be) { return true; }
+        @Override public int getViewDistance() { return 160; }
+
+        @Override
+        protected void renderSafe(LawPylonBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            var level = be.getLevel();
+            if (level == null) return;
+            float t = level.getGameTime() + pt;
+            boolean on = be.active();
+            float lift = on ? 0.12F + 0.05F * Mth.sin(t * 0.07F) : 0;
+            float cy = 17F / 16F;
+            CachedBuffers.partial(SpacePartials.LAW_CRYSTAL, be.getBlockState())
+                    .translate(0.5F, cy + lift, 0.5F).rotateYDegrees(t * (on ? 1.5F : 0)).translate(-0.5F, -cy, -0.5F)
+                    .light(on ? SpaceRenderers.glow(light) : light).renderInto(ms, buf.getBuffer(RenderType.cutoutMipped()));
+            if (!on) return;
+            Hum.ensure(be.getBlockPos(), RealitySounds.LAW_LOOP.get(), 0.3F, b -> b instanceof LawPylonBlockEntity p && p.active());
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            be.motes(cam.getPosition());
+            Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+            var vc = buf.getBuffer(RenderType.lightning());
+            org.joml.Matrix4f m = ms.last().pose();
+            Vec3 crystal = new Vec3(0.5, cy + lift, 0.5);
+            SocketLinkFx.flare(vc, m, crystal, cam.getLeftVector(), cam.getUpVector(), 0.45F + 0.08F * Mth.sin(t * 0.2F), CRIMSON, 0.55F);
+            float ry = 0.3F + ((t * 0.01F) % 1F) * 0.65F;                       // a ring climbing the column, over and over
+            ring(vc, m, camLocal, new Vec3(0.5, ry, 0.5), new Vec3(1, 0, 0), new Vec3(0, 0, 1), 0.42, 0.025F, CRIMSON, 0.5F * Mth.sin(((t * 0.01F) % 1F) * Mth.PI), t * 2);
+            // a thin beam up from the crystal, the law going out
+            SocketLinkFx.ribbon(vc, m, camLocal, crystal, crystal.add(0, 3 + 0.4 * Mth.sin(t * 0.05F), 0), 0.03F, CRIMSON, 0.25F);
         }
     }
 

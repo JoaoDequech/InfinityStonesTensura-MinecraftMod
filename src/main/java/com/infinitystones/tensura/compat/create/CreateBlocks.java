@@ -103,6 +103,14 @@ public final class CreateBlocks {
             () -> new com.infinitystones.tensura.compat.create.reality.GenesisGroveBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 9)));
     public static final DeferredItem<BlockItem> GENESIS_GROVE_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("genesis_grove", GENESIS_GROVE);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlock> ILLUSION_PROJECTOR = BLOCKS.register("illusion_projector",
+            () -> new com.infinitystones.tensura.compat.create.reality.IllusionProjectorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 5)));
+    public static final DeferredItem<BlockItem> ILLUSION_PROJECTOR_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("illusion_projector", ILLUSION_PROJECTOR);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.LawPylonBlock> LAW_PYLON = BLOCKS.register("law_pylon",
+            () -> new com.infinitystones.tensura.compat.create.reality.LawPylonBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.AMETHYST).strength(4.0F, 9.0F).noOcclusion().lightLevel(s -> 11)));
+    public static final DeferredItem<BlockItem> LAW_PYLON_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("law_pylon", LAW_PYLON);
     public static final DeferredBlock<Block> CRIMSON_CASING = BLOCKS.registerSimpleBlock("crimson_casing",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(2.0F, 6.0F));
     public static final DeferredItem<BlockItem> CRIMSON_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("crimson_casing", CRIMSON_CASING);

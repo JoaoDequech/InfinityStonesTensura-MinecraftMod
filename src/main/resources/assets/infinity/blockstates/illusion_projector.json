@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "infinity:block/illusion_projector"
+    },
+    "facing=south": {
+      "model": "infinity:block/illusion_projector",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "infinity:block/illusion_projector",
+      "y": 270
+    },
+    "facing=east": {
+      "model": "infinity:block/illusion_projector",
+      "y": 90
+    }
+  }
+}
