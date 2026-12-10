@@ -40,7 +40,9 @@
         "duration": "3 a 10 s",
         "area": "7 blocos",
         "players": true
-      }
+      },
+      "pose": "aim",
+      "pose_ticks": 18
     }
   ]
 }

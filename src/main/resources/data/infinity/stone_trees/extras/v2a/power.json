@@ -81,7 +81,9 @@
       },
       "commands": [],
       "first_tick_commands": [],
-      "last_tick_commands": []
+      "last_tick_commands": [],
+      "pose": "raise",
+      "pose_ticks": 40
     },
     {
       "id": "gauntlet_wish",

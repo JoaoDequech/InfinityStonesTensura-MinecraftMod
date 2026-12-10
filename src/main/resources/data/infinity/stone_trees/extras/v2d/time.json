@@ -11,13 +11,18 @@
         "item": "infinity:aspects_of_existance",
         "amount": 18
       },
-      "parents": ["eras"],
+      "parents": [
+        "eras"
+      ],
       "requires_stones": [],
       "activation": "press",
       "cooldown_ticks": 0,
       "in_tree": true,
       "in_bar": true,
-      "gui_position": [6, -4],
+      "gui_position": [
+        6,
+        -4
+      ],
       "page": 2,
       "aim": true,
       "settings": {
@@ -32,7 +37,9 @@
         "duration": "1 a 5 voltas",
         "area": "portão de 3 blocos",
         "players": false
-      }
+      },
+      "pose": "aim",
+      "pose_ticks": 18
     },
     {
       "id": "temporal_lag",
@@ -66,7 +73,9 @@
         "step": 1,
         "default": 2,
         "label": "infinity.setting.v2d.lag_seconds"
-      }
+      },
+      "pose": "aim",
+      "pose_ticks": 18
     }
   ]
 }

@@ -127,7 +127,9 @@
       ],
       "commands": [],
       "first_tick_commands": [],
-      "last_tick_commands": []
+      "last_tick_commands": [],
+      "pose": "grasp",
+      "pose_ticks": 34
     },
     {
       "id": "soul_possession",
@@ -156,7 +158,9 @@
       ],
       "commands": [],
       "first_tick_commands": [],
-      "last_tick_commands": []
+      "last_tick_commands": [],
+      "pose": "aim",
+      "pose_ticks": 18
     },
     {
       "id": "spectral_army",
@@ -261,7 +265,9 @@
       "aim": true,
       "commands": [],
       "first_tick_commands": [],
-      "last_tick_commands": []
+      "last_tick_commands": [],
+      "pose": "aim",
+      "pose_ticks": 18
     },
     {
       "id": "return_pact",
@@ -289,7 +295,9 @@
       "aim": false,
       "commands": [],
       "first_tick_commands": [],
-      "last_tick_commands": []
+      "last_tick_commands": [],
+      "pose": "slam",
+      "pose_ticks": 22
     },
     {
       "id": "soul_sight",
@@ -324,7 +332,9 @@
       },
       "commands": [],
       "first_tick_commands": [],
-      "last_tick_commands": []
+      "last_tick_commands": [],
+      "pose": "none",
+      "pose_ticks": 0
     },
     {
       "id": "lost_lantern",
@@ -358,7 +368,9 @@
       "aim": true,
       "commands": [],
       "first_tick_commands": [],
-      "last_tick_commands": []
+      "last_tick_commands": [],
+      "pose": "conjure",
+      "pose_ticks": 36
     },
     {
       "id": "gauntlet_veil",
