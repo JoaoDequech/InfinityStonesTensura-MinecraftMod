@@ -377,7 +377,7 @@
       "original_type": "infinity:gauntlet_veil",
       "title": "@ability.infinity.soul_stone.gauntlet_veil.title",
       "description": "@ability.infinity.soul_stone.gauntlet_veil.description",
-      "icon": "infinity:infinity_gauntlet",
+      "icon": "infinity:textures/gui/icon/gauntlet_veil.png",
       "cost": {
         "type": "xp_levels",
         "amount": 0

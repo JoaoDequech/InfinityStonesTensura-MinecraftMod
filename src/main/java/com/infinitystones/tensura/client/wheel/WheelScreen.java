@@ -136,7 +136,8 @@ public final class WheelScreen extends Screen {
 
     private static boolean isGauntletPower(WheelPayloads.Entry e) {
         StoneTree.Node n = node(e);
-        return n != null && com.infinitystones.tensura.skill.GauntletStones.isGauntletPower(n);
+        // the Veil only hides the gauntlet itself, so it lives on the gauntlet page, not on the Soul page
+        return n != null && (com.infinitystones.tensura.skill.GauntletStones.isGauntletPower(n) || "gauntlet_veil".equals(n.id()));
     }
 
     /** Segment offset of the stone ring: with the gauntlet segment first it is centred on the top (north). */
