@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#minecraft:beds",
+    "minecraft:barrel",
+    "minecraft:chest",
+    "minecraft:trapped_chest",
+    "minecraft:bookshelf",
+    "minecraft:chiseled_bookshelf",
+    "minecraft:loom",
+    "minecraft:cartography_table",
+    "minecraft:composter",
+    "#minecraft:wooden_doors"
+  ]
+}

@@ -40,6 +40,8 @@ final class FearState {
 
     // ---- victim side
     static boolean victim, self, flashOn = true;
+    /** 0..1 how close the nearest creature is (1 = on top of you, 0 = 24+ blocks), and how squarely you look at it. */
+    static float near, look;
     static int fog = 50, dark = 85, sky, weather, fear, flags, battery = 100, candles, candlesTotal;
     static long ticks;
 

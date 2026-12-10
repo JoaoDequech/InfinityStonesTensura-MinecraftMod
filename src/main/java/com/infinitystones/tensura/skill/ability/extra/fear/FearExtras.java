@@ -83,10 +83,17 @@ public final class FearExtras {
     }
 
     static void hud(FearLive live, ServerPlayer v, String what, boolean on) {
-        int bit = switch (what) { case "meter" -> FearNet.F_METER; case "fake" -> FearNet.F_FAKE; case "real" -> FearNet.F_REAL; case "blackout" -> FearNet.F_BLACKOUT; default -> 0; };
+        int bit = switch (what) { case "meter" -> FearNet.F_METER; case "fake" -> FearNet.F_FAKE; case "real" -> FearNet.F_REAL; case "blackout" -> FearNet.F_BLACKOUT; case "unlimited" -> FearNet.F_UNLIMITED; default -> 0; };
         if (bit == 0) return;
         if (on) live.hud |= bit; else live.hud &= ~bit;
-        if (bit == FearNet.F_REAL) { if (on) placeCandles(live, v); else clearCandles(live, v.serverLevel()); }
+        if (bit == FearNet.F_REAL) {
+            if (on) { live.unlimited = false; live.hud &= ~FearNet.F_UNLIMITED; placeCandles(live, v); } else clearCandles(live, v.serverLevel());
+        }
+        // "no limits": no objective and no safety net; the victim suffers until released (user 09/12)
+        if (bit == FearNet.F_UNLIMITED) {
+            live.unlimited = on;
+            if (on) { live.hud &= ~FearNet.F_REAL; clearCandles(live, v.serverLevel()); }
+        }
     }
 
     // ------------------------------------------------------------------ real escape objective: light the candles
@@ -126,6 +133,7 @@ public final class FearExtras {
 
     /** Caught by the creature: the most recently lit seal goes out (partial progress is kept). */
     static void blowOutOne(FearLive live, ServerLevel l) {
+        live.exit = null;                                     // caught on the run: the way out closes until the seal burns again
         for (int i = live.candles.size() - 1; i >= 0; i--) {
             BlockPos p = live.candles.get(i);
             BlockState s = l.getBlockState(p);
@@ -139,6 +147,7 @@ public final class FearExtras {
     }
 
     static void clearCandles(FearLive live, ServerLevel l) {
+        live.exit = null;
         for (BlockPos p : live.candles) if (l.getBlockState(p).is(Blocks.CANDLE)) l.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
         live.candles.clear();
         live.lit = 0;
@@ -157,7 +166,34 @@ public final class FearExtras {
         p.level().playSound(null, e.getPos(), SoundEvents.FIRECHARGE_USE, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 0.8F);
         live.lit++;
         live.scare(-6F);
-        if (live.lit >= live.candles.size()) {
+        if (live.lit >= live.candles.size()) openExit(live, p);
+    }
+
+    /** Every seal lit: the way out opens at the seal farthest from the victim, and every creature hunts. */
+    static void openExit(FearLive live, ServerPlayer p) {
+        BlockPos far = null;
+        for (BlockPos c : live.candles) if (far == null || c.distSqr(p.blockPosition()) > far.distSqr(p.blockPosition())) far = c;
+        live.exit = far == null ? p.blockPosition() : far;
+        ServerLevel l = p.serverLevel();
+        l.playSound(null, p.blockPosition(), SoundEvents.END_PORTAL_SPAWN, net.minecraft.sounds.SoundSource.HOSTILE, 0.8F, 0.6F);
+        p.displayClientMessage(Component.translatable("infinity.fear.exit_open"), true);
+        FearApi.Creatures cr = FearApi.creatures();
+        if (cr != null) { cr.setMode(p.getUUID(), null, FearApi.HUNT); live.hunt = true; }
+    }
+
+    @SubscribeEvent
+    public static void exitTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || p.tickCount % 5 != 0) return;
+        FearLive live = FearSessions.LIVE.get(p.getUUID());
+        if (live == null || live.exit == null) return;
+        ServerLevel l = p.serverLevel();
+        BlockPos x = live.exit;
+        // a pale column of light over the way out, visible across the scene
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, x.getX() + 0.5, x.getY() + 1.5, x.getZ() + 0.5, 6, 0.15, 1.4, 0.15, 0.01);
+        l.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, x.getX() + 0.5, x.getY() + 0.3, x.getZ() + 0.5, 3, 0.4, 0.05, 0.4, 0.01);
+        if (p.tickCount % 40 == 0) p.displayClientMessage(Component.translatable("infinity.fear.exit_run", (int) Math.sqrt(x.distSqr(p.blockPosition()))), true);
+        if (p.blockPosition().distSqr(x) <= 4) {
+            live.exit = null;
             ServerPlayer c = p.server.getPlayerList().getPlayer(live.caster);
             if (c != null) c.displayClientMessage(Component.translatable("infinity.fear.escaped", p.getDisplayName()), true);
             FearSessions.release(p.server, p.getUUID(), true);

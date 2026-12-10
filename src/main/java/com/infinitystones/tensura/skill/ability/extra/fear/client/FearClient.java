@@ -226,11 +226,32 @@ public final class FearClient {
         if (FearState.wake.on() && (FearState.wake.total - FearState.wake.left) % 42 == 4) {
             sound(SoundEvents.PLAYER_BREATH, 0.55F, 0.95F);
         }
-        if (FearState.victim && mc.level.dimension() == FearRealm.DIM && FearState.fear > 15 && FearState.enter.left == 0) {
-            float bpm = 62 + FearState.fear * 0.9F;
+        proximity(mc);
+        if (FearState.victim && mc.level.dimension() == FearRealm.DIM && (FearState.fear > 15 || FearState.near > 0.15F) && FearState.enter.left == 0) {
+            float bpm = 62 + FearState.fear * 0.9F + FearState.near * 90F;
             if (FearState.ticks - lastBeat > 1200F / bpm) { lastBeat = FearState.ticks; sound(SoundEvents.WARDEN_HEARTBEAT, 0.4F + FearState.fear / 250F, 1F); }
         }
         if (FearState.victim && FearState.battery <= 0) FearState.flashOn = false;
+    }
+
+    /** Tension cues: closeness and gaze to the nearest creature, eased so the cues swell and fade instead of popping. */
+    private static void proximity(Minecraft mc) {
+        float n = 0, l = 0;
+        if (FearState.victim && mc.player != null && mc.level.dimension() == FearRealm.DIM) {
+            var eye = mc.player.getEyePosition();
+            var view = mc.player.getViewVector(1F);
+            for (var en : mc.level.getEntitiesOfClass(com.infinitystones.tensura.skill.ability.extra.fear.mob.FearEntity.class, mc.player.getBoundingBox().inflate(24))) {
+                if (en.isInvisible()) continue;
+                var to = en.getBoundingBox().getCenter().subtract(eye);
+                double d = to.length();
+                n = Math.max(n, (float) (1 - d / 24));
+                if (mc.player.hasLineOfSight(en)) l = Math.max(l, (float) Mth.clamp((view.dot(to.normalize()) - 0.9) * 10, 0, 1) * (float) (1 - d / 32));
+            }
+        }
+        FearState.near += (n - FearState.near) * 0.12F;
+        FearState.look += (l - FearState.look) * 0.2F;
+        // a creature close by makes the torch stutter
+        if (FearState.near > 0.55F && FearState.flashOn && mc.level.random.nextFloat() < (FearState.near - 0.55F) * 0.25F) FearState.flick.set(4 + mc.level.random.nextInt(6));
     }
 
     @SubscribeEvent

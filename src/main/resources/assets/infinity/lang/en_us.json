@@ -2614,5 +2614,8 @@
     "infinity.ponder.phase_chute.text_1": "The Phase Chute faces into a wall and sends items through it, up to 8 blocks deep",
     "infinity.ponder.phase_chute.text_2": "They come out in the first inventory behind the wall, or drop into the first open space past it",
     "infinity.ponder.phase_chute.text_3": "Feed it by hand, funnel, chute or belt. 1 Aether Dust carries 64 items",
-    "infinity.ponder.phase_chute.text_4": "A Reality Stone seated nearby pays for all of it"
+    "infinity.ponder.phase_chute.text_4": "A Reality Stone seated nearby pays for all of it",
+    "infinity.fear.ui.hud.unlimited": "No limits (no objective, no mercy)",
+    "infinity.fear.exit_open": "Every seal burns. The way out is open: RUN!",
+    "infinity.fear.exit_run": "The way out: %s blocks"
 }

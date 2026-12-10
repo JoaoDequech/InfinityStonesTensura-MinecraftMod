@@ -28,6 +28,8 @@ final class FearLive {
     int hud = FearNet.F_METER;
     final List<BlockPos> candles = new ArrayList<>();
     int lit;
+    /** Fear v2: set once every seal is lit; the victim must run to it to get out. */
+    BlockPos exit;
     final FearRecorder rec = new FearRecorder();
 
     // self-experience mode

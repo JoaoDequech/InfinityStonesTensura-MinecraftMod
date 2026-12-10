@@ -37,7 +37,7 @@ public final class FearNet {
             VOICE = 18, BATTERY = 19, HUD = 20, INVITE = 21, ACCEPT = 22, DECLINE = 23, JOIN = 24, SPLIT = 25, REPLAY = 26, KICK_AUDIENCE = 27,
             PRESET_DELETE = 29, SELF_ENTER = 30, BOOTH = 31;
     /** Victim HUD options (Env flags). */
-    public static final int F_FROZEN = 1, F_METER = 2, F_FAKE = 4, F_REAL = 8, F_BLACKOUT = 16;
+    public static final int F_FROZEN = 1, F_METER = 2, F_FAKE = 4, F_REAL = 8, F_BLACKOUT = 16, F_UNLIMITED = 32;
 
     public record Event(int kind, int seed, int a, int b, double x, double y, double z, String s) implements CustomPacketPayload {
         public static final Type<Event> TYPE = new Type<>(InfinityStones.id("fear_event"));

@@ -238,6 +238,7 @@ final class ControlRoomScreen extends FearUi {
         g.btn(t("hud.fake"), (hud & FearNet.F_FAKE) != 0, () -> cmd(FearNet.HUD, "fake", (hud & FearNet.F_FAKE) != 0 ? 0 : 1));
         g.btn(t("hud.real"), (hud & FearNet.F_REAL) != 0, () -> cmd(FearNet.HUD, "real", (hud & FearNet.F_REAL) != 0 ? 0 : 1));
         g.btn(t("hud.blackout"), (hud & FearNet.F_BLACKOUT) != 0, () -> cmd(FearNet.HUD, "blackout", (hud & FearNet.F_BLACKOUT) != 0 ? 0 : 1));
+        g.btn(t("hud.unlimited"), (hud & FearNet.F_UNLIMITED) != 0, () -> cmd(FearNet.HUD, "unlimited", (hud & FearNet.F_UNLIMITED) != 0 ? 0 : 1)).danger = true;
         g.title("battery");
         g.btn(t("battery.kill"), false, () -> cmd(FearNet.BATTERY, "", 0)).danger = true;
         g.btn(t("battery.drain"), false, () -> cmd(FearNet.BATTERY, "", 1));
@@ -325,6 +326,7 @@ final class ControlRoomScreen extends FearUi {
         g.btn(t("hud.fake"), (hud & FearNet.F_FAKE) != 0, () -> { draft.putInt("hud", draft.getInt("hud") ^ FearNet.F_FAKE); rebuild(); });
         g.btn(t("hud.real"), (hud & FearNet.F_REAL) != 0, () -> { draft.putInt("hud", draft.getInt("hud") ^ FearNet.F_REAL); rebuild(); });
         g.btn(t("hud.blackout"), (hud & FearNet.F_BLACKOUT) != 0, () -> { draft.putInt("hud", draft.getInt("hud") ^ FearNet.F_BLACKOUT); rebuild(); });
+        g.btn(t("hud.unlimited"), (hud & FearNet.F_UNLIMITED) != 0, () -> { draft.putInt("hud", draft.getInt("hud") ^ FearNet.F_UNLIMITED); rebuild(); }).danger = true;
         g.title("tuning");
         // dials for intensity and frequency (danger-level controls)
         dial(g.x0, g.y, 56, t("intensity"), 0, 100, draft.getInt("intensity"), v -> draft.putInt("intensity", v));

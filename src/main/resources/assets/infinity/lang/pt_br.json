@@ -2054,5 +2054,8 @@
     "subtitles.infinity.machine.form_lathe_loop": "Torno das Formas gira",
     "subtitles.infinity.machine.form_lathe_cut": "Torno das Formas corta",
     "block.infinity.phase_chute": "Calha de Fase",
-    "subtitles.infinity.machine.phase_chute_pass": "Item atravessa a parede"
+    "subtitles.infinity.machine.phase_chute_pass": "Item atravessa a parede",
+    "infinity.fear.ui.hud.unlimited": "Sem limites (sem objetivo, sem piedade)",
+    "infinity.fear.exit_open": "Todos os selos queimam. A saída se abriu: CORRA!",
+    "infinity.fear.exit_run": "A saída: %s blocos"
 }

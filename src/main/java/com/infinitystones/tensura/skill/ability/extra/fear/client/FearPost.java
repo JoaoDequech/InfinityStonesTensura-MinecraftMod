@@ -24,6 +24,13 @@ final class FearPost {
         float dist = FearState.pulse.rem(pt) * 0.8F + FearState.lava.rem(pt) * 0.9F + (FearState.voidFall.on() ? 0.7F : 0F) + FearState.tear.rem(pt) + (FearState.enter.on() ? FearState.enter.p(pt) : 0F) + FearState.fear / 400F;
         float grain = 0.18F + FearState.fear / 220F + FearState.jump.rem(pt);
         float vig = 0.35F + FearState.fear / 250F;
+        // tension: close = trembling vignette and wobble; looking at it = colour tearing
+        float tremble = 0.5F + 0.5F * net.minecraft.util.Mth.sin(t * 9F) * net.minecraft.util.Mth.sin(t * 13.7F);
+        ab += FearState.near * 0.9F + FearState.look * 1.4F;
+        dist += FearState.near * FearState.near * 0.35F + FearState.look * 0.25F;
+        vig += FearState.near * (0.18F + 0.12F * tremble);
+        var me = Minecraft.getInstance().player;
+        if (me != null && me.isCrouching() && me.getAirSupply() < me.getMaxAirSupply()) vig += 0.25F;   // holding breath: the world narrows
         if (chain == null) {
             try {
                 chain = new PostChain(mc.getTextureManager(), mc.getResourceManager(), mc.getMainRenderTarget(), InfinityStones.id("shaders/post/fear_fx.json"));

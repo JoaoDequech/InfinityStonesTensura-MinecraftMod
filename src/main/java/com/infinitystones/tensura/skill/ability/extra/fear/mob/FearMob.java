@@ -257,6 +257,11 @@ public final class FearMob extends FearEntity {
 
     private void chase(ServerPlayer v, double d) {
         huntTicks++;
+        if (d > 2.5 && com.infinitystones.tensura.skill.ability.extra.fear.FearHide.hidden(v)) {
+            stand(); act(A_STARE);
+            if (random.nextInt(60) == 0) setPhase(Phase.VANISH, 26);   // gives up the search and goes round again
+            return;
+        }
         if (kind.freezeObserved && obs && d > 3) { stand(); act(A_FROZEN); return; }
         act(A_IDLE);
         speed(kind.chase * (kind.freezeObserved ? 1.5 : 1));
