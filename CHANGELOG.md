@@ -1,5 +1,66 @@
 # Changelog
 
+## 1.2.0
+The guardians update! Each Infinity Stone now has a guardian boss and a temple of its own. The gauntlet gets its legendary Snap, powers look like a movie, and Create players get a whole Space machine line. 💎⚔️🎬
+
+### Highlights
+- **Stone guardians:** five new bosses, each in its own temple, each guarding its stone.
+- **The Snap:** hold to charge the full Infinity Gauntlet, release to snap... and watch what happens.
+- **Cinematic powers:** new effects, sounds and body poses for the abilities.
+- **Create: Space line:** machines, Void Dust, unlimited storage and the Fold Ring that sends trains between dimensions.
+
+### Stone guardians (bosses)
+- **Titan of Magma and Chains** (Power Stone) in the Titan Forge.
+- **Clockmaker** (Time Stone) in the Horologium.
+- **Rift Warden** (Space Stone) in the Hall of the Far Shore.
+- **Crimson Weaver** (Reality Stone) in the Weaver's Loom.
+- **Whispering Oracle** (Mind Stone) in the Whispering Gallery.
+- Each one is summoned with its own ritual, has its own attacks, voice lines with subtitles, sound design, boss bar and camera scenes for the entrance and the death.
+- The stone drops on the first victory; the ritual can summon the guardian again afterwards.
+- Chain and cloth physics on the boss models.
+
+### Hollow Warden
+- Its body now sits on a throne: offer at the altar with a right-click and the throne rises.
+- The Infinity Gauntlet is taken from the Warden's hand after the fight.
+- New sound theme, and the death-scene camera no longer clips into walls.
+
+### Infinity Gauntlet
+- **The Snap:** with all six stones, hold to charge (the fist closes and the stones orbit), release to snap. Right-click cancels. After a Snap the arm is burned for one Minecraft day (20 minutes); the other gauntlet powers keep working.
+- Everyone nearby sees your gauntlet glow, flash and gesture when you use it.
+- **Residue:** stones now earn residue, stored inside each stone; take or store it from the gems screen. Residue is the currency of the stone machines.
+- An endgame crafting recipe for the gauntlet, as a (very hard) alternative to defeating the boss.
+- New "Gauntlet Veil" switch on the gauntlet page of the power wheel, to hide the gauntlet.
+
+### Abilities
+- Movie-style effects: glowing beams, energy bolts, liquid ribbons, portals, psychic waves, time gyroscopes and stone signatures.
+- Designed sounds for the new effects.
+- Your character now strikes a pose for every power (aim, sky, slam, push, conjure…), in first and third person.
+- A message tells you when an aimed ability finds no target.
+- Weaker Space, Power and Time abilities have a clearer first second.
+- Clearer descriptions for 21 abilities.
+
+### Skill tree
+- Unlock a node with a second click.
+- Attunement keeps every bought node.
+
+### Fear Dimension
+- New hand-built mansion scene with five seals to break as the escape objective.
+- Hiding spots where you hold your breath, tension cues when the creature is near.
+- The creature hunts by default; getting caught is a jumpscare that breaks a seal instead of ending the scene.
+- Cinematic darkness instead of a black screen; the torch lasts twice as long.
+
+### Create (optional)
+- **Space line:** Void Condenser, Void Dust (pipeable like a fluid), Stone Socket, Fold Port.
+- **Space Tank and Space Vault:** Create multiblocks with unlimited storage, horizontal and vertical variants, and a shared storage key.
+- **Fold Ring:** a ring portal from 5x5 to 15x15 that lets trains cross between dimensions, with its own ripple and chime.
+- Ponder scenes and JEI pages for the whole line.
+- Creative tabs split into sections.
+
+### Fixes
+- Temples no longer spawn over the sea, and flooded halls are dried.
+- Film cameras never end a shot inside a block.
+- Missing item names and sound subtitles were added.
+
 ## 1.1.2
 A fix for creating new worlds.
 
