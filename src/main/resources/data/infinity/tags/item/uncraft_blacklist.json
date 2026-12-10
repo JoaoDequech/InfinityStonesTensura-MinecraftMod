@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "#c:shulker_boxes",
+    {
+      "id": "minecraft:bundle",
+      "required": false
+    },
+    {
+      "id": "minecraft:written_book",
+      "required": false
+    },
+    "minecraft:knowledge_book",
+    {
+      "id": "minecraft:filled_map",
+      "required": false
+    },
+    "infinity:uncrafter"
+  ]
+}

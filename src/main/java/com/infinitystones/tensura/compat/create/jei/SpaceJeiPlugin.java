@@ -63,6 +63,8 @@ public class SpaceJeiPlugin implements IModPlugin {
         info(reg, CreateBlocks.AETHER_DISTILLER_ITEM.get().getDefaultInstance(), "aether_distiller");
         info(reg, CreateItems.AETHER_DUST.get().getDefaultInstance(), "aether_dust");
         info(reg, CreateBlocks.REALITY_FAN_ITEM.get().getDefaultInstance(), "reality_fan");
+        info(reg, CreateBlocks.UNCRAFTER_ITEM.get().getDefaultInstance(), "uncrafter");
+        info(reg, CreateItems.UNWEAVING_CORE.get().getDefaultInstance(), "unweaving_core");
     }
 
     private static void info(IRecipeRegistration reg, ItemStack st, String key) {

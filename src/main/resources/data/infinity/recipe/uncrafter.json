@@ -1,0 +1,45 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "key": {
+    "S": {
+      "item": "infinity:crimson_sheet"
+    },
+    "G": {
+      "item": "minecraft:tinted_glass"
+    },
+    "U": {
+      "item": "infinity:unweaving_core"
+    },
+    "C": {
+      "item": "infinity:crimson_casing"
+    },
+    "M": {
+      "item": "infinity:reality_mechanism"
+    },
+    "A": {
+      "item": "create:mechanical_crafter"
+    },
+    "H": {
+      "item": "create:shaft"
+    }
+  },
+  "pattern": [
+    "SAAAS",
+    "GMUMG",
+    "GCCCG",
+    " SHS "
+  ],
+  "result": {
+    "count": 1,
+    "id": "infinity:uncrafter"
+  },
+  "show_notification": true
+}

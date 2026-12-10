@@ -3170,5 +3170,32 @@
       "infinity:machine/reality_fan_catalyst2"
     ],
     "subtitle": "subtitles.infinity.machine.reality_fan_catalyst"
+  },
+  "machine.uncrafter_loop": {
+    "sounds": [
+      "infinity:machine/uncrafter_loop1"
+    ],
+    "subtitle": "subtitles.infinity.machine.uncrafter_loop"
+  },
+  "machine.uncrafter_start": {
+    "sounds": [
+      "infinity:machine/uncrafter_start1",
+      "infinity:machine/uncrafter_start2"
+    ],
+    "subtitle": "subtitles.infinity.machine.uncrafter_start"
+  },
+  "machine.uncrafter_shatter": {
+    "sounds": [
+      "infinity:machine/uncrafter_shatter1",
+      "infinity:machine/uncrafter_shatter2"
+    ],
+    "subtitle": "subtitles.infinity.machine.uncrafter_shatter"
+  },
+  "machine.uncrafter_done": {
+    "sounds": [
+      "infinity:machine/uncrafter_done1",
+      "infinity:machine/uncrafter_done2"
+    ],
+    "subtitle": "subtitles.infinity.machine.uncrafter_done"
   }
 }

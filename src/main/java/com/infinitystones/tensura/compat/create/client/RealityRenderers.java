@@ -2,6 +2,7 @@ package com.infinitystones.tensura.compat.create.client;
 
 import com.infinitystones.tensura.compat.create.reality.AetherDistillerBlockEntity;
 import com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity;
+import com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
@@ -112,6 +113,116 @@ public final class RealityRenderers {
                 float edge = (float) Math.min(1, Math.min(h, 1 - h) * 6);
                 SocketLinkFx.flare(vc, m, p, cam.getLeftVector(), cam.getUpVector(), 0.02F + 0.015F * tw, PALE, (0.4F + 0.5F * boil) * tw * edge);
             }
+        }
+    }
+
+    /**
+     * The Uncrafter's show, one job from 0 to 1:
+     * wind-up (0-.45): the item rises in the glass, spins faster and faster, the arms and four Aether ribbons tighten on it;
+     * break (.45-.55): a crimson flash, the item is gone (the shatter sound plays on the client);
+     * unravel (.5-.85): its ingredients fly out of the light up to a ghost crafting grid drawn over the block, each into the
+     * cell it has in the recipe, trailing ribbons;
+     * settle (.85-1): they hang in the grid, then sink into the machine (the output).
+     */
+    public static final class Uncrafter extends SafeBlockEntityRenderer<UncrafterBlockEntity> {
+        public Uncrafter(BlockEntityRendererProvider.Context c) {}
+
+        private static float clamp01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+        private static float smooth(float v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+
+        @Override
+        protected void renderSafe(UncrafterBlockEntity be, float pt, PoseStack ms, MultiBufferSource buf, int light, int overlay) {
+            var level = be.getLevel();
+            if (level == null) return;
+            SpaceRenderers.shaftBelow(be, ms, buf, light);
+            float rpm = be.getSpeed() != 0 ? be.getSpeed() : be.socketPowered() ? 32 : 0;
+            float p = be.phase(pt);
+            float ang = SpaceRenderers.angle(be, rpm, pt);
+            CachedBuffers.partial(SpacePartials.UNCRAFTER_RING, be.getBlockState()).center().rotateY(ang).uncenter()
+                    .light(light).renderInto(ms, buf.getBuffer(RenderType.solid()));
+            float grip = p < 0 ? 0 : p < 0.45F ? smooth(p / 0.45F) : p < 0.6F ? 1 - smooth((p - 0.45F) / 0.15F) : 0;
+            CachedBuffers.partial(SpacePartials.UNCRAFTER_ARMS, be.getBlockState()).center().rotateY(-ang * 0.5F - grip * 30 * DEG).uncenter()
+                    .light(SpaceRenderers.glow(light)).renderInto(ms, buf.getBuffer(RenderType.cutoutMipped()));
+            float t = level.getGameTime() + pt;
+            var ir = Minecraft.getInstance().getItemRenderer();
+            int glow = SpaceRenderers.glow(light);
+            if (p < 0) {
+                if (!be.input().isEmpty()) item(ms, buf, ir, be.input(), level, 0.5, 0.48, 0.5, 0.38F, t * 1.5F, light, overlay);
+                return;
+            }
+            Hum.ensure(be.getBlockPos(), RealitySounds.UNCRAFTER_LOOP.get(), 0.45F, b -> b instanceof UncrafterBlockEntity u && u.running());
+            var cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            Vec3 camLocal = cam.getPosition().subtract(Vec3.atLowerCornerOf(be.getBlockPos()));
+            org.joml.Matrix4f m = ms.last().pose();
+            Vec3 core = new Vec3(0.5, 0.42 + 0.2 * smooth(p / 0.45F), 0.5);
+            // wind-up: the item spins up and shivers, ribbons from the arm tips coil onto it
+            if (p < 0.5F) {
+                float a = clamp01(p / 0.45F);
+                float spin = t * (3 + 40 * a * a);
+                float shake = a > 0.75F ? (a - 0.75F) * 0.04F : 0;
+                float scale = 0.42F * (p < 0.45F ? 1 : 1 - smooth((p - 0.45F) / 0.05F));
+                item(ms, buf, ir, be.job(), level, core.x + Mth.sin(t * 3.1F) * shake, core.y, core.z + Mth.cos(t * 2.7F) * shake, scale, spin, glow, overlay);
+                var vc = buf.getBuffer(RenderType.lightning());
+                for (int k = 0; k < 4; k++) {
+                    double base = k * Math.PI / 2 - ang + grip * 0.5;
+                    Vec3 tip = new Vec3(0.5 + Math.cos(base) * 0.3, 0.6, 0.5 + Math.sin(base) * 0.3);
+                    Vec3 prev = tip;
+                    int seg = 12;
+                    for (int i = 1; i <= seg; i++) {
+                        double u = i / (double) seg;
+                        double r = 0.3 * (1 - u) + 0.04;
+                        double aa = base + u * Math.PI * (1.5 + 2 * a) + t * 0.2;
+                        Vec3 q = new Vec3(0.5 + Math.cos(aa) * r, tip.y + (core.y - tip.y) * u, 0.5 + Math.sin(aa) * r);
+                        float f = (float) Math.min(1, Math.min(u, 1 - u) * 5 + 0.2);
+                        SocketLinkFx.ribbon(vc, m, camLocal, prev, q, 0.012F + 0.01F * a, CRIMSON, (0.2F + 0.6F * a) * f);
+                        prev = q;
+                    }
+                }
+            }
+            // break: the flash that eats the item
+            if (p > 0.42F && p < 0.62F) {
+                float f = 1 - Math.abs(p - 0.5F) / 0.12F;
+                var vc = buf.getBuffer(RenderType.lightning());
+                SocketLinkFx.flare(vc, m, core, cam.getLeftVector(), cam.getUpVector(), 0.12F + 0.4F * f, CRIMSON, 0.8F * f);
+                SocketLinkFx.flare(vc, m, core, cam.getLeftVector(), cam.getUpVector(), 0.06F + 0.18F * f, PALE, 0.9F * f);
+            }
+            // unravel + settle: ingredients to their cells of a ghost grid over the block, then down into it
+            if (p >= 0.5F) {
+                float grid = smooth((p - 0.5F) / 0.1F) * (1 - smooth((p - 0.9F) / 0.1F));
+                double gy = 1.22;
+                var vc = buf.getBuffer(RenderType.lightning());
+                if (grid > 0.01F) for (int i = 0; i < 4; i++) {
+                    double o = -0.435 + i * 0.29;
+                    SocketLinkFx.ribbon(vc, m, camLocal, new Vec3(0.065, gy, 0.5 + o), new Vec3(0.935, gy, 0.5 + o), 0.008F, CRIMSON, 0.55F * grid);
+                    SocketLinkFx.ribbon(vc, m, camLocal, new Vec3(0.5 + o, gy, 0.065), new Vec3(0.5 + o, gy, 0.935), 0.008F, CRIMSON, 0.55F * grid);
+                }
+                var plan = be.plan();
+                for (int i = 0; i < 9; i++) {
+                    var st = plan.get(i);
+                    if (st.isEmpty()) continue;
+                    float delay = i * 0.012F;
+                    float fly = smooth((p - 0.5F - delay) / 0.22F);
+                    float sink = smooth((p - 0.9F) / 0.1F);
+                    if (fly <= 0) continue;
+                    Vec3 cell = new Vec3(0.5 + (i % 3 - 1) * 0.29, gy + 0.08, 0.5 + (i / 3 - 1) * 0.29);
+                    double arc = Math.sin(fly * Math.PI) * 0.25;
+                    Vec3 pos = core.add(cell.subtract(core).scale(fly)).add(0, arc, 0);
+                    pos = new Vec3(pos.x, pos.y + Math.sin(t * 0.15 + i) * 0.015 - sink * (pos.y - 0.9), pos.z);
+                    if (fly < 0.98F) SocketLinkFx.ribbon(vc, m, camLocal, core, pos, 0.01F, CRIMSON, 0.5F * (1 - fly));
+                    float sc = 0.24F * fly * (1 - sink);
+                    if (sc > 0.01F) item(ms, buf, ir, st, level, pos.x, pos.y, pos.z, sc, t * 2 + i * 40, glow, overlay);
+                }
+            }
+        }
+
+        private static void item(PoseStack ms, MultiBufferSource buf, net.minecraft.client.renderer.entity.ItemRenderer ir, net.minecraft.world.item.ItemStack st,
+                                 net.minecraft.world.level.Level level, double x, double y, double z, float scale, float spinDeg, int light, int overlay) {
+            ms.pushPose();
+            ms.translate(x, y, z);
+            ms.mulPose(com.mojang.math.Axis.YP.rotationDegrees(spinDeg));
+            ms.scale(scale, scale, scale);
+            ir.renderStatic(st, ItemDisplayContext.FIXED, light, overlay, ms, buf, level, 0);
+            ms.popPose();
         }
     }
 

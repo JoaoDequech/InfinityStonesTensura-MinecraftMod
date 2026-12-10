@@ -44,6 +44,12 @@ public final class CreateMachineBlockEntities {
                     CreateBlocks.AETHER_DISTILLER.get()).build(null));
 
     @SuppressWarnings("ConstantConditions")
+    public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity>> UNCRAFTER =
+            BLOCK_ENTITY_TYPES.register("uncrafter", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity>of(
+                    (pos, state) -> new com.infinitystones.tensura.compat.create.reality.UncrafterBlockEntity(CreateMachineBlockEntities.UNCRAFTER.get(), pos, state),
+                    CreateBlocks.UNCRAFTER.get()).build(null));
+
+    @SuppressWarnings("ConstantConditions")
     public static final Supplier<BlockEntityType<com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity>> REALITY_FAN =
             BLOCK_ENTITY_TYPES.register("reality_fan", () -> BlockEntityType.Builder.<com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity>of(
                     (pos, state) -> new com.infinitystones.tensura.compat.create.reality.RealityFanBlockEntity(CreateMachineBlockEntities.REALITY_FAN.get(), pos, state),

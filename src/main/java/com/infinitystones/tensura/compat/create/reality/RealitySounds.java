@@ -14,6 +14,10 @@ public final class RealitySounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DISTILLER_FEED = reg("machine.aether_distiller_feed");
     public static final DeferredHolder<SoundEvent, SoundEvent> FAN_LOOP = reg("machine.reality_fan_loop");
     public static final DeferredHolder<SoundEvent, SoundEvent> FAN_CATALYST = reg("machine.reality_fan_catalyst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> UNCRAFTER_LOOP = reg("machine.uncrafter_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> UNCRAFTER_START = reg("machine.uncrafter_start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> UNCRAFTER_SHATTER = reg("machine.uncrafter_shatter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> UNCRAFTER_DONE = reg("machine.uncrafter_done");
 
     private static DeferredHolder<SoundEvent, SoundEvent> reg(String id) {
         return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(InfinityStones.id(id)));

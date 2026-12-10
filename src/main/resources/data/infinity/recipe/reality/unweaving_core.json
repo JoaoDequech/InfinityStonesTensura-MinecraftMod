@@ -1,0 +1,95 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "item": "minecraft:crafter"
+  },
+  "loops": 3,
+  "results": [
+    {
+      "chance": 100.0,
+      "id": "infinity:unweaving_core"
+    },
+    {
+      "chance": 5.0,
+      "id": "infinity:reality_lens"
+    },
+    {
+      "chance": 3.0,
+      "id": "minecraft:crafter"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:incomplete_unweaving_core"
+        },
+        {
+          "item": "infinity:reality_mechanism"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:incomplete_unweaving_core"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "infinity:incomplete_unweaving_core"
+        },
+        {
+          "item": "infinity:reality_lens"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:incomplete_unweaving_core"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "infinity:incomplete_unweaving_core"
+        },
+        {
+          "type": "neoforge:single",
+          "amount": 250,
+          "fluid": "infinity:aether_dust"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:incomplete_unweaving_core"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "infinity:incomplete_unweaving_core"
+        }
+      ],
+      "results": [
+        {
+          "id": "infinity:incomplete_unweaving_core"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "infinity:incomplete_unweaving_core"
+  }
+}

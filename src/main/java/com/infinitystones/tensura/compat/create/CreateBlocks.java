@@ -75,10 +75,16 @@ public final class CreateBlocks {
             () -> new com.infinitystones.tensura.compat.create.reality.RealityFanBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .sound(SoundType.METAL).strength(2.5F, 6.0F).noOcclusion().lightLevel(s -> 4)));
     public static final DeferredItem<BlockItem> REALITY_FAN_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("reality_fan", REALITY_FAN);
+    public static final DeferredBlock<com.infinitystones.tensura.compat.create.reality.UncrafterBlock> UNCRAFTER = BLOCKS.register("uncrafter",
+            () -> new com.infinitystones.tensura.compat.create.reality.UncrafterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+                    .sound(SoundType.METAL).strength(3.0F, 6.0F).noOcclusion().lightLevel(s -> 6)));
+    public static final DeferredItem<BlockItem> UNCRAFTER_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("uncrafter", UNCRAFTER);
     public static final DeferredBlock<Block> CRIMSON_CASING = BLOCKS.registerSimpleBlock("crimson_casing",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).sound(SoundType.NETHERITE_BLOCK).strength(2.0F, 6.0F));
     public static final DeferredItem<BlockItem> CRIMSON_CASING_ITEM = BLOCK_ITEMS.registerSimpleBlockItem("crimson_casing", CRIMSON_CASING);
     /** Half-built Reality Mechanism on the sequenced assembly belt. */
+    public static final DeferredItem<Item> INCOMPLETE_UNWEAVING_CORE = BLOCK_ITEMS.register("incomplete_unweaving_core",
+            () -> new com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem(new Item.Properties()));
     public static final DeferredItem<Item> INCOMPLETE_REALITY_MECHANISM = BLOCK_ITEMS.register("incomplete_reality_mechanism",
             () -> new com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem(new Item.Properties()));
 

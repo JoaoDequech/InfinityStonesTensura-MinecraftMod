@@ -33,6 +33,7 @@ public final class CreateItems {
     public static final DeferredItem<Item> CRIMSON_SHEET = ITEMS.register("crimson_sheet", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> AETHER_PANE = ITEMS.register("aether_pane", () -> new Item(new Item.Properties().stacksTo(64)));
     public static final DeferredItem<Item> REALITY_LENS = ITEMS.register("reality_lens", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> UNWEAVING_CORE = ITEMS.register("unweaving_core", () -> new Item(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> REALITY_MECHANISM = ITEMS.register("reality_mechanism", () -> new Item(new Item.Properties().stacksTo(64).rarity(Rarity.RARE)));
 
     private CreateItems() {}
