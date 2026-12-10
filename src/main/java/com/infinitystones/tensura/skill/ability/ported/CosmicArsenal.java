@@ -255,10 +255,19 @@ public final class CosmicArsenal implements Ported {
         }
     }
 
+    /**
+     * A fan of fragments behind and above the caster's shoulders (never in front of the eyes, so they stay out of the
+     * first-person camera and fire over the head): spread over 200 degrees of the back arc, two rows, slow sway.
+     */
     private static Vec3 fragmentPosition(LivingEntity caster, int index, int elapsed, int fragments) {
-        double angle = Math.PI * 2D * index / fragments + elapsed * 0.075D;
-        double radius = 1.05D + (index % 2) * 0.18D;
-        double height = caster.getEyeY() - 0.12D + Math.sin(angle * 2D + index) * 0.28D;
+        double yaw = Math.toRadians(caster.getYRot());
+        double back = yaw + Math.PI / 2D + Math.PI;                 // direction behind the caster, in x/z angle terms
+        double u = fragments <= 1 ? 0.5D : index / (double) (fragments - 1);
+        double angle = back + (u - 0.5D) * Math.toRadians(200) + Math.sin(elapsed * 0.05D + index) * 0.06D;
+        int row = index % 2;
+        double radius = 1.55D + row * 0.35D;
+        double height = caster.getEyeY() + 0.55D + row * 0.45D + Math.sin(elapsed * 0.08D + index * 1.7D) * 0.12D
+                + (1 - Math.abs(u - 0.5D) * 2D) * 0.35D;             // the fan peaks behind the head
         return new Vec3(caster.getX() + Math.cos(angle) * radius, height, caster.getZ() + Math.sin(angle) * radius);
     }
 }
