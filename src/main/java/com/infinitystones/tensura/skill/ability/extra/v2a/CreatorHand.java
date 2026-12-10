@@ -174,6 +174,8 @@ public final class CreatorHand implements Ability {
 
     private static final class Session implements Tasks.Task {
         final ServerPlayer p; final ServerLevel l; final Vec3 ground;
+        /** Where the closed fist's hollow sits, in hand sizes: in front of the knuckles (palm side) and a little up. */
+        static final double HOLLOW_FWD = 0.75, HOLLOW_UP = 0.4;
         final LivingEntity single;
         final int id = V2aNet.newId();
         final int[] circles = new int[8];
@@ -185,16 +187,21 @@ public final class CreatorHand implements Ability {
         double y0, y1;
         boolean releasing, exec, chain;
 
-        Session(ServerPlayer p, ServerLevel l, Vec3 ground, LivingEntity single) {
-            this.p = p; this.l = l; this.ground = ground; this.single = single;
+        Session(ServerPlayer p, ServerLevel l, Vec3 aimGround, LivingEntity single) {
+            this.p = p; this.l = l; this.single = single;
+            // the fist is sized to its prey so the fingers really close around it (chicken: small hand; Warden: huge)
             this.s = single == null ? 9F
-                    : Mth.clamp(7.5F + Math.max(single.getBbHeight() * 0.35F, single.getBbWidth() * 0.6F), 8F, 12F);
+                    : Mth.clamp(Math.max(single.getBbHeight() * 1.5F, single.getBbWidth() * 1.7F), 3.2F, 16F);
+            Vec3 ground = aimGround;
             this.rc = 3.4F * s;
             this.shotYaw = p.getYRot();
             this.dist = 8F + 4.6F * s;
             double dx = p.getX() - ground.x, dz = p.getZ() - ground.z;
             float toCaster = dx * dx + dz * dz < 1 ? (float) Math.toRadians(-p.getYRot() + 180) : (float) Math.atan2(dx, dz);
             this.yaw = toCaster + (float) Math.PI;
+            // a single prey: the hand comes down a little behind it so the hollow of the fist closes right on it
+            if (single != null) ground = ground.add(-Math.sin(yaw) * HOLLOW_FWD * s, 0, -Math.cos(yaw) * HOLLOW_FWD * s);
+            this.ground = ground;
             this.yC = Math.min(l.getMaxBuildHeight() - 6, ground.y + 60 + 4.5 * s);
             this.hoverY = ground.y + 2.7 * s + 0.3;
             this.riseY = Math.min(yC - 14, ground.y + 18 + 3.2 * s);
@@ -220,7 +227,7 @@ public final class CreatorHand implements Ability {
 
         Vec3 centre() {
             double yb = yb();
-            return new Vec3(ground.x + Math.sin(yaw) * 0.85 * s, yb + 1.0 * s, ground.z + Math.cos(yaw) * 0.85 * s);
+            return new Vec3(ground.x + Math.sin(yaw) * HOLLOW_FWD * s, yb + HOLLOW_UP * s, ground.z + Math.cos(yaw) * HOLLOW_FWD * s);
         }
 
         int ready() { return releasing ? 0 : (state == V2aAnim.G_HOLD || state == V2aAnim.G_SQUEEZE) ? 3 : 2; }
@@ -339,8 +346,8 @@ public final class CreatorHand implements Ability {
                             && Math.hypot(e.getX() - ground.x, e.getZ() - ground.z) <= AREA);
             int n = Math.min(found.size(), 64);
             for (int i = 0; i < n; i++) {
-                double ang = i * 2.399963, rr = 0.42 * s * Math.sqrt((i + 0.5) / n);
-                take(found.get(i), new Vec3(Math.cos(ang) * rr, (l.random.nextDouble() - 0.5) * 0.3 * s, Math.sin(ang) * rr));
+                double ang = i * 2.399963, rr = 0.24 * s * Math.sqrt((i + 0.5) / n);
+                take(found.get(i), new Vec3(Math.cos(ang) * rr, (l.random.nextDouble() - 0.5) * 0.15 * s, Math.sin(ang) * rr));
             }
             syncLocks();
         }
@@ -362,7 +369,8 @@ public final class CreatorHand implements Ability {
                 Vec3 tc = c.add(cap.off);
                 Vec3 feet = tc.subtract(0, e.getBbHeight() * 0.5, 0);
                 double d = e.position().distanceTo(feet);
-                if (!closing && d > 1.8) Bits.place(e, feet);
+                // once closed, the prey is pinned in the hollow (strong or AI-driven mobs can't wander out of the palm)
+                if (!closing && d > 0.25) { Bits.place(e, feet); e.fallDistance = 0; }
                 else if (d < 0.35) { Move.set(e, Vec3.ZERO); e.fallDistance = 0; }
                 else Move.steer(e, tc, 0.28, 0.9);
             }
