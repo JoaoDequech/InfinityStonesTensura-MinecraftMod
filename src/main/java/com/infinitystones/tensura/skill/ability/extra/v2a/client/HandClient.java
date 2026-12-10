@@ -229,6 +229,12 @@ public final class HandClient {
         if (mode == 2 && (ready & 1) != 0 && !AimMode.active() && e.getScrollDeltaY() != 0) {
          e.setCanceled(true);
          int dir = e.getScrollDeltaY() > 0 ? 1 : -1;
+         if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) { // Shift + scroll: raise / lower the fist
+             send(dir > 0 ? 3 : 4);
+             heightAt = net.minecraft.Util.getMillis(); heightDir = dir;
+             return;
+         }
+         forceAt = net.minecraft.Util.getMillis();
          force = Mth.clamp(force + dir, 1, 10);
          PacketDistributor.sendToServer(new WheelPayloads.Setting(Stone.POWER.ordinal(), "creator_hand", dir));
          mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 0.8F + 0.08F * force, 0.4F));
@@ -268,22 +274,73 @@ public final class HandClient {
         g.fill(0, h - bar, w, h, 0xFF000000);
     }
 
+    private static long forceAt, heightAt;
+    private static int heightDir;
+
+    /**
+     * The caster's panel: dark glass, gold rim, the power's name, the force gauge (10 = EXECUTE, red and pulsing) and key
+     * chips for what each button does. It slides up when the fist closes.
+     */
     private static void hint(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui) return;
-        int w = g.guiWidth(), h = g.guiHeight(), y = h - 74;
         var font = mc.font;
-        Component line = (ready & 1) != 0 ? Component.translatable("infinity.v2a.hand.hint", force)
-                : Component.translatable("infinity.v2a.hand.hint.wait");
-        int tw = font.width(line);
-        g.fill(w / 2 - tw / 2 - 6, y - 4, w / 2 + tw / 2 + 6, y + 12, 0x88000000);
-        g.drawString(font, line, w / 2 - tw / 2, y, 0xFFE9A8, true);
-        if ((ready & 1) != 0) {
-            int bx = w / 2 - 50;
-            for (int i = 0; i < 10; i++) {
-                int c = i < force ? (i >= 9 ? 0xFFE23B3B : 0xFFF2C14A) : 0x66333333;
-                g.fill(bx + i * 10, y + 15, bx + i * 10 + 8, y + 20, c);
-            }
+        long now = net.minecraft.Util.getMillis();
+        int w = g.guiWidth(), h = g.guiHeight();
+        boolean live = (ready & 1) != 0;
+        int pw = 236, ph = live ? 54 : 26, x0 = w / 2 - pw / 2, y0 = h - 62 - ph;
+        int gold = 0xFFE9C25A, goldDim = 0xFF8C6A2A;
+        // glass + rim + top sheen
+        g.fillGradient(x0, y0, x0 + pw, y0 + ph, 0xD8120D06, 0xE8070503);
+        g.fill(x0 + 1, y0 + 1, x0 + pw - 1, y0 + 2, 0x40FFE7A0);
+        g.renderOutline(x0, y0, pw, ph, goldDim);
+        for (int[] c : new int[][]{{x0, y0}, {x0 + pw - 3, y0}, {x0, y0 + ph - 3}, {x0 + pw - 3, y0 + ph - 3}}) g.fill(c[0], c[1], c[0] + 3, c[1] + 3, gold);
+        // title with the six stones as dots
+        Component title = Component.translatable("ability.infinity.power_stone.creator_hand.title").withStyle(net.minecraft.ChatFormatting.BOLD);
+        g.drawCenteredString(font, title, w / 2, y0 + 5, gold);
+        int[] stones = {0xFFE8C832, 0xFFA43CE6, 0xFF2A9BFF, 0xFFFF2A2A, 0xFFFF8A1A, 0xFF3CE04A};
+        int tw = font.width(title);
+        for (int k = 0; k < 6; k++) {
+            int dx = (k < 3 ? w / 2 - tw / 2 - 30 + k * 8 : w / 2 + tw / 2 + 8 + (k - 3) * 8);
+            float pulse = 0.6F + 0.4F * Mth.sin(now / 300F + k);
+            g.fill(dx, y0 + 7, dx + 4, y0 + 11, (Mth.clamp((int) (255 * pulse), 0, 255) << 24) | (stones[k] & 0xFFFFFF));
+        }
+        if (!live) {
+            g.drawCenteredString(font, Component.translatable("infinity.v2a.hand.hint.wait"), w / 2, y0 + 15, 0xFFB8B0A0);
+            return;
+        }
+        // force gauge (the bar the user liked), 10 = execute
+        float bump = Mth.clamp(1 - (now - forceAt) / 250F, 0, 1);
+        int bx = w / 2 - 74, by = y0 + 20;
+        g.drawString(font, Component.translatable("infinity.v2a.hand.force"), bx - 2 - font.width(Component.translatable("infinity.v2a.hand.force")) + 0, by, 0xFFB8B0A0, false);
+        for (int i = 0; i < 10; i++) {
+            boolean on = i < force;
+            int c = !on ? 0x55333333 : i >= 9 ? 0xFFE23B3B : 0xFFF2C14A;
+            int lift = on && i == force - 1 ? (int) (2 * bump) : 0;
+            g.fill(bx + 4 + i * 13, by + 1 - lift, bx + 4 + i * 13 + 11, by + 7, c);
+            if (on) g.fill(bx + 4 + i * 13, by + 1 - lift, bx + 4 + i * 13 + 11, by + 2 - lift, 0x60FFFFFF);
+        }
+        Component val = force >= 10 ? Component.translatable("infinity.v2a.hand.execute") : Component.literal(force + "/10");
+        int vc = force >= 10 ? ((int) (160 + 95 * (0.5F + 0.5F * Mth.sin(now / 90F))) << 24) | 0xFF4A4A : 0xFFFFE9A8;
+        g.drawString(font, val, bx + 4 + 10 * 13 + 4, by, vc, true);
+        // key chips
+        int cy = y0 + 36;
+        String[][] chips = {{"LMB", "squeeze"}, {"RMB", "release"}, {"\u2195", "force"}, {"\u21e7\u2195", "height"}};
+        int total = 0;
+        int[] cw = new int[chips.length];
+        for (int i = 0; i < chips.length; i++) {
+            cw[i] = font.width(chips[i][0]) + 6 + 3 + font.width(Component.translatable("infinity.v2a.hand.key." + chips[i][1]));
+            total += cw[i] + (i > 0 ? 10 : 0);
+        }
+        int cx = w / 2 - total / 2;
+        for (int i = 0; i < chips.length; i++) {
+            boolean flash = i == 3 && now - heightAt < 250;
+            int kw = font.width(chips[i][0]) + 6;
+            g.fill(cx, cy - 2, cx + kw, cy + 10, flash ? 0xFFF2C14A : 0xFF2A2214);
+            g.renderOutline(cx, cy - 2, kw, 12, goldDim);
+            g.drawString(font, chips[i][0], cx + 3, cy, flash ? 0xFF1A1206 : gold, false);
+            g.drawString(font, Component.translatable("infinity.v2a.hand.key." + chips[i][1]), cx + kw + 3, cy, 0xFFD8D0C0, false);
+            cx += cw[i] + 10;
         }
     }
     /** Camera of the held player: over the caster's shoulder, a few blocks back and up, looking at the fist. */

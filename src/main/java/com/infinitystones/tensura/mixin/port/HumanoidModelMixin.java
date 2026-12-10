@@ -135,9 +135,25 @@ public abstract class HumanoidModelMixin {
                 set(arm, w, -62F * D + b, -side * 24F * D, 0);
                 set(other, w, -62F * D + b, side * 24F * D, 0);
             }
+            case 7 -> { // CALL: arm up to the sky, gathering (shaking harder), then torn down toward the ground ahead
+                float len = Math.max(0.8F, com.infinitystones.tensura.client.render.BodyPoseClient.length(id)), k = t / len;
+                float shake = k < 0.45F ? Mth.sin(t * 55F) * 3F * (k / 0.45F) : 0;
+                float x = k < 0.3F ? Mth.lerp(ease(k / 0.3F), -40F, -178F) : k < 0.45F ? -178F : k < 0.55F ? Mth.lerp(ease((k - 0.45F) / 0.1F), -178F, -28F) : -28F;
+                set(arm, w, (x + shake) * D, -side * 4F * D, side * (k < 0.45F ? 14F : 4F) * D);
+                set(other, w * 0.8F, (k < 0.45F ? -30F : -55F) * D, side * 20F * D, -side * 18F * D);
+            }
+            case 8 -> { // RAISE: palms turned up low in front, a slow heavy lift as if pulling something out of the ground
+                float len = Math.max(0.8F, com.infinitystones.tensura.client.render.BodyPoseClient.length(id)), k = Mth.clamp(t / (len * 0.7F), 0, 1);
+                float strain = Mth.sin(t * 38F) * 1.6F * (1 - k);
+                float x = Mth.lerp(ease(k), -18F, -105F) + strain;
+                set(arm, w, x * D, -side * 18F * D, -side * 35F * D);
+                set(other, w, x * D, side * 18F * D, side * 35F * D);
+            }
             default -> { }
         }
     }
+
+    private static float ease(float k) { return k * k * (3 - 2 * k); }
 
     private static void set(ModelPart p, float w, float x, float y, float z) {
         p.xRot = Mth.lerp(w, p.xRot, x);

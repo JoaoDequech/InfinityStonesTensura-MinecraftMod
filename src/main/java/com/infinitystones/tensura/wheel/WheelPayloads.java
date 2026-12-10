@@ -265,17 +265,26 @@ public final class WheelPayloads {
         }));
         r.playToClient(ChargeRelay.TYPE, ChargeRelay.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.GauntletPose.remoteCharge(msg.entity(), msg.on())));
         r.playToClient(DustAway.TYPE, DustAway.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.DustFx.start(msg.entity(), msg.ticks(), msg.wx(), msg.wz())));
-        r.playToClient(BodyPose.TYPE, BodyPose.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.BodyPoseClient.set(msg.entity(), msg.kind(), msg.ticks())));
+        r.playToClient(BodyPose.TYPE, BodyPose.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.BodyPoseClient.set(msg.entity(), msg.kind(), msg.ticks(), msg.stone(), msg.node())));
+        r.playToClient(Veil.TYPE, Veil.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.BodyPoseClient.veil(msg.entity(), msg.hidden())));
         r.playToClient(Cast.TYPE, Cast.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> com.infinitystones.tensura.client.render.GauntletFx.remote(msg.entity(), msg.stone())));
         r.playToClient(State.TYPE, State.CODEC, (msg, ctx) -> ctx.enqueueWork(() -> WheelClientState.accept(msg)));
     }
 
     /** Server -> client (caster and onlookers): body pose of a power (kind from {@link BodyPoses}; ticks -1 = until a NONE arrives). */
-    public record BodyPose(int entity, int kind, int ticks) implements CustomPacketPayload {
+    public record BodyPose(int entity, int kind, int ticks, int stone, String node) implements CustomPacketPayload {
         public static final Type<BodyPose> TYPE = new Type<>(com.infinitystones.tensura.InfinityStones.id("body_pose"));
-        public static final StreamCodec<FriendlyByteBuf, BodyPose> CODEC = StreamCodec.of((b, m) -> { b.writeVarInt(m.entity); b.writeVarInt(m.kind); b.writeVarInt(m.ticks); },
-                b -> new BodyPose(b.readVarInt(), b.readVarInt(), b.readVarInt()));
+        public static final StreamCodec<FriendlyByteBuf, BodyPose> CODEC = StreamCodec.of((b, m) -> { b.writeVarInt(m.entity); b.writeVarInt(m.kind); b.writeVarInt(m.ticks); b.writeVarInt(m.stone + 1); b.writeUtf(m.node, 64); },
+                b -> new BodyPose(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt() - 1, b.readUtf(64)));
         @Override public Type<BodyPose> type() { return TYPE; }
+    }
+
+    /** Server -> trackers: that player's worn gauntlet is hidden (sent again every 2 s while on, so late trackers learn it). */
+    public record Veil(int entity, boolean hidden) implements CustomPacketPayload {
+        public static final Type<Veil> TYPE = new Type<>(com.infinitystones.tensura.InfinityStones.id("gauntlet_veil"));
+        public static final StreamCodec<FriendlyByteBuf, Veil> CODEC = StreamCodec.of((b, m) -> { b.writeVarInt(m.entity); b.writeBoolean(m.hidden); },
+                b -> new Veil(b.readVarInt(), b.readBoolean()));
+        @Override public Type<Veil> type() { return TYPE; }
     }
 
     /** Relay of a player's cast to everyone tracking them: their gauntlet socket flashes and their arm gestures. */

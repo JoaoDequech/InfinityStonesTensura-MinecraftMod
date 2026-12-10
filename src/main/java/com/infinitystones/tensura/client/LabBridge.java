@@ -82,6 +82,7 @@ public final class LabBridge {
                             if (en != mc.player && !(en instanceof net.minecraft.world.entity.item.ItemEntity) && en.distanceToSqr(mc.player) < bd) { bd = en.distanceToSqr(mc.player); best = en; }
                         if (best != null) { var vals = best.getEntityData().getNonDefaultValues(); line = line + " " + best.getType() + " " + (vals == null ? "[]" : vals.stream().map(v -> v.id() + "=" + v.value()).toList()); }
                     }
+                    case "view" -> mc.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(arg.trim())]); // 0 first, 1 back, 2 front
                     case "gui" -> mc.options.hideGui = arg.trim().equals("off");
                     case "click" -> {  // left click on the open screen, in GUI-scaled pixels: "click x y"
                         String[] xy = arg.trim().split("\s+");

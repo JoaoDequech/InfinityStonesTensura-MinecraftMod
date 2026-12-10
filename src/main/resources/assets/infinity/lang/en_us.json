@@ -2765,5 +2765,13 @@
     "subtitles.infinity.fx.nuke_blast": "Colossal detonation",
     "subtitles.infinity.fx.hell_roar": "The ground opens into hell",
     "infinity.gauntlet.gems.deposit": "Store residue",
-    "infinity.gauntlet.gems.withdraw": "Take residue"
+    "infinity.gauntlet.gems.withdraw": "Take residue",
+    "infinity.v2a.hand.force": "Force",
+    "infinity.v2a.hand.execute": "EXECUTE",
+    "infinity.v2a.hand.key.squeeze": "Squeeze",
+    "infinity.v2a.hand.key.release": "Release",
+    "infinity.v2a.hand.key.force": "Force",
+    "infinity.v2a.hand.key.height": "Height",
+    "ability.infinity.soul_stone.gauntlet_veil.title": "Gauntlet Veil",
+    "ability.infinity.soul_stone.gauntlet_veil.description": "Toggle. Your worn Infinity Gauntlet stops showing on your arm, in first and third person, for everyone. Its powers keep working; switch it off to show it again."
 }

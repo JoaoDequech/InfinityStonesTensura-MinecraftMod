@@ -350,17 +350,19 @@ public final class V2aClient {
             ox = Math.sin(t * 2.9) * shake * s0;
             oz = Math.cos(t * 3.7) * shake * s0;
         }
-        float armLen = (float) Math.max(0, (yC - (yb + 2.9 * s)) / s);
+        float armLen = (float) Math.max(0, (yC - (yb + 1.3 * s)) / s); // palm-down claw: the wrist sits 1.6 lower
+        if (pass == 0 && Boolean.getBoolean("infinity.dev") && i.age % 10 == 0 && pt < 0.2F)
+            org.slf4j.LoggerFactory.getLogger("HANDDBG").info("client st={} x={} z={} yb={} yC={} s0={} f={} s={} yaw={}", st, m.x(), m.z(), yb, yC, s0, f, s, m.yaw());
         float pulse = pulse(t, 0.45F);
         ps.pushPose();
         ps.translate(m.x() + ox, yb, m.z() + oz);
         ps.mulPose(Axis.YP.rotation(m.yaw()));
         ps.scale(s, s, s);
         if (pass == 0) {
-            int light = lightMax(mc, m.x(), yb + 2 * s, yC - 3, m.z());
-            Hands.solid(ps, buf, Hands.GOLD, light, curl, spread, armLen, false, mask, pulse, t, sq);
+            int light = lightMax(mc, m.x(), yb, yC - 3, m.z());
+            Hands.solid(ps, buf, Hands.GOLD, light, curl, spread, armLen, true, mask, pulse, t, sq);
         } else {
-            Hands.glow(ps, buf, Hands.GOLD, mask, pulse, sq, false, armLen, curl, spread, t);
+            Hands.glow(ps, buf, Hands.GOLD, mask, pulse, sq, true, armLen, curl, spread, t);
         }
         ps.popPose();
         if (pass == 2 && (st == V2aAnim.G_DESC || st == V2aAnim.G_RELEASE)) {
@@ -371,7 +373,9 @@ public final class V2aClient {
         }
         if (pass == 2 && st == V2aAnim.G_SQUEEZE && tt < 6 && m.extra() < 10F) {
             float k = tt / 6F;
-            GlowFx.billboard(ps, buf, GlowFx.HALO, true, (float) m.x(), (float) (yb + 1.0 * s), (float) m.z(), 5F * s * (0.5F + k), 0xFFD66B, 0.7F * (1 - k), 0);
+            // a short gold ring at the fist's hollow (it was 5 hand sizes wide: that washed the whole screen out)
+            float hx = (float) (m.x() - Mth.sin(m.yaw()) * 1.85F * s), hz = (float) (m.z() - Mth.cos(m.yaw()) * 1.85F * s);
+            GlowFx.billboard(ps, buf, GlowFx.HALO, true, hx, (float) (yb - 0.07F * s), hz, 1.4F * s * (0.5F + k), 0xFFD66B, 0.35F * (1 - k), 0);
         }
     }
     // ------------------------------------------------------------------ Wish: rainbow

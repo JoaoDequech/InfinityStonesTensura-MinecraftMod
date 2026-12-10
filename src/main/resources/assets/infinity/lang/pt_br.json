@@ -2163,5 +2163,13 @@
     "subtitles.infinity.fx.nuke_blast": "Detonação colossal",
     "subtitles.infinity.fx.hell_roar": "O chão se abre para o inferno",
     "infinity.gauntlet.gems.deposit": "Guardar resíduos",
-    "infinity.gauntlet.gems.withdraw": "Sacar resíduos"
+    "infinity.gauntlet.gems.withdraw": "Sacar resíduos",
+    "infinity.v2a.hand.force": "Força",
+    "infinity.v2a.hand.execute": "EXECUTAR",
+    "infinity.v2a.hand.key.squeeze": "Apertar",
+    "infinity.v2a.hand.key.release": "Soltar",
+    "infinity.v2a.hand.key.force": "Força",
+    "infinity.v2a.hand.key.height": "Altura",
+    "ability.infinity.soul_stone.gauntlet_veil.title": "Véu da Manopla",
+    "ability.infinity.soul_stone.gauntlet_veil.description": "Alternar. A Manopla do Infinito que você usa some do seu braço, em primeira e terceira pessoa, para todos. Os poderes continuam funcionando; desligue para mostrar de novo."
 }

@@ -22,14 +22,71 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandMixin {
+    @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final private net.minecraft.client.renderer.entity.EntityRenderDispatcher entityRenderDispatcher;
+
+    private static InteractionHand infinity$casting(AbstractClientPlayer p) {
+        var g = com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get();
+        boolean gauntletOff = !p.getMainHandItem().is(g) && (p.getOffhandItem().is(g) || com.infinitystones.tensura.skill.CuriosCompat.has(p, s -> s.is(g)));
+        return gauntletOff ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+    }
+
+    /**
+     * The gauntlet arm in first person: vanilla only draws a bare arm for an empty MAIN hand, so a gauntlet worn on the off
+     * hand (or in an accessory slot) never showed. When that hand is empty or holds the gauntlet, draw the arm ourselves
+     * with the gauntlet on it (same fitting as the third-person layer), posed by the power being cast.
+     */
+    @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+    private void infinity$gauntletArm(AbstractClientPlayer p, float pt, float pitch, InteractionHand hand, float swing, ItemStack stack, float equip,
+                                      PoseStack ps, MultiBufferSource buf, int light, CallbackInfo ci) {
+        var g = com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get();
+        if (p.isScoping() || p.isInvisible()) return;
+        boolean worn = p.getMainHandItem().is(g) || p.getOffhandItem().is(g) || com.infinitystones.tensura.skill.CuriosCompat.has(p, s -> s.is(g));
+        if (!worn || BodyPoseClient.veiled(p.getId()) || hand != infinity$casting(p) || !(stack.isEmpty() || stack.is(g))) return;
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();
+        boolean right = arm == HumanoidArm.RIGHT;
+        float f = right ? 1F : -1F;
+        ps.pushPose();
+        infinity$applyPose(p, arm, ps);
+        // vanilla ItemInHandRenderer#renderPlayerArm
+        float f1 = Mth.sqrt(swing), f2 = -0.3F * Mth.sin(f1 * Mth.PI), f3 = 0.4F * Mth.sin(f1 * Mth.TWO_PI), f4 = -0.4F * Mth.sin(swing * Mth.PI);
+        ps.translate(f * (f2 + 0.64000005F), f3 - 0.6F + equip * -0.6F, f4 - 0.71999997F);
+        ps.mulPose(Axis.YP.rotationDegrees(f * 45F));
+        float f5 = Mth.sin(swing * swing * Mth.PI), f6 = Mth.sin(f1 * Mth.PI);
+        ps.mulPose(Axis.YP.rotationDegrees(f * f6 * 70F));
+        ps.mulPose(Axis.ZP.rotationDegrees(f * f5 * -20F));
+        ps.translate(f * -1F, 3.6F, 3.5F);
+        ps.mulPose(Axis.ZP.rotationDegrees(f * 120F));
+        ps.mulPose(Axis.XP.rotationDegrees(200F));
+        ps.mulPose(Axis.YP.rotationDegrees(f * -135F));
+        ps.translate(f * 5.6F, 0F, 0F);
+        if (entityRenderDispatcher.getRenderer(p) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r) {
+            if (right) r.renderRightHand(ps, buf, light, p); else r.renderLeftHand(ps, buf, light, p);
+            // the gauntlet on that arm, fitted like GauntletLayer
+            ps.pushPose();
+            r.getModel().translateToHand(arm, ps);
+            ps.translate((right ? -1F : 1F) / 16F, 13.8F / 16F, 0F);
+            ps.mulPose(Axis.YP.rotationDegrees(right ? 180F : 90F));
+            ps.scale(0.6F, 0.52F, 1.15F);
+            ps.translate(-0.5F, -17.3F / 16F, -8.125F / 16F);
+            com.infinitystones.tensura.client.render.GauntletRenderer.render(ps, buf, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, p,
+                    right ? net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+            ps.popPose();
+        }
+        ps.popPose();
+        ci.cancel();
+    }
+
     @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
     private void infinity$pose(AbstractClientPlayer p, float pt, float pitch, InteractionHand hand, float swing, ItemStack stack, float equip,
                                PoseStack ps, MultiBufferSource buf, int light, CallbackInfo ci) {
-        var g = com.infinitystones.tensura.registry.ModItems.INFINITY_GAUNTLET.get();
-        boolean gauntletOff = !p.getMainHandItem().is(g) && (p.getOffhandItem().is(g) || com.infinitystones.tensura.skill.CuriosCompat.has(p, s -> s.is(g)));
-        InteractionHand casting = gauntletOff ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-        if (hand != casting) return;
-        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite();
+        if (hand != infinity$casting(p)) return;
+        infinity$applyPose(p, hand == InteractionHand.MAIN_HAND ? p.getMainArm() : p.getMainArm().getOpposite(), ps);
+    }
+
+    /** The power's body pose and the Snap raise, for the casting hand on screen. */
+    private static float sm(float k) { return k * k * (3 - 2 * k); }
+
+    private static void infinity$applyPose(AbstractClientPlayer p, HumanoidArm arm, PoseStack ps) {
         float s = arm == HumanoidArm.RIGHT ? 1 : -1;
         float raise = GauntletPose.raise(p);
         if (raise > 0) { // the Snap: fist lifted high in front of the face
@@ -63,6 +120,21 @@ public abstract class ItemInHandMixin {
                 ps.translate(-s * 0.1F * w, 0.08F * w, -0.38F * thrust * w);
             }
             case 6 -> ps.translate(-s * 0.2F * w, (0.1F + Mth.sin(t * 2.6F) * 0.02F) * w, -0.12F * w); // CONJURE
+            case 7 -> { // CALL: up out of the top of the screen, trembling, then yanked down and forward
+                float len = Math.max(0.8F, BodyPoseClient.length(id)), k = t / len;
+                float e1 = k < 0.3F ? sm(k / 0.3F) : 1, e2 = k < 0.45F ? 0 : k < 0.55F ? sm((k - 0.45F) / 0.1F) : 1;
+                float shake = k < 0.45F ? Mth.sin(t * 55F) * 0.012F * e1 : 0;
+                float y = 0.62F * e1 - 0.9F * e2;
+                ps.translate((-s * 0.08F * e1 + shake) * w, (y + shake) * w, (-0.05F - 0.25F * e2) * w);
+                ps.mulPose(Axis.XP.rotationDegrees((45F * e1 - 75F * e2) * w));
+            }
+            case 8 -> { // RAISE: palm rolled up, starting low, slowly lifting with strain
+                float len = Math.max(0.8F, BodyPoseClient.length(id)), k = Mth.clamp(t / (len * 0.7F), 0, 1), e = sm(k);
+                float strain = Mth.sin(t * 38F) * 0.006F * (1 - k);
+                ps.translate((-s * 0.14F) * w, (-0.32F + 0.5F * e + strain) * w, -0.16F * w);
+                ps.mulPose(Axis.ZP.rotationDegrees(-s * 75F * w));
+                ps.mulPose(Axis.XP.rotationDegrees((-15F + 35F * e) * w));
+            }
             default -> { }
         }
     }

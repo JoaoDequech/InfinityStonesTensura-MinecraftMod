@@ -240,11 +240,11 @@ public final class WheelService {
     private static void pose(ServerPlayer p, StoneTree.Node node) {
         BodyPoses.Pose b = BodyPoses.of(node);
         if (b.kind() == BodyPoses.NONE) return;
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new WheelPayloads.BodyPose(p.getId(), b.kind(), b.ticks()));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new WheelPayloads.BodyPose(p.getId(), b.kind(), b.ticks(), node.stone().ordinal(), node.id()));
     }
 
     private static void endPose(ServerPlayer p) {
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new WheelPayloads.BodyPose(p.getId(), BodyPoses.NONE, 0));
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new WheelPayloads.BodyPose(p.getId(), BodyPoses.NONE, 0, -1, ""));
     }
 
     /** Small burst in the stone's colour at the caster's hand, so everyone nearby sees which stone was used. */

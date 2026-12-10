@@ -53,6 +53,7 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
 
     /** Draws the gauntlet in model space (0..1 block, fingers +Y, back of the hand +Z). */
     public static void render(PoseStack pose, MultiBufferSource buf, int light, int overlay, @Nullable Player holder, ItemDisplayContext ctx) {
+        if (holder != null && ctx != ItemDisplayContext.GUI && BodyPoseClient.veiled(holder.getId())) return;
         VertexConsumer vc = buf.getBuffer(Sheets.translucentItemSheet());
         float curl = holder == null ? 0F : GauntletPose.curl(holder);
         if (curl < 0.01F) GlowFx.renderModel(GlowFx.baked("item/gauntlet/base"), pose, vc, light, overlay, 1F, 1F, 1F, 1F);
@@ -62,7 +63,7 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
         float time = GlowFx.seconds();
         float gui = ctx == ItemDisplayContext.GUI ? 0.7F : 1F;
         for (Stone s : Stone.values()) {
-            float boost = holder == null ? 0F : GauntletFx.strength(holder, s.ordinal());
+            float boost = holder == null ? 0F : Math.max(GauntletFx.strength(holder, s.ordinal()), 0.75F * BodyPoseClient.glow(holder.getId(), s.ordinal()));
             boolean lit = (mask & (1 << s.ordinal())) != 0 || boost > 0;
             float[] c = VisualLayout.GAUNTLET_SOCKETS.get(s.key);
             if (c != null) { // faceted stone set in its socket, crown facing out of the hand
@@ -83,6 +84,7 @@ public final class GauntletRenderer extends BlockEntityWithoutLevelRenderer {
                     GlowFx.billboard(pose, buf, GlowFx.RUNE_RING, world, c[0], c[1], c[2] + 0.05F, size * (2F + 7F * (1 - boost)), s.color(), boost * 0.8F * gui, time);
             }
         }
+        if (holder != null && ctx != ItemDisplayContext.GUI) GauntletAura.draw(pose, buf, holder, world);
         if (mask == 0b111111) {
             float p = GlowFx.pulse(1.4F, 0);
             GlowFx.billboard(pose, buf, GlowFx.HALO, world, 0.5F, 0.55F, 0.6F, 0.7F + 0.08F * p, GlowFx.GOLD, (0.16F + 0.14F * p) * gui, 0);

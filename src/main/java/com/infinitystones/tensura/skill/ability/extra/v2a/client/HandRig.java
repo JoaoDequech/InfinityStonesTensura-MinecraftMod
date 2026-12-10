@@ -126,8 +126,7 @@ final class HandRig {
     }
 
     private static void enter(PoseStack ps) {
-        ps.scale(-1F, -1F, 1F);
-        ps.scale(PX, PX, PX);
+        ps.scale(-1F, -1F, 1F); // ModelPart already divides its px by 16: one more 1/16 here drew every hand 16x too small
     }
 
     private static void bendWrist(PoseStack ps, boolean palmDown) {

@@ -97,6 +97,8 @@ public final class CreatorHand implements Ability {
         if (s == null || s.p != p) return;
         if (action == 1) s.squeezeInput();
         else if (action == 2) s.release();
+        else if (action == 3) s.lift(1);
+        else if (action == 4) s.lift(-1);
     }
 
     /** Middle click: the death list of the players that can be picked. The reply (V2aNet.Pick) comes back to {@link #pick}. */
@@ -175,7 +177,9 @@ public final class CreatorHand implements Ability {
     private static final class Session implements Tasks.Task {
         final ServerPlayer p; final ServerLevel l; final Vec3 ground;
         /** Where the closed fist's hollow sits, in hand sizes: in front of the knuckles (palm side) and a little up. */
-        static final double HOLLOW_FWD = 0.66, HOLLOW_UP = 0.34; // measured on the rig: phalanges 14/11/9 px curled 90/188/270 deg
+        // The hand comes down palm-down like a claw (rig bendWrist + Hands' palm-down drop of 1.6): the hollow of the closed
+        // fist is HOLLOW_FWD hand sizes towards the fingers and HOLLOW_UP above the origin (measured on the rig).
+        static final double HOLLOW_FWD = 1.85, HOLLOW_UP = -0.07;
         /** Ticks before the fist closes during which the prey is drawn up into the open palm. */
         static final int LIFT_TICKS = 24;
         final LivingEntity single;
@@ -183,7 +187,8 @@ public final class CreatorHand implements Ability {
         final int[] circles = new int[8];
         final float s, shotYaw, dist, rc;
         final float yaw;
-        final double yC, hoverY, riseY;
+        final double yC, hoverY;
+        double riseY, riseMin, riseMax;
         final List<Cap> caps = new ArrayList<>();
         int state = -1, moveStart, dur = 1, age, squeezeStart, relStart, squeezeUntil = -100, lastLevel;
         double y0, y1;
@@ -193,8 +198,9 @@ public final class CreatorHand implements Ability {
             this.p = p; this.l = l; this.single = single;
             // the fist is sized to its prey so the fingers really close around it (chicken: small hand; Warden: huge)
             // always a giant hand; it grows with big prey so the hollow of the fist (about 3x5 px of the model) still holds it
-            this.s = single == null ? 9F
-                    : Mth.clamp(Math.max(single.getBbHeight() * 4.5F, single.getBbWidth() * 6.5F), 8F, 20F);
+            // sized to the prey: the body fills the fist and its ends show between the fingers (rabbit small, whale huge)
+            this.s = single == null ? 6F
+                    : Mth.clamp(Math.max(single.getBbHeight() * 3.2F, single.getBbWidth() * 3.6F), 1.6F, 40F);
             Vec3 ground = aimGround;
             this.rc = 3.4F * s;
             this.shotYaw = p.getYRot();
@@ -202,12 +208,16 @@ public final class CreatorHand implements Ability {
             double dx = p.getX() - ground.x, dz = p.getZ() - ground.z;
             float toCaster = dx * dx + dz * dz < 1 ? (float) Math.toRadians(-p.getYRot() + 180) : (float) Math.atan2(dx, dz);
             this.yaw = toCaster + (float) Math.PI;
-            // a single prey: the hand comes down a little behind it so the hollow of the fist closes right on it
-            if (single != null) ground = ground.add(-Math.sin(yaw) * HOLLOW_FWD * s, 0, -Math.cos(yaw) * HOLLOW_FWD * s);
+            // the hand's origin sits so the hollow of the fist is right on the prey (fingers point back at the caster)
+            ground = ground.add(Math.sin(yaw) * HOLLOW_FWD * s, 0, Math.cos(yaw) * HOLLOW_FWD * s);
             this.ground = ground;
             this.yC = Math.min(l.getMaxBuildHeight() - 6, ground.y + 60 + 4.5 * s);
-            this.hoverY = ground.y + 2.7 * s + 0.3;
-            this.riseY = Math.min(yC - 14, ground.y + 18 + 3.2 * s);
+            // single prey stays where it is: the fist closes around its middle; area grabs close just above the ground
+            double grabY = single != null ? single.getY() + single.getBbHeight() * 0.5 : ground.y + Math.max(1.2, 0.35 * s);
+            this.hoverY = grabY - HOLLOW_UP * s;
+            this.riseMin = ground.y - HOLLOW_UP * s + 1.5;
+            this.riseMax = yC - 4 - 3 * s;
+            this.riseY = Mth.clamp(hoverY + 3 + 0.8 * s, riseMin, riseMax); // lifted a little: easy to watch; jump/sneak move it
             for (int i = 0; i < circles.length; i++) circles[i] = PowerNet.newId();
             this.lastLevel = level();
         }
@@ -230,7 +240,7 @@ public final class CreatorHand implements Ability {
 
         Vec3 centre() {
             double yb = yb();
-            return new Vec3(ground.x + Math.sin(yaw) * HOLLOW_FWD * s, yb + HOLLOW_UP * s, ground.z + Math.cos(yaw) * HOLLOW_FWD * s);
+            return new Vec3(ground.x - Math.sin(yaw) * HOLLOW_FWD * s, yb + HOLLOW_UP * s, ground.z - Math.cos(yaw) * HOLLOW_FWD * s);
         }
 
         int ready() { return releasing ? 0 : (state == V2aAnim.G_HOLD || state == V2aAnim.G_SQUEEZE) ? 3 : 2; }
@@ -382,6 +392,8 @@ public final class CreatorHand implements Ability {
 
         private void holdAll(int closeAt) {
             Vec3 c = centre();
+            if (Boolean.getBoolean("infinity.dev") && age % 10 == 0)
+                for (Cap cp : caps) org.slf4j.LoggerFactory.getLogger("HANDDBG").info("server age={} st={} ground={} centre={} prey={} s={}", age, state, ground, c, cp.e.position(), s);
             int liftAt = closeAt - LIFT_TICKS;
             boolean frozen = age < liftAt;
             for (Iterator<Cap> it = caps.iterator(); it.hasNext(); ) {
@@ -397,7 +409,12 @@ public final class CreatorHand implements Ability {
                 Vec3 tc = c.add(cap.off);
                 Vec3 feet = tc.subtract(0, e.getBbHeight() * 0.5, 0);
                 e.fallDistance = 0;
-                if (age < closeAt) { // drawn up into the open palm, so the fingers close over it
+                if (age < closeAt + V2aAnim.G_CLOSE_TICKS - 5 && single != null) { // stays put, locked, until the fingers slam shut on it
+                    if (e.position().distanceToSqr(cap.at) > 0.04) Bits.place(e, cap.at);
+                    Move.set(e, Vec3.ZERO);
+                    continue;
+                }
+                if (age < closeAt) { // area grab: drawn into the claw, so the fingers close over it
                     float k = V2aAnim.ease((age - liftAt) / (float) LIFT_TICKS);
                     Bits.place(e, cap.at.lerp(feet, k));
                     Move.set(e, Vec3.ZERO);
@@ -408,6 +425,17 @@ public final class CreatorHand implements Ability {
                 if (e.position().distanceToSqr(feet) > 0.0625) Bits.place(e, feet);
                 Move.set(e, Vec3.ZERO);
             }
+        }
+
+        /** Caster raises (+1) or lowers (-1) the closed fist to watch it better. */
+        void lift(int dir) {
+            if (releasing || state != V2aAnim.G_HOLD) return;
+            double ny = Mth.clamp(riseY + dir * 0.6, riseMin, riseMax);
+            if (ny == riseY) return;
+            double cur = yb();
+            riseY = ny;
+            y0 = cur; y1 = ny; moveStart = age; dur = 3;
+            broadcast(V2aNet.msg(V2aNet.GAUNTLET, id, state, 1200, s, ground, yaw, y0, y1, dur, level()));
         }
 
         private void startSqueeze() {

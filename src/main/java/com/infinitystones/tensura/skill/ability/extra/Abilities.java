@@ -55,6 +55,7 @@ public final class Abilities {
         r("infinity:pocket_orbit", com.infinitystones.tensura.skill.ability.extra.space.PocketOrbit.INSTANCE);
         r("infinity:paint_world", com.infinitystones.tensura.skill.ability.extra.reality.PaintWorld.INSTANCE);
         r("infinity:pocket_card", com.infinitystones.tensura.skill.ability.extra.reality.PocketCard.INSTANCE);
+        r("infinity:gauntlet_veil", com.infinitystones.tensura.skill.ability.extra.soul.GauntletVeil.INSTANCE);
         r("infinity:soul_sight", com.infinitystones.tensura.skill.ability.extra.soul.SoulSight.INSTANCE);
         r("infinity:lost_lantern", com.infinitystones.tensura.skill.ability.extra.soul.LostLantern.INSTANCE);
         r("infinity:rewind_me", com.infinitystones.tensura.skill.ability.extra.time.RewindMe.INSTANCE);
